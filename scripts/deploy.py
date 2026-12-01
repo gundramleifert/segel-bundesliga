@@ -118,7 +118,9 @@ def staging(
 
     if check:
         step("scripts/check.sh")
-        if subprocess.run([str(ROOT / "scripts" / "check.sh")], cwd=ROOT).returncode:
+        # --reuse: a green run of this very commit and tree (check.sh's stamp in .git/) is
+        # not run again — check.sh says so; anything changed since, and it runs in full.
+        if subprocess.run([str(ROOT / "scripts" / "check.sh"), "--reuse"], cwd=ROOT).returncode:
             fail("checks are red — nothing tagged")
 
     step(f"{tag} on {commit[:7]}")

@@ -190,8 +190,8 @@ read.
 
 What already exists, and what each one replaced:
 
-- **`scripts/check.sh`** — every gate that must be green, in fail-fastest order. Run it
-  before you commit. It encodes two traps: `tsc --noEmit` checks *nothing* in the web
+- **`scripts/check.sh`** — every gate that must be green, in two parallel lanes (Python,
+  web), each in fail-fastest order. Run it before you commit. It encodes two traps: `tsc --noEmit` checks *nothing* in the web
   project (project references — the real check is `pnpm typecheck`), and the Playwright
   specs plus `playwright.config.ts` are only covered by the **root** tsconfig.
 - **`scripts/dev-stack.sh`** — seeds a throwaway database and runs both servers, which is

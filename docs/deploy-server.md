@@ -63,7 +63,8 @@ scripts/deploy.py logs staging api  # the last lines of a service's log
 ```
 
 `staging` wants `main` checked out and pushed (a tag names what origin has), runs
-`scripts/check.sh` unless `--no-check`, picks the next `rc.N`, and pushes the tag. On the
+`scripts/check.sh --reuse` unless `--no-check` — which skips the run, and says so, when
+check.sh already passed on exactly this commit and working tree (its stamp in `.git/`) —, picks the next `rc.N`, and pushes the tag. On the
 server it runs `deploy.sh` **as that tag has it** (`git show <tag>:…` into a temporary
 file — never the copy in a clone it is about to check out). `deploy.sh staging` takes
 production's database (`pg_dump`) and uploads, empties staging, restores them, builds the
