@@ -22,7 +22,7 @@ from __future__ import annotations
 import asyncio
 import secrets
 from dataclasses import dataclass
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 from functools import cache
 
 import jwt
@@ -315,7 +315,7 @@ async def _grant_whitelisted_admin(session: AsyncSession, user: User) -> None:
         await grants.grant(session, user, Relation.ADMIN, ObjectType.SITE, None, actor=None)
 
 
-async def register(session: AsyncSession, email: str, display_name: str) -> None:
+async def register(session: AsyncSession, email: str, display_name: str, birth_date: date) -> None:
     """Creates an account and sends the confirmation code — Story Z-4.
 
     Reports **nothing** about whether the address already had an account: otherwise this
@@ -333,6 +333,12 @@ async def register(session: AsyncSession, email: str, display_name: str) -> None
     name = display_name.strip()
     if not name:
         raise LoginError("registration-name-required", "Please provide a name.", status=400)
+    # A date of birth (Story Z-4): tomorrow or more than 120 years back is a typo.
+    today = date.today()
+    if not (today - timedelta(days=round(120 * 365.25)) <= birth_date <= today):
+        raise LoginError(
+            "registration-birth-date-invalid", "That date of birth is not possible.", status=400
+        )
 
     user = (await session.execute(select(User).where(User.email == email))).scalar_one_or_none()
     if user is None:
@@ -341,7 +347,9 @@ async def register(session: AsyncSession, email: str, display_name: str) -> None
         await session.flush()
         # Every account has its person (#52); an address a club entered has its account
         # already, made with the person, and does not come here.
-        await people.person_for(session, user)
+        person = await people.person_for(session, user)
+        # Only on an account made here: a known address keeps what it has (Z-4).
+        person.birth_date = birth_date
         await session.commit()
 
     # Even for a known address: the flow must be indistinguishable from the outside.

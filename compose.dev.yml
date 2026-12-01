@@ -26,6 +26,8 @@ name: segelliga-dev
 services:
   db:
     image: postgres:17.6-alpine
+    # Back after a reboot without anyone starting it: the tests and dev-stack.sh need it.
+    restart: unless-stopped
     environment:
       POSTGRES_USER: sbl
       POSTGRES_PASSWORD: sbl
@@ -72,6 +74,8 @@ services:
   # Catches every mail the API sends, instead of delivering it; the web UI shows them.
   mail:
     image: axllent/mailpit:v1.28.4
+    # Always there, like the database (the owner, 2026-12-01): every e2e stack mails to it.
+    restart: unless-stopped
     ports:
       - "127.0.0.1:${DEV_SMTP_PORT:-1025}:1025"
       - "127.0.0.1:${DEV_MAIL_UI_PORT:-8025}:8025"

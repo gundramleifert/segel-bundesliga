@@ -817,7 +817,7 @@
   "story": "Z-8",
   "path": "main",
   "who": "club member",
-  "what": "my space lists the club with the chip *member*; the person record has no date of birth yet"
+  "what": "my space lists the club with the chip *member*; the person record carries the date of birth given at registration"
  },
  "J-3.7": {
   "journey": "J-3",
@@ -831,7 +831,7 @@
   "story": "V-4",
   "path": "main",
   "who": "team manager",
-  "what": "the member's person record carries a date of birth — the club's to change, being its member"
+  "what": "the member's person record carries the corrected date of birth — the club's to change, being its member"
  },
  "J-3.9": {
   "journey": "J-3",

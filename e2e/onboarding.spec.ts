@@ -49,6 +49,7 @@ describeJourney("J-11: a new club is onboarded", () => {
         await page.goto("/account");
         await page.getByTestId("account-signin-tab-register").click();
         await page.getByTestId("account-signin-name-input").fill(ADMIN_NAME);
+        await page.getByTestId("account-signin-birth-date-input").fill("1988-06-14");
         await page.getByTestId("account-signin-email-input").fill(email);
         await page.getByTestId("account-signin-send-code-button").click();
         await expect(page.getByTestId("account-signin-code-form")).toBeVisible();

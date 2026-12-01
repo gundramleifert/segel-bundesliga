@@ -15,14 +15,18 @@ As a **sailor** I want to **create an account for myself**, so that I **don't ha
 for someone to register me**.
 
 Acceptance criteria:
-- Only **email address and name** are required.
+- **Email address, name and date of birth** are required — the date since 2026-12-01 (the
+  owner): the waiver's path depends on age (S-1), and a club should not have to chase it
+  later (S-3). A date in the future or more than 120 years back is refused
+  (`registration-birth-date-invalid`). It goes on the account's own person record (#40).
+  Accounts made before stay as they are — nobody already registered is asked for it.
 - The address is initially just **claimed**; only when the one-time code is redeemed is it
   verified (`email_verified`). Anyone could type in someone else's address.
 - The new account has **neither role nor club**. A club's admin can then make it a member
   ([Z-5](#z-5--membership-is-the-club-admins-to-give)).
 - The response is **identical** for known and unknown addresses — otherwise, it would be
   possible to query who has an account here.
-- Registration with an existing address **overwrites nothing**.
+- Registration with an existing address **overwrites nothing** — the date of birth included.
 - Can be disabled via `SBL_ALLOW_REGISTRATION`.
 
 Endpoints: `POST /api/auth/register`, then `POST /api/auth/email/verify`

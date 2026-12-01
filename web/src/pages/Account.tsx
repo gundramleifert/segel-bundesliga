@@ -88,6 +88,8 @@ function SignIn() {
   const [password, setPassword] = useState("");
   const [email, setEmail] = useState("");
   const [displayName, setDisplayName] = useState("");
+  // Asked at registration (Story Z-4, since 2026-12-01): the waiver's path depends on age.
+  const [birthDate, setBirthDate] = useState("");
   const [code, setCode] = useState("");
   const [step, setStep] = useState<"email" | "code">("email");
   const [busy, setBusy] = useState(false);
@@ -113,6 +115,7 @@ function SignIn() {
       await registerAccount({
         email: email.trim().toLowerCase(),
         display_name: displayName.trim(),
+        birth_date: birthDate,
       });
     } else {
       await emailRequest({ email: email.trim().toLowerCase() });
@@ -216,6 +219,25 @@ function SignIn() {
           </div>
         )}
 
+        {mode === "register" && (
+          <div>
+            <label htmlFor="signin-birth-date" className="mb-1 block text-sm font-medium text-foreground">
+              {t("signIn.birthDateLabel")}
+            </label>
+            <input
+              id="signin-birth-date"
+              type="date"
+              required
+              autoComplete="bday"
+              max={new Date().toISOString().slice(0, 10)}
+              value={birthDate}
+              onChange={(e) => setBirthDate(e.target.value)}
+              className={INPUT_CLASS}
+              data-testid="account-signin-birth-date-input"
+            />
+          </div>
+        )}
+
         <div>
           <label htmlFor="signin-email" className="mb-1 block text-sm font-medium text-foreground">
             {t("signIn.emailLabel")}
@@ -272,7 +294,7 @@ function SignIn() {
         ) : (
           <Button
             type="submit"
-            isDisabled={busy || !email.trim() || (mode === "register" && !displayName.trim())}
+            isDisabled={busy || !email.trim() || (mode === "register" && (!displayName.trim() || !birthDate))}
             data-testid="account-signin-send-code-button"
           >
             {busy

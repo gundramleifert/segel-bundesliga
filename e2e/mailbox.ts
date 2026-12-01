@@ -57,10 +57,13 @@ export async function codeFor(request: APIRequestContext, email: string, since: 
 /** Signs `email` in the way a person does — a code by mail, redeemed — through the API, and
  * puts the token where the app reads it. For the people a journey is not about; the one it
  * is about clicks through `/account` (`registerInBrowser`). `register` rather than asking
- * for a code: it answers the same for a known address, and makes the account otherwise. */
+ * for a code: it answers the same for a known address, and makes the account otherwise —
+ * with a date of birth, which registration asks for (a known account keeps its own). */
 export async function signInByMail(page: Page, email: string, name = "Journey"): Promise<void> {
   const since = new Date(Date.now() - 1000);
-  const sent = await page.request.post("/api/auth/register", { data: { email, display_name: name } });
+  const sent = await page.request.post("/api/auth/register", {
+    data: { email, display_name: name, birth_date: "1980-01-01" },
+  });
   expect(sent.status(), await sent.text()).toBe(202);
   const code = await codeFor(page.request, email, since);
   const verified = await page.request.post("/api/auth/email/verify", { data: { email, code } });

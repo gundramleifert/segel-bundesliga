@@ -144,6 +144,7 @@
   "login-account-unknown": "There is no account for this address. Please contact the league office.",
   "login-account-suspended": "This account is suspended.",
   "registration-disabled": "Registering a new account is switched off on this site.",
+  "registration-birth-date-invalid": "That date of birth is not possible — please check it.",
   "registration-name-required": "Please enter your name.",
   "slug-taken": "The address “{slug}” is already taken. Please choose your own.",
   "slug-exhausted": "No free address could be found for this event. Please change its title.",

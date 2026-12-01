@@ -46,7 +46,8 @@ class TestASailorJoinsTheirClub:
         step("J-3.2", "the person registers with email and name")
         with caplog.at_level(logging.WARNING, logger="app.mail"):
             registered = await client.post(
-                "/api/auth/register", json={"email": email, "display_name": "Nina Neu"}
+                "/api/auth/register",
+                json={"email": email, "display_name": "Nina Neu", "birth_date": "1990-05-17"},
             )
         assert registered.status_code == 202, registered.text
         code = caplog.records[-1].args[-1]
@@ -86,10 +87,11 @@ class TestASailorJoinsTheirClub:
             c for c in contexts.json()["contexts"] if c["kind"] == "club" and c["id"] == club
         )
         assert card["relations"] == ["member"]
-        # The account's person (#40) — the one the club now has, without a birth date.
+        # The account's person (#40) — the one the club now has, with the date of birth
+        # given at registration (Story Z-4, since 2026-12-01).
         mine = await client.get("/api/people/me", headers=person)
         assert mine.status_code == 200, mine.text
-        assert (mine.json()["id"], mine.json()["birth_date"]) == (person_id, None)
+        assert (mine.json()["id"], mine.json()["birth_date"]) == (person_id, "1990-05-17")
 
         step("J-3.7", "the member sees the roster — names, no email")
         roster = await client.get(f"/api/clubs/{club}/members", headers=person)
@@ -97,7 +99,7 @@ class TestASailorJoinsTheirClub:
         assert "Nina Neu" in {m["display_name"] for m in roster.json()}
         assert all("email" not in m for m in roster.json())
 
-        step("J-3.8", "the team manager completes the person record with the date of birth")
+        step("J-3.8", "the team manager corrects the date of birth on the person record")
         completed = await client.patch(
             f"/api/admin/people/{person_id}",
             headers=team_manager,

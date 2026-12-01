@@ -32,7 +32,7 @@ sequenceDiagram
   CA->>P: [J-3.5] adds the person as a member, by email
   M->>P: [J-3.6] opens my space — the club is a card
   M->>P: [J-3.7] opens the club's roster
-  TM->>P: [J-3.8] completes the person record with the date of birth
+  TM->>P: [J-3.8] corrects the date of birth on the person record
   M->>P: [J-3.9] corrects their own name and date of birth
   Note over M,P: may leave — branch "leaves"
 ```
@@ -136,9 +136,9 @@ sequenceDiagram
 | J-3.3 | main | Z-4 | person | the address is verified; the account has its own person record (#40), no role and no club |
 | J-3.4 | password | Z-9 | person | a password is set; signing in with it gives a token |
 | J-3.5 | main | Z-5 | club admin | an active membership of the person — at once, no acceptance step while they are in no other club |
-| J-3.6 | main | Z-8 | club member | my space lists the club with the chip *member*; the person record has no date of birth yet |
+| J-3.6 | main | Z-8 | club member | my space lists the club with the chip *member*; the person record carries the date of birth given at registration |
 | J-3.7 | main | V-10 | club member | the roster shows the club's people by display name, no email |
-| J-3.8 | main | V-4 | team manager | the member's person record carries a date of birth — the club's to change, being its member |
+| J-3.8 | main | V-4 | team manager | the member's person record carries the corrected date of birth — the club's to change, being its member |
 | J-3.9 | main | S-2 | club member | their own record (`Person.user_id`) carries the corrected name and date |
 | J-3.10 | leaves | Z-5 | club member | the membership is gone; the club is no longer in my space; the person record stays |
 

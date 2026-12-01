@@ -9,6 +9,7 @@
     "tabSignIn": "Anmelden",
     "tabRegister": "Konto anlegen",
     "nameLabel": "Ihr Name",
+    "birthDateLabel": "Geburtsdatum",
     "namePlaceholder": "Vor- und Nachname",
     "registerHint": "An diese Adresse geht ein Bestätigungscode — genauso wie bei der Anmeldung.",
     "emailLabel": "E-Mail-Adresse",

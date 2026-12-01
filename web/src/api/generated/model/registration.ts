@@ -14,4 +14,5 @@ export interface Registration {
      * @maxLength 120
      */
   display_name: string;
+  birth_date: string;
 }

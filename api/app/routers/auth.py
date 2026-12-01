@@ -6,6 +6,8 @@ password (Story Z-9). All end with a session token that carries roles.
 
 from __future__ import annotations
 
+from datetime import date
+
 from fastapi import APIRouter, Depends, Query, status
 from pydantic import BaseModel, EmailStr, Field
 from sqlalchemy import select, update
@@ -56,6 +58,8 @@ class EmailRequest(BaseModel):
 class Registration(BaseModel):
     email: EmailStr
     display_name: str = Field(min_length=2, max_length=120, description="First and last name")
+    # Required since 2026-12-01 (Story Z-4): the waiver's path depends on age.
+    birth_date: date
 
 
 class EmailVerify(BaseModel):
@@ -239,7 +243,7 @@ async def register_account(
     member by writing the ``member`` tuple on the club (Story Z-5).
     """
     # A refusal is a typed 400 (`LoginError`): registration closed, or no name.
-    await register(session, request.email, request.display_name)
+    await register(session, request.email, request.display_name, request.birth_date)
     return {"detail": t(locale, "auth.register.sent", minutes=settings.otp_lifetime_minutes)}
 
 

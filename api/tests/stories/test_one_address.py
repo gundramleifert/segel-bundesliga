@@ -51,7 +51,8 @@ class TestOneAddress:
         await client.patch(f"/api/admin/people/{person.id}", headers=office, json={"email": new})
 
         registered = await client.post(
-            "/api/auth/register", json={"email": new, "display_name": "Someone Else"}
+            "/api/auth/register",
+            json={"email": new, "display_name": "Someone Else", "birth_date": "1990-05-17"},
         )
 
         assert registered.status_code < 500, registered.text

@@ -14,6 +14,9 @@ from app.models import Club
 from app.models.auth import User
 from tests.stories.test_login_and_roles import make_user
 
+# A date of birth, which registration asks for (Story Z-4, since 2026-12-01).
+BORN = "1990-05-17"
+
 # A fixed club from the seed. Deliberately not the first: the club-page stories test that one,
 # and these tests modify the membership list.
 CLUB_SLUG = "fsc"
@@ -33,7 +36,7 @@ async def register(client, caplog, email: str, name: str) -> str:
     """Registers and immediately redeems the confirmation code. Returns the token."""
     with caplog.at_level(logging.WARNING, logger="app.mail"):
         response = await client.post(
-            "/api/auth/register", json={"email": email, "display_name": name}
+            "/api/auth/register", json={"email": email, "display_name": name, "birth_date": BORN}
         )
     assert response.status_code == 202, response.text
 
@@ -49,6 +52,45 @@ def auth_headers(token: str) -> dict[str, str]:
 
 class TestRegistering:
     """As a sailor, I want to create an account myself."""
+
+    async def test_the_date_of_birth_is_asked_and_kept(self, client, caplog):
+        """Z-4: name, address and date of birth — the date on the account's own person."""
+        from datetime import date
+
+        from app.models import Person
+
+        await register(client, caplog, "geboren@example.com", "Gabi Geboren")
+        user = await account("geboren@example.com")
+        async with SessionLocal() as session:
+            person = (
+                await session.execute(select(Person).where(Person.user_id == user.id))
+            ).scalar_one()
+        assert person.birth_date == date(1990, 5, 17)
+
+    async def test_no_account_without_a_date_of_birth(self, client):
+        response = await client.post(
+            "/api/auth/register",
+            json={"email": "ohne.datum@example.com", "display_name": "Ohne Datum"},
+        )
+        assert response.status_code == 422, response.text
+        assert await account("ohne.datum@example.com") is None
+
+    async def test_an_impossible_date_of_birth_is_refused(self, client):
+        """Tomorrow, or more than 120 years back — a typo, not a person."""
+        from datetime import date, timedelta
+
+        for born in [(date.today() + timedelta(days=1)).isoformat(), "1890-01-01"]:
+            response = await client.post(
+                "/api/auth/register",
+                json={
+                    "email": "unmoeglich@example.com",
+                    "display_name": "Un Möglich",
+                    "birth_date": born,
+                },
+            )
+            assert response.status_code == 400, response.text
+            assert response.json()["type"] == "/errors/registration-birth-date-invalid"
+        assert await account("unmoeglich@example.com") is None
 
     async def test_the_code_proves_the_address(self, client, caplog):
         """With the code, the address is verified."""
@@ -68,11 +110,19 @@ class TestRegistering:
         with caplog.at_level(logging.WARNING, logger="app.mail"):
             bekannt = await client.post(
                 "/api/auth/register",
-                json={"email": "schon.da@example.com", "display_name": "Jemand"},
+                json={
+                    "email": "schon.da@example.com",
+                    "display_name": "Jemand",
+                    "birth_date": BORN,
+                },
             )
             unbekannt = await client.post(
                 "/api/auth/register",
-                json={"email": "noch.nicht.da@example.com", "display_name": "Jemand"},
+                json={
+                    "email": "noch.nicht.da@example.com",
+                    "display_name": "Jemand",
+                    "birth_date": BORN,
+                },
             )
 
         assert bekannt.status_code == unbekannt.status_code == 202
@@ -81,6 +131,13 @@ class TestRegistering:
         bestand = await account("schon.da@example.com")
         assert bestand is not None
         assert bestand.display_name == "schon.da"
+        async with SessionLocal() as session:
+            from app.models import Person
+
+            kept = (
+                await session.execute(select(Person.birth_date).where(Person.user_id == bestand.id))
+            ).scalar_one()
+        assert kept is None, "registering again overwrites no date of birth"
         neu = await account("noch.nicht.da@example.com")
         assert neu is not None
         assert neu.email_verified is False

@@ -144,6 +144,7 @@
   "login-account-unknown": "Zu dieser Adresse gibt es kein Konto. Bitte wenden Sie sich an die Geschäftsstelle.",
   "login-account-suspended": "Dieses Konto ist gesperrt.",
   "registration-disabled": "Die Registrierung neuer Konten ist auf dieser Seite abgeschaltet.",
+  "registration-birth-date-invalid": "Dieses Geburtsdatum ist nicht möglich — bitte prüfen Sie es.",
   "registration-name-required": "Bitte geben Sie Ihren Namen an.",
   "slug-taken": "Die Adresse „{slug}“ ist schon vergeben. Bitte wählen Sie eine eigene.",
   "slug-exhausted": "Für diese Veranstaltung ließ sich keine freie Adresse finden. Bitte ändern Sie den Titel.",
