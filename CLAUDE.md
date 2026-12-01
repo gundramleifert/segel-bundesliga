@@ -120,6 +120,9 @@ check is the rule** — change the code, not the list.
 - Live updates are SSE version tokens, **published after the commit** (`app/live.py`).
 - Tracking: the tracker belongs to the boat; one course family; legs, passings and rank
   are derived, never stored (`default_pipeline()`).
+- **On ice since 2026-12-01: the on-the-water part** — race control (WL-1, WL-3) and
+  tracking (L-1…L-4); SAP Sailing does it. Code kept, tests skipped (`api/tests/on_ice.py`);
+  build nothing new there. Result entry, penalties, live results and imports stay.
 
 **Outside systems**
 - External systems are matched via `ExternalId`, never by name; the first bridge is the

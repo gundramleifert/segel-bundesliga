@@ -17,6 +17,9 @@ from app.tracking.emulate import emulated_race
 from app.tracking.geo import XY, LatLon, LocalTangentPlane
 from app.tracking.polar import J70, Polar
 from app.tracking.ranking import ByLegThenDistance, ByTimeToGo
+from tests.on_ice import ON_ICE
+
+pytestmark = ON_ICE
 
 ORIGIN = LatLon(54.42, 10.19)  # Kiel Fjord
 BOATS = [1, 2, 3, 4, 5, 6]

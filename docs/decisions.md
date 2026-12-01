@@ -447,6 +447,20 @@ also" leave other pages out; one opened by its address names its audience and sh
 content. The pages are still bundled into the public JavaScript — this is about what the
 screen offers, not a secret (`web/src/lib/helpAudiences.ts`, `web/tests/test_help_audiences.ts`).
 
+### On ice: the on-the-water part
+
+Decided 2026-12-01 by the owner: the site builds nothing more of the part that happens on
+the water — running races from a screen (Stories WL-1, WL-3: start, recall, finish, the
+count-in) and tracking boats (L-1…L-4: the map, course, passings, live rank, the phone as
+tracker, replay). SAP Sailing does that for the league, and the site connects to it
+(VA-15 sends the configuration, WL-5 takes the results back). The code stays where it is
+(`app/tracking/`, `race_state.py`, the race-control screen), so the work can be taken up
+again; its tests are skipped, not deleted — `api/tests/on_ice.py` (`pytestmark = ON_ICE`
+in each module) and `test.skip` in `e2e/race-control.spec.ts` — and come back by removing
+that line. Not on ice: result entry (WL-2) and penalties (WL-4), which serve events scored
+without SAP; live results for visitors (B-5), fed by SAP's results too; the imports (A-14).
+`docs/PLAN_LIVE_IMPLEMENTATION.md` is the plan to resume from.
+
 ### Logged in or guest
 
 Most requests carry a user, but the public site also serves guests.

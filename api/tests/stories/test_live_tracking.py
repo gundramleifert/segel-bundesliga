@@ -21,10 +21,13 @@ from app.models import Race
 from app.tracking.emulate_job import emulate_event
 from app.tracking.service import position_publisher
 from app.tracking.settings import tracking_settings
+from tests.on_ice import ON_ICE
 from tests.stories.test_create_event import admin, event_with_participants
 from tests.stories.test_event_lifecycle import draw
 from tests.stories.test_live_updates import stream_until
 from tests.stories.test_race_control import races_of
+
+pytestmark = ON_ICE
 
 
 async def live_event(client, headers, title: str, date: str) -> int:

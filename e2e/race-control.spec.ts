@@ -49,6 +49,9 @@ async function liveAct(request: APIRequestContext, season: Season): Promise<numb
 }
 
 describeStory("WL-3: as race committee I run one race at a time", () => {
+  // On ice since 2026-12-01: the on-the-water part comes from SAP Sailing (docs/decisions.md
+  // § On ice, api/tests/on_ice.py). Remove this line to walk it again.
+  test.skip(true, "on ice since 2026-12-01 — the on-the-water part comes from SAP Sailing");
   let LIVE_EVENT = 0;
   test.beforeEach(async ({ request, season }, testInfo) => {
     // The guest's test reads the practice season's published live act; it changes nothing.

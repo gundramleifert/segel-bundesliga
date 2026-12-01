@@ -135,6 +135,8 @@ Tests: `api/tests/stories/test_jury.py::TestApproving`,
 ## On the water
 
 ### WL-1 ○ Run races
+**On ice since 2026-12-01** — SAP Sailing does the on-the-water part; nothing more is built here, its tests are skipped (`docs/decisions.md` § On ice).
+
 As **race committee** I want to **have a simple app with which I run the races**,
 so that I **work quickly and accurately on the water**.
 
@@ -152,6 +154,8 @@ Acceptance criteria:
 Tests: none yet
 
 ### WL-3 ◐ Start, recall and finish races from one screen
+**On ice since 2026-12-01** — SAP Sailing does the on-the-water part; nothing more is built here, its tests are skipped (`docs/decisions.md` § On ice).
+
 As **race committee** I want **one full-screen page that shows the current race and lets me
 start it, recall it, abandon it or record its finish with a few large taps**,
 so that **on the water I handle one race at a time and never hunt through three tables**.

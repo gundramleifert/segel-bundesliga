@@ -19,6 +19,8 @@ SAP's recorded Mövenstein dataset, then our own phones on our own boats.
 ## In the order of the plan's phases (A, B, D, C)
 
 ### L-1 ◐ See the boats move
+**On ice since 2026-12-01** — SAP Sailing does the on-the-water part; nothing more is built here, its tests are skipped (`docs/decisions.md` § On ice).
+
 As a **spectator** I want to **see the boats of the running race move on a map**,
 so that I **follow the race from the shore, the club house or the sofa**.
 
@@ -69,6 +71,8 @@ Tests: `api/tests/stories/test_live_tracking.py::TestTrackersAndIngest`,
 `api/tests/stories/test_live_tracking.py::TestTheLivePicture`
 
 ### L-2 ◐ Course, mark passings and a live ranking on the water
+**On ice since 2026-12-01** — SAP Sailing does the on-the-water part; nothing more is built here, its tests are skipped (`docs/decisions.md` § On ice).
+
 As a **spectator** I want to **see which leg each boat is on and who is ahead**, and as
 **race committee** I want to **lay the course on the map with a few taps**,
 so that **the live page tells a story rather than showing six dots**.
@@ -178,6 +182,8 @@ Tests: `api/tests/unit/test_tracking_geo.py`, `api/tests/unit/test_polar.py`,
 `api/tests/stories/test_live_tracking.py::TestAWholeRaceSimulated`
 
 ### L-4 ◐ The phone on the boat is the tracker
+**On ice since 2026-12-01** — SAP Sailing does the on-the-water part; nothing more is built here, its tests are skipped (`docs/decisions.md` § On ice).
+
 As the **crew of boat 3** I want to **open one page on the phone in the cockpit and forget
 about it**,
 so that **the boat is on the map all day without any app to install**.
@@ -207,6 +213,8 @@ Tests: `api/tests/unit/test_tracking_contract.py`,
 `api/tests/stories/test_live_tracking.py::TestAWholeRaceSimulated`
 
 ### L-3 ○ Replay a race
+**On ice since 2026-12-01** — SAP Sailing does the on-the-water part; nothing more is built here, its tests are skipped (`docs/decisions.md` § On ice).
+
 As a **spectator** I want to **scrub through a race that is over**,
 so that I **can see how the leader got there**.
 

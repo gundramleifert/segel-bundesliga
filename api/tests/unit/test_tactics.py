@@ -6,6 +6,9 @@ from app.tracking.course import MarkRole, lay_course
 from app.tracking.geo import XY, bearing_deg
 from app.tracking.polar import J70, Polar
 from app.tracking.tactics import laylines, leader_line, rotate
+from tests.on_ice import ON_ICE
+
+pytestmark = ON_ICE
 
 WIND_FROM = 20.0
 

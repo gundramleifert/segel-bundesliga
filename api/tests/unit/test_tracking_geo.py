@@ -11,6 +11,9 @@ from app.tracking.geo import (
     segment_crosses_line,
     side_of_line,
 )
+from tests.on_ice import ON_ICE
+
+pytestmark = ON_ICE
 
 
 def test_projection_round_trips_and_is_metres():

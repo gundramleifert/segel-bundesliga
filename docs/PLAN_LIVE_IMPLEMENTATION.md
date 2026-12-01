@@ -1,5 +1,8 @@
 # Live data on the site — implementation plan
 
+**On ice since 2026-12-01** (`docs/decisions.md` § On ice): SAP Sailing does the on-the-water
+part for the league. This plan is where to resume from; nothing below is being built now.
+
 Status: **phases 0–2 and the simulated race built** (stories, SSE transport, race control,
 the emulator sailing a course on a real map with a live rank — 2026-09-15); real phones
 (D), replay (C) and the SAP oracle (E) are next (§9). Written 2026-09-14 from a review of the code, of

@@ -5,6 +5,9 @@ import math
 import pytest
 
 from app.tracking.polar import J70, Polar
+from tests.on_ice import ON_ICE
+
+pytestmark = ON_ICE
 
 
 @pytest.fixture(scope="module")

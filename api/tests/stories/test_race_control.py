@@ -23,10 +23,13 @@ from app.live import hub
 from app.models import AuditLog, Boat, Flight, Race, RaceEntry
 from app.models.auth import Role
 from app.services.event_readiness import configuration_frozen
+from tests.on_ice import ON_ICE
 from tests.stories.test_create_event import admin, event_with_participants
 from tests.stories.test_event_lifecycle import draw
 from tests.stories.test_login_and_roles import login_as, make_user
 from tests.stories.test_registration import auth_headers
+
+pytestmark = ON_ICE
 
 
 async def as_role(client, caplog, email: str, role: Role) -> dict[str, str]:
