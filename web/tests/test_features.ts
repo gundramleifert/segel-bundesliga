@@ -15,8 +15,8 @@ afterEach(() => {
   delete (globalThis as { sblFeatures?: string }).sblFeatures;
 });
 
-describe("payments, switched off", () => {
-  test("no money section, no treasurer to grant", async () => {
+describe("switched off: payments and the jury", () => {
+  test("no money section, no Jury section, none of their roles to grant", async () => {
     const features = await load("");
     const workspace = await import("../src/lib/workspace");
     expect(features.featureOn("payments")).toBe(false);
@@ -26,12 +26,19 @@ describe("payments, switched off", () => {
     expect(club).not.toContain("bank-account");
     expect(club).toContain("people");
     expect(workspace.sectionsFor("me", [])).not.toContain("bank");
+
+    // The jury, off too: no Jury in the office or my space, no jury role to grant.
+    expect(features.featureOn("jury")).toBe(false);
+    expect(features.offeredRelations(["admin", "jury_organizer", "judge", "jury"])).toEqual(["admin"]);
+    expect(workspace.sectionsFor("office", ["admin"])).not.toContain("jury");
+    expect(workspace.sectionsFor("me", ["judge"])).not.toContain("jury");
   });
 
   test("listed in SBL_FEATURES, or where nothing was written (development), it is all there", async () => {
-    for (const written of ["payments", undefined]) {
+    for (const written of ["payments,jury", undefined]) {
       const features = await load(written);
       expect(features.featureOn("payments")).toBe(true);
+      expect(features.featureOn("jury")).toBe(true);
       expect(features.offeredRelations(["admin", "treasurer"])).toEqual(["admin", "treasurer"]);
     }
   });

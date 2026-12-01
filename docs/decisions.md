@@ -461,7 +461,7 @@ that line. Not on ice: result entry (WL-2) and penalties (WL-4), which serve eve
 without SAP; live results for visitors (B-5), fed by SAP's results too; the imports (A-14).
 `docs/PLAN_LIVE_IMPLEMENTATION.md` is the plan to resume from.
 
-### Payments switched off, for now
+### Payments and the jury switched off, for now
 
 Decided 2026-12-01 by the owner: expense claims, deciding and paying them, payment runs, the
 bank account and the treasurer's role are hidden until the association wants them. A
@@ -472,6 +472,10 @@ everything is on and tested (`web/src/lib/features.ts`, `web/tests/test_features
 the screens go — the money sections of my space, the treasurer among the roles to grant,
 the treasurer's help; the API is unchanged. Switching it on: `SBL_FEATURES=payments` in the
 installation's `.env`, then `compose.sh up -d web`.
+
+The jury likewise (same day): the league's pool of judges, the requests and every event's
+jury (JU-1…JU-5) — the office's and my space's *Jury*, and `jury_organizer`, `judge` and
+`jury` among the roles to grant. `SBL_FEATURES=payments,jury` switches both on.
 
 ### Logged in or guest
 

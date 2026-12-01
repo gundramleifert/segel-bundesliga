@@ -7,8 +7,12 @@
  *
  *  `payments` — expense claims, deciding and paying them, payment runs, the bank account
  *  and the treasurer's role. Off since 2026-12-01 (the owner: "erst einmal verstecken");
- *  the backend is unchanged, only the screens and the offers to grant the role go. */
-export type Feature = "payments";
+ *  the backend is unchanged, only the screens and the offers to grant the role go.
+ *
+ *  `jury` — the league's pool of judges, the requests to them and every event's jury
+ *  (Stories JU-1…JU-5): the office's and my space's *Jury*, and the roles `jury_organizer`,
+ *  `judge` and `jury` to grant. Off since 2026-12-01, likewise. */
+export type Feature = "payments" | "jury";
 
 const written = (globalThis as { sblFeatures?: string }).sblFeatures;
 
@@ -27,7 +31,10 @@ export function featureOn(feature: Feature): boolean {
 }
 
 /** The relations a feature brings: not offered for granting while it is off. */
-const RELATIONS_OF: Record<Feature, readonly string[]> = { payments: ["treasurer"] };
+const RELATIONS_OF: Record<Feature, readonly string[]> = {
+  payments: ["treasurer"],
+  jury: ["jury_organizer", "judge", "jury"],
+};
 
 /** `relations` without those of a feature that is off — for every list that offers a
  *  role to grant. */
