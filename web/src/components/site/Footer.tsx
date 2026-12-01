@@ -33,17 +33,17 @@ export function GlassFooter() {
             return (
               <li key={league.slug}>
                 <Card className="h-full p-4" testId={`site-footer-league-${league.slug}`}>
-                  <Link to={href.league(league.slug)} className="text-base font-semibold hover:underline">
+                  <Link data-testid={`site-footer-league-${league.slug}-link`} to={href.league(league.slug)} className="text-base font-semibold hover:underline">
                     {league.short_name}
                   </Link>
                   {act && <NextAct act={act} />}
                   {/* A row on a phone, a column from a wide screen: four leagues of four
                       links each would otherwise make the footer screens long. */}
                   <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 lg:flex-col">
-                    <li><Link to={href.standings(league.slug)} className={link}>{t("pages.standings")}</Link></li>
-                    <li><Link to={href.season(league.slug)} className={link}>{t("pages.season")}</Link></li>
-                    <li><Link to={href.noticeBoard(league.slug)} className={link}>{t("pages.noticeBoard")}</Link></li>
-                    <li><Link to={href.press(league.slug)} className={link}>{t("pages.press")}</Link></li>
+                    <li><Link data-testid={`site-footer-league-${league.slug}-standings`} to={href.standings(league.slug)} className={link}>{t("pages.standings")}</Link></li>
+                    <li><Link data-testid={`site-footer-league-${league.slug}-season`} to={href.season(league.slug)} className={link}>{t("pages.season")}</Link></li>
+                    <li><Link data-testid={`site-footer-league-${league.slug}-notice-board`} to={href.noticeBoard(league.slug)} className={link}>{t("pages.noticeBoard")}</Link></li>
+                    <li><Link data-testid={`site-footer-league-${league.slug}-press`} to={href.press(league.slug)} className={link}>{t("pages.press")}</Link></li>
                   </ul>
                 </Card>
               </li>
@@ -51,13 +51,13 @@ export function GlassFooter() {
           })}
         </CardRow>
         <TextCard>
-          <Link to={href.about()} className="text-base font-semibold text-foreground hover:underline">
+          <Link data-testid="site-footer-about" to={href.about()} className="text-base font-semibold text-foreground hover:underline">
             Deutsche Segel-Liga e.V.
           </Link>
           {association && <p className="mt-2 leading-relaxed">{localized(association.service)}</p>}
           <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1">
-            <Link to="/events" className={link}>{t("footer.calendar")}</Link>
-            <Link to="/clubs" className={link}>{t("footer.allClubs")}</Link>
+            <Link data-testid="site-footer-calendar" to="/events" className={link}>{t("footer.calendar")}</Link>
+            <Link data-testid="site-footer-all-clubs" to="/clubs" className={link}>{t("footer.allClubs")}</Link>
           </p>
         </TextCard>
         {/* The foot of every page, so the clearance for the fixed dev switches belongs here:
@@ -65,7 +65,7 @@ export function GlassFooter() {
         <div className={`flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 border-t border-separator pt-4 text-xs text-muted ${DEV_TOOLS ? "pb-20" : ""}`}>
           <p className="flex flex-wrap gap-x-4 gap-y-1">
             <Link to="/legal-notice" className={link} data-testid="site-footer-legal-notice">{tc("userMenu.legalNotice")}</Link>
-            <Link to="/privacy" className={link}>{tc("userMenu.privacy")}</Link>
+            <Link data-testid="site-footer-privacy" to="/privacy" className={link}>{tc("userMenu.privacy")}</Link>
           </p>
           <div className="space-y-1">
             <p>{t("footer.credits")}</p>

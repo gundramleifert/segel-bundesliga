@@ -317,7 +317,7 @@ function EntryForm({ item, onClose }: { item: MediaDetail; onClose: () => void }
         update.mutate({ mediaId: item.id, data: { alt, credit, ...context } });
       }}
     >
-      <a href={item.url} target="_blank" rel="noopener noreferrer">
+      <a data-testid={`admin-media-entry-original-${item.id}`} href={item.url} target="_blank" rel="noopener noreferrer">
         <img src={item.thumb_url} alt={item.alt} className="w-full rounded object-contain" />
       </a>
       <div className="grid content-start gap-3">
@@ -348,7 +348,7 @@ function EntryForm({ item, onClose }: { item: MediaDetail; onClose: () => void }
               {item.used_in.map((post, i) => (
                 <span key={post.id}>
                   {i > 0 && ", "}
-                  <Link to={`/office/news/${post.id}`} className="text-link underline">
+                  <Link data-testid={`admin-media-used-in-${post.id}`} to={`/office/news/${post.id}`} className="text-link underline">
                     {post.title}
                   </Link>
                 </span>
@@ -505,7 +505,7 @@ function BulkBar({ chosen, pageIds, onChoose }: { chosen: Set<number>; pageIds: 
               {keptPosts.map((post, i) => (
                 <span key={post.id}>
                   {i > 0 && ", "}
-                  <Link to={`/office/news/${post.id}`} className="underline">
+                  <Link data-testid={`admin-media-bulk-kept-${post.id}`} to={`/office/news/${post.id}`} className="underline">
                     {post.title}
                   </Link>
                 </span>

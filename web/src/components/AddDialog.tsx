@@ -38,7 +38,7 @@ export function AddDialog({
       <Modal.Backdrop isOpen={open} onOpenChange={setOpen}>
         <Modal.Container placement="center" size="md">
           <Modal.Dialog data-testid={`${testId}-dialog`}>
-            <Modal.CloseTrigger />
+            <Modal.CloseTrigger data-testid={`${testId}-close`} />
             <Modal.Header>
               <Modal.Heading>{title}</Modal.Heading>
             </Modal.Header>

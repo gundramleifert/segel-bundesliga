@@ -83,7 +83,7 @@ export function SapAttribution({
   const name = "SAP Sailing Analytics";
   return (
     <div className={className} data-testid={testId}>
-      <a
+      <a data-testid={`${testId ?? "sap-attribution"}-link`}
         href={href ?? SAP_SAILING_URL}
         target="_blank"
         rel="noopener noreferrer"

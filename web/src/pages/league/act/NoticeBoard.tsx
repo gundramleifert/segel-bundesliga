@@ -228,7 +228,7 @@ export function Documents({ docs, testId = "site-act-document" }: { docs: EventD
           <span className="grid size-8 shrink-0 place-items-center rounded-md bg-default text-[10px] font-bold uppercase text-muted">
             {doc.extension ?? "—"}
           </span>
-          <a href={doc.url} target="_blank" rel="noopener noreferrer" className={`flex-1 ${tone.link}`}>
+          <a data-testid={`${testId}-${doc.id}-link`} href={doc.url} target="_blank" rel="noopener noreferrer" className={`flex-1 ${tone.link}`}>
             {doc.title}
           </a>
         </li>

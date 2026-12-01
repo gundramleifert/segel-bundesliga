@@ -251,7 +251,7 @@ export function GeneralDataStep({
 
         <p className="text-sm text-muted">
           {t("events.catalogContactHint")}{" "}
-          <a
+          <a data-testid="admin-events-catalog-contact-link"
             href="https://github.com/gundramleifert"
             target="_blank"
             rel="noreferrer"

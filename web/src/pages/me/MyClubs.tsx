@@ -60,7 +60,7 @@ function Row({ row, busy, onAccept, onEnd }: { row: MyMembershipOut; busy: boole
     <li className="flex flex-wrap items-center gap-2 py-2" data-testid={`me-club-row-${id}`}>
       <span className="min-w-0 flex-1 truncate">
         {row.status === "active" ? (
-          <Link to={`/me/club/${id}`} className="text-link underline-offset-2 hover:underline">
+          <Link data-testid={`me-club-link-${id}`} to={`/me/club/${id}`} className="text-link underline-offset-2 hover:underline">
             {row.club_name}
           </Link>
         ) : (

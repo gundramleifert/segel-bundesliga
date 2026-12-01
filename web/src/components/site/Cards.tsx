@@ -263,7 +263,7 @@ export function TagChips({
       {tags.map((tag) => (
         <li key={tag.slug ?? ""} data-testid={`site-tag-${tag.slug ?? "all"}`}>
           {link ? (
-            <Link to={link(tag.slug)} className={`${chip} hover:text-foreground`}>
+            <Link data-testid={`site-tag-${tag.slug ?? "all"}-link`} to={link(tag.slug)} className={`${chip} hover:text-foreground`}>
               {tag.name}
             </Link>
           ) : (

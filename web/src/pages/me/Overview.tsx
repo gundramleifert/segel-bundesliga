@@ -105,7 +105,7 @@ function Landing({ data }: { data: MySpace }) {
         // Someone part of nothing needs to know where joining starts (Story V-7).
         <Empty testId="me-empty">
           {t("overview.none")}{" "}
-          <Link to="/clubs" className="underline underline-offset-2">
+          <Link data-testid="me-empty-clubs-link" to="/clubs" className="underline underline-offset-2">
             {t("overview.noneLink")}
           </Link>
         </Empty>
@@ -123,7 +123,7 @@ function LiveBlock({ context, sections, publicLive }: { context: MyContext; sect
   return (
     <li className="flex flex-col gap-2 rounded-xl bg-accent-soft p-4" data-testid={testId}>
       <div className="flex flex-wrap items-baseline gap-x-3">
-        <Link to={sectionPath(ref)} className="font-semibold text-accent-soft-foreground hover:underline">
+        <Link data-testid={`${testId}-link`} to={sectionPath(ref)} className="font-semibold text-accent-soft-foreground hover:underline">
           {context.name}
         </Link>
         <span className="text-sm text-muted">{eventDates(context)}</span>

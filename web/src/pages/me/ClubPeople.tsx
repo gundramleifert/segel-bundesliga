@@ -373,7 +373,7 @@ function PeopleTable({
           enableSorting: true,
           cell: ({ row }) => (
             <span className="flex flex-wrap items-center gap-2">
-              <Link to={`/people/${row.original.person_id}`} className="font-medium underline-offset-2 hover:underline">
+              <Link data-testid={`my-club-member-name-${row.original.person_id}`} to={`/people/${row.original.person_id}`} className="font-medium underline-offset-2 hover:underline">
                 {fullName(row.original)}
               </Link>
               {isSelf(row.original, account?.id) && (

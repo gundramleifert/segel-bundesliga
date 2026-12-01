@@ -346,7 +346,7 @@ export function Block({
       <div className={`mb-4 flex items-end justify-between gap-4 border-b pb-2 ${tone.line}`}>
         <h2 className={`text-xl font-semibold tracking-tight ${tone.text}`}>{title}</h2>
         {more && (
-          <Link to={more.to} className={`shrink-0 text-sm ${tone.link}`}>
+          <Link data-testid={`${testId ?? "site-block"}-more`} to={more.to} className={`shrink-0 text-sm ${tone.link}`}>
             {more.label} →
           </Link>
         )}

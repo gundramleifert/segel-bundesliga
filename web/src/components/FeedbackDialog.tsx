@@ -25,7 +25,7 @@ export function FeedbackDialog({ open, onOpenChange }: { open: boolean; onOpenCh
     <Modal.Backdrop isOpen={open} onOpenChange={onOpenChange}>
       <Modal.Container placement="center" size="md">
         <Modal.Dialog data-testid="feedback-dialog">
-          <Modal.CloseTrigger />
+          <Modal.CloseTrigger data-testid="feedback-close" />
           <Modal.Header>
             <Modal.Heading>{t("feedback.title")}</Modal.Heading>
           </Modal.Header>

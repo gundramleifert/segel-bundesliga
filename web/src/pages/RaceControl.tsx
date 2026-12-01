@@ -294,7 +294,7 @@ function EventGate({ event, eventId }: { event: EventSummary; eventId: number })
         {event.status === EventStatus.final ? t("event.final") : t("event.cancelled")}
       </p>
       {/* The closed day is reopened, corrected and paid in the event's own context (Z-10). */}
-      <Link to={sectionPath({ kind: "event", id: event.id })} className="underline underline-offset-2">
+      <Link data-testid="race-control-event-manage" to={sectionPath({ kind: "event", id: event.id })} className="underline underline-offset-2">
         {t("event.manageLink")}
       </Link>
     </Stack>

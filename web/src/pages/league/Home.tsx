@@ -169,7 +169,7 @@ export function AssociationAboutPage() {
             <ul className={`grid grid-cols-[minmax(0,1fr)] gap-x-8 gap-y-1 text-sm md:grid-cols-2 ${tone.muted}`}>
               {clubs.map((c) => (
                 <li key={c.id}>
-                  <Link to={href.club(c.id)} className="hover:text-foreground hover:underline">
+                  <Link data-testid={`site-home-member-${c.id}`} to={href.club(c.id)} className="hover:text-foreground hover:underline">
                     <b className={`inline-block w-24 ${tone.text}`}>{c.short_name}</b>
                     {c.name}
                   </Link>

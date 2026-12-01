@@ -210,7 +210,7 @@ function ChapterDots({
           const current = (scrub ?? active) === id;
           return (
             <li key={id}>
-              <a
+              <a data-testid={`site-chapter-dot-${id}`}
                 href={`#${id}`}
                 data-dot={id}
                 aria-current={current || undefined}

@@ -203,7 +203,7 @@ function SearchResults({ query }: { query: string }) {
             data-testid={`help-result-${page.id}`}
             className="min-w-0 rounded-xl bg-surface px-4 py-3 shadow-sm ring-1 ring-border"
           >
-            <Link to={helpPath(page.id)} className="font-medium text-link hover:underline">
+            <Link data-testid={`help-result-${page.id}-link`} to={helpPath(page.id)} className="font-medium text-link hover:underline">
               {page.title}
             </Link>
             <span className="ml-2 text-xs text-muted">{t(`types.${page.type}`)}</span>
@@ -257,7 +257,7 @@ function PageView() {
         <PageHeader title={t("notFound.title")} />
         <p className="text-muted">{t("notFound.text", { id })}</p>
         <p>
-          <Link to={helpPath()} className="text-link underline underline-offset-2">
+          <Link data-testid="help-not-found-link" to={helpPath()} className="text-link underline underline-offset-2">
             {t("notFound.link")}
           </Link>
         </p>
@@ -274,7 +274,7 @@ function PageView() {
           {t("notMine.text", { audiences: page.audience.map((a) => t(`audiences.${a}.title`)).join(" · ") })}
         </p>
         <p>
-          <Link to={helpPath()} className="text-link underline underline-offset-2">
+          <Link data-testid="help-not-mine-link" to={helpPath()} className="text-link underline underline-offset-2">
             {t("notFound.link")}
           </Link>
         </p>
@@ -411,20 +411,20 @@ function HelpAnchor({ href = "", children }: { href?: string; children?: ReactNo
   if (href.startsWith(PLACE)) return <PlaceLink id={href.slice(PLACE.length)}>{children}</PlaceLink>;
   if (href.startsWith("#")) {
     return (
-      <Link to={anchorPath(href.slice(1)) ?? href} className={className}>
+      <Link data-testid="help-anchor-link" to={anchorPath(href.slice(1)) ?? href} className={className}>
         {children}
       </Link>
     );
   }
   if (href.startsWith("/")) {
     return (
-      <Link to={href} className={className}>
+      <Link data-testid="help-route-link" to={href} className={className}>
         {children}
       </Link>
     );
   }
   return (
-    <a href={href} target="_blank" rel="noreferrer" className={className}>
+    <a data-testid="help-external-link" href={href} target="_blank" rel="noreferrer" className={className}>
       {children}
     </a>
   );

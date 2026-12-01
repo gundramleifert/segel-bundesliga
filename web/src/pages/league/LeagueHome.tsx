@@ -80,8 +80,8 @@ function Chapters({ league, season, acts, year }: LeagueYear) {
                     .join(" · ")}
                 </p>
                 <div className="my-5 flex flex-wrap gap-2 text-sm">
-                  <Link to={href.act(l, year, live.slug, "live")} className="rounded-full bg-default px-4 py-2 hover:bg-default-hover">{t("tabs.live")}</Link>
-                  <Link to={href.act(l, year, live.slug, "notice-board")} className="rounded-full bg-default px-4 py-2 hover:bg-default-hover">{t("tabs.notice-board")}</Link>
+                  <Link data-testid="site-live-act-live" to={href.act(l, year, live.slug, "live")} className="rounded-full bg-default px-4 py-2 hover:bg-default-hover">{t("tabs.live")}</Link>
+                  <Link data-testid="site-live-act-notice-board" to={href.act(l, year, live.slug, "notice-board")} className="rounded-full bg-default px-4 py-2 hover:bg-default-hover">{t("tabs.notice-board")}</Link>
                 </div>
                 <LiveProgress eventId={live.first.id} />
               </Card>
@@ -161,8 +161,8 @@ function Chapters({ league, season, acts, year }: LeagueYear) {
             </Card>
           )}
           <div className="flex flex-wrap gap-2 text-sm">
-            <Link to={href.clubs(l)} className={tone.chip}>{t("clubs.more")}</Link>
-            <Link to={href.press(l)} className={tone.chip}>{t("press.more")}</Link>
+            <Link data-testid="site-about-clubs-more" to={href.clubs(l)} className={tone.chip}>{t("clubs.more")}</Link>
+            <Link data-testid="site-about-press-more" to={href.press(l)} className={tone.chip}>{t("press.more")}</Link>
           </div>
         </>
       ),
@@ -178,7 +178,7 @@ function Chapters({ league, season, acts, year }: LeagueYear) {
               <ul className="flex flex-wrap gap-2" data-testid="site-archive-years">
                 {earlier.map((y) => (
                   <li key={y}>
-                    <Link to={href.standings(l, y)} className={`block ${tone.chip} text-lg font-semibold`}>
+                    <Link data-testid={`site-archive-year-${y}`} to={href.standings(l, y)} className={`block ${tone.chip} text-lg font-semibold`}>
                       {y}
                     </Link>
                   </li>
@@ -202,7 +202,7 @@ function SeasonStrip({ league, acts, year }: { league: string; acts: Act[]; year
     <Card className="px-4" testId="site-season-strip">
       <p className="flex items-baseline justify-between gap-3 border-b border-separator py-2.5 text-sm">
         <span className="font-semibold uppercase tracking-widest text-muted">{t("season.calendar", { year: year ?? "" })}</span>
-        <Link to={href.season(league)} className="font-medium text-muted hover:text-foreground hover:underline">
+        <Link data-testid="site-season-strip-more" to={href.season(league)} className="font-medium text-muted hover:text-foreground hover:underline">
           {t("season.more")} →
         </Link>
       </p>
@@ -220,7 +220,7 @@ function SeasonStrip({ league, acts, year }: { league: string; acts: Act[]; year
           return (
             <li key={a.slug}>
               {year ? (
-                <Link to={href.act(league, year, a.slug)} className="flex items-center gap-3 py-2.5 hover:text-muted">
+                <Link data-testid={`site-season-strip-${a.slug}`} to={href.act(league, year, a.slug)} className="flex items-center gap-3 py-2.5 hover:text-muted">
                   {inner}
                 </Link>
               ) : (
@@ -274,7 +274,7 @@ export function NewsTiles({ items, rest = [], link }: { items: ArticleSummary[];
         <ul className="grid grid-cols-[minmax(0,1fr)] gap-x-6 gap-y-3 sm:grid-cols-3">
           {rest.map((n) => (
             <li key={n.slug}>
-              <Link to={link(n)} className="block border-l-2 border-border pl-3 text-sm hover:border-foreground">
+              <Link data-testid={`site-news-${n.slug}-link`} to={link(n)} className="block border-l-2 border-border pl-3 text-sm hover:border-foreground">
                 <span className="block text-xs text-faint">{formatDate(n.date)}</span>
                 <span className="font-medium">{n.title}</span>
               </Link>

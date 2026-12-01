@@ -172,7 +172,7 @@ export function MyTeams({ context, testId }: { context: MyContext; testId: strin
       {context.teams.map((team) => (
         <li key={team.team_id} data-testid={`${testId}-${team.team_id}`} className="text-sm">
           {t("context.sailsFor")}{" "}
-          <Link to={`/clubs/${team.club_id}`} className="font-medium underline underline-offset-2">
+          <Link data-testid={`${testId}-${team.team_id}-club`} to={`/clubs/${team.club_id}`} className="font-medium underline underline-offset-2">
             {team.club_name}
           </Link>
         </li>

@@ -66,7 +66,7 @@ export function Breadcrumb() {
               </span>
             )}
             {crumb.to && index < crumbs.length - 1 ? (
-              <Link to={crumb.to} className="hover:text-foreground hover:underline">
+              <Link data-testid={`layout-breadcrumb-${index}`} to={crumb.to} className="hover:text-foreground hover:underline">
                 {crumb.label}
               </Link>
             ) : (

@@ -133,7 +133,7 @@ function FeedbackTable({
           cell: ({ row }) => (
             <div className="flex flex-col">
               <span className="font-medium text-foreground">{row.original.name}</span>
-              <a href={`mailto:${row.original.email}`} className="text-xs text-muted underline-offset-2 hover:underline">
+              <a data-testid={`admin-feedback-email-${row.original.id}`} href={`mailto:${row.original.email}`} className="text-xs text-muted underline-offset-2 hover:underline">
                 {row.original.email}
               </a>
             </div>

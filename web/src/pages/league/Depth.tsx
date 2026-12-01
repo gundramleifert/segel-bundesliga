@@ -71,7 +71,7 @@ export function StandingsPage() {
                 <ul className="flex flex-wrap gap-2 text-sm">
                   {season.years.map((y) => (
                     <li key={y}>
-                      <Link
+                      <Link data-testid={`site-standings-archive-${y}`}
                         to={href.standings(league.slug, y)}
                         className={`block ${y === year ? tone.chipOn : tone.chip}`}
                       >
@@ -155,7 +155,7 @@ export function SeasonPage() {
                   {year && (
                     <div className="mt-3 flex flex-wrap gap-2">
                       {(["notice-board", "results", "pairing", "crews", "live"] as const).map((tab) => (
-                        <Link
+                        <Link data-testid={`site-season-act-${act.slug}-${tab}`}
                           key={tab}
                           to={href.act(league.slug, year, act.slug, tab)}
                           className={tone.chip}
@@ -193,7 +193,7 @@ export function NoticeBoardPage() {
             <TextCard className="mb-8">
               {t("noticeBoard.intro")}{" "}
               {act && year && (
-                <Link to={href.act(league.slug, year, act.slug, "notice-board")} className={tone.link}>
+                <Link data-testid="site-notice-board-act-link" to={href.act(league.slug, year, act.slug, "notice-board")} className={tone.link}>
                   {t("noticeBoard.ofAct", { act: actTitle(act) })} →
                 </Link>
               )}

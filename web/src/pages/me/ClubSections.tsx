@@ -189,7 +189,7 @@ export function ClubTeams({ entry }: { entry: MyClubOut }) {
               <div className="flex flex-wrap items-center gap-3">
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-medium">
-                    <Link to={`/series/${team.series.id}`} className="underline-offset-2 hover:underline">
+                    <Link data-testid={`my-club-team-series-${team.team_id}`} to={`/series/${team.series.id}`} className="underline-offset-2 hover:underline">
                       {team.series.name}
                     </Link>
                   </p>
@@ -405,7 +405,7 @@ export function ClubWaivers({ clubId }: { clubId: number }) {
               className="rounded-lg border border-separator bg-surface p-4"
             >
               <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-                <Link
+                <Link data-testid={`my-club-waivers-${block.scope}-${block.scope_id}-link`}
                   to={block.scope === "series" ? `/series/${block.scope_id}` : `/events/${block.scope_id}`}
                   className="font-medium underline-offset-2 hover:underline"
                 >

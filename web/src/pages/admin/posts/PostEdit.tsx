@@ -573,7 +573,7 @@ function TagChip({ label, on, onToggle, testId }: { label: string; on: boolean; 
         on ? "border-accent bg-accent text-accent-foreground" : "border-border bg-surface text-foreground hover:bg-accent-soft"
       }`}
     >
-      <input type="checkbox" className="sr-only" checked={on} onChange={onToggle} />
+      <input data-testid={`${testId}-input`} type="checkbox" className="sr-only" checked={on} onChange={onToggle} />
       {label}
     </label>
   );
