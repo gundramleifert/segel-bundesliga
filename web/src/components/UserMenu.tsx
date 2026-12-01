@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 
 import { useMyContexts } from "../api/generated/sbl";
+import { setToken } from "../api/session";
 import type { Account } from "../api/types";
 import { useDisclosure } from "../lib/useDisclosure";
 import { SUPPORTED_LANGUAGES, type SupportedLanguage } from "../i18n";
@@ -19,7 +20,8 @@ import { FeedbackDialog } from "./FeedbackDialog";
  * **Signed in**, the account button opens a menu: my space, profile, the league office
  * (only with a site relation — the `office` of the same answer, Stories Z-10, A-11), help
  * (the handbook is internal), *Feedback* (Story S-9 — a dialog, so it is on every page
- * without taking room from any) and the language. Each is
+ * without taking room from any), the language and, last, *Sign out* (from any page, not
+ * only from my profile — the owner looked for it here, 2026-12-01). Each is
  * used rarely and none is about the page being read, so as separate items they competed
  * with the navigation for room. The legal pages are not here: both footers carry them on
  * every page, which is what § 5 DDG asks.
@@ -45,6 +47,7 @@ export function UserMenu({ account, loading }: { account: Account | null; loadin
   // no link (Story A-12). A summary role would not do: `race_officer` means "somewhere".
   const office = Boolean(account && space.data?.office);
   const { pathname } = useLocation();
+  const navigate = useNavigate();
   // Help for this page (Story B-18): the handbook page whose route is this screen, else
   // the help's landing page. The handbook is internal, so only a signed-in account is
   // offered it, and a public screen never has a page of its own (`helpFor`).
@@ -141,6 +144,20 @@ export function UserMenu({ account, loading }: { account: Account | null; loadin
             </li>
             <li>
               <LanguageChoice />
+            </li>
+            <li className="mt-1 border-t border-separator pt-1">
+              <button
+                type="button"
+                onClick={() => {
+                  menu.close();
+                  setToken(null);
+                  navigate("/");
+                }}
+                data-testid="layout-user-menu-sign-out"
+                className="flex w-full items-center rounded-md px-3 py-2 text-left text-sm text-foreground hover:bg-surface-tertiary"
+              >
+                {t("userMenu.signOut")}
+              </button>
             </li>
           </ul>
         </div>

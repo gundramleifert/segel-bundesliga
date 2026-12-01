@@ -719,7 +719,8 @@ Acceptance criteria:
 - **Signed in, the account button opens a menu**, on every device, holding everything
   that is about the *reader* rather than the page: my space (with its badge), Profile,
   *League office* for those with a site relation (Z-10, A-11 — until 2026-10-25
-  *Administration*, offered to every organizer), Help, and the language. Each of those is
+  *Administration*, offered to every organizer), Help, the language and, last, **Sign out**
+  (2026-12-01: the owner looked for it here — it was only on the profile page). Each of those is
   used rarely, and as separate items in the frame they competed with the navigation for
   room — Help was a main nav entry beside Series and Clubs, which is not what someone
   comes to the site for.

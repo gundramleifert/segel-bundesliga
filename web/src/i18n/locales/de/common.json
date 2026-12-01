@@ -66,6 +66,7 @@
   },
   "userMenu": {
     "label": "Konto und Einstellungen",
+    "signOut": "Abmelden",
     "profile": "Mein Profil",
     "mySpace": "Mein Bereich",
     "help": "Hilfe",

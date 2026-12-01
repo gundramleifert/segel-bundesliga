@@ -827,7 +827,7 @@ describeStory("A-12: the account menu and the page's name", () => {
     await expect(page.getByTestId("layout-language")).toHaveCount(0);
 
     await openUserMenu(page);
-    for (const key of ["mySpace", "profile", "office", "help", "language"]) {
+    for (const key of ["mySpace", "profile", "office", "help", "language", "sign-out"]) {
       await expect(page.getByTestId(`layout-user-menu-${key}`)).toBeVisible();
     }
     // The legal pages are the footer's (§ 5 DDG), not repeated here.
@@ -848,6 +848,19 @@ describeStory("A-12: the account menu and the page's name", () => {
 
     await page.keyboard.press("Escape");
     await expect(page.getByTestId("layout-user-menu")).toHaveCount(0);
+  });
+
+  test("Sign out is the menu's last entry, on any page — and leaves a guest", async ({ page }) => {
+    await signIn(page, "admin@sbl.example.com");
+    await page.goto("/clubs");
+    await openUserMenu(page);
+    await expect(page.getByTestId("layout-user-menu").locator("li").last()).toContainText("Sign out");
+    await page.getByTestId("layout-user-menu-sign-out").click();
+    // No reload here: `signIn` puts the token back on every page load.
+    await expect(page).toHaveURL(/\/$/);
+    await expect(page.getByTestId("layout-sign-in")).toBeVisible();
+    await expect(page.getByTestId("layout-profile-button")).toHaveCount(0);
+    expect(await page.evaluate(() => window.localStorage.getItem("sbl.token"))).toBeNull();
   });
 });
 

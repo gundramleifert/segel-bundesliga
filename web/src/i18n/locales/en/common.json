@@ -66,6 +66,7 @@
   },
   "userMenu": {
     "label": "Account and settings",
+    "signOut": "Sign out",
     "profile": "My profile",
     "mySpace": "My space",
     "help": "Help",
