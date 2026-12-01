@@ -97,12 +97,36 @@ git clone -q https://github.com/gundramleifert/segel-bundesliga.git ~/sbl-stagin
 cd ~/sbl-staging/deploy/compose && cp ~/sbl/deploy/compose/.env .env
 # in .env: COMPOSE_PROJECT_NAME=segelliga-staging, WEB_PORT=127.0.0.1:8081,
 # S3_PORT=127.0.0.1:8334, SBL_SITE_URL and SBL_CORS_ORIGINS to the staging domain,
-# SBL_SMTP_HOST= (empty), SBL_ENVIRONMENT=staging
+# SBL_ENVIRONMENT=staging, and the mailbox below (§ Staging's mailbox)
 ```
 
 The DNS record `staging.deutsche-segelliga.de A 178.104.43.254`, and as `root` a block in
 `/etc/caddy/Caddyfile` — `staging.deutsche-segelliga.de { reverse_proxy 127.0.0.1:8081 }` —
 then `systemctl reload caddy`.
+
+### Staging's mailbox (since 2026-12-01)
+
+Staging sends every mail to its own Mailpit (`compose.yaml`, service `mailpit`) instead of
+logging the code: it runs on a copy of production, real addresses included, and must never
+mail anyone — and the browser journeys (`e2e/onboarding.spec.ts`) need to read the codes and
+links the site sends, the real way, without a back door in the code. In staging's `.env`:
+
+```bash
+COMPOSE_PROFILES=seaweedfs,mailpit
+MAILPIT_PORT=127.0.0.1:8026        # the host's loopback only
+SBL_SMTP_HOST=mailpit
+SBL_SMTP_PORT=1025
+SBL_SMTP_STARTTLS=false
+SBL_SMTP_SSL=false
+SBL_ADMIN_EMAILS=[…, "journeys@sbl.example.com"]   # the journeys' league office
+```
+
+Nothing of it is reachable from outside. To read staging's mail:
+`ssh -L 8026:127.0.0.1:8026 sbl@178.104.43.254`, then http://localhost:8026.
+`scripts/staging-journeys.sh` opens that tunnel and walks the journeys tagged `@staging`
+against https://staging.deutsche-segelliga.de. What they create (a club, people with
+`example.com` addresses) stays until the next staging deploy copies production again.
+Production never has the profile, so its `SBL_SMTP_HOST` stays the real mail server.
 
 ## Migrations
 

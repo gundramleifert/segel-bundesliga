@@ -585,6 +585,63 @@
   "who": "site",
   "what": "the difference is reported, the site's points stand"
  },
+ "J-11": {
+  "title": "A new club is onboarded, from nothing to its first member",
+  "status": "●",
+  "role": "Journeys",
+  "phase": "Journeys",
+  "file": "docs/journeys/onboarding.md",
+  "anchor": ""
+ },
+ "J-11.1": {
+  "journey": "J-11",
+  "story": "A-1",
+  "path": "main",
+  "who": "league office",
+  "what": "the club exists and is listed in the league office"
+ },
+ "J-11.2": {
+  "journey": "J-11",
+  "story": "Z-4",
+  "path": "main",
+  "who": "person",
+  "what": "an account exists, its address only claimed; a code is mailed"
+ },
+ "J-11.3": {
+  "journey": "J-11",
+  "story": "Z-4",
+  "path": "main",
+  "who": "person",
+  "what": "the address is verified; signed in, the account has no role and no club"
+ },
+ "J-11.4": {
+  "journey": "J-11",
+  "story": "A-8",
+  "path": "main",
+  "who": "league office",
+  "what": "the person holds `admin` on the club; the Access tab shows the line"
+ },
+ "J-11.5": {
+  "journey": "J-11",
+  "story": "Z-8",
+  "path": "main",
+  "who": "club admin",
+  "what": "my space offers the club, without signing in again"
+ },
+ "J-11.6": {
+  "journey": "J-11",
+  "story": "V-17",
+  "path": "main",
+  "who": "club admin",
+  "what": "the club has accepted the DPA, by this admin"
+ },
+ "J-11.7": {
+  "journey": "J-11",
+  "story": "V-4",
+  "path": "main",
+  "who": "club admin",
+  "what": "the new person is an active member of the club, in its list of people"
+ },
  "J-2": {
   "title": "A new club gets going and runs itself",
   "status": "◐",

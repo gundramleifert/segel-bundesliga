@@ -54,7 +54,9 @@ STORIES_JSON = ROOT / "docs" / "stories.json"
 STORY_HEADING = re.compile(r"^### (?P<id>[A-Z]+-\d+) (?P<marker>[○◐●]) (?P<title>.+)$", re.M)
 # A reference looks like `path/to/test.py::Class::test_name`, in backticks, and a line can
 # carry several of them plus ordinary prose.
-REFERENCE = re.compile(r"`((?:api|e2e)/[\w./-]+(?:::[\w:]+)?)`")
+# A pytest node (`path::Class::test_x`), or a Playwright journey by its title
+# (`e2e/x.spec.ts::J-11: a new club is onboarded`).
+REFERENCE = re.compile(r"`((?:api|e2e)/[\w./-]+(?:::(?:J-\d+: [^`]+|[\w:]+))?)`")
 TESTS_LINE = re.compile(r"^Tests: (?P<body>.+?)(?=\n\n|\n### |\Z)", re.M | re.S)
 # "Story VA-8", "Stories A-1, A-4 and VA-6", "VA-10:" at the start of a docstring line.
 STORY_MENTION = re.compile(r"\b(?:Stor(?:y|ies)\s+)((?:[A-Z]+-\d+)(?:[,\s]+(?:and\s+)?[A-Z]+-\d+)*)")
@@ -159,9 +161,13 @@ def check_story_references(files: dict[str, str]) -> list[str]:
                     continue
                 if not node:
                     continue
+                source = path.read_text(encoding="utf-8")
+                if re.match(r"J-\d+: ", node):  # a Playwright journey, by its title
+                    if f'describeJourney("{node}"' not in source:
+                        problems.append(f"{name} references {reference}, but no describeJourney is titled so")
+                    continue
                 # The last segment is the interesting one: a class or a test function.
                 leaf = node.split("::")[-1]
-                source = path.read_text(encoding="utf-8")
                 if not re.search(rf"\b(?:class|def|test)\b.*\b{re.escape(leaf)}\b", source):
                     problems.append(f"{name} references {reference}, but {leaf} is not in that file")
     return problems

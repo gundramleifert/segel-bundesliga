@@ -64,6 +64,16 @@ export SBL_DEV_LOGIN=true
 # without verification at all, it is not the weak link. Set SBL_JWT_SECRET to override.
 export SBL_JWT_SECRET="${SBL_JWT_SECRET:-dev-stack-throwaway-not-a-secret}"
 export UV_CACHE_DIR="${UV_CACHE_DIR:-${TMPDIR:-/tmp}/uv-cache}"
+# Mail goes to compose.dev.yml's Mailpit, as staging's goes to its own: the browser journeys
+# (`e2e/mailbox.ts`) register and sign in the real way, reading the code from Mailpit's API,
+# and run unchanged against staging (scripts/staging-journeys.sh).
+# Fixed, not taken from the shell: a test run never mails anyone.
+export SBL_SMTP_HOST=localhost SBL_SMTP_PORT="${DEV_SMTP_PORT:-1025}"
+export SBL_SMTP_STARTTLS=false SBL_SMTP_SSL=false SBL_SMTP_USER=""
+if ! (exec 3<>"/dev/tcp/127.0.0.1/$SBL_SMTP_PORT") 2>/dev/null; then
+  echo "no Mailpit on :$SBL_SMTP_PORT — docker compose -f compose.dev.yml up -d db mail" >&2
+  exit 1
+fi
 SERVER="${SBL_E2E_SERVER_URL:-postgresql+asyncpg://sbl:sbl@localhost:5432/sbl}"
 url_of() { echo "${SERVER%/*}/sbl_e2e_$1"; }
 

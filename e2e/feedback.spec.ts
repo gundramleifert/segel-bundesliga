@@ -42,7 +42,7 @@ describeStory("S-9/A-15: feedback from any page, read in the league office", () 
     await expectNoSidewaysScroll(page, testInfo);
 
     const toggle = section.locator('[data-testid^="admin-feedback-toggle-"]').first();
-    const state = section.locator('[data-testid^="admin-feedback-state-"]').first();
+    const state = section.locator('[data-testid^="admin-feedback-state-"]:not([data-testid^="admin-feedback-state-filter"])').first();
     const open = await state.textContent();
     await toggle.click();
     await expect(state).not.toHaveText(open ?? "");

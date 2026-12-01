@@ -148,6 +148,25 @@ services:
       start_period: 20s
       retries: 10
 
+  # Staging's mailbox (docs/deploy-server.md § Staging's mailbox): every mail the site sends
+  # lands here and goes nowhere else — staging runs on a copy of production, real addresses
+  # included, so it must never mail anyone. It also lets the browser journeys sign in and
+  # register the real way, reading the code from its API (`e2e/mailbox.ts`). In the profile
+  # `mailpit`, which only staging's .env turns on, with SBL_SMTP_HOST=mailpit. Bound to the
+  # host's loopback only: reached through an SSH tunnel (scripts/staging-journeys.sh), never
+  # from the internet.
+  mailpit:
+    image: axllent/mailpit:v1.28.4
+    profiles: [mailpit]
+    restart: unless-stopped
+    environment:
+      MP_MAX_MESSAGES: 2000
+      # The api logs in when SBL_SMTP_USER is set; any name is fine here.
+      MP_SMTP_AUTH_ACCEPT_ANY: 1
+      MP_SMTP_AUTH_ALLOW_INSECURE: 1
+    ports:
+      - "${MAILPIT_PORT:-127.0.0.1:8025}:8025"
+
 configs:
   # Credentials come from .env, so none is committed. One identity with every right.
   s3-config:

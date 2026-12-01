@@ -209,7 +209,7 @@ const PEOPLE: Person[] = [
     row: "Site admin",
     who: "admin@sbl.example.com",
     // Complete, but for Imports, which has no screen (run from the command line).
-    office: ["overview", "clubs", "series", "events", "people", "accounts", "news", "media", "jury"],
+    office: ["overview", "clubs", "series", "events", "people", "accounts", "news", "media", "jury", "feedback"],
     contexts: [],
   },
   {

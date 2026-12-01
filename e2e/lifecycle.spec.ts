@@ -487,6 +487,7 @@ describeStory("A-11/Z-10: the league office, a section per area", () => {
       "news",
       "media",
       "jury",
+      "feedback",
     ]);
 
     // An unknown section opens the office's overview instead of erroring.

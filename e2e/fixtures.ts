@@ -67,6 +67,9 @@ export const test = base.extend<
       // reached 5187 here, addressing servers that were never started. `parallelIndex` is
       // the slot, 0 .. workers-1, which is what "the n-th stack" means.
       // `E2E_WEB_PORT` moves the first stack, for a run beside one already on 5173.
+      // `E2E_BASE_URL` points every worker at one site instead — staging, for the journeys
+      // tagged `@staging` (scripts/staging-journeys.sh).
+      if (process.env.E2E_BASE_URL) return use(process.env.E2E_BASE_URL);
       await use(`http://127.0.0.1:${Number(process.env.E2E_WEB_PORT ?? 5173) + workerInfo.parallelIndex}`);
     },
     { scope: "worker" },
@@ -135,12 +138,15 @@ export function describeStory(title: string, body: () => void): void {
  * several walks. Inside it, every stretch of the walk is a `step()`, and
  * `scripts/check-docs.py` checks those steps follow the journey's table.
  */
-export function describeJourney(title: string, body: () => void): void {
+export function describeJourney(title: string, body: () => void, options: { staging?: boolean } = {}): void {
   const match = /^(J-\d+): /.exec(title);
   if (!match) {
     throw new Error(`describeJourney: "${title}" must start with its journey ID, e.g. "J-1: …"`);
   }
-  test.describe(title, { tag: [`@${match[1]}`] }, () => {
+  // `staging`: the walk needs nothing of `/api/dev` — it signs in by mail (`e2e/mailbox.ts`)
+  // and makes its own data — so `scripts/staging-journeys.sh` walks it on staging too.
+  const tag = [`@${match[1]}`, ...(options.staging ? ["@staging"] : [])];
+  test.describe(title, { tag }, () => {
     labelStories([match[1]]);
     body();
   });

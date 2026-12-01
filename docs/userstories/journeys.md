@@ -31,6 +31,7 @@ stakeholders can read and a step table the tests are held to. The chain it start
 | J-8 A club hosts its own event | [hosted-event.md](../journeys/hosted-event.md) | team manager, club admin, event organizer, league office, race officer, visitor |
 | J-9 A fan follows an act | [fan.md](../journeys/fan.md) | visitor |
 | J-10 A matchday scored live on SAP Sailing | [sap-scored.md](../journeys/sap-scored.md) | event organizer, race officer, jury, visitor, sap sailing |
+| J-11 A new club is onboarded, from nothing to its first member | [onboarding.md](../journeys/onboarding.md) | league office, person, club admin |
 
 ## Actors
 

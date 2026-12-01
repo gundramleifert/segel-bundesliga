@@ -12,7 +12,7 @@ browser groups (`describeStory` / `describeJourney` in `e2e/`); the help pages
 journey names, a journey's walk with one Allure step per journey step. Results are not
 here — this page says what *exists*, the report what *passed*.
 
-**111 stories** — ● 83 implemented and tested · ◐ 20 partial · ○ 8 open. With backend tests: 95 · with browser tests: 64 · walked by a journey: 59 · **with no test at all: 7**.
+**111 stories** — ● 83 implemented and tested · ◐ 20 partial · ○ 8 open. With backend tests: 95 · with browser tests: 67 · walked by a journey: 60 · **with no test at all: 7**.
 
 ## Journeys
 
@@ -26,6 +26,7 @@ here — this page says what *exists*, the report what *passed*.
 - [J-8 ◐ A club hosts its own event](#j-8--a-club-hosts-its-own-event)
 - [J-9 ● A fan follows an act](#j-9--a-fan-follows-an-act)
 - [J-10 ◐ A matchday scored live on SAP Sailing](#j-10--a-matchday-scored-live-on-sap-sailing)
+- [J-11 ● A new club is onboarded, from nothing to its first member](#j-11--a-new-club-is-onboarded-from-nothing-to-its-first-member)
 
 ### J-1 ◐ From an empty series to a scored matchday
 
@@ -221,17 +222,18 @@ here — this page says what *exists*, the report what *passed*.
 [fan.md](journeys/fan.md) · help: — · report: Allure → story *J-9 · A fan follows an act*, one step per row below
 
 - **W1** `test_journey_fan.py::TestAFanFollowsAnAct::test_from_the_league_page_to_the_standings`
+- **W2** `journeys.spec.ts::J-9: a fan follows an act`
 
 | Step | Path | Story | | Walked by | Also covered by | Help | Guide |
 |---|---|---|---|---|---|---|---|
-| J-9.1 | main | B-14 | ● | W1 | — | — | — |
-| J-9.2 | main | B-15 | ● | W1 | — | — | — |
-| J-9.3 | main | B-2 | ● | W1 | — | — | — |
-| J-9.4 | main | B-3 | ● | W1 | — | `journey-lifecycle`<br>`run-event` | — |
-| J-9.5 | main | B-12 | ● | W1 | — | — | — |
-| J-9.6 | main | B-8 | ● | W1 | — | — | — |
+| J-9.1 | main | B-14 | ● | W1, W2 | — | — | — |
+| J-9.2 | main | B-15 | ● | W1, W2 | — | — | — |
+| J-9.3 | main | B-2 | ● | W1, W2 | — | — | — |
+| J-9.4 | main | B-3 | ● | W1, W2 | — | `journey-lifecycle`<br>`run-event` | — |
+| J-9.5 | main | B-12 | ● | W1, W2 | — | — | — |
+| J-9.6 | main | B-8 | ● | W1, W2 | — | — | — |
 | J-9.7 | hidden profile | S-4 | ● | W1 | — | `profile` | — |
-| J-9.8 | main | B-1 | ● | W1 | — | `journey-lifecycle`<br>`journey-series` | — |
+| J-9.8 | main | B-1 | ● | W1, W2 | — | `journey-lifecycle`<br>`journey-series` | — |
 | J-9.9 | missed an act | A-5 | ● | W1 | — | `terms` | — |
 
 ### J-10 ◐ A matchday scored live on SAP Sailing
@@ -256,3 +258,19 @@ here — this page says what *exists*, the report what *passed*.
 | J-10.13 | protest later | WL-5 | ◐ | *(offline)* | — | — | — |
 | J-10.14 | protest later | WL-5 | ◐ | W1 | — | — | — |
 | J-10.15 | main | B-1 | ● | W1 | — | `journey-lifecycle`<br>`journey-series` | — |
+
+### J-11 ● A new club is onboarded, from nothing to its first member
+
+[onboarding.md](journeys/onboarding.md) · help: — · report: Allure → story *J-11 · A new club is onboarded, from nothing to its first member*, one step per row below
+
+- **W1** `onboarding.spec.ts::J-11: a new club is onboarded`
+
+| Step | Path | Story | | Walked by | Also covered by | Help | Guide |
+|---|---|---|---|---|---|---|---|
+| J-11.1 | main | A-1 | ● | W1 | — | `admin-clubs`<br>`journey-club`<br>`journey-lifecycle` | — |
+| J-11.2 | main | Z-4 | ● | W1 | — | `account`<br>`faq`<br>`journey-member` | — |
+| J-11.3 | main | Z-4 | ● | W1 | — | `account`<br>`faq`<br>`journey-member` | — |
+| J-11.4 | main | A-8 | ● | W1 | — | `admin-accounts`<br>`club-members`<br>`faq`<br>`guide-access-grant`<br>`journey-club`<br>`roles` | — |
+| J-11.5 | main | Z-8 | ● | W1 | — | `journey-club`<br>`journey-crew-cleared`<br>`journey-member`<br>`my-space` | — |
+| J-11.6 | main | V-17 | ● | W1 | — | — | — |
+| J-11.7 | main | V-4 | ● | W1 | — | `club-members`<br>`journey-member`<br>`squad-and-lineup` | — |
