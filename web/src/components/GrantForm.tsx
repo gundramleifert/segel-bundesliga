@@ -8,6 +8,7 @@ import { Relation } from "../api/types";
 import { useAsync } from "../api/useApi";
 import { INPUT_CLASS, errorText } from "../lib/admin";
 import { ErrorMessage } from "./Blocks";
+import { offeredRelations } from "../lib/features";
 
 /** Story Z-2: name one person to one or more relations on `object` — the email of their
  *  account and what they are there (a new member who is also the treasurer: both at once).
@@ -36,7 +37,8 @@ export function GrantForm({
   const { t } = useTranslation("admin");
   const model = useAsync(useGetModel());
   const objectType = object.split(":")[0] as ObjectType;
-  const written: Relation[] = model.data?.types.find((entry) => entry.type === objectType)?.relations ?? [];
+  // A role of a feature switched off (`lib/features.ts`) is not offered.
+  const written: Relation[] = offeredRelations(model.data?.types.find((entry) => entry.type === objectType)?.relations ?? []);
   const relations: Relation[] = addMember ? [Relation.member, ...written] : written;
   const [email, setEmail] = useState("");
   const [ticked, setTicked] = useState<Relation[]>(addMember ? [Relation.member] : []);

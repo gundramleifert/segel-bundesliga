@@ -120,11 +120,16 @@ SBL_SMTP_PORT=1025
 SBL_SMTP_STARTTLS=false
 SBL_SMTP_SSL=false
 SBL_ADMIN_EMAILS=[…, "journeys@sbl.example.com"]   # the journeys' league office
+MAILPIT_WEBROOT=/mailpit/          # its pages under /mailpit/ (below)
 ```
 
-Nothing of it is reachable from outside. To read staging's mail:
-`ssh -L 8026:127.0.0.1:8026 sbl@178.104.43.254`, then http://localhost:8026.
-`scripts/staging-journeys.sh` opens that tunnel and walks the journeys tagged `@staging`
+**To read staging's mail: https://staging.deutsche-segelliga.de/mailpit/** (since
+2026-12-01, so trying things out needs no tunnel) — behind a password, because the copy of
+production holds real people's addresses: the host's `/etc/caddy/Caddyfile` routes
+`/mailpit*` to `127.0.0.1:8026` inside `basic_auth` (user `staging`, the bcrypt hash only
+on the server; `caddy hash-password` to change it). Mailpit itself still listens on the
+host's loopback only.
+`scripts/staging-journeys.sh` still goes through an SSH tunnel to it (no password needed) and walks the journeys tagged `@staging`
 against https://staging.deutsche-segelliga.de. What they create (a club, people with
 `example.com` addresses) stays until the next staging deploy copies production again.
 Production never has the profile, so its `SBL_SMTP_HOST` stays the real mail server.

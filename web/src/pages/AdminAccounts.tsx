@@ -25,6 +25,7 @@ import { ErrorMessage, Loading } from "../components/Blocks";
 import { INPUT_CLASS, errorText } from "../lib/admin";
 import { Section, Field } from "../components/Form";
 import { Select } from "../components/Select";
+import { offeredRelations } from "../lib/features";
 
 /** Stories Z-2 and Z-3: search accounts, write and delete the relation tuples that give
  *  them access. Admin only — the accounts list is admin-exclusive on the backend, and showing this to an editor would just mean every
@@ -222,7 +223,7 @@ function TupleForm({ account, onDone }: { account: Account; onDone: () => void }
   const [objectId, setObjectId] = useState<number | "">("");
 
   const types = model.data?.types ?? [];
-  const relations = types.find((entry) => entry.type === objectType)?.relations ?? [];
+  const relations = offeredRelations(types.find((entry) => entry.type === objectType)?.relations ?? []);
   const chosen = relation && relations.includes(relation) ? relation : relations[0];
 
   const objects: { id: number; label: string }[] =

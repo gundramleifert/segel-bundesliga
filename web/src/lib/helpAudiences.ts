@@ -4,6 +4,7 @@ import { useMyContexts } from "../api/generated/sbl";
 import type { Account, MyContext } from "../api/types";
 import { useAccount } from "../api/useApi";
 import { AUDIENCES, type Audience, type HelpPage } from "../handbook";
+import { featureOn } from "./features";
 
 /** Story B-18: whose help a signed-in person reads — and, since 2026-11-24, the only help
  * they see. From the answer my space uses (`GET /api/me/contexts`, Story Z-8): the
@@ -21,7 +22,7 @@ export function audiencesOf(
   const out = new Set<Audience>();
   if (!account) return out;
   out.add("sailor");
-  if (office.includes("admin")) return new Set(AUDIENCES);
+  if (office.includes("admin")) return withoutSwitchedOff(new Set(AUDIENCES));
   if (office.includes("editor")) out.add("administration");
   if (office.some((r) => r === "race_officer" || r === "jury_organizer" || r === "judge")) out.add("race-committee");
   for (const context of contexts) {
@@ -35,7 +36,13 @@ export function audiencesOf(
       }
     }
   }
-  return out;
+  return withoutSwitchedOff(out);
+}
+
+/** The treasurer's help is the payments' (`lib/features.ts`): not shown while they are off. */
+function withoutSwitchedOff(audiences: Set<Audience>): Set<Audience> {
+  if (!featureOn("payments")) audiences.delete("treasurer");
+  return audiences;
 }
 
 /** A page is for me when it is written for an audience I have. */

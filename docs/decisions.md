@@ -461,6 +461,18 @@ that line. Not on ice: result entry (WL-2) and penalties (WL-4), which serve eve
 without SAP; live results for visitors (B-5), fed by SAP's results too; the imports (A-14).
 `docs/PLAN_LIVE_IMPLEMENTATION.md` is the plan to resume from.
 
+### Payments switched off, for now
+
+Decided 2026-12-01 by the owner: expense claims, deciding and paying them, payment runs, the
+bank account and the treasurer's role are hidden until the association wants them. A
+switch, not a removal: `SBL_FEATURES` of the web container (comma-separated, read at start
+through `/environment.js`, like `SBL_ENVIRONMENT`) lists what is on; empty in staging and
+production, so `payments` is off there; unwritten in development and the e2e stacks, where
+everything is on and tested (`web/src/lib/features.ts`, `web/tests/test_features.ts`). Only
+the screens go — the money sections of my space, the treasurer among the roles to grant,
+the treasurer's help; the API is unchanged. Switching it on: `SBL_FEATURES=payments` in the
+installation's `.env`, then `compose.sh up -d web`.
+
 ### Logged in or guest
 
 Most requests carry a user, but the public site also serves guests.

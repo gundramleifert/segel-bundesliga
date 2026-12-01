@@ -48,6 +48,7 @@ import { INPUT_CLASS, errorText } from "../../lib/admin";
 import { useListParams, type ListParams } from "../../lib/listParams";
 import { TABLE_FEATURES } from "../../lib/table";
 import { fullName } from "../../lib/format";
+import { offeredRelations } from "../../lib/features";
 
 /** Story Z-10: the club's *People* and its *Club page*. */
 
@@ -510,7 +511,7 @@ function useRow() {
 }
 
 /** The roles a club's admin hands out from a row — what `members.relations` names. */
-const CLUB_ROLES = [Relation.admin, Relation.manager, Relation.treasurer] as const;
+const CLUB_ROLES = offeredRelations([Relation.admin, Relation.manager, Relation.treasurer]);
 
 /** What a waiting row says: a lapsed invitation first, then an invitation to an account,
  *  a club's invitation (V-15) or a request — `null` for a row that waits for nothing. */

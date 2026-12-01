@@ -1,5 +1,6 @@
 import { ContextRelation, Relation, Role, type MyContext, type Todo } from "../api/types";
 import type { Section as SectionKey } from "../api/generated/model/section";
+import { featureOn, type Feature } from "./features";
 
 /** Story Z-10: the signed-in workspace — its contexts, their groups and sections, and who
  *  has each (`docs/PLAN_NAVIGATION.md` §2–§3, issue #30).
@@ -29,7 +30,11 @@ export type Holding = ContextRelation | typeof Relation.guardian;
 
 /** A section: there when I hold one of `for`; without `for`, for everyone who has the
  *  context at all. */
-export type SectionRule = { readonly for?: readonly Holding[] };
+export type SectionRule = {
+  readonly for?: readonly Holding[];
+  /** Only while this feature is on (`lib/features.ts`) — for everyone, whatever they hold. */
+  readonly feature?: Feature;
+};
 
 /** A group of sections; `null` is the ungrouped head of the list — the *Overview*. */
 export type GroupDecl = {
@@ -46,7 +51,10 @@ export const ORGANIZERS = [Relation.admin, Relation.manager] as const satisfies 
 
 const ME_GROUPS = [
   { key: null, sections: { overview: {} } },
-  { key: "me", sections: { account: {}, clubs: {}, waivers: {}, claims: {}, documents: {}, bank: {} } },
+  {
+    key: "me",
+    sections: { account: {}, clubs: {}, waivers: {}, claims: { feature: "payments" }, documents: {}, bank: { feature: "payments" } },
+  },
   { key: "children", sections: { children: { for: [Relation.guardian] } } },
   // Every post and picture of every regatta I write about (Story R-1, decided 2026-10-25).
   { key: "editorial", sections: { news: { for: [Relation.editor] }, media: { for: [Relation.editor] } } },
@@ -80,10 +88,10 @@ const CLUB_GROUPS = [
   {
     key: "money",
     sections: {
-      "my-claims": { for: [Relation.member] },
-      "decide-claims": { for: CLUB_MONEY },
-      "payment-runs": { for: CLUB_MONEY },
-      "bank-account": { for: CLUB_MONEY },
+      "my-claims": { for: [Relation.member], feature: "payments" },
+      "decide-claims": { for: CLUB_MONEY, feature: "payments" },
+      "payment-runs": { for: CLUB_MONEY, feature: "payments" },
+      "bank-account": { for: CLUB_MONEY, feature: "payments" },
     },
   },
   { key: "club", sections: { "club-page": { for: [Relation.admin] } } },
@@ -128,8 +136,11 @@ const EVENT_GROUPS = [
     key: "money",
     sections: {
       // Those who work the event file claims on it (Story F-2); sailing is not work.
-      "my-claims": { for: [Relation.manager, Relation.race_officer, Relation.jury, Relation.helper, Relation.treasurer] },
-      "decide-claims": { for: [...ORGANIZERS, Relation.treasurer] },
+      "my-claims": {
+        for: [Relation.manager, Relation.race_officer, Relation.jury, Relation.helper, Relation.treasurer],
+        feature: "payments",
+      },
+      "decide-claims": { for: [...ORGANIZERS, Relation.treasurer], feature: "payments" },
     },
   },
   { key: "editorial", sections: { news: { for: [Relation.editor] } } },
@@ -176,6 +187,7 @@ export type Section<K extends WorkspaceKind> = SectionsOf<(typeof WORKSPACE)[K]>
 
 /** Whether a section with this rule is there for someone holding `relations`. */
 export function sectionVisible(rule: SectionRule, relations: readonly string[]): boolean {
+  if (rule.feature && !featureOn(rule.feature)) return false;
   return !rule.for || rule.for.some((r) => relations.includes(r));
 }
 

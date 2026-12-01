@@ -22,12 +22,13 @@
 
 	# Which installation this is and what it runs, for the SPA (web/src/lib/environment.ts):
 	# this container's SBL_ENVIRONMENT (staging sets it and gets a red top bar), SBL_VERSION
-	# and SBL_COMMIT (deploy.sh writes them to .env), read when Caddy starts. At runtime,
+	# and SBL_COMMIT (deploy.sh writes them to .env), and SBL_FEATURES — the parts switched on
+	# (web/src/lib/features.ts; empty: payments off) — read when Caddy starts. At runtime,
 	# so staging and production run the same image and each still names its own release.
 	handle /environment.js {
 		header Content-Type "text/javascript; charset=utf-8"
 		header Cache-Control "no-cache"
-		respond `window.sblEnvironment = "{$SBL_ENVIRONMENT}"; window.sblVersion = "{$SBL_VERSION}"; window.sblCommit = "{$SBL_COMMIT}";`
+		respond `window.sblEnvironment = "{$SBL_ENVIRONMENT}"; window.sblVersion = "{$SBL_VERSION}"; window.sblCommit = "{$SBL_COMMIT}"; window.sblFeatures = "{$SBL_FEATURES}";`
 	}
 
 	# Hashed bundle files never change under the same name.

@@ -102,6 +102,9 @@ services:
       # The release it runs, shown in the footer; deploy.sh writes both to .env.
       SBL_VERSION: ${SBL_VERSION:-}
       SBL_COMMIT: ${SBL_COMMIT:-}
+      # What is switched on (web/src/lib/features.ts), comma-separated: "payments" shows
+      # expense claims, payment runs, bank accounts and the treasurer. Empty: all of it off.
+      SBL_FEATURES: ${SBL_FEATURES:-}
     logging:
       driver: journald
     ports:
@@ -164,6 +167,9 @@ services:
       # The api logs in when SBL_SMTP_USER is set; any name is fine here.
       MP_SMTP_AUTH_ACCEPT_ANY: 1
       MP_SMTP_AUTH_ALLOW_INSECURE: 1
+      # Its pages under this path: the host's Caddy serves them at
+      # https://staging.deutsche-segelliga.de/mailpit/, behind a password.
+      MP_WEBROOT: ${MAILPIT_WEBROOT:-/}
     ports:
       - "${MAILPIT_PORT:-127.0.0.1:8025}:8025"
 
