@@ -21,6 +21,7 @@ Open the note whose rule matches what you are about to do, or what just surprise
 - [A story test asserting a count against a seed event is green alone and red in the full suite, because another story added a participant to that same event](a-story-test-asserting-a-count-against-a-seed-event-is-green-alone-and-red-in-th.md)
 - [A strict-mode locator checked straight after goto can pass in a fast run because the duplicate it should catch has not rendered yet](a-strict-mode-locator-checked-straight-after-goto-can-pass-in-a-fast-run-because.md)
 - [A test run piped into tail reports tail's exit code — a failing suite reads as green](a-test-run-piped-into-tail-reports-tail-s-exit-code-a-failing-suite-reads-as-gre.md)
+- [A test that enters a club in the shared practice season clears the planned act's draw](a-test-that-enters-a-club-in-the-shared-practice-season-clears-the-planned-act-s.md)
 - [A token issued a moment ago is rejected as "Invalid access token", because WSL2 steps the wall clock backwards](a-token-issued-a-moment-ago-is-rejected-as-invalid-because-wsl2-steps-the-wall-clock-back.md)
 - [A two-segment route like office/:section ties with the league route :league/clubs — spell out every static path that shares a word with a league page](a-two-segment-route-like-office-section-ties-with-the-league-route-league-clubs-.md)
 - [A uv.lock resolved through a private mirror breaks every Render deploy, and staging silently keeps serving the last API that built](a-uv-lock-resolved-through-a-private-mirror-breaks-every-render-deploy-and-stagi.md)

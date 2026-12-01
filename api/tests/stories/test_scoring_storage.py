@@ -8,8 +8,9 @@ there is nothing stored that could stay behind.
 from sqlalchemy import select
 
 from app.db import SessionLocal
-from app.models import Flight, Race, RaceEntry, ResultCode
+from app.models import Event, Flight, Race, RaceEntry, ResultCode
 from app.models.auth import Role
+from app.practice import draw
 from app.scoring.low_point import shared_ranks
 from app.services.standings import compute_event
 
@@ -127,8 +128,12 @@ class TestSeriesStanding:
         try:
             table = (await client.get(f"/api/series/{season.series}/table")).json()
         finally:
-            # The season is shared by the run: the latecomer leaves it again.
+            # The season is shared by the run: the latecomer leaves it again, and the planned
+            # act — whose draw its entry cleared — is drawn again, as it was.
             await client.put(series_path, headers=header, json={"series": []})
+            async with SessionLocal() as session:
+                await draw(session, await session.get(Event, season.planned))
+                await session.commit()
         new_team = next(z for z in table["rows"] if z["team"]["club"]["slug"] == club["slug"])
 
         # 18 teams participated each time, so 19 per event.

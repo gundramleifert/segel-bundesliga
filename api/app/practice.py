@@ -204,10 +204,7 @@ async def _build(session: AsyncSession, level: int, label: str) -> None:
             for b in range(1, BOATS + 1)
         )
         await session.flush()
-        pairing = shuffle_pairing(load_entry(len(entries), BOATS, FLIGHTS), seed=matchday)
-        await publish_pairing(
-            session, event, PairingDraft.from_import(pairing, [t.id for t in entries])
-        )
+        await draw(session, event)
         for registration, entry in zip(registrations, entries, strict=True):
             session.add_all(
                 EventCrew(
@@ -283,3 +280,17 @@ async def _read(session: AsyncSession, label: str) -> Season:
     for club_id, person_id in rows:
         found.squads.setdefault(club_id, []).append(person_id)
     return found
+
+
+async def draw(session: AsyncSession, event: Event) -> None:
+    """A practice act's pairing list: the catalog's, shuffled by its matchday, over its
+    teams in the order they were entered — so drawing again gives the same list. A test
+    that changed the shared season's field (which clears the draw) puts it back with this.
+    """
+    entries = (
+        (await session.execute(select(Team.id).where(Team.event_id == event.id).order_by(Team.id)))
+        .scalars()
+        .all()
+    )
+    pairing = shuffle_pairing(load_entry(len(entries), BOATS, FLIGHTS), seed=event.matchday)
+    await publish_pairing(session, event, PairingDraft.from_import(pairing, list(entries)))
