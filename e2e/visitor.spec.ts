@@ -760,6 +760,21 @@ describeStory("B-15: the matchday page", () => {
 });
 
 describeStory("B-16: old addresses lead to the new pages", () => {
+  test("/series lists every published series, newest year first, each to its page", async ({ page }, testInfo) => {
+    await page.goto("/series");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("All series");
+    const years = await page.locator('[data-testid^="series-list-year-"]').evaluateAll((sections) =>
+      sections.map((s) => Number(s.getAttribute("data-testid")!.replace("series-list-year-", ""))),
+    );
+    expect(years.length).toBeGreaterThan(0);
+    expect(years).toEqual([...years].sort((a, b) => b - a));
+    await expect(page.getByTestId("series-list-year-2026")).toBeVisible();
+    await expectNoSidewaysScroll(page, testInfo);
+    // A series in a league leads on to its league's standings (above).
+    await page.getByTestId("series-list-year-2026").locator('a[data-testid^="series-list-"]').first().click();
+    await expect(page).not.toHaveURL(/\/series$/);
+  });
+
   test("an event's and a series' old address lead to the league's pages", async ({ page, season }) => {
     await page.goto(`/events/${season.final}`);
     await expect(page).toHaveURL(new RegExp(`/practice/2026/act-1\\?division=${season.final}$`));

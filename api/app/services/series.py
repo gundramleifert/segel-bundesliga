@@ -69,3 +69,16 @@ async def series_of_year(session: AsyncSession, year: int | None) -> list[Series
             )
         ).scalars()
     )
+
+
+async def published_series_of_every_year(session: AsyncSession) -> list[Series]:
+    """Every published series, newest year first — the page `/series` (Story B-16)."""
+    return list(
+        (
+            await session.execute(
+                select(Series)
+                .where(Series.published.is_(True))
+                .order_by(Series.year.desc().nulls_last(), Series.level.nulls_last(), Series.name)
+            )
+        ).scalars()
+    )

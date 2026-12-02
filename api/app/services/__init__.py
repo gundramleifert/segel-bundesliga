@@ -21,7 +21,7 @@ from app.services.participation import (
     series_registrations,
     squad_team,
 )
-from app.services.series import current_year, series_of_year
+from app.services.series import current_year, published_series_of_every_year, series_of_year
 from app.services.standings import (
     SeriesRow,
     compute_event,
@@ -60,6 +60,7 @@ __all__ = [
     "require_editable_configuration",
     "require_editable_scoring",
     "require_ready",
+    "published_series_of_every_year",
     "series_of_year",
     "series_reference_date",
     "series_registration",

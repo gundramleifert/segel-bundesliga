@@ -645,8 +645,13 @@ Acceptance criteria:
   → `/1-liga/standings`, `/dsbl/2026/act-2/live` → `/1-liga/2026/act-2/live`): the DSBL
   was one league until 2026-10-16 (Story B-14), and its addresses were shared.
 - Short paths are redirects, never copies.
+- **`/series` lists every series** (2026-12-01, the owner — it led to the home page): every
+  published series of every year, newest year first, each linking to its page (which, for
+  a series in a league, is its league's standings). Drafts are not listed.
+  `GET /api/series?all_years=true`.
 
-Tests: `e2e/visitor.spec.ts::B-16: old addresses lead to the new pages`
+Tests: `e2e/visitor.spec.ts::B-16: old addresses lead to the new pages`,
+`api/tests/stories/test_create_series.py`
 
 ## Clubs and sailors
 

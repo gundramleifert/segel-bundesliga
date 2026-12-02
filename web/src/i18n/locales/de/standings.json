@@ -24,5 +24,10 @@
     "promotion": "Aufstieg",
     "relegation": "Abstieg",
     "requalify": "Requalifikation"
+  },
+  "seriesList": {
+    "title": "Alle Serien",
+    "empty": "Noch keine Serie veröffentlicht.",
+    "noYear": "Ohne Jahr"
   }
 }

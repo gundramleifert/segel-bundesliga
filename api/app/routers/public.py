@@ -95,7 +95,13 @@ from app.schemas.public import (
     TeamOut,
     VenueOut,
 )
-from app.services import compute_event, compute_series, current_year, event_entries
+from app.services import (
+    compute_event,
+    compute_series,
+    current_year,
+    event_entries,
+    published_series_of_every_year,
+)
 from app.services.announcements import issuers_for
 from app.services.lookup import get_or_404
 from app.services.pairing_service import TeamNotInPairing, stored_pairing
@@ -263,9 +269,14 @@ async def _registered_clubs(
 @router.get("/series", response_model=list[SeriesOut], summary="Series of a year")
 async def list_series(
     year: int | None = Query(default=None, description="Year; otherwise the current one"),
+    all_years: bool = Query(
+        default=False, description="Every year, newest first — the page /series (Story B-16)"
+    ),
     session: AsyncSession = Depends(get_session),
 ) -> list[Series]:
     """A series is a set of events that are scored together. Published ones only."""
+    if all_years:
+        return await published_series_of_every_year(session)
     effective_year = year if year is not None else await current_year(session, published_only=True)
     stmt = (
         select(Series)

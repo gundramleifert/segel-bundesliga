@@ -11,4 +11,8 @@ export type ListSeriesParams = {
  * Year; otherwise the current one
  */
 year?: number | null;
+/**
+ * Every year, newest first — the page /series (Story B-16)
+ */
+all_years?: boolean;
 };

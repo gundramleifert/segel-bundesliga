@@ -164,6 +164,29 @@ class TestSeriesCreation:
         public = {s["year"] for s in (await client.get("/api/series")).json()}
         assert public == {2026}
 
+    async def test_every_published_series_of_every_year_can_be_listed(self, client, caplog):
+        """B-16 (2026-12-01): `/series` lists every series — all years, newest first, drafts
+        left out."""
+        headers = await as_role(client, caplog, "se-all@example.com", Role.ADMIN)
+        old = await client.post(
+            "/api/admin/series", headers=headers, json={"name": "Old Cup 2019", "year": 2019}
+        )
+        draft = await client.post(
+            "/api/admin/series", headers=headers, json={"name": "Draft Cup 2031", "year": 2031}
+        )
+        published = await client.post(
+            f"/api/admin/series/{old.json()['id']}/publish", headers=headers
+        )
+        assert published.status_code == 200, published.text
+
+        listed = (await client.get("/api/series", params={"all_years": True})).json()
+        ids = [s["id"] for s in listed]
+        assert old.json()["id"] in ids
+        assert draft.json()["id"] not in ids
+        years = [s["year"] for s in listed]
+        assert years == sorted(years, reverse=True)
+        assert 2026 in years
+
     async def test_editors_cannot_create_series(self, client, caplog):
         headers = await as_role(client, caplog, "se10@example.com", Role.EDITOR)
         response = await client.post(

@@ -42,6 +42,7 @@ import {
 } from "./pages/league/Depth";
 import { AssociationAboutPage, AssociationHome } from "./pages/league/Home";
 import { LeagueHome } from "./pages/league/LeagueHome";
+import { SeriesList } from "./pages/league/SeriesList";
 import { SeriesPage } from "./pages/league/SeriesPage";
 
 /** Every page of a league, by its path under `/:league` — one list, so the old DSBL
@@ -94,8 +95,8 @@ export default function App() {
       <Route path="events/:id/:tab" element={<EventPage />} />
       <Route element={<Layout />}>
         {/* A series in a league goes to its league's standings; one in no league keeps
-            its own table (Story B-16). The overview of every series is the leagues now. */}
-        <Route path="series" element={<Navigate to="/" replace />} />
+            its own table (Story B-16). `/series` lists them all, every year (2026-12-01). */}
+        <Route path="series" element={<SeriesList />} />
         <Route path="series/:id" element={<SeriesPage />} />
         <Route path="events" element={<Events />} />
         {/* Story WL-3: the race committee's screen on the water — a page, not a tab. */}
