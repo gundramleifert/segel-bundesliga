@@ -12,7 +12,7 @@ browser groups (`describeStory` / `describeJourney` in `e2e/`); the help pages
 journey names, a journey's walk with one Allure step per journey step. Results are not
 here — this page says what *exists*, the report what *passed*.
 
-**111 stories** — ● 83 implemented and tested · ◐ 20 partial · ○ 8 open. With backend tests: 95 · with browser tests: 67 · walked by a journey: 60 · **with no test at all: 7**.
+**111 stories** — ● 83 implemented and tested · ◐ 20 partial · ○ 8 open. With backend tests: 95 · with browser tests: 72 · walked by a journey: 60 · **with no test at all: 7**.
 
 ## Journeys
 
@@ -58,25 +58,27 @@ here — this page says what *exists*, the report what *passed*.
 [club.md](journeys/club.md) · help: `journey-club` · report: Allure → story *J-2 · A new club gets going and runs itself*, one step per row below
 
 - **W1** `test_journey_club.py::TestANewClubRunsItself::test_from_nothing_to_a_public_club`
+- **W2** `journey-club.spec.ts::J-2: a new club gets going and runs itself`
 
 | Step | Path | Story | | Walked by | Also covered by | Help | Guide |
 |---|---|---|---|---|---|---|---|
-| J-2.1 | main | A-1 | ● | W1 | — | `admin-clubs`<br>`journey-club`<br>`journey-lifecycle` | — |
-| J-2.2 | main | A-7 | ● | W1 | — | `admin-clubs`<br>`journey-club` | — |
-| J-2.3 | main | A-8 | ● | W1 | — | `admin-accounts`<br>`club-members`<br>`faq`<br>`guide-access-grant`<br>`journey-club`<br>`roles` | `guide-access-grant` |
-| J-2.4 | main | Z-8 | ● | W1 | — | `journey-club`<br>`journey-crew-cleared`<br>`journey-member`<br>`my-space` | — |
-| J-2.5 | main | V-3 | ◐ | W1 | — | `club-members`<br>`journey-club` | — |
-| J-2.6 | last organizer | A-8 | ● | W1 | — | `admin-accounts`<br>`club-members`<br>`faq`<br>`guide-access-grant`<br>`journey-club`<br>`roles` | — |
-| J-2.7 | main | A-8 | ● | W1 | — | `admin-accounts`<br>`club-members`<br>`faq`<br>`guide-access-grant`<br>`journey-club`<br>`roles` | — |
-| J-2.8 | main | V-5 | ● | W1 | — | `journey-club`<br>`journey-series`<br>`squad-and-lineup` | — |
-| J-2.9 | main | A-9 | ● | W1 | — | `admin-clubs`<br>`journey-club`<br>`journey-series` | — |
-| J-2.10 | main | B-7 | ● | W1 | — | `journey-club` | — |
+| J-2.1 | main | A-1 | ● | W1, W2 | — | `admin-clubs`<br>`journey-club`<br>`journey-lifecycle` | — |
+| J-2.2 | main | A-7 | ● | W1, W2 | — | `admin-clubs`<br>`journey-club` | — |
+| J-2.3 | main | A-8 | ● | W1, W2 | — | `admin-accounts`<br>`club-members`<br>`faq`<br>`guide-access-grant`<br>`journey-club`<br>`roles` | `guide-access-grant` |
+| J-2.4 | main | Z-8 | ● | W1, W2 | — | `journey-club`<br>`journey-crew-cleared`<br>`journey-member`<br>`my-space` | — |
+| J-2.5 | main | V-3 | ◐ | W1, W2 | — | `club-members`<br>`journey-club` | — |
+| J-2.6 | last organizer | A-8 | ● | W1, W2 | — | `admin-accounts`<br>`club-members`<br>`faq`<br>`guide-access-grant`<br>`journey-club`<br>`roles` | — |
+| J-2.7 | main | A-8 | ● | W1, W2 | — | `admin-accounts`<br>`club-members`<br>`faq`<br>`guide-access-grant`<br>`journey-club`<br>`roles` | — |
+| J-2.8 | main | V-5 | ● | W1, W2 | — | `journey-club`<br>`journey-series`<br>`squad-and-lineup` | — |
+| J-2.9 | main | A-9 | ● | W1, W2 | — | `admin-clubs`<br>`journey-club`<br>`journey-series` | — |
+| J-2.10 | main | B-7 | ● | W1, W2 | — | `journey-club` | — |
 
 ### J-3 ◐ A sailor joins their club
 
 [member.md](journeys/member.md) · help: `journey-member` · report: Allure → story *J-3 · A sailor joins their club*, one step per row below
 
 - **W1** `test_journey_member.py::TestASailorJoinsTheirClub::test_from_no_account_to_a_member_with_a_sailor_record`
+- **W2** `journey-member.spec.ts::J-3: a sailor joins their club`
 
 | Step | Path | Story | | Walked by | Also covered by | Help | Guide |
 |---|---|---|---|---|---|---|---|
@@ -87,14 +89,14 @@ here — this page says what *exists*, the report what *passed*.
 | J-3.11 | on record, no account | V-4 | ● | — | `test_invitation.py::test_a_person_on_record_is_invited_from_their_row`<br>`test_sailors_and_squads.py::test_only_the_club_admin_creates_people_for_their_own_club` | `club-members`<br>`journey-member`<br>`squad-and-lineup` | — |
 | J-3.12 | on record, no account | V-16 | ● | — | `test_invitation.py::test_a_person_on_record_is_invited_from_their_row` | `club-members` | — |
 | J-3.13 | invited by the club | V-16 | ● | — | `test_invitation.py::test_the_link_creates_a_verified_account_and_a_member` | `club-members` | — |
-| J-3.2 | main | Z-4 | ● | W1 | — | `account`<br>`faq`<br>`journey-member` | — |
-| J-3.3 | main | Z-4 | ● | W1 | — | `account`<br>`faq`<br>`journey-member` | — |
+| J-3.2 | main | Z-4 | ● | W1, W2 | — | `account`<br>`faq`<br>`journey-member` | — |
+| J-3.3 | main | Z-4 | ● | W1, W2 | — | `account`<br>`faq`<br>`journey-member` | — |
 | J-3.4 | password | Z-9 | ● | W1 | — | `account`<br>`journey-member` | — |
-| J-3.5 | main | Z-5 | ● | W1 | — | `club-members`<br>`journey-member`<br>`my-space`<br>`roles` | — |
-| J-3.6 | main | Z-8 | ● | W1 | — | `journey-club`<br>`journey-crew-cleared`<br>`journey-member`<br>`my-space` | — |
-| J-3.7 | main | V-10 | ● | W1 | — | `club-members`<br>`journey-member`<br>`my-space` | — |
-| J-3.8 | main | V-4 | ● | W1 | — | `club-members`<br>`journey-member`<br>`squad-and-lineup` | — |
-| J-3.9 | main | S-2 | ◐ | W1 | — | `journey-crew-cleared`<br>`journey-member`<br>`profile` | — |
+| J-3.5 | main | Z-5 | ● | W1, W2 | — | `club-members`<br>`journey-member`<br>`my-space`<br>`roles` | — |
+| J-3.6 | main | Z-8 | ● | W1, W2 | — | `journey-club`<br>`journey-crew-cleared`<br>`journey-member`<br>`my-space` | — |
+| J-3.7 | main | V-10 | ● | W1, W2 | — | `club-members`<br>`journey-member`<br>`my-space` | — |
+| J-3.8 | main | V-4 | ● | W1, W2 | — | `club-members`<br>`journey-member`<br>`squad-and-lineup` | — |
+| J-3.9 | main | S-2 | ◐ | W1, W2 | — | `journey-crew-cleared`<br>`journey-member`<br>`profile` | — |
 | J-3.10 | leaves | Z-5 | ● | W1 | — | `club-members`<br>`journey-member`<br>`my-space`<br>`roles` | — |
 
 ### J-4 ◐ An organizer sets up a series
@@ -102,17 +104,18 @@ here — this page says what *exists*, the report what *passed*.
 [series.md](journeys/series.md) · help: `journey-series` · report: Allure → story *J-4 · An organizer sets up a series*, one step per row below
 
 - **W1** `test_journey_series.py::TestAnOrganizerSetsUpASeries::test_from_a_draft_to_the_public_table`
+- **W2** `journey-series.spec.ts::J-4: An organizer sets up a series`
 
 | Step | Path | Story | | Walked by | Also covered by | Help | Guide |
 |---|---|---|---|---|---|---|---|
-| J-4.1 | main | A-6 | ● | W1 | — | `admin-series`<br>`journey-lifecycle`<br>`journey-series` | — |
-| J-4.2 | main | Z-2 | ◐ | W1 | — | `admin-accounts`<br>`guide-access-grant`<br>`journey-series`<br>`roles` | — |
-| J-4.3 | main | A-6 | ● | W1 | — | `admin-series`<br>`journey-lifecycle`<br>`journey-series` | — |
+| J-4.1 | main | A-6 | ● | W1, W2 | — | `admin-series`<br>`journey-lifecycle`<br>`journey-series` | — |
+| J-4.2 | main | Z-2 | ◐ | W1, W2 | — | `admin-accounts`<br>`guide-access-grant`<br>`journey-series`<br>`roles` | — |
+| J-4.3 | main | A-6 | ● | W1, W2 | — | `admin-series`<br>`journey-lifecycle`<br>`journey-series` | — |
 | J-4.4 | club applies | V-5 | ● | W1 | — | `journey-club`<br>`journey-series`<br>`squad-and-lineup` | — |
 | J-4.5 | club applies | A-9 | ● | W1 | — | `admin-clubs`<br>`journey-club`<br>`journey-series` | — |
-| J-4.6 | main | VA-6 | ● | W1 | — | `create-event`<br>`journey-lifecycle`<br>`journey-series` | — |
-| J-4.7 | main | VA-8 | ● | W1 | — | `admin-series`<br>`faq`<br>`journey-lifecycle`<br>`journey-series`<br>`run-event`<br>`terms` | — |
-| J-4.8 | main | B-1 | ● | W1 | — | `journey-lifecycle`<br>`journey-series` | — |
+| J-4.6 | main | VA-6 | ● | W1, W2 | — | `create-event`<br>`journey-lifecycle`<br>`journey-series` | — |
+| J-4.7 | main | VA-8 | ● | W1, W2 | — | `admin-series`<br>`faq`<br>`journey-lifecycle`<br>`journey-series`<br>`run-event`<br>`terms` | — |
+| J-4.8 | main | B-1 | ● | W1, W2 | — | `journey-lifecycle`<br>`journey-series` | — |
 
 ### J-5 ◐ A club's crew is cleared for a matchday
 
@@ -122,18 +125,19 @@ here — this page says what *exists*, the report what *passed*.
 - **W2** `test_journey_crew.py::TestACrewIsClearedForAMatchday::test_minor_crew_with_a_guardian`
 - **W3** `test_journey_crew.py::TestACrewIsClearedForAMatchday::test_stand_alone_event`
 - **W4** `test_journey_crew.py::TestACrewIsClearedForAMatchday::test_minor_crew_with_a_linked_guardian`
+- **W5** `journey-crew-cleared.spec.ts::J-5: a club's crew is cleared for a matchday — adult crew`
 
 | Step | Path | Story | | Walked by | Also covered by | Help | Guide |
 |---|---|---|---|---|---|---|---|
-| J-5.1 | series | V-1 | ● | W1, W2, W4 | — | `faq`<br>`journey-crew-cleared`<br>`squad-and-lineup` | — |
+| J-5.1 | series | V-1 | ● | W1, W2, W4, W5 | — | `faq`<br>`journey-crew-cleared`<br>`squad-and-lineup` | — |
 | J-5.2 | squad too small | V-1 | ● | W2 | — | `faq`<br>`journey-crew-cleared`<br>`squad-and-lineup` | — |
 | J-5.3 | squad too small | V-1 | ● | W2 | — | `faq`<br>`journey-crew-cleared`<br>`squad-and-lineup` | — |
 | J-5.4 | stand-alone event | V-12 | ● | W3 | — | `journey-crew-cleared`<br>`squad-and-lineup` | — |
-| J-5.5 | main | V-2 | ● | W1, W2, W3, W4 | — | `journey-crew-cleared`<br>`squad-and-lineup` | — |
-| J-5.6 | main | Z-8 | ● | W1, W2, W3, W4 | — | `journey-club`<br>`journey-crew-cleared`<br>`journey-member`<br>`my-space` | — |
-| J-5.17 | main | VA-5 | ● | W1, W2, W3, W4 | — | `club-waivers`<br>`event-checkin`<br>`journey-crew-cleared` | — |
+| J-5.5 | main | V-2 | ● | W1, W2, W3, W4, W5 | — | `journey-crew-cleared`<br>`squad-and-lineup` | — |
+| J-5.6 | main | Z-8 | ● | W1, W2, W3, W4, W5 | — | `journey-club`<br>`journey-crew-cleared`<br>`journey-member`<br>`my-space` | — |
+| J-5.17 | main | VA-5 | ● | W1, W2, W3, W4, W5 | — | `club-waivers`<br>`event-checkin`<br>`journey-crew-cleared` | — |
 | J-5.7 | no date of birth | S-2 | ◐ | W2 | — | `journey-crew-cleared`<br>`journey-member`<br>`profile` | — |
-| J-5.8 | adult | S-1 | ● | W1, W3 | — | `club-waivers`<br>`faq`<br>`journey-crew-cleared`<br>`waiver` | — |
+| J-5.8 | adult | S-1 | ● | W1, W3, W5 | — | `club-waivers`<br>`faq`<br>`journey-crew-cleared`<br>`waiver` | — |
 | J-5.15 | guardian online | V-13 | ● | W4 | — | `club-members`<br>`journey-crew-cleared` | — |
 | J-5.16 | guardian online | S-8 | ● | W4 | — | `journey-crew-cleared`<br>`waiver` | — |
 | J-5.9 | on paper | S-1 | ● | W2 | — | `club-waivers`<br>`faq`<br>`journey-crew-cleared`<br>`waiver` | — |
@@ -141,7 +145,7 @@ here — this page says what *exists*, the report what *passed*.
 | J-5.11 | on paper | S-1 | ● | *(offline)* | — | `club-waivers`<br>`faq`<br>`journey-crew-cleared`<br>`waiver` | — |
 | J-5.12 | sailor uploads | S-1 | ● | W2 | — | `club-waivers`<br>`faq`<br>`journey-crew-cleared`<br>`waiver` | — |
 | J-5.13 | club uploads | S-1 | ● | W2 | — | `club-waivers`<br>`faq`<br>`journey-crew-cleared`<br>`waiver` | — |
-| J-5.14 | main | VA-5 | ● | W1, W2, W3, W4 | — | `club-waivers`<br>`event-checkin`<br>`journey-crew-cleared` | — |
+| J-5.14 | main | VA-5 | ● | W1, W2, W3, W4, W5 | — | `club-waivers`<br>`event-checkin`<br>`journey-crew-cleared` | — |
 
 ### J-6 ◐ From a sailed race to the report and the press release
 

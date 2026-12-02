@@ -68,4 +68,5 @@ Open: V-11 ("manage our own club page" — description, contact) is ○ and so n
 (Drawing this journey found that a club's admin had no screen for the crest, J-2.5; since
 2026-10-17 it is on the Members tab of the club's page in my space.)
 
-Tests: `api/tests/stories/test_journey_club.py::TestANewClubRunsItself::test_from_nothing_to_a_public_club`
+Tests: `api/tests/stories/test_journey_club.py::TestANewClubRunsItself::test_from_nothing_to_a_public_club`,
+  `e2e/journey-club.spec.ts::J-2: a new club gets going and runs itself`

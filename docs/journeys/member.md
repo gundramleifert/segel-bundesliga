@@ -161,4 +161,4 @@ member, and who is in the club is the admin's to decide — the team manager's i
 
 Open: none.
 
-Tests: `api/tests/stories/test_journey_member.py::TestASailorJoinsTheirClub::test_from_no_account_to_a_member_with_a_sailor_record`
+Tests: `api/tests/stories/test_journey_member.py::TestASailorJoinsTheirClub::test_from_no_account_to_a_member_with_a_sailor_record`, `e2e/journey-member.spec.ts::J-3: a sailor joins their club`

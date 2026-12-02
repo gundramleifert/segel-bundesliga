@@ -151,4 +151,4 @@ organizer (J-5.17), and the check-in list (J-5.14) to the organizer. A minor's g
 accepts online once the club linked their account (J-5.15, J-5.16); paper stays the way
 for everyone else.
 
-Tests: `api/tests/stories/test_journey_crew.py::TestACrewIsClearedForAMatchday::test_adult_crew_for_a_series_matchday`, `api/tests/stories/test_journey_crew.py::TestACrewIsClearedForAMatchday::test_minor_crew_with_a_guardian`, `api/tests/stories/test_journey_crew.py::TestACrewIsClearedForAMatchday::test_stand_alone_event`, `api/tests/stories/test_journey_crew.py::TestACrewIsClearedForAMatchday::test_minor_crew_with_a_linked_guardian`
+Tests: `api/tests/stories/test_journey_crew.py::TestACrewIsClearedForAMatchday::test_adult_crew_for_a_series_matchday`, `api/tests/stories/test_journey_crew.py::TestACrewIsClearedForAMatchday::test_minor_crew_with_a_guardian`, `api/tests/stories/test_journey_crew.py::TestACrewIsClearedForAMatchday::test_stand_alone_event`, `api/tests/stories/test_journey_crew.py::TestACrewIsClearedForAMatchday::test_minor_crew_with_a_linked_guardian`, `e2e/journey-crew-cleared.spec.ts::J-5: a club's crew is cleared for a matchday — adult crew`

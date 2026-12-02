@@ -62,4 +62,5 @@ it, and create its events —
 whose manager they then are too, through the series. Creating a series stays the league
 office's (`require_admin`).
 
-Tests: `api/tests/stories/test_journey_series.py::TestAnOrganizerSetsUpASeries::test_from_a_draft_to_the_public_table`
+Tests: `api/tests/stories/test_journey_series.py::TestAnOrganizerSetsUpASeries::test_from_a_draft_to_the_public_table`,
+`e2e/journey-series.spec.ts::J-4: An organizer sets up a series`
