@@ -87,7 +87,8 @@ function SignIn() {
   const [passwordOffered, setPasswordOffered] = useState(false);
   const [password, setPassword] = useState("");
   const [email, setEmail] = useState("");
-  const [displayName, setDisplayName] = useState("");
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
   // Asked at registration (Story Z-4, since 2026-12-01): the waiver's path depends on age.
   const [birthDate, setBirthDate] = useState("");
   const [code, setCode] = useState("");
@@ -114,7 +115,8 @@ function SignIn() {
     if (mode === "register") {
       await registerAccount({
         email: email.trim().toLowerCase(),
-        display_name: displayName.trim(),
+        first_name: firstName.trim(),
+        last_name: lastName.trim(),
         birth_date: birthDate,
       });
     } else {
@@ -196,26 +198,40 @@ function SignIn() {
           </div>
         )}
 
+        {/* First and last name apart (Story Z-4): one field split at its last space misread
+            a two-word last name. */}
         {mode === "register" && (
-          <div>
-            <label
-              htmlFor="signin-name"
-              className="mb-1 block text-sm font-medium text-foreground"
-            >
-              {t("signIn.nameLabel")}
-            </label>
-            <input
-              id="signin-name"
-              type="text"
-              required
-              minLength={2}
-              autoComplete="name"
-              value={displayName}
-              onChange={(e) => setDisplayName(e.target.value)}
-              placeholder={t("signIn.namePlaceholder")}
-              className={INPUT_CLASS}
-              data-testid="account-signin-name-input"
-            />
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2">
+            <div>
+              <label htmlFor="signin-first-name" className="mb-1 block text-sm font-medium text-foreground">
+                {t("signIn.firstNameLabel")}
+              </label>
+              <input
+                id="signin-first-name"
+                type="text"
+                required
+                autoComplete="given-name"
+                value={firstName}
+                onChange={(e) => setFirstName(e.target.value)}
+                className={INPUT_CLASS}
+                data-testid="account-signin-first-name-input"
+              />
+            </div>
+            <div>
+              <label htmlFor="signin-last-name" className="mb-1 block text-sm font-medium text-foreground">
+                {t("signIn.lastNameLabel")}
+              </label>
+              <input
+                id="signin-last-name"
+                type="text"
+                required
+                autoComplete="family-name"
+                value={lastName}
+                onChange={(e) => setLastName(e.target.value)}
+                className={INPUT_CLASS}
+                data-testid="account-signin-last-name-input"
+              />
+            </div>
           </div>
         )}
 
@@ -294,7 +310,7 @@ function SignIn() {
         ) : (
           <Button
             type="submit"
-            isDisabled={busy || !email.trim() || (mode === "register" && (!displayName.trim() || !birthDate))}
+            isDisabled={busy || !email.trim() || (mode === "register" && (!firstName.trim() || !lastName.trim() || !birthDate))}
             data-testid="account-signin-send-code-button"
           >
             {busy

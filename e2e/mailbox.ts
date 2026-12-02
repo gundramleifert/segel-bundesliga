@@ -62,7 +62,7 @@ export async function codeFor(request: APIRequestContext, email: string, since: 
 export async function signInByMail(page: Page, email: string, name = "Journey"): Promise<void> {
   const since = new Date(Date.now() - 1000);
   const sent = await page.request.post("/api/auth/register", {
-    data: { email, display_name: name, birth_date: "1980-01-01" },
+    data: { email, first_name: name, last_name: "Journey", birth_date: "1980-01-01" },
   });
   expect(sent.status(), await sent.text()).toBe(202);
   const code = await codeFor(page.request, email, since);

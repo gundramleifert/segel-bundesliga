@@ -15,8 +15,10 @@ As a **sailor** I want to **create an account for myself**, so that I **don't ha
 for someone to register me**.
 
 Acceptance criteria:
-- **Email address, name and date of birth** are required — the date since 2026-12-01 (the
-  owner): the waiver's path depends on age (S-1), and a club should not have to chase it
+- **Email address, first name, last name and date of birth** are required — first and last
+  name asked apart (2026-12-01: one field split at its last space made "Svea Segler ABC"
+  first name "Svea Segler"); the account's display name is both together. The date of birth
+  since 2026-12-01 (the owner): the waiver's path depends on age (S-1), and a club should not have to chase it
   later (S-3). A date in the future or more than 120 years back is refused
   (`registration-birth-date-invalid`). It goes on the account's own person record (#40).
   Accounts made before stay as they are — nobody already registered is asked for it.

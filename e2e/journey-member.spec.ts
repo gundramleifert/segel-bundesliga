@@ -53,7 +53,8 @@ describeJourney("J-3: a sailor joins their club", () => {
     await step("J-3.2", "the person registers with name, email and date of birth", async () => {
       await page.goto("/account");
       await page.getByTestId("account-signin-tab-register").click();
-      await page.getByTestId("account-signin-name-input").fill(`${PERSON.first} ${PERSON.last}`);
+      await page.getByTestId("account-signin-first-name-input").fill(PERSON.first);
+      await page.getByTestId("account-signin-last-name-input").fill(PERSON.last);
       await page.getByTestId("account-signin-birth-date-input").fill(BORN);
       await page.getByTestId("account-signin-email-input").fill(email);
       await page.getByTestId("account-signin-send-code-button").click();

@@ -300,7 +300,12 @@ class TestRedeeming:
         with caplog.at_level(logging.WARNING, logger="app.mail"):
             registered = await client.post(
                 "/api/auth/register",
-                json={"email": email, "display_name": "Nina Neu", "birth_date": "1990-05-17"},
+                json={
+                    "email": email,
+                    "first_name": "Nina",
+                    "last_name": "Neu",
+                    "birth_date": "1990-05-17",
+                },
             )
         assert registered.status_code == 202, registered.text
         code = caplog.records[-1].args[-1]
@@ -326,7 +331,7 @@ class TestRedeeming:
         _, token = await _invite(client, caplog, admin, club, email)
         await client.post(
             "/api/auth/register",
-            json={"email": email, "display_name": "N N", "birth_date": "1990-05-17"},
+            json={"email": email, "first_name": "N", "last_name": "N", "birth_date": "1990-05-17"},
         )
         redeemed = await client.post(
             f"/api/invitations/{token}/redeem", json={"first_name": "Nina", "last_name": "Neu"}

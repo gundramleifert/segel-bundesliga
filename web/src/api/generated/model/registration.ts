@@ -9,10 +9,14 @@
 export interface Registration {
   email: string;
   /**
-     * First and last name
-     * @minLength 2
-     * @maxLength 120
+     * @minLength 1
+     * @maxLength 80
      */
-  display_name: string;
+  first_name: string;
+  /**
+     * @minLength 1
+     * @maxLength 80
+     */
+  last_name: string;
   birth_date: string;
 }

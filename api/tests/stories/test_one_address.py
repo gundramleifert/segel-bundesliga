@@ -52,7 +52,12 @@ class TestOneAddress:
 
         registered = await client.post(
             "/api/auth/register",
-            json={"email": new, "display_name": "Someone Else", "birth_date": "1990-05-17"},
+            json={
+                "email": new,
+                "first_name": "Someone",
+                "last_name": "Else",
+                "birth_date": "1990-05-17",
+            },
         )
 
         assert registered.status_code < 500, registered.text

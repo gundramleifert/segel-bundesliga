@@ -315,7 +315,9 @@ async def _grant_whitelisted_admin(session: AsyncSession, user: User) -> None:
         await grants.grant(session, user, Relation.ADMIN, ObjectType.SITE, None, actor=None)
 
 
-async def register(session: AsyncSession, email: str, display_name: str, birth_date: date) -> None:
+async def register(
+    session: AsyncSession, email: str, first_name: str, last_name: str, birth_date: date
+) -> None:
     """Creates an account and sends the confirmation code — Story Z-4.
 
     Reports **nothing** about whether the address already had an account: otherwise this
@@ -330,8 +332,9 @@ async def register(session: AsyncSession, email: str, display_name: str, birth_d
         raise LoginError("registration-disabled", "Self-registration is disabled.", status=400)
 
     email = email.strip().lower()
-    name = display_name.strip()
-    if not name:
+    first, last = first_name.strip(), last_name.strip()
+    name = f"{first} {last}".strip()
+    if not first or not last:
         raise LoginError("registration-name-required", "Please provide a name.", status=400)
     # A date of birth (Story Z-4): tomorrow or more than 120 years back is a typo.
     today = date.today()
@@ -348,7 +351,9 @@ async def register(session: AsyncSession, email: str, display_name: str, birth_d
         # Every account has its person (#52); an address a club entered has its account
         # already, made with the person, and does not come here.
         person = await people.person_for(session, user)
-        # Only on an account made here: a known address keeps what it has (Z-4).
+        # Only on an account made here: a known address keeps what it has (Z-4). The
+        # names as given, not split again from the display name.
+        person.first_name, person.last_name = first, last
         person.birth_date = birth_date
         await session.commit()
 

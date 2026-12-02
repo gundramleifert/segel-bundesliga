@@ -32,11 +32,17 @@ async def account(email: str) -> User | None:
         return (await session.execute(select(User).where(User.email == email))).scalar_one_or_none()
 
 
+def _names(name: str) -> dict[str, str]:
+    """First and last name, asked apart (Story Z-4) — "Bea Bestätigt" as the two."""
+    first, _, last = name.partition(" ")
+    return {"first_name": first, "last_name": last or first}
+
+
 async def register(client, caplog, email: str, name: str) -> str:
     """Registers and immediately redeems the confirmation code. Returns the token."""
     with caplog.at_level(logging.WARNING, logger="app.mail"):
         response = await client.post(
-            "/api/auth/register", json={"email": email, "display_name": name, "birth_date": BORN}
+            "/api/auth/register", json={"email": email, **_names(name), "birth_date": BORN}
         )
     assert response.status_code == 202, response.text
 
@@ -52,6 +58,30 @@ def auth_headers(token: str) -> dict[str, str]:
 
 class TestRegistering:
     """As a sailor, I want to create an account myself."""
+
+    async def test_first_and_last_name_are_asked_apart(self, client, caplog):
+        """Z-4 (2026-12-01): a last name of two words stays the last name — one field split
+        at its last space made "Svea Segler ABC" first name "Svea Segler"."""
+        from app.models import Person
+
+        with caplog.at_level(logging.WARNING, logger="app.mail"):
+            response = await client.post(
+                "/api/auth/register",
+                json={
+                    "email": "svea@example.com",
+                    "first_name": "Svea",
+                    "last_name": "Segler ABC",
+                    "birth_date": BORN,
+                },
+            )
+        assert response.status_code == 202, response.text
+        user = await account("svea@example.com")
+        assert user.display_name == "Svea Segler ABC"
+        async with SessionLocal() as session:
+            person = (
+                await session.execute(select(Person).where(Person.user_id == user.id))
+            ).scalar_one()
+        assert (person.first_name, person.last_name) == ("Svea", "Segler ABC")
 
     async def test_the_date_of_birth_is_asked_and_kept(self, client, caplog):
         """Z-4: name, address and date of birth — the date on the account's own person."""
@@ -70,7 +100,7 @@ class TestRegistering:
     async def test_no_account_without_a_date_of_birth(self, client):
         response = await client.post(
             "/api/auth/register",
-            json={"email": "ohne.datum@example.com", "display_name": "Ohne Datum"},
+            json={"email": "ohne.datum@example.com", "first_name": "Ohne", "last_name": "Datum"},
         )
         assert response.status_code == 422, response.text
         assert await account("ohne.datum@example.com") is None
@@ -84,7 +114,8 @@ class TestRegistering:
                 "/api/auth/register",
                 json={
                     "email": "unmoeglich@example.com",
-                    "display_name": "Un Möglich",
+                    "first_name": "Un",
+                    "last_name": "Möglich",
                     "birth_date": born,
                 },
             )
@@ -112,7 +143,8 @@ class TestRegistering:
                 "/api/auth/register",
                 json={
                     "email": "schon.da@example.com",
-                    "display_name": "Jemand",
+                    "first_name": "Je",
+                    "last_name": "Mand",
                     "birth_date": BORN,
                 },
             )
@@ -120,7 +152,8 @@ class TestRegistering:
                 "/api/auth/register",
                 json={
                     "email": "noch.nicht.da@example.com",
-                    "display_name": "Jemand",
+                    "first_name": "Je",
+                    "last_name": "Mand",
                     "birth_date": BORN,
                 },
             )

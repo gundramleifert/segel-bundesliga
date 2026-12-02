@@ -48,7 +48,8 @@ describeJourney("J-11: a new club is onboarded", () => {
       await step("J-11.2", "the person registers with name and email", async () => {
         await page.goto("/account");
         await page.getByTestId("account-signin-tab-register").click();
-        await page.getByTestId("account-signin-name-input").fill(ADMIN_NAME);
+        await page.getByTestId("account-signin-first-name-input").fill("Jana");
+        await page.getByTestId("account-signin-last-name-input").fill(ADMIN_NAME.replace(/^Jana /, ""));
         await page.getByTestId("account-signin-birth-date-input").fill("1988-06-14");
         await page.getByTestId("account-signin-email-input").fill(email);
         await page.getByTestId("account-signin-send-code-button").click();
