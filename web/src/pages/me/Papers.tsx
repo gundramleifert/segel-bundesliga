@@ -220,6 +220,9 @@ function UploadDocument() {
 export function BankTab() {
   const { t } = useTranslation("space");
   const account = useAsync(useGetMyBankAccount());
+  // Here, above the form: the form is keyed on the stored IBAN and re-mounts after a save,
+  // which would take a message kept inside it along (docs/gotchas).
+  const [done, setDone] = useState<string | null>(null);
 
   return (
     <Section title={t("bank.title")} testId="my-space-bank">
@@ -231,19 +234,26 @@ export function BankTab() {
           {() => null}
         </Async>
       ) : (
-        <BankForm key={account.data?.iban ?? "none"} saved={account.data} />
+        <BankForm key={account.data?.iban ?? "none"} saved={account.data} done={done} setDone={setDone} />
       )}
     </Section>
   );
 }
 
-function BankForm({ saved }: { saved: BankAccount | null }) {
+function BankForm({
+  saved,
+  done,
+  setDone,
+}: {
+  saved: BankAccount | null;
+  done: string | null;
+  setDone: (message: string | null) => void;
+}) {
   const { t } = useTranslation("space");
   const invalidate = useInvalidate();
   const [holder, setHolder] = useState(saved?.holder ?? "");
   const [iban, setIban] = useState(saved?.iban ?? "");
   const [bic, setBic] = useState(saved?.bic ?? "");
-  const [done, setDone] = useState<string | null>(null);
   const refresh = () => invalidate("/api/me/bank-account");
   const save = useSaveMyBankAccount({
     mutation: {

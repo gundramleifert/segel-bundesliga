@@ -77,8 +77,9 @@ describeJourney("J-7: from a claim to the bank", () => {
       );
       await treasurer.getByTestId(`${account}-save`).click();
       expect((await saved).status()).toBe(200);
-      // Saved, the form shows the stored account — the BIC read from the IBAN. (No
-      // "saved" message: the form is keyed on the stored IBAN and starts afresh.)
+      // Saved and said so, and the form shows the stored account — the BIC read from the
+      // IBAN. (Until 2026-12-02 the refetch re-mounted the form and the message was lost.)
+      await expect(treasurer.getByTestId(`${account}-message-success`)).toBeVisible();
       await expect(treasurer.getByTestId(`${account}-bic`)).not.toHaveValue("");
       await expect(treasurer.getByTestId(`${account}-iban`)).toHaveValue(CLUB_IBAN);
     });
@@ -108,8 +109,8 @@ describeJourney("J-7: from a claim to the bank", () => {
       );
       await helper.getByTestId("my-space-bank-save").click();
       expect((await saved).status()).toBe(200);
-      // Saved, the form shows the stored account — one that can be deleted. (Like the
-      // club's, no "saved" message: the form is keyed on the stored IBAN.)
+      // Saved and said so, and the form shows the stored account — one that can be deleted.
+      await expect(helper.getByTestId("my-space-bank-message-success")).toBeVisible();
       await expect(helper.getByTestId("my-space-bank-delete")).toBeVisible();
       await expect(helper.getByTestId("my-space-bank-bic")).not.toHaveValue("");
     });

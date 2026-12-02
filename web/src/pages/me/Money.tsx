@@ -186,21 +186,26 @@ function ClubAccount({
   saved: { holder: string; iban: string; bic: string | null } | null;
   loading: boolean;
 }) {
+  // The save lives here, above the form: the form is keyed on the stored IBAN, so the
+  // refetch after a save re-mounts it with the account as stored — and a "saved" message
+  // kept inside it would go with it (docs/gotchas, a write-through row keyed on …).
+  const refresh = useMoneyRefresh();
+  const save = useSaveClubBankAccount({ mutation: { onSuccess: refresh } });
   if (loading) return null;
-  return <ClubAccountForm key={saved?.iban ?? "none"} clubId={clubId} saved={saved} />;
+  return <ClubAccountForm key={saved?.iban ?? "none"} clubId={clubId} saved={saved} save={save} />;
 }
 
 function ClubAccountForm({
   clubId,
   saved,
+  save,
 }: {
   clubId: number;
   saved: { holder: string; iban: string; bic: string | null } | null;
+  save: ReturnType<typeof useSaveClubBankAccount>;
 }) {
   const { t } = useTranslation("space");
   const id = `reimbursements-club-${clubId}-account`;
-  const refresh = useMoneyRefresh();
-  const save = useSaveClubBankAccount({ mutation: { onSuccess: refresh } });
   const [holder, setHolder] = useState(saved?.holder ?? "");
   const [iban, setIban] = useState(saved?.iban ?? "");
   const [bic, setBic] = useState(saved?.bic ?? "");
