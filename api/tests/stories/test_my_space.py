@@ -24,7 +24,6 @@ from app.models import (
     EventCrew,
     Flight,
     ImportRun,
-    League,
     Payment,
     PaymentRun,
     Person,
@@ -631,9 +630,9 @@ class TestTodos:
         assert "registrations_open" not in _needs(_context(body, "club", club))
 
     async def test_the_league_office_hears_about_clubs_and_imports(self, client, caplog):
-        """Story Z-10: the site's admin gets an `office` entry — a club enrolled in no
-        league's series, an import whose latest run failed. A site editor gets the office
-        too, without those; `contexts` stays what is "mine" (Z-8)."""
+        """Story Z-10: the site's admin gets an `office` entry — an import whose latest run
+        failed; a club in no league is no to-do (2026-12-01). A site editor gets the office
+        too, without it; `contexts` stays what is "mine" (Z-8)."""
         admin = await login(
             client, caplog, f"z10-admin-{_tag()}@example.com", Grant(relation=Relation.ADMIN)
         )
@@ -644,10 +643,9 @@ class TestTodos:
 
         before = await _mine(client, admin)
         assert before["office"]["relations"] == ["admin"]
-        clubs = office_count(before, "clubs_without_league")
         imports = office_count(before, "imports_failed")
 
-        club = await _club()
+        await _club()  # in no league: no to-do
         reference = f"z10-{_tag()}"
         async with SessionLocal() as session:
             session.add(
@@ -655,24 +653,15 @@ class TestTodos:
             )
             await session.commit()
         body = await _mine(client, admin)
-        assert office_count(body, "clubs_without_league") == clubs + 1
+        assert office_count(body, "clubs_without_league") == 0
         assert office_count(body, "imports_failed") == imports + 1
-        assert _need(body["office"], "clubs_without_league")["section"] == "clubs"
         assert _need(body["office"], "imports_failed")["section"] == "imports"
         assert ("imports_failed", "office") in [
             (t["code"], t["context"]["kind"]) for t in body["todos"]
         ]
 
-        # Enrolled in a league's series, the club is shown; a later run that succeeds
-        # clears the failed one.
+        # A later run that succeeds clears the failed one.
         async with SessionLocal() as session:
-            league = League(slug=f"l-{_tag()}", short_name="L", name="League")
-            session.add(league)
-            await session.flush()
-            series = Series(slug=f"s-{_tag()}", name="S", short_name="S", league_id=league.id)
-            session.add(series)
-            await session.flush()
-            session.add(Team(name="Team", club_id=club, series_id=series.id))
             session.add(
                 ImportRun(
                     source="m2s",
@@ -683,7 +672,6 @@ class TestTodos:
             )
             await session.commit()
         body = await _mine(client, admin)
-        assert office_count(body, "clubs_without_league") == clubs
         assert office_count(body, "imports_failed") == imports
 
         editor = await login(

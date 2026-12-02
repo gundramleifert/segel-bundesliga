@@ -677,10 +677,10 @@ Acceptance criteria:
       A-9).
   - **The league office** is no context of "mine" — `contexts` stays as Z-8 says — but
     with any site relation the answer carries **`office`** (my site relations, its needs),
-    and only the site's `admin` gets: `clubs_without_league` (office `clubs` — a club
-    enrolled in no series of a league, so the public site does not show it; `info`) and
-    `imports_failed` (office `imports` — a source reference whose latest import run
-    failed; `soon`).
+    and only the site's `admin` gets `imports_failed` (office `imports` — a source
+    reference whose latest import run failed; `soon`). A club in no league is no to-do
+    (2026-12-01, the owner: "das ist kein Fehler") — the site serves clubs outside the
+    leagues too.
   - A context's `relations` are a closed set (`ContextRelation`: member, sailor, admin,
     manager, editor, treasurer, race_officer, jury, helper — in that reading order), so
     the page compares against names the compiler knows.

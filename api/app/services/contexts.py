@@ -115,7 +115,6 @@ class NeedCode(StrEnum):
     CHECKIN_WAIVERS_MISSING = "checkin_waivers_missing"
     RESULTS_MISSING = "results_missing"
     REGISTRATIONS_OPEN = "registrations_open"
-    CLUBS_WITHOUT_LEAGUE = "clubs_without_league"
     IMPORTS_FAILED = "imports_failed"
     MEMBERSHIP_INVITED = "membership_invited"
     MEMBERSHIP_REQUESTED = "membership_requested"
@@ -210,7 +209,6 @@ SECTION_OF: dict[tuple[str, NeedCode], Section] = {
     ("event", NeedCode.RESULTS_MISSING): Section.RESULTS,
     ("series", NeedCode.REGISTRATIONS_OPEN): Section.REGISTRATIONS,
     ("event", NeedCode.REGISTRATIONS_OPEN): Section.CLUBS,
-    ("office", NeedCode.CLUBS_WITHOUT_LEAGUE): Section.CLUBS,
     ("office", NeedCode.IMPORTS_FAILED): Section.IMPORTS,
     ("me", NeedCode.MEMBERSHIP_INVITED): Section.CLUBS,
     ("club", NeedCode.MEMBERSHIP_REQUESTED): Section.PEOPLE,
@@ -982,19 +980,8 @@ async def _applications(session: AsyncSession, where) -> int:
 
 
 async def _league_office(session: AsyncSession, needs: Needs) -> None:
-    """Story Z-10, for the site's admin: clubs enrolled in no series of a league — the
-    public site does not show them — and imports whose latest run failed."""
-    in_league = (
-        select(Team.club_id)
-        .join(Series, Team.series_id == Series.id)
-        .where(Series.league_id.is_not(None), Team.status == TeamStatus.ACCEPTED)
-    )
-    needs.add(
-        NeedCode.CLUBS_WITHOUT_LEAGUE,
-        (
-            await session.execute(select(func.count(Club.id)).where(Club.id.not_in(in_league)))
-        ).scalar_one(),
-    )
+    """Story Z-10, for the site's admin: imports whose latest run failed. (A club in no
+    league is no to-do — 2026-12-01: the site serves clubs outside the leagues too.)"""
     latest: dict[tuple[str, str], bool] = {}
     runs = await session.execute(
         select(ImportRun.source, ImportRun.reference, ImportRun.ok).order_by(

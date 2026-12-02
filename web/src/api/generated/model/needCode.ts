@@ -29,7 +29,6 @@ export const NeedCode = {
   checkin_waivers_missing: 'checkin_waivers_missing',
   results_missing: 'results_missing',
   registrations_open: 'registrations_open',
-  clubs_without_league: 'clubs_without_league',
   imports_failed: 'imports_failed',
   membership_invited: 'membership_invited',
   membership_requested: 'membership_requested',
