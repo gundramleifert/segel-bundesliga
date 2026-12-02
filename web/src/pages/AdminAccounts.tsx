@@ -5,6 +5,7 @@ import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import {
+  createUser,
   useClearPassword,
   useDeleteTuple,
   useGetModel,
@@ -25,6 +26,7 @@ import { ErrorMessage, Loading } from "../components/Blocks";
 import { INPUT_CLASS, errorText } from "../lib/admin";
 import { Section, Field } from "../components/Form";
 import { Select } from "../components/Select";
+import { AddDialog } from "../components/AddDialog";
 import { offeredRelations } from "../lib/features";
 
 /** Stories Z-2 and Z-3: search accounts, write and delete the relation tuples that give
@@ -48,6 +50,19 @@ export function AccountsAdmin() {
     <Section
       title={t("accounts.title")}
       testId="admin-accounts-section"
+      action={
+        <AddDialog label={t("accounts.newButton")} title={t("accounts.newTitle")} testId="admin-accounts-new">
+          {(close) => (
+            <NewAccount
+              onDone={(email) => {
+                close();
+                invalidate("/api/auth/users");
+                list.setQuery(email);
+              }}
+            />
+          )}
+        </AddDialog>
+      }
     >
       <Field label={t("accounts.searchLabel")} hint={t("accounts.searchHint")}>
         <input
@@ -193,7 +208,12 @@ function TuplesCell({ account, onChanged }: { account: Account; onChanged: () =>
         </p>
       )}
       {adding ? (
-        <TupleForm account={account} onDone={() => { setAdding(false); onChanged(); }} />
+        <TupleForm
+          id={account.id}
+          email={async () => account.email}
+          onDone={() => { setAdding(false); onChanged(); }}
+          onCancel={() => setAdding(false)}
+        />
       ) : (
         <button
           type="button"
@@ -210,13 +230,80 @@ function TuplesCell({ account, onChanged }: { account: Account; onChanged: () =>
 
 /** Object type → relation → object. The model comes from the server (`GET /api/auth/model`),
  *  not from a copy here, so the form can only offer what the server would accept. */
-function TupleForm({ account, onDone }: { account: Account; onDone: () => void }) {
+/** Story A-8 (2026-12-01): an account made by the league office — first name, last name
+ *  and address — with the role it starts with, in one dialog. The account is created when
+ *  the role is granted, so there is no account left without the role it was made for.
+ *  Someone who registered themselves needs only the role (*＋ Grant access* on their row). */
+function NewAccount({ onDone }: { onDone: (email: string) => void }) {
+  const { t } = useTranslation("admin");
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
+  const [email, setEmail] = useState("");
+  // Made once, even if granting the role fails and is tried again.
+  const [made, setMade] = useState<string | null>(null);
+  const field = (label: string, value: string, set: (v: string) => void, key: string, type = "text") => (
+    <label className="flex flex-col text-xs text-muted">
+      {label}
+      <input
+        className={INPUT_CLASS}
+        type={type}
+        value={value}
+        disabled={made !== null}
+        onChange={(e) => set(e.target.value)}
+        data-testid={`admin-accounts-new-${key}`}
+      />
+    </label>
+  );
+  const named = firstName.trim() !== "" && lastName.trim() !== "" && email.includes("@");
+  return (
+    <div className="flex flex-col gap-3">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-2 sm:grid-cols-2">
+        {field(t("accounts.newFirstName"), firstName, setFirstName, "first-name")}
+        {field(t("accounts.newLastName"), lastName, setLastName, "last-name")}
+      </div>
+      {field(t("accounts.newEmail"), email, setEmail, "email", "email")}
+      <p className="text-sm text-muted">{t("accounts.newRoleHint")}</p>
+      <TupleForm
+        id="new"
+        disabled={!named}
+        email={async () => {
+          if (made) return made;
+          const account = await createUser({
+            email: email.trim().toLowerCase(),
+            first_name: firstName.trim(),
+            last_name: lastName.trim(),
+          });
+          setMade(account.email);
+          return account.email;
+        }}
+        onDone={() => onDone(made ?? email.trim().toLowerCase())}
+      />
+    </div>
+  );
+}
+
+/** Object type → relation → object, for one account — by `email`, which may make the
+ *  account first (`NewAccount`). */
+function TupleForm({
+  id,
+  email,
+  onDone,
+  onCancel,
+  disabled = false,
+}: {
+  id: number | string;
+  email: () => Promise<string>;
+  onDone: () => void;
+  onCancel?: () => void;
+  disabled?: boolean;
+}) {
   const { t } = useTranslation("admin");
   const model = useAsync(useGetModel());
   const clubs = useAsyncRows(useListAllClubs({ limit: WHOLE_LIST }));
   const series = useAsync(useListAllSeries({ limit: WHOLE_LIST }));
   const events = useAsync(useListAllEvents({ limit: WHOLE_LIST }));
   const write = useWriteTuple({ mutation: { onSuccess: onDone } });
+  const [failed, setFailed] = useState<unknown>(null);
 
   const [objectType, setObjectType] = useState<ObjectType>(ObjectType.event);
   const [relation, setRelation] = useState<Relation | "">("");
@@ -237,23 +324,29 @@ function TupleForm({ account, onDone }: { account: Account; onDone: () => void }
   const needsObject = objectType !== ObjectType.site;
   const ready = Boolean(chosen) && (!needsObject || objectId !== "");
 
-  function submit() {
+  async function submit() {
     if (!chosen) return;
     const object = needsObject ? `${objectType}:${objectId}` : "site";
-    write.mutate({ data: { user: account.email, relation: chosen, object } });
+    setFailed(null);
+    try {
+      write.mutate({ data: { user: await email(), relation: chosen, object } });
+    } catch (error) {
+      setFailed(error);
+    }
   }
+  const error = failed ?? write.error;
 
   return (
     <div
       className="flex flex-wrap items-end gap-2 rounded border border-separator p-2"
-      data-testid={`admin-accounts-tuple-form-${account.id}`}
+      data-testid={`admin-accounts-tuple-form-${id}`}
     >
       <label className="flex flex-col text-xs text-muted">
         {t("accounts.tupleTypeLabel")}
         <Select
           value={objectType}
           onChange={(e) => { setObjectType(e.target.value as ObjectType); setObjectId(""); }}
-          testId={`admin-accounts-tuple-type-${account.id}`}
+          testId={`admin-accounts-tuple-type-${id}`}
         >
           {types.map((entry) => (
             <option key={entry.type} value={entry.type}>
@@ -267,7 +360,7 @@ function TupleForm({ account, onDone }: { account: Account; onDone: () => void }
         <Select
           value={chosen ?? ""}
           onChange={(e) => setRelation(e.target.value as Relation)}
-          testId={`admin-accounts-tuple-relation-${account.id}`}
+          testId={`admin-accounts-tuple-relation-${id}`}
         >
           {relations.map((r) => (
             <option key={r} value={r}>{t(`accounts.relationLabels.${r}`)}</option>
@@ -280,7 +373,7 @@ function TupleForm({ account, onDone }: { account: Account; onDone: () => void }
           <Select
             value={objectId}
             onChange={(e) => setObjectId(e.target.value ? Number(e.target.value) : "")}
-            testId={`admin-accounts-tuple-object-${account.id}`}
+            testId={`admin-accounts-tuple-object-${id}`}
           >
             <option value="">—</option>
             {objects.map((o) => (
@@ -291,20 +384,22 @@ function TupleForm({ account, onDone }: { account: Account; onDone: () => void }
       )}
       <Button
         size="sm"
-        isDisabled={!ready || write.isPending}
-        onPress={submit}
-        data-testid={`admin-accounts-tuple-submit-${account.id}`}
+        isDisabled={!ready || disabled || write.isPending}
+        onPress={() => void submit()}
+        data-testid={`admin-accounts-tuple-submit-${id}`}
       >
         {t("accounts.tupleButton")}
       </Button>
-      <Button size="sm" variant="ghost" onPress={onDone} data-testid={`admin-accounts-tuple-cancel-${account.id}`}>
-        {t("accounts.tupleCancel")}
-      </Button>
-      {write.error && (
-        <p className="w-full text-danger" data-testid={`admin-accounts-tuple-error-${account.id}`}>
-          {errorText(write.error)}
-        </p>
+      {onCancel && (
+        <Button size="sm" variant="ghost" onPress={onCancel} data-testid={`admin-accounts-tuple-cancel-${id}`}>
+          {t("accounts.tupleCancel")}
+        </Button>
       )}
+      {error ? (
+        <p className="w-full text-danger" data-testid={`admin-accounts-tuple-error-${id}`}>
+          {errorText(error)}
+        </p>
+      ) : null}
     </div>
   );
 }

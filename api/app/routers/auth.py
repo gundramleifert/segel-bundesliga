@@ -9,7 +9,7 @@ from __future__ import annotations
 from datetime import date
 
 from fastapi import APIRouter, Depends, Query, status
-from pydantic import BaseModel, EmailStr, Field
+from pydantic import BaseModel, EmailStr, Field, model_validator
 from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -185,7 +185,18 @@ class UserOut(BaseModel):
 
 class UserCreate(BaseModel):
     email: EmailStr
-    display_name: str
+    # First and last name apart (Story A-8, 2026-12-01), as registration asks them; a
+    # `display_name` alone is still taken (imports, older callers) and split as before.
+    first_name: str | None = Field(default=None, min_length=1, max_length=80)
+    last_name: str | None = Field(default=None, min_length=1, max_length=80)
+    display_name: str | None = None
+
+    @model_validator(mode="after")
+    def _named(self) -> UserCreate:
+        if not (self.first_name and self.last_name) and not self.display_name:
+            raise ValueError("Give first_name and last_name (or display_name).")
+        return self
+
     roles: list[Relation] = Field(
         default_factory=list, description="Site relations to start with; object tuples come after"
     )
@@ -453,9 +464,10 @@ async def create_user(
 
     # Created by administration: the address is considered verified because it comes from
     # an entry or import and was not claimed by the person themselves.
+    named = request.first_name and request.last_name
     user = User(
         email=email,
-        display_name=request.display_name,
+        display_name=f"{request.first_name} {request.last_name}" if named else request.display_name,
         email_verified=True,
     )
     # A fresh account has no tuples and no sign-in method yet — the identity is created
@@ -465,7 +477,11 @@ async def create_user(
     session.add(user)
     await session.flush()
     # Their person (#40) — the one a club already has under this address, or a new one.
-    await people.person_for(session, user)
+    person = await people.person_for(session, user)
+    if named:
+        # The names as given, not split again from the display name. (An address a club
+        # already has is an account already — refused above — so the person is new.)
+        person.first_name, person.last_name = request.first_name, request.last_name
     # Relations at creation are site tuples: a club or event tuple names an object, which
     # the "＋" on the Accounts tab writes one at a time. Written like every other tuple —
     # checked against the model and in the audit log.

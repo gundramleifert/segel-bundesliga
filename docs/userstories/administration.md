@@ -405,7 +405,12 @@ roles.
 Acceptance criteria:
 - Administration creates the account (name, email) and makes it the club's **admin** —
   the first account of a club can only come from administration: who has no one cannot
-  name anyone.
+  name anyone. **On screen** (2026-12-01): the league office's *Access* section has
+  *＋ New account* — first name, last name and email, and in the same dialog the role it
+  starts with (for what, as what, which one), written as one tuple like every other.
+  Only the site's `admin` (`POST /api/auth/users`); the address counts as verified, and
+  the person signs in with a code by mail. Someone who registers themselves needs none of
+  this — the role alone is granted to them (*＋ Grant access*).
 - **The club's admin names more organizers for their own club.** *＋ Person* in the
   club's *People* section (Story Z-10, #45) writes `admin`, `manager` or `treasurer` on
   this club for any account, by email — an organizer need not be a member, and is listed
@@ -434,7 +439,8 @@ what each member is to the club.
 
 Screen: the Members tab on `/me/club/:id` (Stories V-12, S-7), People panel; administration uses the
 Accounts tab or the same panel.
-Tests: `api/tests/stories/test_club_members.py::TestOrganizers`,
+Tests: `e2e/access.spec.ts::A-8: the league office makes an account with its role`,
+`api/tests/stories/test_login_and_roles.py`, `api/tests/stories/test_club_members.py::TestOrganizers`,
 `api/tests/stories/test_login_and_roles.py::TestTuples`
 
 ### Z-6 ● Removing an account deactivates it

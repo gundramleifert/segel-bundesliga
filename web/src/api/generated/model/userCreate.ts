@@ -9,7 +9,9 @@ import type { Relation } from './relation';
 
 export interface UserCreate {
   email: string;
-  display_name: string;
+  first_name?: string | null;
+  last_name?: string | null;
+  display_name?: string | null;
   /** Site relations to start with; object tuples come after */
   roles?: Relation[];
 }

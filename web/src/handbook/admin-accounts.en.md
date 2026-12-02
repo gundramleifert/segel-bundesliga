@@ -23,7 +23,9 @@ The *League office* has a section per area; a role sees only the sections it may
   ([register](#account-register)).
 - Signing in with an unknown address creates nothing; it is refused, pointing to the
   league office.
-- *Access* creates no accounts, and every role needs one: an unknown address is refused.
+- Or you make it: *＋ New account* in *Access* — first name, last name, email, and the role
+  it starts with, in one go. The person then signs in with a code sent to that address.
+- *＋ Grant access* on a row needs an account: an unknown address is refused there.
 
 ### Grant access {#admin-accounts-grant}
 

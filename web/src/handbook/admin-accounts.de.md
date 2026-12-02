@@ -23,8 +23,11 @@ nutzen darf. *Zugriff* gehört allein der Verwaltung der Seite.
   zugeschickten Code ([registrieren](#account-register)).
 - Eine Anmeldung mit unbekannter Adresse legt nichts an; sie wird abgelehnt, mit Verweis
   auf die Geschäftsstelle.
-- *Zugriff* legt keine Konten an, und jede Rolle braucht eines: Eine unbekannte Adresse
-  wird abgelehnt.
+- Oder Sie legen es an: *＋ Neues Konto* unter *Zugriff* — Vorname, Nachname, E-Mail und
+  die Rolle, mit der es beginnt, in einem Schritt. Die Person meldet sich dann mit einem
+  Code an, der an diese Adresse geht.
+- *＋ Zugriff vergeben* in einer Zeile braucht ein Konto: Eine unbekannte Adresse wird
+  dort abgelehnt.
 
 ### Zugriff vergeben {#admin-accounts-grant}
 

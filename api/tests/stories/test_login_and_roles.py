@@ -143,6 +143,35 @@ class TestRoles:
         assert response.status_code == 403
         assert response.json()["type"] == "/errors/forbidden"
 
+    async def test_the_league_office_names_a_new_account_by_first_and_last_name(
+        self, client, caplog
+    ):
+        """A-8 (2026-12-01): *＋ New account* asks first and last name apart; the person
+        gets them as given, the account both together."""
+        from sqlalchemy import select
+
+        from app.db import SessionLocal
+        from app.models import Person
+
+        await make_user("buero@example.org", Role.ADMIN)
+        headers = {"Authorization": f"Bearer {await login_as(client, 'buero@example.org', caplog)}"}
+        made = await client.post(
+            "/api/auth/users",
+            headers=headers,
+            json={
+                "email": "neu.konto@example.org",
+                "first_name": "Svea",
+                "last_name": "Segler ABC",
+            },
+        )
+        assert made.status_code == 201, made.text
+        assert made.json()["display_name"] == "Svea Segler ABC"
+        async with SessionLocal() as session:
+            person = (
+                await session.execute(select(Person).where(Person.user_id == made.json()["id"]))
+            ).scalar_one()
+        assert (person.first_name, person.last_name) == ("Svea", "Segler ABC")
+
     async def test_administration_can_create_accounts_and_grant_roles(self, client, caplog):
         """Admin can create accounts and assign roles."""
         await make_user("chefin@example.org", Role.ADMIN)
