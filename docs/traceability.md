@@ -12,7 +12,7 @@ browser groups (`describeStory` / `describeJourney` in `e2e/`); the help pages
 journey names, a journey's walk with one Allure step per journey step. Results are not
 here — this page says what *exists*, the report what *passed*.
 
-**111 stories** — ● 83 implemented and tested · ◐ 20 partial · ○ 8 open. With backend tests: 96 · with browser tests: 72 · walked by a journey: 60 · **with no test at all: 7**.
+**111 stories** — ● 83 implemented and tested · ◐ 20 partial · ○ 8 open. With backend tests: 96 · with browser tests: 73 · walked by a journey: 60 · **with no test at all: 7**.
 
 ## Journeys
 
@@ -152,20 +152,21 @@ here — this page says what *exists*, the report what *passed*.
 [press.md](journeys/press.md) · help: `journey-press` · report: Allure → story *J-6 · From a sailed race to the report and the press release*, one step per row below
 
 - **W1** `test_journey_press.py::TestFromARaceToThePress::test_the_photographer_sends_the_pictures`
+- **W2** `journey-press.spec.ts::J-6: from a sailed race to the report and the press release`
 
 | Step | Path | Story | | Walked by | Also covered by | Help | Guide |
 |---|---|---|---|---|---|---|---|
-| J-6.1 | main | WL-2 | ◐ | W1 | — | `journey-lifecycle`<br>`journey-press`<br>`results-entry` | — |
-| J-6.2 | main | R-2 | ● | W1 | — | `journey-press`<br>`news-and-press` | — |
-| J-6.3 | main | R-2 | ● | W1 | — | `journey-press`<br>`news-and-press` | — |
+| J-6.1 | main | WL-2 | ◐ | W1, W2 | — | `journey-lifecycle`<br>`journey-press`<br>`results-entry` | — |
+| J-6.2 | main | R-2 | ● | W1, W2 | — | `journey-press`<br>`news-and-press` | — |
+| J-6.3 | main | R-2 | ● | W1, W2 | — | `journey-press`<br>`news-and-press` | — |
 | J-6.11 | editorial's own pictures | R-2 | ● | — | `test_media.py::test_editorial_uploads_with_credit_and_event` | `journey-press`<br>`news-and-press` | — |
-| J-6.4 | main | R-1 | ● | W1 | — | `journey-press`<br>`news-and-press` | — |
-| J-6.5 | main | R-1 | ● | W1 | — | `journey-press`<br>`news-and-press` | — |
-| J-6.6 | main | R-1 | ● | W1 | — | `journey-press`<br>`news-and-press` | — |
-| J-6.7 | main | R-1 | ● | W1 | — | `journey-press`<br>`news-and-press` | — |
-| J-6.8 | main | R-1 | ● | W1 | — | `journey-press`<br>`news-and-press` | — |
-| J-6.9 | main | R-1 | ● | W1 | — | `journey-press`<br>`news-and-press` | — |
-| J-6.10 | main | R-3 | ● | W1 | — | `journey-press`<br>`news-and-press` | — |
+| J-6.4 | main | R-1 | ● | W1, W2 | — | `journey-press`<br>`news-and-press` | — |
+| J-6.5 | main | R-1 | ● | W1, W2 | — | `journey-press`<br>`news-and-press` | — |
+| J-6.6 | main | R-1 | ● | W1, W2 | — | `journey-press`<br>`news-and-press` | — |
+| J-6.7 | main | R-1 | ● | W1, W2 | — | `journey-press`<br>`news-and-press` | — |
+| J-6.8 | main | R-1 | ● | W1, W2 | — | `journey-press`<br>`news-and-press` | — |
+| J-6.9 | main | R-1 | ● | W1, W2 | — | `journey-press`<br>`news-and-press` | — |
+| J-6.10 | main | R-3 | ● | W1, W2 | — | `journey-press`<br>`news-and-press` | — |
 
 ### J-7 ● From a claim to the bank
 
