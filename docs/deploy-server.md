@@ -156,7 +156,8 @@ and in the host's `/etc/caddy/Caddyfile`, inside the staging block, `handle_path
 with the mailbox's `basicauth` and `reverse_proxy 127.0.0.1:8027` (the fake runs with
 `--root-path /sap`, so its page links stay under it). The credit under an act's results
 points at `http://sap-fake:8890`, the address the api knows — on staging only.
-Production never has the profile and keeps SAP unconfigured until SAP gives us its server.
+Production never has the profile and keeps SAP unconfigured until SAP gives us its server. `deploy.sh prod`
+refuses while production's `.env` names the mailbox or the fake (`staging_only`).
 
 ## Migrations
 

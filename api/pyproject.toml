@@ -66,6 +66,9 @@ ignore = ["B008"]
 # The places that still do carry `# noqa: TID251` and a review number (docs/REVIEW_2026-11.md).
 "app.models.auth.Grant".msg = "Ask app.authz (check/read/list_objects), write through app.services.grants."
 "app.models.Grant".msg = "Ask app.authz (check/read/list_objects), write through app.services.grants."
+# The fake SAP Sailing (api/sap_fake/) runs beside staging and in tests, never inside the site:
+# the site reaches SAP only through settings.sap_base_url (docs/decisions.md § A fake SAP).
+"sap_fake".msg = "The site never imports the fake SAP; it reaches SAP through settings.sap_base_url."
 
 [tool.ruff.lint.per-file-ignores]
 "app/main.py" = ["TID251"]

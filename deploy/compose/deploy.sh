@@ -52,6 +52,16 @@ backup() {
   echo "backup: $1 ($(du -sh "$1" | cut -f1))"
 }
 
+# What only staging may have, found in an installation's .env: the mailbox that swallows
+# every mail (profile `mailpit`, an SMTP host `mailpit`) and the fake SAP Sailing (profile
+# `sapfake`, an SAP address at `sap-fake`) — in production a real person's mail would vanish
+# and an act would be scored against a fake (docs/deploy-server.md § Staging's mailbox,
+# § Staging's SAP Sailing). Prints the offending lines; `prod` refuses on any.
+staging_only() { # $1 the .env file
+  [[ -f $1 ]] || return 0
+  grep -nE '^(COMPOSE_PROFILES=.*(mailpit|sapfake)|SBL_SMTP_HOST=mailpit|SBL_SAP_BASE_URL=.*sap-fake)' "$1" || true
+}
+
 deploy_staging() {
   local tag=$1
   [[ $tag =~ ^v[0-9]+\.[0-9]+\.[0-9]+-rc\.[0-9]+$ ]] || die "staging takes a release candidate, vX.Y.Z-rc.N — not '$tag'"
@@ -97,6 +107,9 @@ deploy_prod() {
     || die "$tag is ${target:0:7}, staging passed $rc at ${commit:0:7} — tag $tag on the commit staging passed, or stage a new rc"
   [[ $(git -C "$STAGING_DIR" rev-parse HEAD) == "$commit" && $(revision staging) == "$version" ]] \
     || die "staging no longer runs ${commit:0:7} at $version — deploy staging again"
+  local leaked; leaked=$(staging_only "$PROD_DIR/deploy/compose/.env")
+  [[ -z $leaked ]] || die "production's .env has what only staging may have — remove it first:
+$leaked"
 
   say "prod: backup"
   backup "$BACKUPS/$(date +%F-%H%M)"

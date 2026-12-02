@@ -12,7 +12,7 @@ browser groups (`describeStory` / `describeJourney` in `e2e/`); the help pages
 journey names, a journey's walk with one Allure step per journey step. Results are not
 here — this page says what *exists*, the report what *passed*.
 
-**111 stories** — ● 83 implemented and tested · ◐ 20 partial · ○ 8 open. With backend tests: 96 · with browser tests: 73 · walked by a journey: 60 · **with no test at all: 7**.
+**111 stories** — ● 83 implemented and tested · ◐ 20 partial · ○ 8 open. With backend tests: 96 · with browser tests: 80 · walked by a journey: 60 · **with no test at all: 7**.
 
 ## Journeys
 
@@ -33,25 +33,26 @@ here — this page says what *exists*, the report what *passed*.
 [lifecycle.md](journeys/lifecycle.md) · help: `journey-lifecycle` · report: Allure → story *J-1 · From an empty series to a scored matchday*, one step per row below
 
 - **W1** `test_complete_lifecycle.py::TestTheCompleteLifecycle::test_from_an_empty_series_to_a_scored_matchday`
+- **W2** `journey-lifecycle.spec.ts::J-1: from an empty series to a scored matchday`
 
 | Step | Path | Story | | Walked by | Also covered by | Help | Guide |
 |---|---|---|---|---|---|---|---|
-| J-1.1 | main | A-1 | ● | W1 | — | `admin-clubs`<br>`journey-club`<br>`journey-lifecycle` | — |
-| J-1.2 | main | A-6 | ● | W1 | — | `admin-series`<br>`journey-lifecycle`<br>`journey-series` | — |
-| J-1.3 | main | VA-8 | ● | W1 | — | `admin-series`<br>`faq`<br>`journey-lifecycle`<br>`journey-series`<br>`run-event`<br>`terms` | — |
-| J-1.4 | main | VA-6 | ● | W1 | — | `create-event`<br>`journey-lifecycle`<br>`journey-series` | — |
-| J-1.5 | main | VA-8 | ● | W1 | — | `admin-series`<br>`faq`<br>`journey-lifecycle`<br>`journey-series`<br>`run-event`<br>`terms` | — |
-| J-1.15 | not ready | VA-8 | ● | W1 | — | `admin-series`<br>`faq`<br>`journey-lifecycle`<br>`journey-series`<br>`run-event`<br>`terms` | — |
-| J-1.16 | main | VA-8 | ● | W1 | — | `admin-series`<br>`faq`<br>`journey-lifecycle`<br>`journey-series`<br>`run-event`<br>`terms` | — |
-| J-1.6 | main | VA-7 | ● | W1 | — | `journey-lifecycle`<br>`run-event` | — |
-| J-1.7 | main | VA-8 | ● | W1 | — | `admin-series`<br>`faq`<br>`journey-lifecycle`<br>`journey-series`<br>`run-event`<br>`terms` | — |
-| J-1.8 | main | B-3 | ● | W1 | — | `journey-lifecycle`<br>`run-event` | — |
-| J-1.9 | main | VA-8 | ● | W1 | — | `admin-series`<br>`faq`<br>`journey-lifecycle`<br>`journey-series`<br>`run-event`<br>`terms` | — |
-| J-1.10 | main | WL-2 | ◐ | W1 | — | `journey-lifecycle`<br>`journey-press`<br>`results-entry` | — |
-| J-1.11 | main | B-1 | ● | W1 | — | `journey-lifecycle`<br>`journey-series` | — |
-| J-1.12 | main | VA-8 | ● | W1 | — | `admin-series`<br>`faq`<br>`journey-lifecycle`<br>`journey-series`<br>`run-event`<br>`terms` | — |
-| J-1.13 | main | WL-2 | ◐ | W1 | — | `journey-lifecycle`<br>`journey-press`<br>`results-entry` | — |
-| J-1.14 | main | VA-10 | ● | W1 | — | `close-event`<br>`journey-lifecycle`<br>`terms` | — |
+| J-1.1 | main | A-1 | ● | W1, W2 | — | `admin-clubs`<br>`journey-club`<br>`journey-lifecycle` | — |
+| J-1.2 | main | A-6 | ● | W1, W2 | — | `admin-series`<br>`journey-lifecycle`<br>`journey-series` | — |
+| J-1.3 | main | VA-8 | ● | W1, W2 | — | `admin-series`<br>`faq`<br>`journey-lifecycle`<br>`journey-series`<br>`run-event`<br>`terms` | — |
+| J-1.4 | main | VA-6 | ● | W1, W2 | — | `create-event`<br>`journey-lifecycle`<br>`journey-series` | — |
+| J-1.5 | main | VA-8 | ● | W1, W2 | — | `admin-series`<br>`faq`<br>`journey-lifecycle`<br>`journey-series`<br>`run-event`<br>`terms` | — |
+| J-1.15 | not ready | VA-8 | ● | W1, W2 | — | `admin-series`<br>`faq`<br>`journey-lifecycle`<br>`journey-series`<br>`run-event`<br>`terms` | — |
+| J-1.16 | main | VA-8 | ● | W1, W2 | — | `admin-series`<br>`faq`<br>`journey-lifecycle`<br>`journey-series`<br>`run-event`<br>`terms` | — |
+| J-1.6 | main | VA-7 | ● | W1, W2 | — | `journey-lifecycle`<br>`run-event` | — |
+| J-1.7 | main | VA-8 | ● | W1, W2 | — | `admin-series`<br>`faq`<br>`journey-lifecycle`<br>`journey-series`<br>`run-event`<br>`terms` | — |
+| J-1.8 | main | B-3 | ● | W1, W2 | — | `journey-lifecycle`<br>`run-event` | — |
+| J-1.9 | main | VA-8 | ● | W1, W2 | — | `admin-series`<br>`faq`<br>`journey-lifecycle`<br>`journey-series`<br>`run-event`<br>`terms` | — |
+| J-1.10 | main | WL-2 | ◐ | W1, W2 | — | `journey-lifecycle`<br>`journey-press`<br>`results-entry` | — |
+| J-1.11 | main | B-1 | ● | W1, W2 | — | `journey-lifecycle`<br>`journey-series` | — |
+| J-1.12 | main | VA-8 | ● | W1, W2 | — | `admin-series`<br>`faq`<br>`journey-lifecycle`<br>`journey-series`<br>`run-event`<br>`terms` | — |
+| J-1.13 | main | WL-2 | ◐ | W1, W2 | — | `journey-lifecycle`<br>`journey-press`<br>`results-entry` | — |
+| J-1.14 | main | VA-10 | ● | W1, W2 | — | `close-event`<br>`journey-lifecycle`<br>`terms` | — |
 
 ### J-2 ◐ A new club gets going and runs itself
 
@@ -174,27 +175,28 @@ here — this page says what *exists*, the report what *passed*.
 
 - **W1** `test_journey_money.py::TestFromAClaimToTheBank::test_rejected_once_paid_by_a_sepa_file_and_one_transfer_returned`
 - **W2** `test_journey_money.py::TestFromAClaimToTheBank::test_the_organizer_cannot_decide_their_own_and_one_claim_paid_by_girocode`
+- **W3** `journey-money.spec.ts::J-7: from a claim to the bank`
 
 | Step | Path | Story | | Walked by | Also covered by | Help | Guide |
 |---|---|---|---|---|---|---|---|
-| J-7.1 | main | F-1 | ● | W1, W2 | — | `decide-claims`<br>`roles` | — |
-| J-7.2 | main | F-7 | ● | W1, W2 | — | `payment-runs` | — |
-| J-7.3 | main | VA-12 | ● | W1, W2 | — | `roles`<br>`run-event` | — |
-| J-7.4 | main | S-6 | ● | W1, W2 | — | `file-a-claim`<br>`profile` | — |
-| J-7.5 | main | F-2 | ● | W1, W2 | — | `file-a-claim` | — |
-| J-7.6 | main | F-5 | ● | W1, W2 | — | `file-a-claim` | — |
-| J-7.7 | main | F-2 | ● | W1, W2 | — | `file-a-claim` | — |
-| J-7.8 | main | F-6 | ● | W1, W2 | — | `decide-claims` | — |
+| J-7.1 | main | F-1 | ● | W1, W2, W3 | — | `decide-claims`<br>`roles` | — |
+| J-7.2 | main | F-7 | ● | W1, W2, W3 | — | `payment-runs` | — |
+| J-7.3 | main | VA-12 | ● | W1, W2, W3 | — | `roles`<br>`run-event` | — |
+| J-7.4 | main | S-6 | ● | W1, W2, W3 | — | `file-a-claim`<br>`profile` | — |
+| J-7.5 | main | F-2 | ● | W1, W2, W3 | — | `file-a-claim` | — |
+| J-7.6 | main | F-5 | ● | W1, W2, W3 | — | `file-a-claim` | — |
+| J-7.7 | main | F-2 | ● | W1, W2, W3 | — | `file-a-claim` | — |
+| J-7.8 | main | F-6 | ● | W1, W2, W3 | — | `decide-claims` | — |
 | J-7.9 | rejected | F-3 | ● | W1 | — | `decide-claims`<br>`roles` | — |
 | J-7.10 | rejected | F-2 | ● | W1 | — | `file-a-claim` | — |
 | J-7.11 | own claim | F-3 | ● | W2 | — | `decide-claims`<br>`roles` | — |
-| J-7.12 | main | F-3 | ● | W1, W2 | — | `decide-claims`<br>`roles` | — |
+| J-7.12 | main | F-3 | ● | W1, W2, W3 | — | `decide-claims`<br>`roles` | — |
 | J-7.13 | GiroCode | F-8 | ● | W2 | — | `decide-claims` | — |
 | J-7.14 | GiroCode | F-4 | ● | W2 | — | `payment-runs` | — |
-| J-7.15 | SEPA file | F-7 | ● | W1 | — | `payment-runs` | — |
-| J-7.16 | SEPA file | F-7 | ● | W1 | — | `payment-runs` | — |
+| J-7.15 | SEPA file | F-7 | ● | W1, W3 | — | `payment-runs` | — |
+| J-7.16 | SEPA file | F-7 | ● | W1, W3 | — | `payment-runs` | — |
 | J-7.17 | SEPA file | F-7 | ● | *(offline)* | — | `payment-runs` | — |
-| J-7.18 | SEPA file | F-7 | ● | W1 | — | `payment-runs` | — |
+| J-7.18 | SEPA file | F-7 | ● | W1, W3 | — | `payment-runs` | — |
 | J-7.19 | returned | F-7 | ● | W1 | — | `payment-runs` | — |
 | J-7.20 | returned | F-7 | ● | W1 | — | `payment-runs` | — |
 
@@ -203,24 +205,25 @@ here — this page says what *exists*, the report what *passed*.
 [hosted-event.md](journeys/hosted-event.md) · help: — · report: Allure → story *J-8 · A club hosts its own event*, one step per row below
 
 - **W1** `test_journey_hosted_event.py::TestAClubHostsItsOwnEvent::test_from_the_form_to_the_public_results`
+- **W2** `journey-hosted-event.spec.ts::J-8: a club hosts its own event`
 
 | Step | Path | Story | | Walked by | Also covered by | Help | Guide |
 |---|---|---|---|---|---|---|---|
 | J-8.1 | act of a series | VA-6 | ● | W1 | — | `create-event`<br>`journey-lifecycle`<br>`journey-series` | — |
-| J-8.2 | main | VA-6 | ● | W1 | — | `create-event`<br>`journey-lifecycle`<br>`journey-series` | — |
-| J-8.3 | main | Z-2 | ◐ | W1 | — | `admin-accounts`<br>`guide-access-grant`<br>`journey-series`<br>`roles` | — |
-| J-8.4 | main | VA-8 | ● | W1 | — | `admin-series`<br>`faq`<br>`journey-lifecycle`<br>`journey-series`<br>`run-event`<br>`terms` | — |
-| J-8.5 | main | VA-13 | ● | W1 | — | `run-event` | — |
-| J-8.6 | main | V-6 | ● | W1 | — | `squad-and-lineup` | — |
-| J-8.7 | main | A-9 | ● | W1 | — | `admin-clubs`<br>`journey-club`<br>`journey-series` | — |
+| J-8.2 | main | VA-6 | ● | W1, W2 | — | `create-event`<br>`journey-lifecycle`<br>`journey-series` | — |
+| J-8.3 | main | Z-2 | ◐ | W1, W2 | — | `admin-accounts`<br>`guide-access-grant`<br>`journey-series`<br>`roles` | — |
+| J-8.4 | main | VA-8 | ● | W1, W2 | — | `admin-series`<br>`faq`<br>`journey-lifecycle`<br>`journey-series`<br>`run-event`<br>`terms` | — |
+| J-8.5 | main | VA-13 | ● | W1, W2 | — | `run-event` | — |
+| J-8.6 | main | V-6 | ● | W1, W2 | — | `squad-and-lineup` | — |
+| J-8.7 | main | A-9 | ● | W1, W2 | — | `admin-clubs`<br>`journey-club`<br>`journey-series` | — |
 | J-8.8 | turned down | V-6 | ● | W1 | — | `squad-and-lineup` | — |
 | J-8.9 | turned down | A-9 | ● | W1 | — | `admin-clubs`<br>`journey-club`<br>`journey-series` | — |
-| J-8.10 | main | VA-8 | ● | W1 | — | `admin-series`<br>`faq`<br>`journey-lifecycle`<br>`journey-series`<br>`run-event`<br>`terms` | — |
-| J-8.11 | main | VA-7 | ● | W1 | — | `journey-lifecycle`<br>`run-event` | — |
-| J-8.12 | main | VA-8 | ● | W1 | — | `admin-series`<br>`faq`<br>`journey-lifecycle`<br>`journey-series`<br>`run-event`<br>`terms` | — |
-| J-8.13 | main | WL-2 | ◐ | W1 | — | `journey-lifecycle`<br>`journey-press`<br>`results-entry` | — |
-| J-8.14 | main | VA-10 | ● | W1 | — | `close-event`<br>`journey-lifecycle`<br>`terms` | — |
-| J-8.15 | main | B-2 | ● | W1 | — | — | — |
+| J-8.10 | main | VA-8 | ● | W1, W2 | — | `admin-series`<br>`faq`<br>`journey-lifecycle`<br>`journey-series`<br>`run-event`<br>`terms` | — |
+| J-8.11 | main | VA-7 | ● | W1, W2 | — | `journey-lifecycle`<br>`run-event` | — |
+| J-8.12 | main | VA-8 | ● | W1, W2 | — | `admin-series`<br>`faq`<br>`journey-lifecycle`<br>`journey-series`<br>`run-event`<br>`terms` | — |
+| J-8.13 | main | WL-2 | ◐ | W1, W2 | — | `journey-lifecycle`<br>`journey-press`<br>`results-entry` | — |
+| J-8.14 | main | VA-10 | ● | W1, W2 | — | `close-event`<br>`journey-lifecycle`<br>`terms` | — |
+| J-8.15 | main | B-2 | ● | W1, W2 | — | — | — |
 
 ### J-9 ● A fan follows an act
 
