@@ -150,12 +150,17 @@ async def set_event_clubs(
 ) -> None:
     """The event's field as an organizer lists it: a club as many teams as its id is
     listed (Story VA-13); a team taken away is the highest-numbered. A listed club's
-    pending or rejected request is accepted. Any change clears the draw, and none is
-    allowed once racing started (Story VA-8)."""
+    pending or rejected request is accepted; an unlisted one is left as it is — the list
+    decides no application, the applications list does (Story A-9, 2026-12-02). Any change
+    clears the draw, and none is allowed once racing started (Story VA-8)."""
     wanted = Counter(club_ids)
     existing = await event_entries(session, event.id, accepted_only=False)
     keep = [team for team in existing if team.number <= wanted[team.club_id]]
-    drop = [team for team in existing if team.number > wanted[team.club_id]]
+    drop = [
+        team
+        for team in existing
+        if team.number > wanted[team.club_id] and team.status == TeamStatus.ACCEPTED
+    ]
     entered = {(team.club_id, team.number) for team in existing}
     add = [
         (club_id, number)

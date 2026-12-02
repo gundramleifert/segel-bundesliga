@@ -439,6 +439,9 @@ Acceptance criteria:
 - **Only for a published event** (decided 2026-12-02, as for a series in V-5: the screen
   follows the backend) — a draft is refused (`application-event-not-public`, 409), as it
   is not offered either.
+- **Only until it starts** (decided 2026-12-02): an event that is `live`, `final` or
+  `cancelled` takes no application (`application-event-not-open`, 409) — its field is
+  being sailed or closed.
 - On screen (found by Journey J-8, 2026-12-02): the club's *Squads* section, for its
   organizers — *Apply for an event* beside *Apply for a series* offers the events the club
   can apply to (`GET /api/clubs/{id}/open-events`): published, still `planned`, the club

@@ -243,6 +243,10 @@ Acceptance criteria:
 - An accepted participation under which races have already been sailed cannot be revoked — results
   depend on it.
 - Every decision is logged: who, when, what.
+- **Saving the field decides no application** (decided 2026-12-02): the organizer's list
+  of entered clubs ticks only accepted ones, and saving it leaves a waiting or rejected
+  application as it is, the reason included — accepting and rejecting happen in the
+  applications list. Ticking a club that applied still accepts it (V-6, from above).
 
 Screen (Story Z-10, #32): the series' *Clubs & registrations* section lists its open
 applications above the clubs, each with *Accept* and *Reject* and an optional reason; the

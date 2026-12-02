@@ -8,6 +8,7 @@ import {
   useSetParticipants,
   useUpdateEvent,
 } from "../../../api/generated/sbl";
+import { TeamStatus } from "../../../api/generated/model/teamStatus";
 import type { Club, EventSummary } from "../../../api/types";
 import { useAsync, type AsyncState } from "../../../api/useApi";
 import { Async } from "../../../components/Async";
@@ -75,7 +76,10 @@ export function EventClubsEditor({
   // Server state until the first click, the local set afterwards. Seeding `useState` from
   // the query instead would freeze whatever the first render happened to see — the query
   // is still pending then, so it would freeze an empty selection.
-  const entered = new Set((participants.data ?? []).map((p) => p.club.id));
+  // Only the entered clubs: a waiting or rejected application is decided in the
+  // applications list, not by saving this one (Story A-9, 2026-12-02).
+  const accepted = (participants.data ?? []).filter((p) => p.status === TeamStatus.accepted);
+  const entered = new Set(accepted.map((p) => p.club.id));
   const selection = selectedClubs ?? entered;
   const toggle = toggleSet((updater) => setSelectedClubs((prev) => updater(prev ?? entered)));
 
@@ -86,7 +90,7 @@ export function EventClubsEditor({
   // club's second team away on the next click.
   const perClubValid = String(perClub) === perClubText.trim();
   const enteredCounts = new Map<number, number>();
-  for (const p of participants.data ?? []) {
+  for (const p of accepted) {
     enteredCounts.set(p.club.id, Math.max(enteredCounts.get(p.club.id) ?? 0, p.number ?? 1));
   }
   const counts = chosenCounts ?? enteredCounts;

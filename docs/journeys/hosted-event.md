@@ -96,11 +96,9 @@ Open:
   organizer outside the league office is refused. So J-8.11 is the one step the host club
   cannot take itself. To decide: should the event's `manager` draw (and re-draw until the
   first race), as they already start and close the event?
-- **Setting the clubs drops requests not listed.** `PUT …/clubs` deletes every entry it
-  is not given, a pending or rejected application included — the club's request and the
-  reason it was turned down vanish without a decision. The walk enters the invited clubs
-  before the requests come in, so it does not meet this. To decide: should `PUT …/clubs`
-  leave `requested` and `rejected` rows alone?
+- ~~Setting the clubs drops requests not listed.~~ Decided 2026-12-02: saving the field
+  leaves waiting and rejected applications alone, and the editor ticks only entered clubs
+  (Story A-9; `test_participation.py::TestEnteringAnEvent::test_listing_the_field_leaves_requests_and_rejections_alone`).
 - The squad for a stand-alone event and its waivers are Journey J-5's branch
   "stand-alone event", not repeated here.
 

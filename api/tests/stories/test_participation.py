@@ -338,11 +338,20 @@ class TestEnteringAnEvent:
         admin = await as_role(client, caplog, "tv3a@example.com", Role.ADMIN)
         club = await new_club(client, admin, "Serienloser Segelclub")
 
+        # An act still to be sailed: a sailed one takes no application at all (V-6).
+        act = await new_event(
+            client,
+            admin,
+            "Kommender Spieltag",
+            starts_on="2026-10-06",
+            series=ids.series("dsbl-1-2026"),
+        )
+        await publish(client, admin, act["id"])
         headers = await club_leadership(client, caplog, "tv3b@example.com", club["id"])
         response = await client.post(
             "/api/applications",
             headers=headers,
-            json={"club_id": club["id"], "event_id": ids.event("dsbl-1-2026-act-3")},
+            json={"club_id": club["id"], "event_id": act["id"]},
         )
         assert response.status_code == 422
         assert response.json()["type"] == "/errors/series-registration-required"
@@ -425,6 +434,80 @@ class TestEnteringAnEvent:
         assert response.status_code == 409, response.text
         assert response.json()["type"] == "/errors/application-event-not-public"
 
+    async def test_a_started_event_takes_no_application(self, client, caplog):
+        """V-6 (2026-12-02): an event takes applications while it is planned — once it is
+        live, final or cancelled the field is sailed or closed, and the club is refused."""
+        from app.models import Event, EventStatus
+
+        admin = await as_role(client, caplog, "tv-live-a@example.com", Role.ADMIN)
+        club = await new_club(client, admin, "Zu spaeter Segelclub")
+        headers = await club_leadership(client, caplog, "tv-live-b@example.com", club["id"])
+        for status in (EventStatus.LIVE, EventStatus.FINAL, EventStatus.CANCELLED):
+            event = await new_event(
+                client, admin, f"Laufender Pokal {status}", starts_on="2026-10-04"
+            )
+            await publish(client, admin, event["id"])
+            async with SessionLocal() as session:
+                (await session.get(Event, event["id"])).status = status
+                await session.commit()
+
+            response = await client.post(
+                "/api/applications",
+                headers=headers,
+                json={"club_id": club["id"], "event_id": event["id"]},
+            )
+            assert response.status_code == 409, f"{status}: {response.text}"
+            assert response.json()["type"] == "/errors/application-event-not-open"
+
+    async def test_listing_the_field_leaves_requests_and_rejections_alone(self, client, caplog):
+        """A-9 (2026-12-02): the organizer's list of entered clubs decides no application —
+        a club waiting stays waiting and a rejected one stays rejected, with its reason,
+        when the field is saved without them; accepting and rejecting happen in the
+        applications list. Listing a club that applied still accepts it (V-6)."""
+        admin = await as_role(client, caplog, "tv-field-a@example.com", Role.ADMIN)
+        waiting = await new_club(client, admin, "Wartender Segelclub")
+        turned_down = await new_club(client, admin, "Abgewiesener Segelclub")
+        invited = await new_club(client, admin, "Eingeladener Segelclub")
+        event = await new_event(client, admin, "Feldpokal", starts_on="2026-10-05")
+        await publish(client, admin, event["id"])
+        teams = {}
+        for club, email in ((waiting, "tv-field-b"), (turned_down, "tv-field-c")):
+            headers = await club_leadership(client, caplog, f"{email}@example.com", club["id"])
+            applied = await client.post(
+                "/api/applications",
+                headers=headers,
+                json={"club_id": club["id"], "event_id": event["id"]},
+            )
+            assert applied.status_code == 201, applied.text
+            teams[club["id"]] = applied.json()["team_id"]
+        rejected = await client.post(
+            f"/api/admin/applications/{teams[turned_down['id']]}/reject",
+            headers=admin,
+            json={"note": "Das Feld ist voll."},
+        )
+        assert rejected.status_code == 200, rejected.text
+
+        saved = await client.put(
+            f"/api/admin/events/{event['id']}/clubs",
+            headers=admin,
+            json={"clubs": [invited["id"]]},
+        )
+        assert saved.status_code == 200, saved.text
+        assert {z["club"]["id"]: z["status"] for z in saved.json()} == {
+            invited["id"]: "accepted",
+            waiting["id"]: "requested",
+            turned_down["id"]: "rejected",
+        }
+        own = await client.get(
+            "/api/applications",
+            headers=await club_leadership(
+                client, caplog, "tv-field-c@example.com", turned_down["id"]
+            ),
+        )
+        assert [
+            a["decision_note"] for a in own.json() if a["team_id"] == teams[turned_down["id"]]
+        ] == ["Das Feld ist voll."]
+
     async def test_the_club_is_offered_the_events_it_can_apply_to(self, client, caplog):
         """V-6 on screen: the events a club's organizer can apply to — published, planned,
         the club not in them yet, and in no series or an act of a series it is in."""
@@ -459,9 +542,7 @@ class TestEnteringAnEvent:
         foreign = await client.post(
             "/api/admin/series", headers=admin, json={"name": "Fremde Serie", "year": 2026}
         )
-        foreign_act = await new_event(
-            client, admin, "Fremder Act", series=foreign.json()["id"]
-        )
+        foreign_act = await new_event(client, admin, "Fremder Act", series=foreign.json()["id"])
         await publish(client, admin, foreign_act["id"])
 
         async def offered() -> set[int]:

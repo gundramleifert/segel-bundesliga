@@ -29,7 +29,7 @@ from app import authz
 from app.auth import current_user
 from app.authz import ObjectRef
 from app.db import get_session
-from app.models import Club, Event, Series, Team, TeamStatus
+from app.models import Club, Event, EventStatus, Series, Team, TeamStatus
 from app.models.auth import ObjectType, Relation, User
 from app.problems import Problem
 from app.schemas.public import ClubOut, SeriesOut
@@ -342,6 +342,14 @@ async def _apply_for_event(session: AsyncSession, club: Club, event_id: int) -> 
             409,
             "application-event-not-public",
             "An event takes applications once it is published.",
+            event_id=event.id,
+        )
+    if event.status != EventStatus.PLANNED:
+        # Live, final or cancelled: the field is being sailed or closed (V-6, 2026-12-02).
+        raise Problem(
+            409,
+            "application-event-not-open",
+            "An event takes applications only until it starts.",
             event_id=event.id,
         )
 
