@@ -92,6 +92,12 @@ class TestAnOrganizerSetsUpASeries:
         )
         assert refused.status_code == 403
 
+        # ------------------------------------------------ publication (VA-8)
+        step("J-4.7", "series manager publishes the series")
+        published = await client.post(f"/api/admin/series/{series_id}/publish", headers=manager)
+        assert published.status_code == 200, published.text
+        assert published.json()["published"] is True
+
         # ------------------------------------------- a club applies (V-5)
         step("J-4.4", "a team manager applies for the series")
         team_manager_email = f"j4-club-{tag}@example.com"
@@ -140,12 +146,6 @@ class TestAnOrganizerSetsUpASeries:
         assert entries.status_code == 200, entries.text
         assert {e["club"]["id"] for e in entries.json()} == set(clubs)
         assert {e["status"] for e in entries.json()} == {"accepted"}
-
-        # ------------------------------------------------ publication (VA-8)
-        step("J-4.7", "series manager publishes the series")
-        published = await client.post(f"/api/admin/series/{series_id}/publish", headers=manager)
-        assert published.status_code == 200, published.text
-        assert published.json()["published"] is True
 
         # ------------------------------------------------- the public (B-1)
         step("J-4.8", "a visitor finds the series of the year and opens its table")

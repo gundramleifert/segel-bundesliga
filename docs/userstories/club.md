@@ -399,6 +399,8 @@ so that I **don't have to call the league office**.
 
 Acceptance criteria:
 - An organizer applies only for their **own** club.
+- **Only for a published series** (decided 2026-12-01: the screen follows the backend) — a
+  draft is refused (`application-series-not-public`, 409), as it is not offered either.
 - The application is then visible to them, with its status: **requested, accepted, rejected**.
 - An applied-for club does **not** appear publicly in the series and does **not count** in
   standings — only acceptance makes it a participant.

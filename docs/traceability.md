@@ -110,10 +110,10 @@ here — this page says what *exists*, the report what *passed*.
 | J-4.1 | main | A-6 | ● | W1, W2 | — | `admin-series`<br>`journey-lifecycle`<br>`journey-series` | — |
 | J-4.2 | main | Z-2 | ◐ | W1, W2 | — | `admin-accounts`<br>`guide-access-grant`<br>`journey-series`<br>`roles` | — |
 | J-4.3 | main | A-6 | ● | W1, W2 | — | `admin-series`<br>`journey-lifecycle`<br>`journey-series` | — |
+| J-4.7 | main | VA-8 | ● | W1, W2 | — | `admin-series`<br>`faq`<br>`journey-lifecycle`<br>`journey-series`<br>`run-event`<br>`terms` | — |
 | J-4.4 | club applies | V-5 | ● | W1 | — | `journey-club`<br>`journey-series`<br>`squad-and-lineup` | — |
 | J-4.5 | club applies | A-9 | ● | W1 | — | `admin-clubs`<br>`journey-club`<br>`journey-series` | — |
 | J-4.6 | main | VA-6 | ● | W1, W2 | — | `create-event`<br>`journey-lifecycle`<br>`journey-series` | — |
-| J-4.7 | main | VA-8 | ● | W1, W2 | — | `admin-series`<br>`faq`<br>`journey-lifecycle`<br>`journey-series`<br>`run-event`<br>`terms` | — |
 | J-4.8 | main | B-1 | ● | W1, W2 | — | `journey-lifecycle`<br>`journey-series` | — |
 
 ### J-5 ◐ A club's crew is cleared for a matchday

@@ -15,7 +15,8 @@ import { openSection, openSwitcher } from "./layout";
  * its own page and leaves the league pages other specs read alone.
  *
  * The branch "club applies" (J-4.4, J-4.5) is not walked: a club's *Squads* offers only
- * published series of this year and the next, and at J-4.4 the series is still a draft. */
+ * published series of this year and the next, and this walk's series lies far ahead so it
+ * never meets the seeded ones (the pytest walk covers the branch). */
 
 const stamp = Date.now().toString(36).slice(-5).toUpperCase();
 const YEAR = 2100 + (Date.now() % 100);
@@ -133,6 +134,13 @@ describeJourney("J-4: An organizer sets up a series", () => {
       expect(refused.status()).toBe(403);
     });
 
+    await step("J-4.7", "the series manager publishes the series", async () => {
+      await manager.goto(`/me/series/${seriesId}`);
+      await openSection(manager, "series", "dates");
+      await manager.getByTestId(`admin-series-publish-button-${seriesId}`).click();
+      await expect(manager.getByTestId(`admin-series-publication-${seriesId}`)).toHaveText(/public/i);
+    });
+
     await step("J-4.6", "the series manager creates the first matchday, hosted by a club", async () => {
       await openSection(manager, "series", "events");
       await manager.getByTestId("me-series-new-event").click();
@@ -148,13 +156,6 @@ describeJourney("J-4: An organizer sets up a series", () => {
       for (const club of clubs) {
         await expect(manager.getByTestId(`admin-events-clubs-selected-${club.id}`)).toBeVisible();
       }
-    });
-
-    await step("J-4.7", "the series manager publishes the series", async () => {
-      await manager.goto(`/me/series/${seriesId}`);
-      await openSection(manager, "series", "dates");
-      await manager.getByTestId(`admin-series-publish-button-${seriesId}`).click();
-      await expect(manager.getByTestId(`admin-series-publication-${seriesId}`)).toHaveText(/public/i);
     });
 
     await step("J-4.8", "a visitor finds the series of the year and opens its table", async () => {

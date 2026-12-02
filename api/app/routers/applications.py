@@ -279,6 +279,14 @@ async def _get_club(session: AsyncSession, club_id: int) -> Club:
 
 async def _apply_for_series(session: AsyncSession, club: Club, series_id: int) -> Team:
     series = await get_or_404(session, Series, series_id)
+    if not series.published:
+        # A draft is not open yet (Story V-5, 2026-12-01) — the screen does not offer it.
+        raise Problem(
+            409,
+            "application-series-not-public",
+            "A series takes applications once it is published.",
+            series_id=series.id,
+        )
 
     existing = (
         await session.execute(

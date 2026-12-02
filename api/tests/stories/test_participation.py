@@ -55,6 +55,28 @@ class TestApplying:
         assert own[0]["status"] == "requested"
         assert own[0]["series"]["slug"] == "junioren-2026"
 
+    async def test_a_draft_series_takes_no_application(self, client, caplog):
+        """V-5 (2026-12-01): only a published series is applied for — a draft is refused,
+        as the screen does not offer it either."""
+        admin = await as_role(client, caplog, "tn-draft-a@example.com", Role.ADMIN)
+        club = await new_club(client, admin, "Entwurf Segelclub")
+        headers = await club_leadership(client, caplog, "tn-draft@example.com", club["id"])
+        draft = await client.post(
+            "/api/admin/series",
+            headers=admin,
+            json={"name": "Draft Series 2099", "year": 2099},
+        )
+        assert draft.status_code == 201, draft.text
+        assert draft.json()["published"] is False
+
+        response = await client.post(
+            "/api/applications",
+            headers=headers,
+            json={"club_id": club["id"], "series_id": draft.json()["id"]},
+        )
+        assert response.status_code == 409, response.text
+        assert response.json()["type"] == "/errors/application-series-not-public"
+
     async def test_nobody_registers_a_club_that_is_not_theirs(self, client, caplog, ids):
         admin = await as_role(client, caplog, "tn4a@example.com", Role.ADMIN)
         own = await new_club(client, admin, "Eigener Segelclub")

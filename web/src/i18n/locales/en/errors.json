@@ -213,6 +213,7 @@
   "too-many-teams-per-club": "{club} may enter {teams_per_club, plural, one {# team} other {# teams}} in this event.",
   "teams-per-club-exceeds-teams": "A club cannot enter more teams than the event has ({team_count}).",
   "teams-per-club-below-entered": "A club has {entered} teams entered — take the extra ones away first, then lower the number.",
+  "application-series-not-public": "This series is not published yet — applications open once it is.",
   "person-birth-date-own": "Only the person changes their own date of birth — on their profile.",
   "person-email-locked": "Only the league office changes the address of a sailor who has one — it links the record to their account.",
   "person-email-required": "Every person has an address — it is their account's.",
