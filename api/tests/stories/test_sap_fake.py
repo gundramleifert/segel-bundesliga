@@ -41,7 +41,7 @@ class Sap:
 
 
 @pytest.fixture(params=["fake", "local"])
-async def sap(request, name) -> AsyncIterator[Sap]:
+async def sap(request, name) -> AsyncIterator[Sap]:  # noqa: F811
     if request.param == "fake":
         sap_fake.store.__init__()
         transport = httpx.ASGITransport(app=sap_fake.app)
