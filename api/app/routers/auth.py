@@ -38,7 +38,7 @@ from app.models.auth import (
 from app.pagination import Page, PageInput, PageParams, page_of, paginate
 from app.problems import Problem
 from app.schemas.auth import TokenOut
-from app.services import grants, passwords, people, personal
+from app.services import dpa, grants, passwords, people, personal
 from app.services.login import (
     login_with_oidc,
     login_with_password,
@@ -622,6 +622,10 @@ async def write_tuple(
     object_type, object_id = _object(request.object)
     obj = await grants.resolve(session, object_type, object_id)
     _may_administer(acting, object_type, obj)
+    if object_type == ObjectType.CLUB and object_id is not None:
+        # Naming the club's organizers is the club's side too (Story V-17, 2026-12-01);
+        # the league office naming the first admin passes.
+        await dpa.ensure(session, acting, object_id)
     target = (
         await session.execute(select(User).where(User.email == request.user.lower()))
     ).scalar_one_or_none()
@@ -650,6 +654,8 @@ async def delete_tuple(
     row = await get_or_404(session, Grant, tuple_id, code="tuple-not-found")
     obj = await grants.resolve(session, row.object_type, row.object_id)
     _may_administer(acting, row.object_type, obj)
+    if row.object_type == ObjectType.CLUB and row.object_id is not None:
+        await dpa.ensure(session, acting, row.object_id)
     await grants.revoke_row(session, row, actor=acting)
     await session.commit()
 

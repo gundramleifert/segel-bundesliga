@@ -212,3 +212,47 @@ class TestDpaThroughTheActingClub:
         )
 
         assert _problem_code(response) == "dpa-required"
+
+
+class TestDpaForTheWholeClubSide:
+    """V-17 (2026-12-01, "die Sperre soll weiter gehen"): not only the club's people wait
+    for the agreement — everything the club's side does for the club does."""
+
+    async def test_naming_an_organizer_waits_for_it(self, client, caplog):
+        club = await _club()
+        board = await _admin(client, caplog, club)
+        email = f"tm-{uuid4().hex[:6]}@example.com"
+        await make_user(email)
+        refused = await client.post(
+            "/api/auth/tuples",
+            headers=board,
+            json={"user": email, "relation": "manager", "object": f"club:{club}"},
+        )
+        assert refused.status_code == 409, refused.text
+        assert _problem_code(refused) == "dpa-required"
+        # The league office names the club's first admin before any agreement exists.
+        office = await _admin_headers(client, caplog)
+        written = await client.post(
+            "/api/auth/tuples",
+            headers=office,
+            json={"user": email, "relation": "manager", "object": f"club:{club}"},
+        )
+        assert written.status_code == 201, written.text
+
+    async def test_applying_waits_for_it(self, client, caplog, ids):
+        club = await _club()
+        board = await _admin(client, caplog, club)
+        refused = await client.post(
+            "/api/applications",
+            headers=board,
+            json={"club_id": club, "series_id": ids.series("junioren-2026")},
+        )
+        assert refused.status_code == 409, refused.text
+        assert _problem_code(refused) == "dpa-required"
+
+    async def test_the_crest_waits_for_it(self, client, caplog):
+        club = await _club()
+        board = await _admin(client, caplog, club)
+        refused = await client.delete(f"/api/admin/clubs/{club}/logo", headers=board)
+        assert refused.status_code == 409, refused.text
+        assert _problem_code(refused) == "dpa-required"

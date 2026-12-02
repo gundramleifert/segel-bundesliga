@@ -660,8 +660,13 @@ describeStory("V-12/V-4/VA-6: a team manager manages their own squad", () => {
     // A team manager who is not also the club's admin — an admin holds `team_manager` too,
     // but may do what this story says a team
     // manager may not (Story V-4: no *New person*).
+    // The test club's (ASVW, whose squad the practice season built) — other specs make team
+    // managers of fresh clubs on the same stack (Journey J-2), and those have no squad here.
     const manager = accounts.find(
-      (account) => account.roles.includes("team_manager") && !account.roles.includes("club_admin"),
+      (account) =>
+        account.email.endsWith("@asvw.example.com") &&
+        account.roles.includes("team_manager") &&
+        !account.roles.includes("club_admin"),
     );
     expect(manager, "the seed gives the test club a team manager").toBeTruthy();
     return manager!.email;

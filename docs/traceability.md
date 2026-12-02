@@ -66,6 +66,7 @@ here — this page says what *exists*, the report what *passed*.
 | J-2.2 | main | A-7 | ● | W1, W2 | — | `admin-clubs`<br>`journey-club` | — |
 | J-2.3 | main | A-8 | ● | W1, W2 | — | `admin-accounts`<br>`club-members`<br>`faq`<br>`guide-access-grant`<br>`journey-club`<br>`roles` | `guide-access-grant` |
 | J-2.4 | main | Z-8 | ● | W1, W2 | — | `journey-club`<br>`journey-crew-cleared`<br>`journey-member`<br>`my-space` | — |
+| J-2.11 | main | V-17 | ● | W1, W2 | — | `club-members` | — |
 | J-2.5 | main | V-3 | ◐ | W1, W2 | — | `club-members`<br>`journey-club` | — |
 | J-2.6 | last organizer | A-8 | ● | W1, W2 | — | `admin-accounts`<br>`club-members`<br>`faq`<br>`guide-access-grant`<br>`journey-club`<br>`roles` | — |
 | J-2.7 | main | A-8 | ● | W1, W2 | — | `admin-accounts`<br>`club-members`<br>`faq`<br>`guide-access-grant`<br>`journey-club`<br>`roles` | — |
@@ -275,5 +276,5 @@ here — this page says what *exists*, the report what *passed*.
 | J-11.3 | main | Z-4 | ● | W1 | — | `account`<br>`faq`<br>`journey-member` | — |
 | J-11.4 | main | A-8 | ● | W1 | — | `admin-accounts`<br>`club-members`<br>`faq`<br>`guide-access-grant`<br>`journey-club`<br>`roles` | — |
 | J-11.5 | main | Z-8 | ● | W1 | — | `journey-club`<br>`journey-crew-cleared`<br>`journey-member`<br>`my-space` | — |
-| J-11.6 | main | V-17 | ● | W1 | — | — | — |
+| J-11.6 | main | V-17 | ● | W1 | — | `club-members` | — |
 | J-11.7 | main | V-4 | ● | W1 | — | `club-members`<br>`journey-member`<br>`squad-and-lineup` | — |

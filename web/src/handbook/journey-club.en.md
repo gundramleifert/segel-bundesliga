@@ -26,6 +26,7 @@ the current year exists.
 | J-2.2 | Visitor | the club is not in the public club list — it competes nowhere yet | the public site |
 | J-2.3 | League office | the first person has registered an account on the site; the league office grants it the club's admin role | [Where accounts come from](#admin-accounts-create) · [Grant access](#admin-accounts-grant) |
 | J-2.4 | Club admin | the club is in their context switcher, marked *Admin* | [My club in my space](#my-space-club) |
+| J-2.11 | Club admin | the club has accepted the data processing agreement — nothing of the club's side works before | [The agreement](#club-members-dpa) |
 | J-2.5 | Club admin | the club's crest is stored and shown wherever the club appears | [Crest](#club-members-crest) |
 | J-2.7 | Club admin | the team manager is one of the club's organizers — at once, nobody has to accept | [Organizers](#club-members-organizers) |
 | J-2.8 | Team manager | the club applies under *Squads* — *waiting*, still not public | [How the club gets into a series](#squad-and-lineup-apply) |

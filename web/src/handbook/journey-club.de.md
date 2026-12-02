@@ -26,6 +26,7 @@ eine veröffentlichte Serie des laufenden Jahres.
 | J-2.2 | Besucher | der Verein steht nicht in der öffentlichen Vereinsliste — er nimmt noch nirgends teil | die öffentliche Website |
 | J-2.3 | Geschäftsstelle | die erste Person hat sich auf der Website ein Konto angelegt; die Geschäftsstelle gibt ihm die Verwaltung des Vereins | [Woher Konten kommen](#admin-accounts-create) · [Zugriff vergeben](#admin-accounts-grant) |
 | J-2.4 | Vereinsverwaltung | der Verein steht in ihrem Kontextwechsler, markiert mit *Verwaltung* | [Mein Verein in meinem Bereich](#my-space-club) |
+| J-2.11 | Vereinsverwaltung | der Verein hat den Auftragsverarbeitungsvertrag angenommen — vorher geht auf Vereinsseite nichts | [Der Vertrag](#club-members-dpa) |
 | J-2.5 | Vereinsverwaltung | der Stander des Vereins ist gespeichert und erscheint überall, wo der Verein auftaucht | [Stander](#club-members-crest) |
 | J-2.7 | Vereinsverwaltung | der Teammanager gehört zur Organisation des Vereins — sofort, ohne dass jemand zustimmen muss | [Organisation](#club-members-organizers) |
 | J-2.8 | Teammanager | der Verein bewirbt sich unter *Kader* — *wartet*, öffentlich ist er noch nicht | [Wie der Verein in eine Serie kommt](#squad-and-lineup-apply) |

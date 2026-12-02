@@ -28,6 +28,7 @@ sequenceDiagram
   A->>P: [J-2.3] creates the first person's account and makes them the club's admin
   CA->>P: [J-2.4] opens my space
   P-->>CA: the club as a card, "admin"
+  CA->>P: [J-2.11] accepts the data processing agreement
   CA->>P: [J-2.5] uploads the crest
   Note over CA,P: may try to step down — branch "last organizer"
   CA->>P: [J-2.7] names the team manager, by email
@@ -55,6 +56,7 @@ sequenceDiagram
 | J-2.2 | main | A-7 | visitor | the club is not in the public club list — it competes nowhere yet |
 | J-2.3 | main | A-8 | league office | the account exists (verified by administration) and holds `admin` on the club |
 | J-2.4 | main | Z-8 | club admin | my space lists the club, with the relation `admin` |
+| J-2.11 | main | V-17 | club admin | the club has accepted the agreement in force — until then the club's side refuses with `dpa-required` (409), the crest, organizers and applications included |
 | J-2.5 | main | V-3 | club admin | the crest is stored; the club's `logo_url` points at it |
 | J-2.6 | last organizer | A-8 | club admin | refused with `last-organizer` (409); the club keeps its admin |
 | J-2.7 | main | A-8 | club admin | the person holds `manager` on the club — no acceptance step |

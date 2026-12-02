@@ -15,6 +15,7 @@ from uuid import uuid4
 
 from PIL import Image
 
+from app.services.dpa import DPA_VERSION
 from tests.journeys import step
 from tests.pages import all_items
 from tests.stories.test_create_event import admin
@@ -73,6 +74,16 @@ class TestANewClubRunsItself:
         mine = (await client.get("/api/me/contexts", headers=club_admin)).json()
         card = next(c for c in mine["contexts"] if c["kind"] == "club" and c["id"] == club_id)
         assert "admin" in card["relations"]
+
+        step("J-2.11", "the club admin accepts the data processing agreement")
+        early = await client.delete(f"/api/admin/clubs/{club_id}/logo", headers=club_admin)
+        assert early.status_code == 409, early.text  # the club's side waits for it (V-17)
+        accepted = await client.post(
+            f"/api/clubs/{club_id}/dpa",
+            headers=club_admin,
+            json={"version": DPA_VERSION, "authorized": True},
+        )
+        assert accepted.status_code == 201, accepted.text
 
         step("J-2.5", "the club admin uploads the crest")
         uploaded = await client.post(

@@ -3,7 +3,7 @@ id: club-members
 type: guide
 order: 80
 audience: [club]
-stories: [Z-3, Z-5, V-4, V-8, V-9, V-10, V-15, V-16, A-8, V-13, V-3]
+stories: [Z-3, Z-5, V-4, V-8, V-9, V-10, V-15, V-16, A-8, V-13, V-3, V-17]
 journey: null
 route: /me/club/:id
 tags: [membership, organizer, parent, guardian, crest, mitglieder, organisation, erziehungsberechtigte, stander, vereinsverwaltung]
@@ -18,6 +18,12 @@ members, and dates of birth. Search above the list; the funnel in a column's hea
 filters by it (role, account, squad, age), the column's name sorts.
 
 ![*People* as the club admin sees it](shot:help-club-members)
+
+### First: the data processing agreement {#club-members-dpa}
+
+Before your club does anything here — people, organizers, applications, the crest — its
+admin accepts the agreement once, at the top of *People*: tick that you may act for the
+club, then *Accept*. Until then those steps are refused.
 
 ### Add people {#club-members-add}
 

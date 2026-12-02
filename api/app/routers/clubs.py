@@ -30,7 +30,7 @@ from app.models.auth import ObjectType, Relation, User
 from app.pagination import Page, PageInput, PageParams, page_of, paginate
 from app.problems import Problem
 from app.schemas.public import ClubOut, SeriesOut
-from app.services import current_year
+from app.services import current_year, dpa
 from app.services.lookup import get_or_404
 from app.services.registrations import Registration, RegistrationHasResults, sync_registrations
 from app.text import slugify
@@ -266,6 +266,7 @@ async def upload_club_logo(
     """
     _can_manage_crest(acting, club_id)
     club = await _club(session, club_id)
+    await dpa.ensure(session, acting, club.id)  # the club's side (Story V-17)
     raw = await file.read()
     # Decoding and resizing is CPU work: off the event loop, with no session in the thread.
     await asyncio.to_thread(save_crest, club.id, raw)
@@ -290,6 +291,7 @@ async def delete_club_logo(
     """
     _can_manage_crest(acting, club_id)
     await _club(session, club_id)
+    await dpa.ensure(session, acting, club_id)  # the club's side (Story V-17)
     delete_crest(club_id)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 

@@ -3,7 +3,7 @@ id: club-members
 type: guide
 order: 80
 audience: [club]
-stories: [Z-3, Z-5, V-4, V-8, V-9, V-10, V-15, V-16, A-8, V-13, V-3]
+stories: [Z-3, Z-5, V-4, V-8, V-9, V-10, V-15, V-16, A-8, V-13, V-3, V-17]
 journey: null
 route: /me/club/:id
 tags: [membership, organizer, parent, guardian, crest, mitglieder, organisation, erziehungsberechtigte, stander, vereinsverwaltung]
@@ -19,6 +19,12 @@ Liste; der Trichter im Spaltenkopf filtert danach (Rolle, Konto, Kader, Alter), 
 Spaltenname sortiert.
 
 ![*Personen*, wie die Vereinsverwaltung sie sieht](shot:help-club-members)
+
+### Zuerst: der Auftragsverarbeitungsvertrag {#club-members-dpa}
+
+Bevor Ihr Verein hier etwas tut — Personen, Organisation, Bewerbungen, Stander —, nimmt
+seine Verwaltung den Vertrag einmal an, oben unter *Personen*: bestätigen, dass Sie für den
+Verein handeln dürfen, dann *Annehmen*. Bis dahin werden diese Schritte abgelehnt.
 
 ### Personen hinzufügen {#club-members-add}
 

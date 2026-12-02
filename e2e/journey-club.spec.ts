@@ -99,6 +99,14 @@ describeJourney("J-2: a new club gets going and runs itself", () => {
       await expect(chair).toHaveURL(new RegExp(`/me/club/${clubId}`));
     });
 
+    await step("J-2.11", "the club admin accepts the data processing agreement", async () => {
+      await openSection(chair, "club", "people");
+      await expect(chair.getByTestId("club-dpa-text")).toBeVisible();
+      await chair.getByTestId("club-dpa-authorized").check();
+      await chair.getByTestId("club-dpa-accept").click();
+      await expect(chair.getByTestId("club-dpa-accepted")).toBeVisible();
+    });
+
     await step("J-2.5", "the club admin uploads the crest", async () => {
       await openSection(chair, "club", "club-page");
       await expect(chair.getByTestId(`my-club-crest-${clubId}`)).toHaveCount(0);

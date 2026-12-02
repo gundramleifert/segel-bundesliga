@@ -48,7 +48,11 @@ Acceptance criteria:
 - Until then the club's side refuses with `dpa-required` (409), naming the club: adding,
   inviting, accepting and removing members; creating and changing people; registering a
   squad; naming a crew; submitting a claim the club pays, and deciding or paying it; the
-  club's bank account and payment runs; creating an event the club hosts outside a series.
+  club's bank account and payment runs; creating an event the club hosts outside a series;
+  and since 2026-12-01 (the owner: "die Sperre soll weiter gehen") **everything else the
+  club's side does for the club** — naming or removing its organizers (any tuple on the
+  club), applying for a series or an event, its crest. Reading stays
+  open, and so does accepting the agreement itself.
   A draft claim stays the claimant's own. The person's own steps — asking to join, leaving, accepting an
   invitation — and everything the **league office** (site `admin`) does stay open: the
   association acts for itself there, not for the club.

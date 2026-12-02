@@ -664,6 +664,13 @@
   "who": "visitor",
   "what": "the club is in the public list, and its page shows the series"
  },
+ "J-2.11": {
+  "journey": "J-2",
+  "story": "V-17",
+  "path": "main",
+  "who": "club admin",
+  "what": "the club has accepted the agreement in force — until then the club's side refuses with `dpa-required` (409), the crest, organizers and applications included"
+ },
  "J-2.2": {
   "journey": "J-2",
   "story": "A-7",

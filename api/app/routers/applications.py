@@ -33,7 +33,7 @@ from app.models import Club, Event, Series, Team, TeamStatus
 from app.models.auth import ObjectType, Relation, User
 from app.problems import Problem
 from app.schemas.public import ClubOut, SeriesOut
-from app.services import new_event_entry, registrations
+from app.services import dpa, new_event_entry, registrations
 from app.services.lookup import get_or_404
 
 router = APIRouter(tags=["applications"])
@@ -115,6 +115,8 @@ async def submit_application(
     """
     _can_apply(acting, request.club_id)
     club = await _get_club(session, request.club_id)
+    # Applying is the club's side (Story V-17, 2026-12-01): not before the agreement.
+    await dpa.ensure(session, acting, club.id)
 
     if request.series_id is not None:
         team = await _apply_for_series(session, club, request.series_id)
