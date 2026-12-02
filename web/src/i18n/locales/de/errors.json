@@ -213,6 +213,7 @@
   "too-many-teams-per-club": "{club} darf in dieser Veranstaltung {teams_per_club, plural, one {# Team} other {# Teams}} melden.",
   "teams-per-club-exceeds-teams": "Ein Verein kann nicht mehr Teams melden, als die Veranstaltung hat ({team_count}).",
   "teams-per-club-below-entered": "Ein Verein hat {entered} Teams gemeldet — nehmen Sie die überzähligen zuerst heraus, dann senken Sie die Zahl.",
+  "person-birth-date-own": "Das Geburtsdatum ändert nur die Person selbst — in ihrem Profil.",
   "person-email-locked": "Die Adresse einer Person, die schon eine hat, ändert nur die Geschäftsstelle — sie verbindet den Eintrag mit ihrem Konto.",
   "person-email-required": "Jede Person hat eine Adresse — die ihres Kontos.",
   "squad-on-first-team": "Der Kader des Vereins für diese Veranstaltung gehört zu seinem ersten Team.",

@@ -383,6 +383,19 @@ async def update_person(
     await dpa.ensure_for_person(session, acting, person)
 
     changes = request.model_dump(exclude_unset=True)
+    if (
+        "birth_date" in changes
+        and changes["birth_date"] != person.birth_date
+        and person.user_id != acting.id
+    ):
+        # The person's own, and nobody else's (Story V-4, the owner 2026-12-01): not the
+        # club, not the league office — they change it on their profile (S-2).
+        raise Problem(
+            403,
+            "person-birth-date-own",
+            "Only the person changes their own date of birth.",
+            person_id=person.id,
+        )
     email = changes.get("email")
     if "email" in changes and email != person.email and not authz.check(acting, Relation.ADMIN):
         # The address is what links the record to an account (waivers, the profile): a

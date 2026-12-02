@@ -21,8 +21,8 @@ Seite sie zeigt; *Speichern*.
 
 Die Karte ist ab Ihrer ersten Anmeldung mit bestätigter Adresse da: Ihr eigener
 Personendatensatz – neu angelegt oder der, den Ihr Verein schon unter dieser Adresse
-führt. Niemand muss ihn für Sie anlegen; die Organisation Ihres Vereins kann ihn ergänzen,
-etwa um Ihr Geburtsdatum.
+führt. Niemand muss ihn für Sie anlegen. Ihr Geburtsdatum tragen nur Sie selbst ein und
+korrigieren es — Ihr Verein kann es nicht ändern.
 
 - *Foto hochladen*: ein Bild, höchstens 5 MB. Es wird aufgerichtet, quadratisch
   zugeschnitten und auf 512×512 Pixel verkleinert. *Foto ersetzen*, *Foto entfernen*.

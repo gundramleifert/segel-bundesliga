@@ -75,7 +75,7 @@ das unterschriebene Formular – nur solange Sie am Stichtag unter 18 sind.
 ### Kein Geburtsdatum {#waiver-birth-date}
 
 Ihr Alter entscheidet über den Weg, ohne Geburtsdatum lässt sich nichts bestätigen.
-Tragen Sie Ihr *Geburtsdatum* im [Segler-Profil](#profile-sailor) ein, oder bitten Sie
-die Organisation Ihres Vereins, es einzutragen.
+Tragen Sie Ihr *Geburtsdatum* im [Segler-Profil](#profile-sailor) ein — nur Sie selbst
+können das, Ihr Verein trägt es nicht für Sie ein.
 
 Abgelehnt? Siehe [die FAQ](#faq-sailor).

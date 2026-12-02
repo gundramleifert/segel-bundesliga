@@ -160,8 +160,9 @@ so that **our team manager can register them in the squad**.
 **Who is in the club is the club admin's; who sails, the team manager's** (decided
 2026-10-28). A person created for a club is a member at once, so creating one is the
 admin's — until then this story was the team manager's, which let the team manager add
-members through the back door. The team manager still finds everyone, completes and
-corrects the club's people (a date of birth, a spelling) and puts **members** in squads.
+members through the back door. The team manager still finds everyone, corrects the
+club's people (a spelling) and puts **members** in squads — **never the date of birth**,
+which is the person's own (below).
 
 Acceptance criteria:
 - First name, last name, and **email are all required** — someone created through this form
@@ -174,6 +175,12 @@ Acceptance criteria:
   another account already has is refused (`email-taken`).
 - Birth date is captured as a **complete date**, not just a year — age-category eligibility
   (e.g. a youth series) needs the exact date. It stays optional and is never shown publicly.
+- **The date of birth is the person's to change, and nobody else's** (decided 2026-12-01
+  by the owner): the club may give it when it creates the person, but afterwards neither
+  the team manager, the club's admin nor the league office changes or fills it in —
+  `PATCH /api/admin/people/{id}` with another date is refused (`person-birth-date-own`,
+  403); the person changes it on their own profile (S-2). The roster shows it to the
+  club's organizers, read-only.
 - **A person sails for clubs, and that is in the permission model** (decided 2026-10-25):
   `ClubMembership` rows (`SailorClub` until #42) are the `club` edge of a person, and a sailor's `manager` is
   `manager from club` (`app/models/auth.py`). Whoever is that `manager` puts the person in

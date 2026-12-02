@@ -332,7 +332,8 @@ Acceptance criteria:
   source aspect ratio or camera format. Rejected with a typed error if it's not a
   readable image, or over ~5&nbsp;MB.
 - The sailor can also view and correct their own `first_name`/`last_name`/`birth_date`
-  (`GET`/`PATCH /api/people/me`) — previously only a team manager or admin could. Not
+  (`GET`/`PATCH /api/people/me`) — previously only a team manager or admin could. **The
+  date of birth only the person changes** (decided 2026-12-01; V-4). Not
   `email`: that's account identity, out of scope here. Resolved via the account's
   **verified** email matching `Person.email` — the same link Story S-1's waiver
   confirmation already relies on — so there is no id parameter to point at anyone else's

@@ -99,14 +99,13 @@ class TestASailorJoinsTheirClub:
         assert "Nina Neu" in {m["display_name"] for m in roster.json()}
         assert all("email" not in m for m in roster.json())
 
-        step("J-3.8", "the team manager corrects the date of birth on the person record")
-        completed = await client.patch(
+        # J-3.8 is retired: the date of birth is the person's own (Story V-4, 2026-12-01).
+        refused = await client.patch(
             f"/api/admin/people/{person_id}",
             headers=team_manager,
             json={"birth_date": "2001-04-03"},
         )
-        assert completed.status_code == 200, completed.text
-        assert completed.json()["email"] == email
+        assert refused.status_code == 403, refused.text
 
         step("J-3.9", "the member corrects their own name and date of birth")
         mine = await client.get("/api/people/me", headers=person)

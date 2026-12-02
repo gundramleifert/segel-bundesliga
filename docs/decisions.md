@@ -477,6 +477,16 @@ The jury likewise (same day): the league's pool of judges, the requests and ever
 jury (JU-1…JU-5) — the office's and my space's *Jury*, and `jury_organizer`, `judge` and
 `jury` among the roles to grant. `SBL_FEATURES=payments,jury` switches both on.
 
+### The date of birth is the person's own
+
+Decided 2026-12-01 by the owner: "Geburtsdatum ist das Mitglied für verantwortlich. Kein
+anderer darf es ändern." Registration asks for it (Z-4); a club may give it when it creates
+a person (V-4); afterwards only the person changes it, on their profile (S-2) —
+`PATCH /api/admin/people/{id}` refuses another date to the team manager, the club's admin
+and the league office alike (`person-birth-date-own`), filling in a missing one included.
+The roster shows it read-only. Journey step J-3.8 (the team manager corrected it) is
+retired (`tests/stories/test_birth_date_own.py`).
+
 ### Logged in or guest
 
 Most requests carry a user, but the public site also serves guests.

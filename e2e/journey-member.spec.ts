@@ -3,7 +3,7 @@ import type { Browser, Page } from "@playwright/test";
 import { describeJourney, expect, step, test } from "./fixtures";
 import { openSection, openSwitcher } from "./layout";
 import { codeFor, freshAddress } from "./mailbox";
-import { bearer, managedClub, signIn } from "./session";
+import { managedClub, signIn } from "./session";
 
 /** Journey J-3 (`docs/journeys/member.md`): a sailor joins their club — the person
  * registers in the browser with name, email and date of birth, redeems the code read from
@@ -19,7 +19,6 @@ const stamp = Date.now().toString(36).slice(-5).toUpperCase();
 const PERSON = { first: "Svea", last: `Segler-${stamp}` }; // one word: registration splits the name at its last space
 const CORRECTED_LAST = `Seglerin-${stamp}`;
 const BORN = "1995-04-12";
-const BORN_CORRECTED = "1995-04-21";
 const BORN_OWN = "1995-05-01";
 const BOARD = "board@asvw.example.com";
 const TEAMS = "teams@asvw.example.com";
@@ -118,27 +117,18 @@ describeJourney("J-3: a sailor joins their club", () => {
       return id;
     });
 
-    await step("J-3.8", "the team manager corrects the date of birth on the person record", async () => {
+    // J-3.8 is retired: the date of birth is the person's own to change (Story V-4,
+    // 2026-12-01). The team manager sees it in the roster, read-only.
+    {
       const { row } = await findInRoster(teams, clubId, PERSON.last);
       await expect(row).toContainText(BORN);
-      // MISSING IN THE UI: the roster sets a date of birth only where none is on file
-      // (ClubPeople.tsx `BirthDate`) — one given at registration shows as plain text, and no
-      // screen lets the team manager change it. Until there is one, the correction goes
-      // through the route that screen would call, as the team manager.
-      await expect(row.locator('[data-testid^="my-club-sailor-birth-date-"]')).toHaveCount(0);
-      const changed = await teams.request.patch(`/api/admin/people/${personId}`, {
-        headers: await bearer(request, TEAMS),
-        data: { birth_date: BORN_CORRECTED },
-      });
-      expect(changed.status(), await changed.text()).toBe(200);
-      const again = await findInRoster(teams, clubId, PERSON.last);
-      await expect(again.row).toContainText(BORN_CORRECTED);
-    });
+      await expect(row.locator('input[data-testid^="my-club-sailor-birth-date-"]')).toHaveCount(0);
+    }
 
     await step("J-3.9", "the member corrects their own name and date of birth", async () => {
       await page.goto("/me/profile/account");
       const birth = page.getByTestId("account-profile-birth-date-input");
-      await expect(birth).toHaveValue(BORN_CORRECTED);
+      await expect(birth).toHaveValue(BORN);
       await page.getByTestId("account-profile-last-name-input").fill(CORRECTED_LAST);
       await birth.fill(BORN_OWN);
       const saved = page.waitForResponse((r) => r.request().method() === "PATCH" && new URL(r.url()).pathname === "/api/people/me");

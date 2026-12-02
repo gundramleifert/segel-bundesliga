@@ -71,7 +71,7 @@ class TestTheClubInvites:
         changed = await client.patch(
             f"/api/admin/people/{invited['person_id']}",
             headers=second_admin,
-            json={"birth_date": "1990-01-01"},
+            json={"last_name": "Fremd"},
         )
         assert changed.status_code == 403, changed.text
         assert await _todo(client, me, "me", "membership_invited") == 1

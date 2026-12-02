@@ -826,13 +826,6 @@
   "who": "club member",
   "what": "the roster shows the club's people by display name, no email"
  },
- "J-3.8": {
-  "journey": "J-3",
-  "story": "V-4",
-  "path": "main",
-  "who": "team manager",
-  "what": "the member's person record carries the corrected date of birth — the club's to change, being its member"
- },
  "J-3.9": {
   "journey": "J-3",
   "story": "S-2",

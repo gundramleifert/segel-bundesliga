@@ -25,9 +25,8 @@ Wer: der neue Segler, die Vereinsverwaltung, der Teammanager.
 | J-3.2 | Neuer Segler | ein Konto existiert, ein Code ist per E-Mail unterwegs | [Registrieren](#account-register) |
 | J-3.3 | Neuer Segler | die Adresse ist bestätigt; das Konto hat seinen eigenen Personendatensatz, gehört noch zu keinem Verein und hat keine Rolle | [Registrieren](#account-register) |
 | J-3.5 | Vereinsverwaltung | die Person ist Mitglied des Vereins — sofort, ohne dass jemand zustimmen muss, da sie in keinem anderen Verein ist | [Mitglieder hinzufügen](#club-members-add) |
-| J-3.6 | Mitglied | der Verein steht im Kontextwechsler von *Mein Bereich*, markiert mit *Mitglied*; der Personendatensatz hat noch kein Geburtsdatum | [Mein Verein in meinem Bereich](#my-space-club) |
+| J-3.6 | Mitglied | der Verein steht im Kontextwechsler von *Mein Bereich*, markiert mit *Mitglied*; der Personendatensatz trägt das Geburtsdatum aus der Registrierung | [Mein Verein in meinem Bereich](#my-space-club) |
 | J-3.7 | Mitglied | [*Ihr Verein* › *Personen*](place:club.people) zeigt die Mitglieder des Vereins mit Namen, ohne E-Mail-Adressen | [Mein Verein in meinem Bereich](#my-space-club) |
-| J-3.8 | Teammanager | der Teammanager ergänzt den Personendatensatz unter [*Ihr Verein* › *Personen*](place:club.people) um das Geburtsdatum | [Segler](#squad-and-lineup-sailors) |
 | J-3.9 | Mitglied | der Datensatz gehört dem Mitglied und trägt den Namen und das Geburtsdatum, die es korrigiert hat | [Mein Segler-Profil](#profile-sailor) |
 
 Ab der bestätigten Registrierung gibt es einen Personendatensatz: Der Verein nimmt diese

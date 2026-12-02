@@ -71,6 +71,6 @@ reference date.
 ### No date of birth {#waiver-birth-date}
 
 Your age decides the path, so nothing can be confirmed without it. Enter your
-*Birthdate* in your [sailor profile](#profile-sailor), or ask your club's organizer to set it.
+*Birthdate* in your [sailor profile](#profile-sailor) — only you can: your club cannot set it for you.
 
 Refused? See [the FAQ](#faq-sailor).

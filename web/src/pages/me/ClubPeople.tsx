@@ -23,7 +23,6 @@ import {
   useReadTuples,
   useUpdateClub,
   useInviteToAccount,
-  useUpdatePerson,
   withdrawInvitation,
   writeTuple,
 } from "../../api/generated/sbl";
@@ -639,46 +638,23 @@ function RowActions({ person, self }: { person: ClubPersonOut; self: boolean }) 
   );
 }
 
-/** The date of birth — or, without one, the field to set it (S-3: no waiver without it). */
+/** The date of birth, read-only: it is the person's own to give and change (Story V-4,
+ *  decided 2026-12-01) — without one, the roster says so (S-3: no waiver without it). */
 function BirthDate({ person }: { person: ClubPersonOut }) {
-  const { onChanged } = useRow();
   const { t } = useTranslation("space");
   const { t: tc } = useTranslation("club");
-  const id = person.person_id;
-  const [birthDate, setBirthDate] = useState("");
-  const save = useUpdatePerson({ mutation: { onSuccess: onChanged } });
-  if (person.birth_date) {
+  if (!person.birth_date) {
     return (
-      <span className="flex flex-wrap items-center gap-2">
-        {person.birth_date}
-        {person.minor && <Badge tone="warning">{tc("guardians.minor")}</Badge>}
+      <span className="text-sm text-muted" data-testid={`my-club-sailor-birth-date-missing-${person.person_id}`}>
+        {t("clubSections.birthDateMissing")}
       </span>
     );
   }
   return (
-    <form
-      className="flex flex-wrap items-center gap-2"
-      onSubmit={(e) => {
-        e.preventDefault();
-        save.mutate({ personId: id, data: { birth_date: birthDate } });
-      }}
-    >
-      <div className="w-40">
-        <input
-          type="date"
-          required
-          value={birthDate}
-          onChange={(e) => setBirthDate(e.target.value)}
-          aria-label={t("clubSections.birthDateLabel")}
-          className={INPUT_CLASS}
-          data-testid={`my-club-sailor-birth-date-${id}`}
-        />
-      </div>
-      <Button size="sm" type="submit" isDisabled={save.isPending || !birthDate} data-testid={`my-club-sailor-birth-date-save-${id}`}>
-        {t("clubSections.saveBirthDate")}
-      </Button>
-      {save.isError && <ErrorMessage text={errorText(save.error)} testId={`my-club-sailor-birth-date-error-${id}`} />}
-    </form>
+    <span className="flex flex-wrap items-center gap-2">
+      {person.birth_date}
+      {person.minor && <Badge tone="warning">{tc("guardians.minor")}</Badge>}
+    </span>
   );
 }
 

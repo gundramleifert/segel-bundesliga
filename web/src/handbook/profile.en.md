@@ -21,7 +21,7 @@ site shows them; *Save*.
 
 The card is there from your first sign-in with a confirmed address: your own person
 record — new, or the one your club already keeps under that address. Nobody has to create
-it for you; your club's organizer may complete it, such as with your date of birth.
+it for you. Your date of birth is yours alone to enter and correct — your club cannot change it.
 
 - *Upload photo*: an image, at most 5 MB. It is turned upright, cut to a square and
   reduced to 512×512 pixels. *Replace photo*, *Remove photo*.

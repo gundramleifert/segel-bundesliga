@@ -185,7 +185,7 @@ Public endpoints show published data only and answer 404 for a draft.
 | Add a person to a club, invite, accept a request, crest | `admin`; the club's `admin` (own club only); a person already in another club is invited and accepts, or asks and the club's admin accepts (V-15); one whose account cannot sign in yet only the site's `admin` adds |
 | Register participants for Series/Event, squads, lineups | the club's `manager` or `admin` (own club), site `admin` |
 | Create people (sailors) — a member of the club at once | `admin`; the club's `admin` for their own club — never its `manager` |
-| Change people (sailors) | `admin`; a club's `manager` (or `admin`) for its active members, or people in no club; an address once set: `admin` only |
+| Change people (sailors) | `admin`; a club's `manager` (or `admin`) for its active members, or people in no club; an address once set: `admin` only; **the date of birth: the person only** (V-4) |
 | Put a person in a squad | the `manager` of a club they are an active member of (`manager from club`); site `admin` (anyone, who then is a member) |
 | Accept an invitation, ask to join, leave | the person (their own account) |
 | Link a parent to a person as guardian | the manager or admin of a club the person is a member of; site `admin` |
