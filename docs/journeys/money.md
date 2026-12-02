@@ -132,4 +132,5 @@ helpers is for the stakeholder. A payment cancelled before it was issued, and pa
 payments by hand, are still open in F-4 and so not steps.
 
 Tests: `api/tests/stories/test_journey_money.py::TestFromAClaimToTheBank::test_rejected_once_paid_by_a_sepa_file_and_one_transfer_returned`,
-`api/tests/stories/test_journey_money.py::TestFromAClaimToTheBank::test_the_organizer_cannot_decide_their_own_and_one_claim_paid_by_girocode`
+`api/tests/stories/test_journey_money.py::TestFromAClaimToTheBank::test_the_organizer_cannot_decide_their_own_and_one_claim_paid_by_girocode`,
+  `e2e/journey-money.spec.ts::J-7: from a claim to the bank`

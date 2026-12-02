@@ -78,7 +78,9 @@ races), not the league's 48 — small enough to sail to the end in a test, large
 a real pairing list. Through the HTTP API only, nothing reached around into the database,
 and deliberately **one long test**: a step that only makes sense after the previous one
 cannot be a test that runs on its own. The browser half — that each step is *reachable*,
-with its button enabled at the right moment — is in `e2e/lifecycle.spec.ts` per story, not
-yet as one walk. ◐ and not ●, because WL-2 is not finished yet.
+with its button enabled at the right moment — is `e2e/journey-lifecycle.spec.ts`, the same
+walk through the screens (`e2e/lifecycle.spec.ts` keeps the stories one by one). ◐ and
+not ●, because WL-2 is not finished yet.
 
-Tests: `api/tests/stories/test_complete_lifecycle.py::TestTheCompleteLifecycle::test_from_an_empty_series_to_a_scored_matchday`
+Tests: `api/tests/stories/test_complete_lifecycle.py::TestTheCompleteLifecycle::test_from_an_empty_series_to_a_scored_matchday`,
+  `e2e/journey-lifecycle.spec.ts::J-1: from an empty series to a scored matchday`

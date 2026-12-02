@@ -104,4 +104,5 @@ Open:
 - The squad for a stand-alone event and its waivers are Journey J-5's branch
   "stand-alone event", not repeated here.
 
-Tests: `api/tests/stories/test_journey_hosted_event.py::TestAClubHostsItsOwnEvent::test_from_the_form_to_the_public_results`
+Tests: `api/tests/stories/test_journey_hosted_event.py::TestAClubHostsItsOwnEvent::test_from_the_form_to_the_public_results`,
+  `e2e/journey-hosted-event.spec.ts::J-8: a club hosts its own event`

@@ -139,10 +139,8 @@ export function ResultsEntry({
           </thead>
           <tbody>
             {displayed.map((race) => (
-              // Keyed on the version too: after a save, the row re-mounts with the fresh
-              // server state instead of quietly keeping the pre-save form values.
-              <RaceResultRow
-                key={`${race.id}-${race.version}`}
+              <SteadyRaceRow
+                key={race.id}
                 race={race}
                 boats={data.boats}
                 eventId={eventId}
@@ -237,18 +235,50 @@ function PenaltyRow({ eventId, row }: { eventId: number; row: StandingRow }) {
   );
 }
 
+type RaceRowProps = {
+  race: AdminRace;
+  boats: BoatOut[];
+  eventId: number;
+  standings: StandingRow[];
+  raceRole: "previous" | "current" | "next" | null;
+};
+
+/** The race's row, re-mounted with the server's state after a save — but only once every
+ * save of this race has answered and the list shows at least the version the last one
+ * made. Keyed on the version alone, a refetch answering the first of several quick taps
+ * re-mounted the row from a race read before the later taps, and the next tap overwrote
+ * them (found by the J-1 walk, 2026-12-02, which taps as fast as its saves answer). */
+function SteadyRaceRow(props: RaceRowProps) {
+  const [pending, setPending] = useState(0);
+  const [saved, setSaved] = useState(0);
+  const [shown, setShown] = useState(props.race.version);
+  if (pending === 0 && props.race.version >= saved && props.race.version !== shown) {
+    setShown(props.race.version);
+  }
+  return (
+    <RaceResultRow
+      key={shown}
+      {...props}
+      onSaving={() => setPending((n) => n + 1)}
+      onSaved={(version) => {
+        if (version !== undefined) setSaved((v) => Math.max(v, version));
+        setPending((n) => n - 1);
+      }}
+    />
+  );
+}
+
 function RaceResultRow({
   race,
   boats,
   eventId,
   standings,
   raceRole,
-}: {
-  race: AdminRace;
-  boats: BoatOut[];
-  eventId: number;
-  standings: StandingRow[];
-  raceRole: "previous" | "current" | "next" | null;
+  onSaving,
+  onSaved,
+}: RaceRowProps & {
+  onSaving: () => void;
+  onSaved: (version: number | undefined) => void;
 }) {
   const { t } = useTranslation("matchday");
   const invalidate = useInvalidate();
@@ -275,6 +305,8 @@ function RaceResultRow({
   // simply doesn't save yet, rather than blocking a click that no longer exists).
   const save = usePutRaceResult({
     mutation: {
+      onMutate: () => onSaving(),
+      onSettled: (answer) => onSaved(answer?.version),
       onSuccess: () => {
         // The keys come from the generated getters, so they cannot drift away from the
         // queries they are meant to clear. Both matter: the race list this screen reads,

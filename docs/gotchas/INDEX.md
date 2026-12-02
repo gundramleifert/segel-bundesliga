@@ -26,6 +26,7 @@ Open the note whose rule matches what you are about to do, or what just surprise
 - [A two-segment route like office/:section ties with the league route :league/clubs — spell out every static path that shares a word with a league page](a-two-segment-route-like-office-section-ties-with-the-league-route-league-clubs-.md)
 - [A uv.lock resolved through a private mirror breaks every Render deploy, and staging silently keeps serving the last API that built](a-uv-lock-resolved-through-a-private-mirror-breaks-every-render-deploy-and-stagi.md)
 - [A wrapper cannot carry the surface of a table wider than its container](a-wrapper-cannot-carry-the-surface-of-a-table-wider-than-its-container.md)
+- [A write-through row keyed on the server's version loses quick edits](a-write-through-row-keyed-on-the-server-s-version-loses-quick-edits.md)
 - [Alembic's fileConfig swaps out the root log handlers, so a login in the first test's fixture finds no code in caplog](alembic-s-fileconfig-swaps-out-the-root-log-handlers-so-a-login-in-the-first-tes.md)
 - [An account reached through selectinload(Grant.user) has no grants loaded, and a test with only the caller in the result hides it](an-account-reached-through-selectinload-grant-user-has-no-grants-loaded-and-a-te.md)
 - [An exists() subquery over a table the outer query also joins correlates itself away, and fails with 'no FROM clauses' instead of returning nothing](an-exists-subquery-over-a-table-the-outer-query-also-joins-correlates-itself-awa.md)
