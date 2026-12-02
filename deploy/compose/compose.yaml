@@ -168,7 +168,7 @@ services:
       MP_SMTP_AUTH_ACCEPT_ANY: 1
       MP_SMTP_AUTH_ALLOW_INSECURE: 1
       # Its pages under this path: the host's Caddy serves them at
-      # https://staging.deutsche-segelliga.de/mailpit/, behind a password.
+      # https://staging.deutsche-segelliga.de/mail/, behind a password.
       MP_WEBROOT: ${MAILPIT_WEBROOT:-/}
     ports:
       - "${MAILPIT_PORT:-127.0.0.1:8025}:8025"

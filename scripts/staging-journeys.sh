@@ -22,11 +22,11 @@ ssh -f -N -M -S "$SOCKET" -o ExitOnForwardFailure=yes \
   -L "127.0.0.1:$LOCAL_PORT:127.0.0.1:$REMOTE_PORT" "$SERVER"
 trap 'ssh -S "$SOCKET" -O exit "$SERVER" 2>/dev/null || true' EXIT
 
-curl -sf -o /dev/null "http://127.0.0.1:$LOCAL_PORT/mailpit/api/v1/info" \
+curl -sf -o /dev/null "http://127.0.0.1:$LOCAL_PORT/mail/api/v1/info" \
   || { echo "staging's Mailpit does not answer — docs/deploy-server.md § Staging's mailbox" >&2; exit 1; }
 
 cd "$ROOT"
 E2E_BASE_URL="${E2E_BASE_URL:-https://staging.deutsche-segelliga.de}" \
-MAILPIT_URL="http://127.0.0.1:$LOCAL_PORT/mailpit" \
+MAILPIT_URL="http://127.0.0.1:$LOCAL_PORT/mail" \
 JOURNEY_ADMIN="${JOURNEY_ADMIN:-journeys@sbl.example.com}" \
   node_modules/.bin/playwright test --grep @staging --project chromium --workers 1 "$@"

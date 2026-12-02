@@ -120,13 +120,13 @@ SBL_SMTP_PORT=1025
 SBL_SMTP_STARTTLS=false
 SBL_SMTP_SSL=false
 SBL_ADMIN_EMAILS=[…, "journeys@sbl.example.com"]   # the journeys' league office
-MAILPIT_WEBROOT=/mailpit/          # its pages under /mailpit/ (below)
+MAILPIT_WEBROOT=/mail/             # its pages under /mail/ (below)
 ```
 
-**To read staging's mail: https://staging.deutsche-segelliga.de/mailpit/** (since
-2026-12-01, so trying things out needs no tunnel) — behind a password, because the copy of
+**To read staging's mail: https://staging.deutsche-segelliga.de/mail/** (since
+2026-12-01, under `/mail/` since 2026-12-02, so trying things out needs no tunnel) — behind a password, because the copy of
 production holds real people's addresses: the host's `/etc/caddy/Caddyfile` routes
-`/mailpit*` to `127.0.0.1:8026` inside `basic_auth` (user `staging`, the bcrypt hash only
+`/mail*` to `127.0.0.1:8026` inside `basicauth` (user `staging`, the bcrypt hash only
 on the server; `caddy hash-password` to change it). Mailpit itself still listens on the
 host's loopback only.
 `scripts/staging-journeys.sh` still goes through an SSH tunnel to it (no password needed) and walks the journeys tagged `@staging`
@@ -138,7 +138,7 @@ Production never has the profile, so its `SBL_SMTP_HOST` stays the real mail ser
 
 Staging scores acts on SAP against a fake of it (`api/sap_fake/`, compose service
 `sap-fake`, docs/decisions.md § A fake SAP Sailing): an organizer chooses SAP, sends the act,
-and on **https://staging.deutsche-segelliga.de/sap/fake/** (the mailbox's password) "sails"
+and on **https://staging.deutsche-segelliga.de/sap/** (the mailbox's password) "sails"
 its races; the site takes the results at its next poll, every 20 seconds. The fake keeps
 everything in memory — each deploy starts it empty, as it copies the database afresh. In
 staging's `.env`:
@@ -153,7 +153,8 @@ SBL_SAP_BOATS={"BLACK":"fake-black","GREEN":"fake-green","DARKBLUE":"fake-darkbl
 ```
 
 and in the host's `/etc/caddy/Caddyfile`, inside the staging block, `handle_path /sap/*`
-with the mailbox's `basicauth` and `reverse_proxy 127.0.0.1:8027` (the fake runs with
+with the mailbox's `basicauth`, `rewrite / /fake/` (so `/sap/` opens the fake's page) and
+`reverse_proxy 127.0.0.1:8027` (the fake runs with
 `--root-path /sap`, so its page links stay under it). The credit under an act's results
 points at `http://sap-fake:8890`, the address the api knows — on staging only.
 Production never has the profile and keeps SAP unconfigured until SAP gives us its server. `deploy.sh prod`
