@@ -74,4 +74,5 @@ download (R-2) — the press cannot fetch one itself. Whether the press gets dow
 its own is not decided. Results reach a report by editorial reading them: nothing drafts
 a report from a matchday's results.
 
-Tests: `api/tests/stories/test_journey_press.py::TestFromARaceToThePress::test_the_photographer_sends_the_pictures`
+Tests: `api/tests/stories/test_journey_press.py::TestFromARaceToThePress::test_the_photographer_sends_the_pictures`,
+  `e2e/journey-press.spec.ts::J-6: from a sailed race to the report and the press release`

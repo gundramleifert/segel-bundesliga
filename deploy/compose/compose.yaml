@@ -173,6 +173,26 @@ services:
     ports:
       - "${MAILPIT_PORT:-127.0.0.1:8025}:8025"
 
+  # Staging's SAP Sailing (docs/deploy-server.md § Staging's SAP Sailing): a fake of the few
+  # endpoints the site talks to (api/sap_fake/), in memory, so anyone can try scoring an
+  # act on SAP there — send it, "sail" its races on the fake's page, watch the results
+  # arrive. In the profile `sapfake`, which only staging's .env turns on, together with
+  # SBL_SAP_BASE_URL=http://sap-fake:8890/sailingserver/api and an SBL_SAP_USER. The api's
+  # image, another command. Bound to the host's loopback; the host's Caddy serves its page
+  # at /sap/ behind the same password as the mailbox.
+  sap-fake:
+    image: ${COMPOSE_PROJECT_NAME:-segelliga}-api:local
+    profiles: [sapfake]
+    restart: unless-stopped
+    command: ["uvicorn", "sap_fake:app", "--host", "0.0.0.0", "--port", "8890", "--root-path", "/sap"]
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8890/gwt/status"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    ports:
+      - "${SAP_FAKE_PORT:-127.0.0.1:8890}:8890"
+
 configs:
   # Credentials come from .env, so none is committed. One identity with every right.
   s3-config:

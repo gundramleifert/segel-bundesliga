@@ -134,6 +134,30 @@ against https://staging.deutsche-segelliga.de. What they create (a club, people 
 `example.com` addresses) stays until the next staging deploy copies production again.
 Production never has the profile, so its `SBL_SMTP_HOST` stays the real mail server.
 
+### Staging's SAP Sailing (since 2026-12-02)
+
+Staging scores acts on SAP against a fake of it (`api/sap_fake/`, compose service
+`sap-fake`, docs/decisions.md § A fake SAP Sailing): an organizer chooses SAP, sends the act,
+and on **https://staging.deutsche-segelliga.de/sap/fake/** (the mailbox's password) "sails"
+its races; the site takes the results at its next poll, every 20 seconds. The fake keeps
+everything in memory — each deploy starts it empty, as it copies the database afresh. In
+staging's `.env`:
+
+```bash
+COMPOSE_PROFILES=seaweedfs,mailpit,sapfake
+SAP_FAKE_PORT=127.0.0.1:8027       # the host's loopback only
+SBL_SAP_BASE_URL=http://sap-fake:8890/sailingserver/api
+SBL_SAP_USER=staging               # any: the fake asks for no password
+SBL_SAP_PASSWORD=staging
+SBL_SAP_BOATS={"BLACK":"fake-black","GREEN":"fake-green","DARKBLUE":"fake-darkblue","RED":"fake-red","GRAY":"fake-gray","ORANGE":"fake-orange"}
+```
+
+and in the host's `/etc/caddy/Caddyfile`, inside the staging block, `handle_path /sap/*`
+with the mailbox's `basicauth` and `reverse_proxy 127.0.0.1:8027` (the fake runs with
+`--root-path /sap`, so its page links stay under it). The credit under an act's results
+points at `http://sap-fake:8890`, the address the api knows — on staging only.
+Production never has the profile and keeps SAP unconfigured until SAP gives us its server.
+
 ## Migrations
 
 `db-setup` runs `alembic upgrade head` on every `up`. The chain starts at

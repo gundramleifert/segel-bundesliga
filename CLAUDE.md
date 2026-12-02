@@ -130,7 +130,9 @@ check is the rule** — change the code, not the list.
 - SAP Sailing: configuration flows to SAP (VA-15, refused once frozen), results flow back
   only through `app/imports/sap_results.py::apply_results`, which creates nothing; the
   leaderboard name is fixed at the first send; SAP is credited wherever its results show
-  (`SapAttribution`); its tests run against the local SAP (`deploy/sap-local/`). The race
+  (`SapAttribution`); its tests run against the local SAP (`deploy/sap-local/`). Staging and the browser walks use a fake
+  (`api/sap_fake/`), believed only as far as `tests/stories/test_sap_fake.py` finds it
+  agreeing with the local SAP. The race
   committee wins over imports; an event scored on SAP refuses result entry.
 
 **People and permissions**

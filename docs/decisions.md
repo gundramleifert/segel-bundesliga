@@ -477,6 +477,22 @@ The jury likewise (same day): the league's pool of judges, the requests and ever
 jury (JU-1…JU-5) — the office's and my space's *Jury*, and `jury_organizer`, `judge` and
 `jury` among the roles to grant. `SBL_FEATURES=payments,jury` switches both on.
 
+### A fake SAP Sailing for staging and the browser walks
+
+Decided 2026-12-02 by the owner ("bau den SAP-Fake in staging"). Scoring an act on SAP
+(VA-14, VA-15, WL-5, journey J-10) could only be tried against the local SAP of
+`deploy/sap-local/` — 8 GB of memory, 3.5 GB of images, on a developer's machine — so
+staging could not show it and no browser walk could reach it. `api/sap_fake/` answers the
+few endpoints the site uses (the send of `sap_send.py`, the leaderboard `SapClient` reads),
+in memory, plus what SAP's race committee app does at the regatta: `POST /fake/races` and a
+page at `/fake/` that "sails" an act's drawn races. Staging runs it as the compose service
+`sap-fake` (profile `sapfake`, the api's image), its page behind the mailbox's password
+(docs/deploy-server.md § Staging's SAP Sailing). It replaces nothing: the integration's
+tests stay against the local SAP, and `tests/stories/test_sap_fake.py` runs the same send,
+finish and fetch against both, so the fake is believed only as far as the real one agrees.
+Manage2Sail gets no fake for now: the running site never calls it, only the import does,
+tested on recorded answers.
+
 ### The date of birth is the person's own
 
 Decided 2026-12-01 by the owner: "Geburtsdatum ist das Mitglied für verantwortlich. Kein
