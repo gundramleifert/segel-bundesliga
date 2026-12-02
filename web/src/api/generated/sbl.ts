@@ -33,6 +33,7 @@ import type {
   AnswerIn,
   ApplicationCreate,
   ApplicationDecision,
+  ApplicationEventOut,
   ApplicationOut,
   ApproveBody,
   BankAccountIn,
@@ -9129,6 +9130,110 @@ export const useSubmitApplication = <TError = ErrorType<ProblemDetails>,
       > => {
       return useMutation(getSubmitApplicationMutationOptions(options), queryClient);
     }
+
+export const getListOpenEventsUrl = (clubId: number,) => {
+
+
+
+
+  return `/api/clubs/${clubId}/open-events`
+}
+
+/**
+ * What the club's *Apply for an event* offers (Story V-6): published, still planned,
+ * the club not in it yet, and in no series or an act of a series the club is in — for
+ * the club's organizers, who are the ones to apply.
+ * @summary Events a club can apply to
+ */
+export const listOpenEvents = async (clubId: number, options?: RequestInit): Promise<ApplicationEventOut[]> => {
+
+  return http<ApplicationEventOut[]>(getListOpenEventsUrl(clubId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListOpenEventsQueryKey = (clubId: number,) => {
+    return [
+    `/api/clubs/${clubId}/open-events`
+    ] as const;
+    }
+
+
+export const getListOpenEventsQueryOptions = <TData = Awaited<ReturnType<typeof listOpenEvents>>, TError = ErrorType<ProblemDetails>>(clubId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listOpenEvents>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListOpenEventsQueryKey(clubId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listOpenEvents>>> = ({ signal }) => listOpenEvents(clubId, { signal });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: clubId !== null && clubId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listOpenEvents>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListOpenEventsQueryResult = NonNullable<Awaited<ReturnType<typeof listOpenEvents>>>
+export type ListOpenEventsQueryError = ErrorType<ProblemDetails>
+
+
+export function useListOpenEvents<TData = Awaited<ReturnType<typeof listOpenEvents>>, TError = ErrorType<ProblemDetails>>(
+ clubId: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listOpenEvents>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listOpenEvents>>,
+          TError,
+          Awaited<ReturnType<typeof listOpenEvents>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListOpenEvents<TData = Awaited<ReturnType<typeof listOpenEvents>>, TError = ErrorType<ProblemDetails>>(
+ clubId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listOpenEvents>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listOpenEvents>>,
+          TError,
+          Awaited<ReturnType<typeof listOpenEvents>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListOpenEvents<TData = Awaited<ReturnType<typeof listOpenEvents>>, TError = ErrorType<ProblemDetails>>(
+ clubId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listOpenEvents>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Events a club can apply to
+ */
+
+export function useListOpenEvents<TData = Awaited<ReturnType<typeof listOpenEvents>>, TError = ErrorType<ProblemDetails>>(
+ clubId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listOpenEvents>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getListOpenEventsQueryOptions(clubId,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 
 export const getWithdrawApplicationUrl = (teamId: number,) => {
 

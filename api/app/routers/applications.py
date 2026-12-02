@@ -33,7 +33,7 @@ from app.models import Club, Event, Series, Team, TeamStatus
 from app.models.auth import ObjectType, Relation, User
 from app.problems import Problem
 from app.schemas.public import ClubOut, SeriesOut
-from app.services import dpa, new_event_entry, registrations
+from app.services import dpa, new_event_entry, open_events, registrations
 from app.services.lookup import get_or_404
 
 router = APIRouter(tags=["applications"])
@@ -151,6 +151,27 @@ async def list_own_applications(
         )
     ).scalars()
     return [_out(team) for team in teams]
+
+
+@router.get(
+    "/api/clubs/{club_id}/open-events",
+    response_model=list[ApplicationEventOut],
+    summary="Events a club can apply to",
+)
+async def list_open_events(
+    club_id: int,
+    session: AsyncSession = Depends(get_session),
+    acting: User = Depends(current_user),
+) -> list[ApplicationEventOut]:
+    """What the club's *Apply for an event* offers (Story V-6): published, still planned,
+    the club not in it yet, and in no series or an act of a series the club is in — for
+    the club's organizers, who are the ones to apply."""
+    _can_apply(acting, club_id)
+    await _get_club(session, club_id)
+    return [
+        ApplicationEventOut(id=event.id, title=event.title, starts_on=event.starts_on)
+        for event in await open_events(session, club_id)
+    ]
 
 
 @router.delete(
@@ -314,6 +335,15 @@ async def _apply_for_series(session: AsyncSession, club: Club, series_id: int) -
 
 async def _apply_for_event(session: AsyncSession, club: Club, event_id: int) -> Team:
     event = await get_or_404(session, Event, event_id)
+    if not event.published:
+        # As a series' (V-5): a draft is not open yet (Story V-6, 2026-12-02) — the screen
+        # does not offer it (`GET /api/clubs/{id}/open-events`).
+        raise Problem(
+            409,
+            "application-event-not-public",
+            "An event takes applications once it is published.",
+            event_id=event.id,
+        )
 
     existing = (
         await session.execute(

@@ -52,7 +52,8 @@ registrations*](place:series.organize), under *Registered clubs*. The ticked clu
 
 A club applies under *its club* › *Squads* ([how](#squad-and-lineup-apply)); the
 series' organizer accepts or rejects it, with a reason, in
-[*the series* › *Clubs & registrations*](place:series.organize). Or you
+[*the series* › *Clubs & registrations*](place:series.organize); an application to one
+event, its organizer in [*the event* › *Clubs*](place:event.clubs), above the field. Or you
 [enter it](#admin-clubs-series) directly. Refusals: [FAQ](#faq-administration).
 
 [Open the league office](place:admin.clubs)

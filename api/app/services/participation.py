@@ -13,7 +13,7 @@ rules live here in one place because four routers need them:
 
 from __future__ import annotations
 
-from sqlalchemy import select
+from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
@@ -21,6 +21,7 @@ from app.models import (
     Club,
     ClubMembership,
     Event,
+    EventStatus,
     MembershipStatus,
     Person,
     RaceEntry,
@@ -178,6 +179,32 @@ async def candidate_clubs(session: AsyncSession, event: Event) -> list[Club]:
             )
         )
     return list((await session.execute(stmt.order_by(Club.name, Club.id))).scalars())
+
+
+async def open_events(session: AsyncSession, club_id: int) -> list[Event]:
+    """The events this club can apply to — candidate_clubs seen from the club's side
+    (Story V-6 on screen).
+
+    Published (a draft takes no application, ``application-event-not-public``), still
+    ``planned``, the club in no row of it yet — requested, accepted or rejected, a rejected
+    one is withdrawn first — and either standing alone or an act of a series the club is
+    registered for and accepted in (the rule ``new_event_entry`` enforces).
+    """
+    registered = select(Team.series_id).where(
+        Team.club_id == club_id, Team.event_id.is_(None), Team.status == TeamStatus.ACCEPTED
+    )
+    entered = select(Team.event_id).where(Team.club_id == club_id, Team.event_id.is_not(None))
+    stmt = (
+        select(Event)
+        .where(
+            Event.published.is_(True),
+            Event.status == EventStatus.PLANNED,
+            Event.id.not_in(entered),
+            or_(Event.series_id.is_(None), Event.series_id.in_(registered)),
+        )
+        .order_by(Event.starts_on.asc().nulls_last(), Event.id)
+    )
+    return list((await session.execute(stmt)).scalars())
 
 
 async def new_event_entry(

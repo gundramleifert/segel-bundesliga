@@ -20,7 +20,9 @@ The league office or the series' organizer (*the series* › *Clubs & registrati
 enters your club in a series, and with it in its events not yet started and every
 later one. For an event in no series, its
 organizer enters the clubs. Or apply yourself: [*your club* › *Squads*](place:club.series)
-› *Apply for a series* — *waiting* until the series' organizer accepts; *Withdraw*
+› *Apply for a series or an event* — choose a series, or an event: a published one that
+has not started, in no series or of a series your club is registered for. *waiting*
+until its organizer accepts; if they reject, the reason stands beside it; *Withdraw*
 takes it back.
 
 ### Find your sailors {#squad-and-lineup-sailors}

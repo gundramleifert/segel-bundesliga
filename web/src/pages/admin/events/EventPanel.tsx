@@ -21,6 +21,7 @@ import {
 import { EventStatus, type EventSummary } from "../../../api/types";
 import { useAsync, useInvalidate } from "../../../api/useApi";
 import { AccessPanel } from "../../../components/AccessPanel";
+import { ApplicationDecisions } from "../../../components/ApplicationDecisions";
 import { Async } from "../../../components/Async";
 import { Field, Message } from "../../../components/Form";
 import { Stack } from "../../../components/Layouts";
@@ -213,22 +214,32 @@ export function EventDates({ event }: { event: EventSummary }) {
   );
 }
 
-/** Step 3: who enters. */
+/** Step 3: who enters — the clubs' applications to decide above the field (Stories
+ *  V-6, A-9); an accepted one is then in the field. */
 export function EventClubs({ event }: { event: EventSummary }) {
   const { t } = useTranslation("admin");
   const refresh = useEventRefresh(event.id);
   const { frozen } = useReadiness(event.id);
   return (
-    <EventClubsEditor
-      event={event}
-      testId={`admin-manage-event-clubs-${event.id}`}
-      saveTestId={`admin-manage-event-save-clubs-${event.id}`}
-      saveLabel={(count) => t("manage.saveClubsButton", { count })}
-      messageTestId={`admin-manage-event-clubs-message-${event.id}`}
-      savedText={t("manage.clubsSavedMessage")}
-      frozen={frozen}
-      onSaved={refresh}
-    />
+    <Stack gap={5}>
+      <ApplicationDecisions
+        scope={{ event_id: event.id }}
+        testId={`me-event-applications-${event.id}`}
+        rowTestId="me-event-application"
+        onDecided={refresh}
+        framed={false}
+      />
+      <EventClubsEditor
+        event={event}
+        testId={`admin-manage-event-clubs-${event.id}`}
+        saveTestId={`admin-manage-event-save-clubs-${event.id}`}
+        saveLabel={(count) => t("manage.saveClubsButton", { count })}
+        messageTestId={`admin-manage-event-clubs-message-${event.id}`}
+        savedText={t("manage.clubsSavedMessage")}
+        frozen={frozen}
+        onSaved={refresh}
+      />
+    </Stack>
   );
 }
 

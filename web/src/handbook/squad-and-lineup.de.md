@@ -20,8 +20,11 @@ Die Geschäftsstelle oder die Organisation der Serie (*die Serie* › *Vereine &
 Meldungen*) meldet Ihren Verein für eine Serie, damit auch für deren noch nicht
 begonnene und alle späteren Veranstaltungen. Bei einer
 Veranstaltung ohne Serie meldet deren Organisation die Vereine. Oder bewerben Sie sich
-selbst: [*Ihr Verein* › *Kader*](place:club.series) › *Für eine Serie bewerben* –
-*wartet*, bis die Organisation der Serie annimmt; *Zurückziehen* nimmt sie zurück.
+selbst: [*Ihr Verein* › *Kader*](place:club.series) › *Für eine Serie oder Veranstaltung
+bewerben* – wählen Sie eine Serie oder eine Veranstaltung: eine veröffentlichte, noch
+nicht begonnene, ohne Serie oder aus einer Serie, für die Ihr Verein gemeldet ist.
+*wartet*, bis deren Organisation annimmt; lehnt sie ab, steht die Begründung daneben;
+*Zurückziehen* nimmt sie zurück.
 
 ### Ihre Segler finden {#squad-and-lineup-sailors}
 

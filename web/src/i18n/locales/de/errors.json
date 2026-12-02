@@ -214,6 +214,7 @@
   "teams-per-club-exceeds-teams": "Ein Verein kann nicht mehr Teams melden, als die Veranstaltung hat ({team_count}).",
   "teams-per-club-below-entered": "Ein Verein hat {entered} Teams gemeldet — nehmen Sie die überzähligen zuerst heraus, dann senken Sie die Zahl.",
   "application-series-not-public": "Diese Serie ist noch nicht veröffentlicht — Bewerbungen sind erst danach möglich.",
+  "application-event-not-public": "Diese Veranstaltung ist noch nicht veröffentlicht — Bewerbungen sind erst danach möglich.",
   "person-birth-date-own": "Das Geburtsdatum ändert nur die Person selbst — in ihrem Profil.",
   "person-email-locked": "Die Adresse einer Person, die schon eine hat, ändert nur die Geschäftsstelle — sie verbindet den Eintrag mit ihrem Konto.",
   "person-email-required": "Jede Person hat eine Adresse — die ihres Kontos.",

@@ -461,8 +461,8 @@
     "city": "City",
     "website": "Website",
     "factsByOffice": "Name, short name, city and website are changed by the league office — write to it if one is wrong.",
-    "applicationsTitle": "Apply for a series",
-    "applicationsHint": "An application counts once the series' organizer accepts it; until then the club is not listed in the series.",
+    "applicationsTitle": "Apply for a series or an event",
+    "applicationsHint": "An application counts once the organizer of the series or event accepts it; until then the club is not listed there.",
     "applicationStatus": {
       "requested": "waiting",
       "rejected": "rejected",
@@ -472,8 +472,16 @@
     "applyFor": "Choose a series",
     "apply": "Apply",
     "applyNone": "No published series this year or next that the club is not already in.",
+    "applyForEvent": "Choose an event",
+    "applyEventNone": "No published event takes an application from the club right now — an event of a series only once the club is registered for the series.",
     "saveFacts": "Save",
     "factsSaved": "Saved."
+  },
+  "applications": {
+    "title": "Applications to decide",
+    "rejectNote": "Reason, if you reject",
+    "accept": "Accept",
+    "reject": "Reject"
   },
   "seriesSections": {
     "events": "Events",
@@ -486,10 +494,6 @@
     "clubsTitle": "Registered clubs",
     "clubsHint": "The clubs taking part in this series. Set here, a club is registered at once; a club that has already raced cannot be removed.",
     "saved": "Saved.",
-    "applicationsTitle": "Applications to decide",
-    "rejectNote": "Reason, if you reject",
-    "accept": "Accept",
-    "reject": "Reject",
     "publicationTitle": "Publication",
     "publicationHint": "Publishing changes only who can see the series; everything stays editable, and each event keeps its own publication.",
     "datesTitle": "Dates",

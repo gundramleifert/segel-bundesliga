@@ -4,9 +4,11 @@ import { Link, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
 import {
+  getListOpenEventsQueryKey,
   getListOwnApplicationsQueryKey,
   useClubWaivers,
   useListAllEvents,
+  useListOpenEvents,
   useListOwnApplications,
   useListSeries,
   useSubmitApplication,
@@ -268,13 +270,15 @@ export function ClubTeams({ entry }: { entry: MyClubOut }) {
   );
 }
 
-/** Stories V-5, A-9: the club applies for a series, and sees what became of it (#39) —
- * for the club's organizers, under its squads, where an accepted application then
- * appears as a registration.
+/** Stories V-5, V-6, A-9: the club applies for a series or for one event, and sees what
+ * became of it (#39) — for the club's organizers, under its squads, where an accepted
+ * application then appears as a registration (an event entry under *Events & crews*).
  *
  * Offered are the published series of this year and the next the club is in no way part
- * of yet. Waiting and rejected applications stand with their status (and the reason a
- * rejection gave); both can be withdrawn — a rejected one to apply again.
+ * of yet, and the events the server says the club can apply to (`GET …/open-events`:
+ * published, planned, not in them yet, in no series or an act of one of its series).
+ * Waiting and rejected applications stand with their status (and the reason a rejection
+ * gave); both can be withdrawn — a rejected one to apply again.
  */
 export function ClubApplications({ entry }: { entry: MyClubOut }) {
   const { t } = useTranslation("space");
@@ -283,18 +287,25 @@ export function ClubApplications({ entry }: { entry: MyClubOut }) {
   const year = new Date().getFullYear();
   const thisYear = useListSeries({ year });
   const nextYear = useListSeries({ year: year + 1 });
+  const openEvents = useListOpenEvents(club);
   const applications = useListOwnApplications();
   const [seriesId, setSeriesId] = useState("");
+  const [eventId, setEventId] = useState("");
   const done = () => {
     setSeriesId("");
-    invalidate(getListOwnApplicationsQueryKey(), "/api/clubs/mine", "/api/me/contexts");
+    setEventId("");
+    invalidate(getListOwnApplicationsQueryKey(), getListOpenEventsQueryKey(club), "/api/clubs/mine", "/api/me/contexts");
   };
   const apply = useSubmitApplication({ mutation: { onSuccess: done } });
   const withdraw = useWithdrawApplication({ mutation: { onSuccess: done } });
 
-  const ours = (applications.data ?? []).filter((a) => a.club.id === club && a.series);
-  const taken = new Set([...ours.map((a) => a.series!.id), ...(entry.teams ?? []).map((team) => team.series.id)]);
+  const ours = (applications.data ?? []).filter((a) => a.club.id === club);
+  const taken = new Set([
+    ...ours.flatMap((a) => (a.series && !a.event ? [a.series.id] : [])),
+    ...(entry.teams ?? []).map((team) => team.series.id),
+  ]);
   const open = [...(thisYear.data ?? []), ...(nextYear.data ?? [])].filter((s) => !taken.has(s.id));
+  const events = openEvents.data ?? [];
   const pending = ours.filter((a) => a.status !== "accepted");
   const error = apply.error ?? withdraw.error;
 
@@ -305,11 +316,15 @@ export function ClubApplications({ entry }: { entry: MyClubOut }) {
         <ul className="grid grid-cols-[minmax(0,1fr)] gap-2">
           {pending.map((a) => (
             <li key={a.team_id} className="flex flex-wrap items-center gap-2" data-testid={`my-club-application-${a.team_id}`}>
-              <span className="min-w-0 flex-1 truncate">{a.series!.name}</span>
+              <span className="min-w-0 flex-1 truncate">{a.event?.title ?? a.series?.name}</span>
               <Badge tone={a.status === "rejected" ? "danger" : "warning"} testId={`my-club-application-${a.team_id}-status`}>
                 {t(`clubSections.applicationStatus.${a.status}`)}
               </Badge>
-              {a.decision_note && <span className="w-full text-sm text-muted">{a.decision_note}</span>}
+              {a.decision_note && (
+                <span className="w-full text-sm text-muted" data-testid={`my-club-application-${a.team_id}-note`}>
+                  {a.decision_note}
+                </span>
+              )}
               <Button
                 size="sm"
                 variant="ghost"
@@ -350,6 +365,36 @@ export function ClubApplications({ entry }: { entry: MyClubOut }) {
       ) : (
         <p className="text-sm text-muted" data-testid={`my-club-apply-none-${club}`}>
           {t("clubSections.applyNone")}
+        </p>
+      )}
+      {events.length > 0 ? (
+        <div className="flex flex-wrap items-center gap-2">
+          <Select
+            size="inline"
+            value={eventId}
+            onChange={(e) => setEventId(e.target.value)}
+            aria-label={t("clubSections.applyForEvent")}
+            testId={`my-club-apply-event-${club}`}
+          >
+            <option value="">{t("clubSections.applyForEvent")}</option>
+            {events.map((e) => (
+              <option key={e.id} value={e.id}>
+                {`${e.title} · ${eventDates(e)}`}
+              </option>
+            ))}
+          </Select>
+          <Button
+            size="sm"
+            isDisabled={!eventId || apply.isPending}
+            onPress={() => apply.mutate({ data: { club_id: club, event_id: Number(eventId) } })}
+            data-testid={`my-club-apply-event-${club}-button`}
+          >
+            {t("clubSections.apply")}
+          </Button>
+        </div>
+      ) : (
+        <p className="text-sm text-muted" data-testid={`my-club-apply-event-none-${club}`}>
+          {t("clubSections.applyEventNone")}
         </p>
       )}
       {error && <ErrorMessage text={errorText(error)} testId={`my-club-applications-${club}-error`} />}

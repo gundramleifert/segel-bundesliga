@@ -216,8 +216,8 @@ here — this page says what *exists*, the report what *passed*.
 | J-8.5 | main | VA-13 | ● | W1, W2 | — | `run-event` | — |
 | J-8.6 | main | V-6 | ● | W1, W2 | — | `squad-and-lineup` | — |
 | J-8.7 | main | A-9 | ● | W1, W2 | — | `admin-clubs`<br>`journey-club`<br>`journey-series` | — |
-| J-8.8 | turned down | V-6 | ● | W1 | — | `squad-and-lineup` | — |
-| J-8.9 | turned down | A-9 | ● | W1 | — | `admin-clubs`<br>`journey-club`<br>`journey-series` | — |
+| J-8.8 | turned down | V-6 | ● | W1, W2 | — | `squad-and-lineup` | — |
+| J-8.9 | turned down | A-9 | ● | W1, W2 | — | `admin-clubs`<br>`journey-club`<br>`journey-series` | — |
 | J-8.10 | main | VA-8 | ● | W1, W2 | — | `admin-series`<br>`faq`<br>`journey-lifecycle`<br>`journey-series`<br>`run-event`<br>`terms` | — |
 | J-8.11 | main | VA-7 | ● | W1, W2 | — | `journey-lifecycle`<br>`run-event` | — |
 | J-8.12 | main | VA-8 | ● | W1, W2 | — | `admin-series`<br>`faq`<br>`journey-lifecycle`<br>`journey-series`<br>`run-event`<br>`terms` | — |

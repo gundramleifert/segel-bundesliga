@@ -15,15 +15,15 @@ import { bearer, signIn } from "./session";
  * The main path, every person in a browser of their own (signed in with the code from
  * Mailpit, `e2e/mailbox.ts`; the league office by the dev login). The starting point is
  * made through the API under fresh names per run: twelve clubs, the host club's admin and
- * team manager (each holding their club relation, Journey J-2), an applicant club's team
- * manager, and the race officer's account with no relation yet.
+ * team manager (each holding their club relation, Journey J-2), two applicant clubs' team
+ * managers, and the race officer's account with no relation yet.
  *
- * Through the API, because no screen does it yet: the application to one event and its
- * acceptance (J-8.6, J-8.7 — a club's *Squads* applies for series only, and only a series'
- * *Registrations* lists applications to decide), and the refusals the screens never offer
- * (a third host team, the organizer writing an access tuple or entering a result). The
- * branches "act of a series" (J-8.1) and "turned down" (J-8.8, J-8.9) are walked by
- * `api/tests/stories/test_journey_hosted_event.py`. */
+ * The applications are clicks too (2026-12-02): a team manager applies from their club's
+ * *Squads* (J-8.6, J-8.8), the organizer decides on the event's *Clubs*, reached from the
+ * to-do (J-8.7, J-8.9), and the turned-down club reads the reason in its own list. Through
+ * the API only the refusals the screens never offer (a third host team, the organizer
+ * writing an access tuple or entering a result). The branch "act of a series" (J-8.1) is
+ * walked by `api/tests/stories/test_journey_hosted_event.py`. */
 
 const TEAMS = 12;
 const BOATS = 6;
@@ -70,14 +70,17 @@ describeJourney("J-8: a club hosts its own event", () => {
     const [host, ...rest] = clubs as [Club, ...Club[]];
     const invited = rest.slice(0, 9);
     const applicant = rest[9]!;
+    const late = rest[10]!; // the second request, turned down (J-8.8, J-8.9)
 
     const boardEmail = freshAddress("hosted-board");
     const managerEmail = freshAddress("hosted-teams");
     const applicantEmail = freshAddress("hosted-applicant");
+    const lateEmail = freshAddress("hosted-late");
     const officerEmail = freshAddress("hosted-officer");
     const board = await browserOf(browser, baseURL!, (p) => signInByMail(p, boardEmail, `Bea Board ${stamp}`));
     const organizer = await browserOf(browser, baseURL!, (p) => signInByMail(p, managerEmail, `Tom Teams ${stamp}`));
     const other = await browserOf(browser, baseURL!, (p) => signInByMail(p, applicantEmail, `Ada Applicant ${stamp}`));
+    const latecomer = await browserOf(browser, baseURL!, (p) => signInByMail(p, lateEmail, `Lou Late ${stamp}`));
     const officer = await browserOf(browser, baseURL!, (p) => signInByMail(p, officerEmail, `Rita Race ${stamp}`));
     const league = await browserOf(browser, baseURL!, (p) => signIn(p, LEAGUE_OFFICE));
     const visitor = page;
@@ -85,6 +88,7 @@ describeJourney("J-8: a club hosts its own event", () => {
       [boardEmail, "admin", host],
       [managerEmail, "manager", host],
       [applicantEmail, "manager", applicant],
+      [lateEmail, "manager", late],
     ] as const) {
       const granted = await request.post("/api/auth/tuples", {
         headers: office,
@@ -93,12 +97,13 @@ describeJourney("J-8: a club hosts its own event", () => {
       expect(granted.status(), await granted.text()).toBe(201);
     }
     // The pages are opened once so each browser holds its token for the API steps.
-    for (const p of [board, organizer, other, officer]) await p.goto("/me");
-    // Both clubs that act here have accepted the data processing agreement (Journey J-2,
-    // step J-2.11): the host club by its admin, the applicant's by the league office.
+    for (const p of [board, organizer, other, latecomer, officer]) await p.goto("/me");
+    // The clubs that act here have accepted the data processing agreement (Journey J-2,
+    // step J-2.11): the host club by its admin, the applicants' by the league office.
     for (const [club, headers] of [
       [host, await tokenOf(board)],
       [applicant, office],
+      [late, office],
     ] as const) {
       const version = ((await (await request.get(`/api/clubs/${club.id}/dpa`, { headers })).json()) as { version: string }).version;
       const accepted = await request.post(`/api/clubs/${club.id}/dpa`, { headers, data: { version, authorized: true } });
@@ -217,32 +222,58 @@ describeJourney("J-8: a club hosts its own event", () => {
       expect(((await tooMany.json()) as { type: string }).type).toMatch(/\/errors\/too-many-teams-per-club$/);
     });
 
+    /** A team manager applies for the event from their club's *Squads* — the event is
+     *  offered there once published — and the request stands in the club's list, waiting. */
+    async function applyFor(page: Page, club: Club): Promise<number> {
+      await page.goto(`/me/club/${club.id}/squads`);
+      const choice = page.getByTestId(`my-club-apply-event-${club.id}`);
+      await expect(choice.locator(`option[value="${eventId}"]`)).toHaveCount(1);
+      await choice.selectOption(String(eventId));
+      const answer = page.waitForResponse((r) => r.request().method() === "POST" && new URL(r.url()).pathname === "/api/applications");
+      await page.getByTestId(`my-club-apply-event-${club.id}-button`).click();
+      const response = await answer;
+      expect(response.status(), await response.text()).toBe(201);
+      const teamId = ((await response.json()) as { team_id: number }).team_id;
+      await expect(page.getByTestId(`my-club-application-${teamId}-status`)).toHaveText(/waiting/i);
+      // Applied for, so no longer offered.
+      await expect(page.getByTestId(`my-club-apply-event-${club.id}`).locator(`option[value="${eventId}"]`)).toHaveCount(0);
+      return teamId;
+    }
+
     const application = await step("J-8.6", "a team manager of another club asks to take part — a request, not an entry", async () => {
-      const applied = await other.request.post("/api/applications", {
-        headers: await tokenOf(other),
-        data: { club_id: applicant.id, event_id: eventId },
-      });
-      expect(applied.status(), await applied.text()).toBe(201);
-      const made = (await applied.json()) as { team_id: number; status: string };
-      expect(made.status).toBe("requested");
+      const teamId = await applyFor(other, applicant);
       // The organizer's readiness still counts eleven teams.
+      await organizer.goto(`/me/event/${eventId}`);
       await openSection(organizer, "event", "publication");
       await expect(organizer.getByTestId("admin-readiness-reason-pairing-team-count-mismatch")).toBeVisible();
-      return made;
+      return teamId;
     });
 
     await step("J-8.7", "the organizer sees the request and accepts it — the club is entered", async () => {
-      const headers = await tokenOf(organizer);
-      const pending = (await (
-        await organizer.request.get("/api/admin/applications", { headers, params: { event_id: eventId } })
-      ).json()) as { team_id: number }[];
-      expect(pending.map((a) => a.team_id)).toContain(application.team_id);
-      const accepted = await organizer.request.post(`/api/admin/applications/${application.team_id}/accept`, { headers });
-      expect(accepted.status(), await accepted.text()).toBe(200);
-      // Decided outside this screen: it reads the field afresh.
-      await organizer.reload();
-      await openSection(organizer, "event", "clubs");
+      // The to-do leads to the event's *Clubs*, where the request waits above the field.
+      await organizer.goto("/me");
+      await organizer.getByTestId(`me-todo-event-${eventId}-registrations_open`).click();
+      await expect(organizer).toHaveURL(new RegExp(`/me/event/${eventId}/clubs$`));
+      const row = organizer.getByTestId(`me-event-application-${application}`);
+      await expect(row).toContainText(applicant.name);
+      await row.getByTestId(`me-event-application-${application}-accept`).click();
+      await expect(organizer.getByTestId(`me-event-applications-${eventId}`)).toHaveCount(0);
       await expect(organizer.getByTestId(`admin-manage-event-clubs-${eventId}-selected-${applicant.id}`)).toBeVisible();
+    });
+
+    const refused = await step("J-8.8", "a team manager of a second club asks to take part", async () => applyFor(latecomer, late));
+
+    await step("J-8.9", "the organizer turns the request down, saying why — the club reads the reason", async () => {
+      await organizer.goto(`/me/event/${eventId}/clubs`);
+      const id = `me-event-application-${refused}`;
+      await expect(organizer.getByTestId(id)).toContainText(late.name);
+      await organizer.getByTestId(`${id}-note`).fill("The field is full.");
+      await organizer.getByTestId(`${id}-reject`).click();
+      await expect(organizer.getByTestId(`me-event-applications-${eventId}`)).toHaveCount(0);
+
+      await latecomer.goto(`/me/club/${late.id}/squads`);
+      await expect(latecomer.getByTestId(`my-club-application-${refused}-status`)).toHaveText(/rejected/i);
+      await expect(latecomer.getByTestId(`my-club-application-${refused}-note`)).toHaveText("The field is full.");
     });
 
     await step("J-8.10", "the organizer sets the date — the event is ready", async () => {
@@ -266,6 +297,7 @@ describeJourney("J-8: a club hosts its own event", () => {
       await visitor.goto(`/events/${eventId}/pairing`);
       const pairing = visitor.getByTestId("site-act-pairing");
       for (const name of [host.short, `${host.short} 2`, applicant.short]) await expect(pairing).toContainText(name);
+      await expect(pairing).not.toContainText(late.short);
     });
 
     await step("J-8.12", "the organizer starts the event", async () => {
@@ -338,6 +370,6 @@ describeJourney("J-8: a club hosts its own event", () => {
       expect(detail.event.host_club.id).toBe(host.id);
     });
 
-    for (const p of [board, organizer, other, officer, league]) await p.context().close();
+    for (const p of [board, organizer, other, latecomer, officer, league]) await p.context().close();
   });
 });

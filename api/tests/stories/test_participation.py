@@ -30,6 +30,19 @@ async def new_club(client, headers, name: str) -> dict:
     return response.json()
 
 
+async def publish(client, headers, event_id: int) -> None:
+    response = await client.post(f"/api/admin/events/{event_id}/publish", headers=headers)
+    assert response.status_code == 200, response.text
+
+
+async def new_event(client, headers, title: str, **extra) -> dict:
+    response = await client.post(
+        "/api/admin/events", headers=headers, json={"title": title, **extra}
+    )
+    assert response.status_code == 201, response.text
+    return response.json()
+
+
 class TestApplying:
     """V-5: As a club officer, I register my club."""
 
@@ -301,6 +314,7 @@ class TestEnteringAnEvent:
                 json={"title": "Wartepokal", "starts_on": "2026-09-27"},
             )
         ).json()
+        await publish(client, admin, event_data["id"])
 
         headers = await club_leadership(client, caplog, "tv2b@example.com", club["id"])
         response = await client.post(
@@ -348,6 +362,7 @@ class TestEnteringAnEvent:
                 json={"title": "Doppelwegpokal", "starts_on": "2026-09-29"},
             )
         ).json()
+        await publish(client, admin, event["id"])
 
         headers = await club_leadership(client, caplog, "tv5b@example.com", club["id"])
         await client.post(
@@ -392,6 +407,83 @@ class TestEnteringAnEvent:
 
         assert {z["club"]["id"] for z in participants} == {c["id"] for c in s["clubs"]}
         assert all(z["status"] == "accepted" for z in participants)
+
+    async def test_a_draft_event_takes_no_application(self, client, caplog):
+        """V-6 (2026-12-02): only a published event is applied for — a draft is refused,
+        as the screen does not offer it either (the same rule as a series', V-5)."""
+        admin = await as_role(client, caplog, "tv-draft-a@example.com", Role.ADMIN)
+        club = await new_club(client, admin, "Zu frueher Segelclub")
+        headers = await club_leadership(client, caplog, "tv-draft-b@example.com", club["id"])
+        draft = await new_event(client, admin, "Entwurfspokal", starts_on="2026-10-03")
+        assert draft["published"] is False
+
+        response = await client.post(
+            "/api/applications",
+            headers=headers,
+            json={"club_id": club["id"], "event_id": draft["id"]},
+        )
+        assert response.status_code == 409, response.text
+        assert response.json()["type"] == "/errors/application-event-not-public"
+
+    async def test_the_club_is_offered_the_events_it_can_apply_to(self, client, caplog):
+        """V-6 on screen: the events a club's organizer can apply to — published, planned,
+        the club not in them yet, and in no series or an act of a series it is in."""
+        admin = await as_role(client, caplog, "tv-open-a@example.com", Role.ADMIN)
+        club = await new_club(client, admin, "Suchender Segelclub")
+        other = await new_club(client, admin, "Anderer Segelclub")
+        headers = await club_leadership(client, caplog, "tv-open-b@example.com", club["id"])
+        stranger = await club_leadership(client, caplog, "tv-open-c@example.com", other["id"])
+
+        cup = await new_event(client, admin, "Offener Pokal", starts_on="2026-10-10")
+        await publish(client, admin, cup["id"])
+        draft = await new_event(client, admin, "Geheimer Pokal", starts_on="2026-10-11")
+        # A series the club is in, one act it was taken out of, and a series it is not in.
+        series = await client.post(
+            "/api/admin/series", headers=admin, json={"name": "Offene Serie", "year": 2026}
+        )
+        assert series.status_code == 201, series.text
+        series_id = series.json()["id"]
+        assert (
+            await client.put(
+                f"/api/admin/clubs/{club['id']}/series",
+                headers=admin,
+                json={"series": [series_id]},
+            )
+        ).status_code == 200
+        act = await new_event(client, admin, "Offener Act", series=series_id)
+        removed = await client.put(
+            f"/api/admin/events/{act['id']}/clubs", headers=admin, json={"clubs": []}
+        )
+        assert removed.status_code == 200, removed.text
+        await publish(client, admin, act["id"])
+        foreign = await client.post(
+            "/api/admin/series", headers=admin, json={"name": "Fremde Serie", "year": 2026}
+        )
+        foreign_act = await new_event(
+            client, admin, "Fremder Act", series=foreign.json()["id"]
+        )
+        await publish(client, admin, foreign_act["id"])
+
+        async def offered() -> set[int]:
+            response = await client.get(f"/api/clubs/{club['id']}/open-events", headers=headers)
+            assert response.status_code == 200, response.text
+            return {e["id"] for e in response.json()}
+
+        listed = await offered()
+        assert {cup["id"], act["id"]} <= listed
+        assert not {draft["id"], foreign_act["id"]} & listed
+
+        applied = await client.post(
+            "/api/applications",
+            headers=headers,
+            json={"club_id": club["id"], "event_id": cup["id"]},
+        )
+        assert applied.status_code == 201, applied.text
+        assert cup["id"] not in await offered()
+
+        # Another club's organizer is not told what this club may apply to.
+        refused = await client.get(f"/api/clubs/{club['id']}/open-events", headers=stranger)
+        assert refused.status_code == 403
 
     async def test_either_a_series_or_an_event_but_not_both(self, client, caplog, ids):
         admin = await as_role(client, caplog, "tv7a@example.com", Role.ADMIN)

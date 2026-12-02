@@ -436,12 +436,22 @@ Acceptance criteria:
 - Administration assigns **unilaterally**: a confirmation from above needs no club consent and
   supersedes an open application. Only the opposite direction needs consent.
 - When creating an act, **the same clubs** are preset as in the series.
+- **Only for a published event** (decided 2026-12-02, as for a series in V-5: the screen
+  follows the backend) — a draft is refused (`application-event-not-public`, 409), as it
+  is not offered either.
+- On screen (found by Journey J-8, 2026-12-02): the club's *Squads* section, for its
+  organizers — *Apply for an event* beside *Apply for a series* offers the events the club
+  can apply to (`GET /api/clubs/{id}/open-events`): published, still `planned`, the club
+  not in them yet in any status, and either in no series or an act of a series the club
+  is registered for and accepted in. Waiting and rejected event applications stand in the
+  same list as the series' — with the event's name, the reason a rejection gave, and
+  *Withdraw*.
 
-Endpoints: `POST /api/applications` (with `event_id`),
+Endpoints: `POST /api/applications` (with `event_id`), `GET /api/clubs/{id}/open-events`,
 `GET /api/admin/events/{id}/clubs`, `PUT /api/admin/events/{id}/clubs`
 
 Tests: `api/tests/stories/test_participation.py::TestEnteringAnEvent`,
-`::TestOnlyTheClubOrganizerRegisters`
+`::TestOnlyTheClubOrganizerRegisters`, `e2e/journey-hosted-event.spec.ts`
 
 ### How participation is modeled now
 

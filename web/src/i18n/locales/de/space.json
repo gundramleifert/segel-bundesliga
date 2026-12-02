@@ -461,8 +461,8 @@
     "city": "Ort",
     "website": "Website",
     "factsByOffice": "Name, Kurzname, Ort und Website ändert die Geschäftsstelle — schreiben Sie ihr, wenn etwas nicht stimmt.",
-    "applicationsTitle": "Für eine Serie bewerben",
-    "applicationsHint": "Eine Bewerbung zählt, sobald die Organisation der Serie sie annimmt; bis dahin steht der Verein nicht in der Serie.",
+    "applicationsTitle": "Für eine Serie oder Veranstaltung bewerben",
+    "applicationsHint": "Eine Bewerbung zählt, sobald die Organisation der Serie oder Veranstaltung sie annimmt; bis dahin steht der Verein dort nicht.",
     "applicationStatus": {
       "requested": "wartet",
       "rejected": "abgelehnt",
@@ -472,8 +472,16 @@
     "applyFor": "Serie wählen",
     "apply": "Bewerben",
     "applyNone": "Keine veröffentlichte Serie in diesem oder im nächsten Jahr, in der der Verein nicht schon ist.",
+    "applyForEvent": "Veranstaltung wählen",
+    "applyEventNone": "Gerade nimmt keine veröffentlichte Veranstaltung eine Bewerbung des Vereins an — eine Veranstaltung einer Serie erst, wenn der Verein für die Serie gemeldet ist.",
     "saveFacts": "Speichern",
     "factsSaved": "Gespeichert."
+  },
+  "applications": {
+    "title": "Anmeldungen zu entscheiden",
+    "rejectNote": "Begründung, falls abgelehnt",
+    "accept": "Annehmen",
+    "reject": "Ablehnen"
   },
   "seriesSections": {
     "events": "Veranstaltungen",
@@ -486,10 +494,6 @@
     "clubsTitle": "Gemeldete Vereine",
     "clubsHint": "Die Vereine dieser Serie. Hier gesetzt, ist ein Verein sofort gemeldet; ein Verein, der schon gesegelt ist, kann nicht entfernt werden.",
     "saved": "Gespeichert.",
-    "applicationsTitle": "Anmeldungen zu entscheiden",
-    "rejectNote": "Begründung, falls abgelehnt",
-    "accept": "Annehmen",
-    "reject": "Ablehnen",
     "publicationTitle": "Veröffentlichung",
     "publicationHint": "Veröffentlichen ändert nur, wer die Serie sieht; alles bleibt bearbeitbar, und jede Veranstaltung behält ihre eigene Veröffentlichung.",
     "datesTitle": "Termine",

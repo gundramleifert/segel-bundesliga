@@ -5,22 +5,19 @@ import { Link } from "react-router-dom";
 
 import {
   getListAllSeriesQueryKey,
-  useAcceptApplication,
   useEventCreateOptions,
   useListAllEvents,
   useListAllSeries,
-  useListPendingApplications,
   usePublishSeries,
-  useRejectApplication,
   useSetClubs,
   useUnpublishSeries,
   useUpdateSeries,
 } from "../../api/generated/sbl";
-import type { ApplicationOut } from "../../api/generated/model/applicationOut";
 import type { MyContext, SeriesAdmin } from "../../api/types";
 import { WHOLE_LIST, useAsync, useAsyncRows, useInvalidate } from "../../api/useApi";
 import { AccessPanel } from "../../components/AccessPanel";
 import { AddButton } from "../../components/AddButton";
+import { ApplicationDecisions } from "../../components/ApplicationDecisions";
 import { Async } from "../../components/Async";
 import { Badge, ErrorMessage, Loading } from "../../components/Blocks";
 import { ClubSelector } from "../../components/ClubSelector";
@@ -61,11 +58,24 @@ export function SeriesRegistrations({ seriesId }: { seriesId: number }) {
     <WithSeries seriesId={seriesId}>
       {(series) => (
         <Stack>
-          <Applications seriesId={series.id} />
+          <SeriesApplications seriesId={series.id} />
           <SeriesClubs key={(series.clubs ?? []).map((c) => c.id).join(",")} series={series} />
         </Stack>
       )}
     </WithSeries>
+  );
+}
+
+/** Applications to the series, each accepted or rejected with a reason (Story A-9). */
+function SeriesApplications({ seriesId }: { seriesId: number }) {
+  const refresh = useSeriesRefresh();
+  return (
+    <ApplicationDecisions
+      scope={{ series_id: seriesId }}
+      testId={`me-series-applications-${seriesId}`}
+      rowTestId="me-series-application"
+      onDecided={refresh}
+    />
   );
 }
 
@@ -115,64 +125,6 @@ function SeriesClubs({ series }: { series: SeriesAdmin }) {
         />
       </Stack>
     </Section>
-  );
-}
-
-/** Applications to the series, each accepted or rejected with a reason (Story A-9). */
-function Applications({ seriesId }: { seriesId: number }) {
-  const { t } = useTranslation("space");
-  const rows = useAsync(useListPendingApplications({ series_id: seriesId }));
-  if (!rows.data?.length) return null;
-  return (
-    <Section title={t("seriesSections.applicationsTitle")} testId={`me-series-applications-${seriesId}`}>
-      <ul className="flex flex-col divide-y divide-separator">
-        {rows.data.map((row) => (
-          <Application key={row.team_id} row={row} />
-        ))}
-      </ul>
-    </Section>
-  );
-}
-
-function Application({ row }: { row: ApplicationOut }) {
-  const { t } = useTranslation("space");
-  const refresh = useSeriesRefresh();
-  const [note, setNote] = useState("");
-  const accept = useAcceptApplication({ mutation: { onSuccess: refresh } });
-  const reject = useRejectApplication({ mutation: { onSuccess: refresh } });
-  const id = `me-series-application-${row.team_id}`;
-  const busy = accept.isPending || reject.isPending;
-  const failed = accept.error ?? reject.error;
-  return (
-    <li className="flex flex-col gap-2 py-3" data-testid={id}>
-      <span className="font-medium">{row.club.name}</span>
-      <div className="flex flex-wrap items-center gap-2">
-        <div className="min-w-0 flex-1">
-          <input
-            className={INPUT_CLASS}
-            value={note}
-            maxLength={500}
-            onChange={(e) => setNote(e.target.value)}
-            placeholder={t("seriesSections.rejectNote")}
-            aria-label={t("seriesSections.rejectNote")}
-            data-testid={`${id}-note`}
-          />
-        </div>
-        <Button size="sm" isDisabled={busy} onPress={() => accept.mutate({ teamId: row.team_id, data: null })} data-testid={`${id}-accept`}>
-          {t("seriesSections.accept")}
-        </Button>
-        <Button
-          size="sm"
-          variant="danger"
-          isDisabled={busy}
-          onPress={() => reject.mutate({ teamId: row.team_id, data: { note: note.trim() || null } })}
-          data-testid={`${id}-reject`}
-        >
-          {t("seriesSections.reject")}
-        </Button>
-      </div>
-      {failed && <ErrorMessage text={errorText(failed)} testId={`${id}-error`} />}
-    </li>
   );
 }
 

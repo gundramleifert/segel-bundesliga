@@ -411,6 +411,7 @@ POLICY: dict[str, Row] = {
         ORGANIZERS, json={"club_id": "{club_id}", "series_id": "{series_id}"}
     ),
     "DELETE /api/applications/{team_id}": Row(ORGANIZERS, ids=(("team_id", "application_id"),)),
+    "GET /api/clubs/{club_id}/open-events": Row(ORGANIZERS),  # what *Apply for an event* offers
     "POST /api/admin/applications/{team_id}/accept": Row(
         SERIES_ORGS, json={}, ids=(("team_id", "application_id"),)
     ),

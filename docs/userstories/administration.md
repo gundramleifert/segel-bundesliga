@@ -246,13 +246,17 @@ Acceptance criteria:
 
 Screen (Story Z-10, #32): the series' *Clubs & registrations* section lists its open
 applications above the clubs, each with *Accept* and *Reject* and an optional reason; the
-series' `registrations_open` to-do leads there. (An application to one event waits on that
-event's *Clubs*.)
+series' `registrations_open` to-do leads there. An application to one event waits on that
+event's *Clubs* the same way (found by Journey J-8, 2026-12-02): its open applications
+above the field, *Accept* (the club is then in the field below) and *Reject* with an
+optional reason the club reads in its own list; the event's `registrations_open` to-do
+leads there. One list, both places (`ApplicationDecisions`).
 
 Endpoints: `GET /api/admin/applications`, `POST /api/admin/applications/{team_id}/accept`,
 `POST /api/admin/applications/{team_id}/reject`
 
-Tests: `api/tests/stories/test_participation.py::TestDecidingOnApplications`
+Tests: `api/tests/stories/test_participation.py::TestDecidingOnApplications`,
+`e2e/journey-hosted-event.spec.ts`
 
 ## Accounts and roles
 

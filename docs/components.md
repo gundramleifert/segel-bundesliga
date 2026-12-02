@@ -43,6 +43,7 @@ Everything shared lives in `web/src/components/`. A component never imports from
 | `Lightbox.tsx` | `Lightbox` — pictures full screen, one at a time (Story R-3): previous/next by button, swipe or arrow keys, Escape closes; the page behind does not scroll and the focus stays inside. Controlled — the gallery holds the index (`null` is closed) |
 | `ConfirmButton.tsx` | `ConfirmButton` — an action that cannot be taken back asks once more, in place: prompt, the real button, a way out |
 | `CrestEditor.tsx` | `CrestEditor` — a club's crest, edited from the crest itself (Story V-3); the admin club list and the club's page in my space |
+| `ApplicationDecisions.tsx` | `ApplicationDecisions` — the clubs' applications to one series or one event still to decide, each *Accept* or *Reject* with an optional reason (Stories A-9, V-5, V-6); the series' *Clubs & registrations* and the event's *Clubs* |
 | `ClaimParts.tsx` | `ClaimStatusBadge`, `ClaimSummary`, `ClaimItems`, `ClaimReceipts` — one expense claim as both the claimant and the decider see it, in my space (`/me/…`) (Stories F-2 to F-6) |
 | `HelpLink.tsx` | `HelpLink` — the "?" beside a heading that opens the help on that one thing, by handbook anchor (Story B-18) |
 | `Layout.tsx`, `Breadcrumb.tsx` | the frame around every page (Story A-12) |
