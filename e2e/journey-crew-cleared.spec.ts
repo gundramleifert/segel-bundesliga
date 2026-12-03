@@ -1,37 +1,43 @@
-import type { Browser, Page } from "@playwright/test";
+import type { Page } from "@playwright/test";
 
 import { describeJourney, expect, step, test } from "./fixtures";
 import { openSection, openSwitcher } from "./layout";
-import { bearer, managedClub, signIn, type SeededSailor } from "./session";
+import { freshAddress, tokenByMail } from "./mailbox";
+import { officeSession } from "./staging-helpers";
+import { browserWith, clubWithOfficials, type Headers, newPerson } from "./staging-people";
+
+type Sailor = { id: number; email: string };
 
 /** Journey J-5 (`docs/journeys/crew-cleared.md`): a club's crew is cleared for a matchday —
  * the main path, a series matchday with an adult crew.
  *
- * ASVW's team manager (`teams@`) registers the squad for a series and names the crew for
+ * The club's team manager registers the squad for a series and names the crew for
  * one of its matchdays; each sailor's my space asks for the series' waiver, the manager's
  * says a crew member is not cleared; every sailor confirms it online, and the event's
  * organizer finds the whole squad cleared on the check-in list. Every actor in a browser
  * of their own; `api/tests/stories/test_journey_crew.py` walks the branches.
  *
- * The starting point is set up through the API, under fresh names per run and project, so
- * a rerun on the same stack starts from nothing on file: a series of its own with ASVW
- * registered, one matchday of it a month ahead, three adult ASVW members with accounts,
- * and an organizer holding `manager` on the matchday. The series and the matchday stay
+ * The starting point is set up through the API by the league office (`LEAGUE_OFFICE`),
+ * under fresh names per run and project, so a rerun starts from nothing on file: a club of
+ * its own with its admin and team manager, the agreement accepted (`e2e/staging-people.ts`),
+ * a series of its own with the club registered, one matchday of it a month ahead, three
+ * adult members of the club with accounts, and an organizer holding `manager` on the
+ * matchday. Everyone signs in by mail, nothing of `/api/dev` is used, so it is walked on
+ * staging as well (`@staging`). The series and the matchday stay
  * unpublished — publication changes nothing here (my space and the check-in list read
  * drafts too), and a published series of its own would show up on public lists other
  * specs count.
  */
-
-const ADMIN = "admin@sbl.example.com";
-const MANAGER = "teams@asvw.example.com";
 
 type Setting = {
   clubId: number;
   seriesId: number;
   teamId: number;
   eventId: number;
+  manager: string;
   organizer: string;
-  sailors: SeededSailor[];
+  tokens: Map<string, string>;
+  sailors: Sailor[];
   lastName: string;
 };
 
@@ -39,20 +45,16 @@ function isoInDays(days: number): string {
   return new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10);
 }
 
-async function inBrowser(browser: Browser, baseURL: string, email: string): Promise<Page> {
-  const page = await (await browser.newContext({ baseURL })).newPage();
-  await signIn(page, email);
-  return page;
-}
-
 describeJourney("J-5: a club's crew is cleared for a matchday — adult crew", () => {
   test("squad, crew, every waiver online, the check-in list green", async ({ browser, baseURL, request }, testInfo) => {
     test.setTimeout(240_000);
     const stamp = `${testInfo.project.name} ${Date.now().toString(36)}`;
     const the = await setUp(request, stamp);
-    const [helm, crew, reserve] = the.sailors as [SeededSailor, SeededSailor, SeededSailor];
+    const [helm, crew, reserve] = the.sailors as [Sailor, Sailor, Sailor];
+    // Each person in a browser of their own, signed in with the token from their mail.
+    const inBrowser = (email: string): Promise<Page> => browserWith(browser, baseURL!, the.tokens.get(email)!);
 
-    const manager = await inBrowser(browser, baseURL!, MANAGER);
+    const manager = await inBrowser(the.manager);
     const lineup = `my-club-lineup-${the.eventId}`;
 
     await step("J-5.1", "the team manager registers the squad for the series", async () => {
@@ -92,7 +94,7 @@ describeJourney("J-5: a club's crew is cleared for a matchday — adult crew", (
     const sailorPages = new Map<number, Page>();
     await step("J-5.6", "each sailor's my space says the series' waiver is missing", async () => {
       for (const sailor of the.sailors) {
-        const page = await inBrowser(browser, baseURL!, sailor.email!);
+        const page = await inBrowser(sailor.email);
         sailorPages.set(sailor.id, page);
         await page.goto("/me");
         await expect(page.getByTestId(`me-todo-series-${the.seriesId}-waiver`)).toBeVisible();
@@ -140,7 +142,7 @@ describeJourney("J-5: a club's crew is cleared for a matchday — adult crew", (
     });
 
     await step("J-5.14", "the event organizer opens the check-in list — every squad member cleared", async () => {
-      const organizer = await inBrowser(browser, baseURL!, the.organizer);
+      const organizer = await inBrowser(the.organizer);
       await organizer.goto("/me");
       await openSwitcher(organizer);
       await organizer.getByTestId(`workspace-switcher-event-${the.eventId}`).click();
@@ -160,15 +162,20 @@ describeJourney("J-5: a club's crew is cleared for a matchday — adult crew", (
 
     await manager.context().close();
   });
-});
+  },
+  { staging: true },
+);
 
-/** The journey's starting point — not a step: ASVW registered in a series of its own,
- *  a matchday of it with an organizer, and three adult members with accounts. */
-async function setUp(request: Parameters<typeof bearer>[0], stamp: string): Promise<Setting> {
-  const headers = await bearer(request, ADMIN);
-  const clubId = await managedClub(request, MANAGER);
-  const slug = stamp.replaceAll(" ", "-").toLowerCase();
+/** The journey's starting point — not a step: a club of its own with its team manager,
+ *  registered in a series of its own, a matchday of it with an organizer, and three adult
+ *  members with accounts. */
+async function setUp(request: Parameters<typeof newPerson>[0], stamp: string): Promise<Setting> {
+  const headers: Headers = (await officeSession(request)).headers;
+  const tag = stamp.replace(/[^a-z0-9]/gi, "").slice(-6).toUpperCase();
+  const { club, teams } = await clubWithOfficials(request, headers, tag);
+  const clubId = club.id;
   const lastName = `Cleared ${stamp}`;
+  const tokens = new Map<string, string>([[teams.email, teams.token]]);
 
   const series = await request.post("/api/admin/series", {
     headers,
@@ -184,32 +191,23 @@ async function setUp(request: Parameters<typeof bearer>[0], stamp: string): Prom
   expect(event.ok(), await event.text()).toBeTruthy();
   const eventId = ((await event.json()) as { id: number }).id;
 
-  const organizer = `j5-organizer-${slug}@example.com`;
-  const account = await request.post("/api/auth/users", {
-    headers,
-    data: { email: organizer, display_name: `Olga Organizer ${stamp}` },
+  const organizer = await newPerson(request, headers, "j5-organizer", `Olga Organizer ${tag}`, {
+    relation: "manager",
+    object: `event:${eventId}`,
   });
-  expect(account.ok(), await account.text()).toBeTruthy();
-  const granted = await request.post("/api/auth/tuples", {
-    headers,
-    data: { user: organizer, relation: "manager", object: `event:${eventId}` },
-  });
-  expect(granted.ok(), await granted.text()).toBeTruthy();
+  tokens.set(organizer.email, organizer.token);
 
-  const sailors: SeededSailor[] = [];
+  const sailors: Sailor[] = [];
   for (const [i, first] of ["Ada", "Ben", "Cleo"].entries()) {
+    const email = freshAddress(`j5-sailor-${i}`);
     const created = await request.post("/api/admin/people", {
       headers,
-      data: {
-        first_name: first,
-        last_name: lastName,
-        email: `j5-sailor-${i}-${slug}@example.com`,
-        birth_date: "1990-04-01",
-        club_id: clubId,
-      },
+      data: { first_name: first, last_name: lastName, email, birth_date: "1990-04-01", club_id: clubId },
     });
     expect(created.ok(), await created.text()).toBeTruthy();
-    sailors.push((await created.json()) as SeededSailor);
+    sailors.push({ id: ((await created.json()) as { id: number }).id, email });
+    // Their account, signed in by mail as each will be in their own browser.
+    tokens.set(email, await tokenByMail(request, email, first));
   }
-  return { clubId, seriesId, teamId: clubs[0]!.team_id, eventId, organizer, sailors, lastName };
+  return { clubId, seriesId, teamId: clubs[0]!.team_id, eventId, manager: teams.email, organizer: organizer.email, tokens, sailors, lastName };
 }

@@ -1,16 +1,21 @@
-import type { Browser, Page } from "@playwright/test";
+import type { Page } from "@playwright/test";
 
 import { describeJourney, expect, step, test } from "./fixtures";
 import { openSection, openSwitcher } from "./layout";
 import { codeFor, freshAddress } from "./mailbox";
-import { managedClub, signIn } from "./session";
+import { officeSession } from "./staging-helpers";
+import { browserWith, clubWithOfficials } from "./staging-people";
 
 /** Journey J-3 (`docs/journeys/member.md`): a sailor joins their club — the person
  * registers in the browser with name, email and date of birth, redeems the code read from
- * Mailpit (`e2e/mailbox.ts`), ASVW's admin (`board@`) adds them by email, they find the
- * club and its roster, ASVW's team manager (`teams@`) corrects the date of birth, and the
- * member corrects their own record. Each actor in a browser of their own; the person is
- * new each run (a fresh address and name), since the stack's database is reused.
+ * Mailpit (`e2e/mailbox.ts`), the club's admin (the board) adds them by email, they find
+ * the club and its roster, the club's team manager sees the date of birth, and the member
+ * corrects their own record. Each actor in a browser of their own.
+ *
+ * Needs nothing of `/api/dev`, so it is walked on staging as well (`@staging`): the club
+ * is one of its own, made by the league office (`LEAGUE_OFFICE`) with its admin and team
+ * manager, both new people signed in by mail and granted their club relation, the
+ * agreement accepted (`e2e/staging-people.ts`); everyone is new each run.
  *
  * The branches (too early, invited, password, leaves) replace or follow the main path;
  * `api/tests/stories/test_journey_member.py` and `test_invitation.py` walk them. */
@@ -20,14 +25,6 @@ const PERSON = { first: "Svea", last: `Segler-${stamp}` }; // one word: registra
 const CORRECTED_LAST = `Seglerin-${stamp}`;
 const BORN = "1995-04-12";
 const BORN_OWN = "1995-05-01";
-const BOARD = "board@asvw.example.com";
-const TEAMS = "teams@asvw.example.com";
-
-async function signedIn(browser: Browser, baseURL: string, email: string): Promise<Page> {
-  const page = await (await browser.newContext({ baseURL })).newPage();
-  await signIn(page, email);
-  return page;
-}
 
 /** The club's people, searched for `q` — one row, whose person id it answers. */
 async function findInRoster(page: Page, clubId: number, q: string): Promise<{ row: ReturnType<Page["locator"]>; personId: number }> {
@@ -43,10 +40,11 @@ async function findInRoster(page: Page, clubId: number, q: string): Promise<{ ro
 describeJourney("J-3: a sailor joins their club", () => {
   test("from no account to a member who corrects their own record", async ({ browser, baseURL, page, request }) => {
     test.setTimeout(180_000);
-    const clubId = await managedClub(request, TEAMS);
+    const officials = await clubWithOfficials(request, (await officeSession(request)).headers, stamp);
+    const clubId = officials.club.id;
     const email = freshAddress("journey-sailor");
-    const board = await signedIn(browser, baseURL!, BOARD);
-    const teams = await signedIn(browser, baseURL!, TEAMS);
+    const board = await browserWith(browser, baseURL!, officials.board.token);
+    const teams = await browserWith(browser, baseURL!, officials.teams.token);
 
     // The person, in the test's own browser: no account yet.
     const since = new Date(Date.now() - 1000);
@@ -147,4 +145,6 @@ describeJourney("J-3: a sailor joins their club", () => {
     await board.context().close();
     await teams.context().close();
   });
-});
+},
+  { staging: true },
+);

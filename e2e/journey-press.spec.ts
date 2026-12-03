@@ -1,7 +1,8 @@
-import type { Browser, Page } from "@playwright/test";
+import type { APIRequestContext, APIResponse, Browser, Page } from "@playwright/test";
 
 import { describeJourney, expect, step, test } from "./fixtures";
-import { bearer, signIn } from "./session";
+import { officeSession } from "./staging-helpers";
+import { asBearer, browserWith, newClub, newPerson } from "./staging-people";
 
 /** Journey J-6 (`docs/journeys/press.md`): from a sailed race to the report and the press
  * release — the race committee enters a race's result, editorial makes an upload link for
@@ -9,18 +10,24 @@ import { bearer, signIn } from "./session";
  * previews and publishes the report and a press release, and a visitor finds all three on
  * the league's pages.
  *
- * Four people, four browsers: the site's race officer (`wl@`) and the site's editor
- * (`redaktion@`), both by the dev login; the photographer, who has no account and only the
- * link; and a visitor, signed in as nobody. The act is the 2. Liga practice season's live
- * one (`season2.live`, `app/practice.py`): published, two-thirds sailed, so its current
- * race still waits for its result. Its league is `practice`, so the report, the release
- * and the photos land on `/practice/…`. The result is taken back at the end, so the next
- * run (and the other browser project) finds an open race again. Everything else the walk
- * makes carries its own stamp. */
+ * Four people, four browsers: a race officer of the act and an editor of the site, both
+ * new people signed in with the code the site mails (`e2e/mailbox.ts`) and granted by
+ * the league office (`LEAGUE_OFFICE`); the photographer, who has no account and only the
+ * link; and a visitor, signed in as nobody.
+ *
+ * The act is the walk's own, built through the API by the league office under a fresh
+ * stamp: a series of its own in the DSL-Pokal league, published, ten new clubs registered, and
+ * an act of it — published, drawn from the catalog and started, so its first race waits
+ * for its result. So the report, the release and the photos land on `/dsl-pokal/…`.
+ * Nothing of `/api/dev` and nothing seeded, so it is walked on staging as well
+ * (`@staging`). At the end the series goes back to a draft and both posts are deleted,
+ * so the league's pages read as before. */
 
-const RACE_OFFICER = "wl@sbl.example.com";
-const EDITOR = "redaktion@sbl.example.com";
-const LEAGUE = "practice";
+const LEAGUE = "dsl-pokal";
+// The catalog's smallest size: ten teams on five boats, sixteen flights.
+const TEAMS = 10;
+const BOATS = 5;
+const FLIGHTS = 16;
 
 async function browserOf(browser: Browser, baseURL: string, signInAs?: (page: Page) => Promise<void>): Promise<Page> {
   const page = await (await browser.newContext({ baseURL, locale: "en-US" })).newPage();
@@ -49,21 +56,77 @@ async function choosePictures(page: Page, names: string[]): Promise<void> {
 
 const scored = async (page: Page) => Number(/^(\d+)/.exec(await page.getByTestId("matchday-races-count").innerText())![1]);
 
+/** The walk's act — not a step: a published series of its own in the league, ten new
+ *  clubs, and an act of it published, drawn and started — and a race officer on the act
+ *  and an editor of the site, both new. */
+async function setUp(request: APIRequestContext, stamp: string) {
+  const office = (await officeSession(request)).headers;
+  const ok = async (response: APIResponse) => {
+    expect(response.ok(), await response.text()).toBeTruthy();
+    return response.json();
+  };
+  const tag = stamp.toUpperCase().slice(-6);
+  const leagues = (await ok(await request.get("/api/leagues"))) as { id: number; slug: string }[];
+  const league = leagues.find((l) => l.slug === LEAGUE)!;
+  const clubs = [];
+  for (let n = 0; n < TEAMS; n++) clubs.push(await newClub(request, office, `Press Club ${n} ${tag}`, `P${n}${tag}`));
+  const today = new Date().toISOString().slice(0, 10);
+  const series = (await ok(
+    await request.post("/api/admin/series", {
+      headers: office,
+      data: {
+        name: `Press Cup ${stamp}`,
+        year: Number(today.slice(0, 4)),
+        league_id: league.id,
+        published: true,
+        clubs: clubs.map((c) => c.id),
+      },
+    }),
+  )) as { id: number };
+  const title = `Press act ${stamp}`;
+  const act = (await ok(
+    await request.post("/api/admin/events", {
+      headers: office,
+      data: {
+        title,
+        series: series.id,
+        matchday: 1,
+        starts_on: today,
+        ends_on: today,
+        team_count: TEAMS,
+        boat_count: BOATS,
+        flight_count: FLIGHTS,
+        published: true,
+      },
+    }),
+  )) as { id: number };
+  await ok(await request.put(`/api/admin/events/${act.id}/clubs`, { headers: office, data: { clubs: clubs.map((c) => c.id) } }));
+  await ok(await request.post(`/api/admin/events/${act.id}/pairing/from-catalog`, { headers: office, data: { seed: 1 } }));
+  await ok(await request.post(`/api/admin/events/${act.id}/start`, { headers: office }));
+  const officer = await newPerson(request, office, "press-officer", `Rita Race ${tag}`, {
+    relation: "race_officer",
+    object: `event:${act.id}`,
+  });
+  const editor = await newPerson(request, office, "press-editor", `Eda Editor ${tag}`, { relation: "editor", object: "site" });
+  return { office, series: series.id, act: act.id, title, officer, editor };
+}
+
 describeJourney("J-6: from a sailed race to the report and the press release", () => {
-  test("the photographer sends the pictures", async ({ browser, baseURL, page, request, season2 }) => {
-    test.setTimeout(180_000);
+  test("the photographer sends the pictures", async ({ browser, baseURL, page, request }) => {
+    test.setTimeout(240_000);
     const stamp = `${Date.now().toString(36)}${Math.floor(Math.random() * 1296).toString(36)}`;
-    const act = season2.live;
-    const LINK = { label: `Photos act 2 ${stamp}`, credit: `Photographer ${stamp}` };
+    const the = await setUp(request, stamp);
+    const act = the.act;
+    const LINK = { label: `Photos act ${stamp}`, credit: `Photographer ${stamp}` };
     const REPORT = { title: `A close Sunday ${stamp}`, teaser: "The second act, race by race." };
     const RELEASE = { title: `Results of act 2 ${stamp}`, body: "The standings after the second act." };
     const pictures = [`press-${stamp}-1`, `press-${stamp}-2`];
 
-    const officer = await browserOf(browser, baseURL!, (p) => signIn(p, RACE_OFFICER));
-    const desk = await browserOf(browser, baseURL!, (p) => signIn(p, EDITOR));
+    const officer = await browserWith(browser, baseURL!, the.officer.token);
+    const desk = await browserWith(browser, baseURL!, the.editor.token);
     const phone = await browserOf(browser, baseURL!);
     const visitor = page;
-    let raceId: number | null = null;
+    const posts: number[] = [];
 
     try {
       await step("J-6.1", "the race officer enters a race's results — the act counts one more race", async () => {
@@ -75,7 +138,7 @@ describeJourney("J-6: from a sailed race to the report and the press release", (
         // The race the committee is on: the row marked current.
         const current = officer.locator('[data-testid^="matchday-results-role-"]').filter({ hasText: "Current" });
         await expect(current).toHaveCount(1);
-        raceId = Number((await current.getAttribute("data-testid"))!.replace("matchday-results-role-", ""));
+        const raceId = Number((await current.getAttribute("data-testid"))!.replace("matchday-results-role-", ""));
         // The finish line, tapped in order: each tap is saved at once.
         const chips = officer.locator(`[data-testid^="matchday-results-tap-${raceId}-"]`);
         const boats = await chips.count();
@@ -120,7 +183,7 @@ describeJourney("J-6: from a sailed race to the report and the press release", (
         await phone.goto(link);
         // The link says what its pictures are for, and whose they are.
         await expect(phone.getByTestId("upload-for")).toContainText(LINK.label);
-        await expect(phone.getByTestId("upload-for")).toContainText("Practice act 2");
+        await expect(phone.getByTestId("upload-for")).toContainText(the.title);
         await expect(phone.getByTestId("upload-credit-input")).toHaveValue(LINK.credit);
         await choosePictures(phone, pictures);
         await expect(phone.getByTestId("upload-summary")).toHaveText("2 of 2 pictures received", { timeout: 15_000 });
@@ -151,6 +214,7 @@ describeJourney("J-6: from a sailed race to the report and the press release", (
         const saved = await answer;
         expect(saved.status(), await saved.text()).toBe(201);
         const post = (await saved.json()) as { id: number; slug: string; published: boolean };
+        posts.push(post.id);
         expect(post.published).toBe(false);
         await expect(desk).toHaveURL(/\/office\/news\/\d+$/);
         await expect(desk.getByTestId("admin-post-publish-button")).toBeVisible();
@@ -197,11 +261,13 @@ describeJourney("J-6: from a sailed race to the report and the press release", (
         await desk.getByTestId("admin-post-save-button").click();
         const saved = await answer;
         expect(saved.status(), await saved.text()).toBe(201);
+        const release = (await saved.json()) as { id: number; slug: string };
+        posts.push(release.id);
         await expect(desk).toHaveURL(/\/office\/news\/\d+$/);
         await desk.getByTestId("admin-post-publish-button").click();
         await expect(desk.getByTestId("admin-post-save-success")).toBeVisible();
         await expect(desk.getByTestId("admin-post-unpublish-button")).toBeVisible();
-        return (await saved.json()) as { slug: string };
+        return release;
       });
 
       await step("J-6.8", "a visitor reads the report on the league's news — it ends with the act's photos", async () => {
@@ -233,20 +299,18 @@ describeJourney("J-6: from a sailed race to the report and the press release", (
         }
       });
     } finally {
-      // Back to the season as it was: `code: null` clears a boat's result (Story WL-2).
-      if (raceId !== null) {
-        const headers = await bearer(request, RACE_OFFICER);
-        const races = (await (await request.get(`/api/admin/events/${act}/races`, { headers })).json()) as {
-          races: { id: number; entries: { boat_number: number }[] }[];
-        };
-        const race = races.races.find((r) => r.id === raceId)!;
-        const cleared = await request.put(`/api/admin/events/${act}/races/${raceId}/result`, {
-          headers,
-          data: { results: race.entries.map((e) => ({ boat_number: e.boat_number, code: null })) },
-        });
-        expect(cleared.ok(), await cleared.text()).toBeTruthy();
+      // The league's pages as they were: the walk's posts deleted, its series a draft
+      // again (its act and pictures go with it). Its clubs and people stay, under names
+      // nobody else uses.
+      for (const id of posts) {
+        const deleted = await request.delete(`/api/admin/posts/${id}`, { headers: asBearer(the.editor.token) });
+        expect(deleted.status(), await deleted.text()).toBe(204);
       }
+      const unpublished = await request.post(`/api/admin/series/${the.series}/unpublish`, { headers: the.office });
+      expect(unpublished.ok(), await unpublished.text()).toBeTruthy();
       for (const p of [officer, desk, phone]) await p.context().close();
     }
   });
-});
+},
+  { staging: true },
+);

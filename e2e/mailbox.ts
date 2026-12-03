@@ -54,20 +54,33 @@ export async function codeFor(request: APIRequestContext, email: string, since: 
   return code!;
 }
 
-/** Signs `email` in the way a person does — a code by mail, redeemed — through the API, and
- * puts the token where the app reads it. For the people a journey is not about; the one it
- * is about clicks through `/account` (`registerInBrowser`). `register` rather than asking
- * for a code: it answers the same for a known address, and makes the account otherwise —
- * with a date of birth, which registration asks for (a known account keeps its own). */
-export async function signInByMail(page: Page, email: string, name = "Journey"): Promise<void> {
+/** A token for `email`, got the way a person gets one — a code by mail, redeemed — through
+ * the API. `register` rather than asking for a code: it answers the same for a known
+ * address, and makes the account otherwise, with a date of birth, which registration asks
+ * for (a known account keeps its own). Works wherever the site's mail reaches Mailpit:
+ * locally (`scripts/dev-stack.sh`) and on staging (`scripts/staging-journeys.sh`) — so a
+ * walk that signs in only this way can be walked on staging (`{ staging: true }`). */
+export async function tokenByMail(request: APIRequestContext, email: string, name = "Journey"): Promise<string> {
   const since = new Date(Date.now() - 1000);
-  const sent = await page.request.post("/api/auth/register", {
+  const sent = await request.post("/api/auth/register", {
     data: { email, first_name: name, last_name: "Journey", birth_date: "1980-01-01" },
   });
   expect(sent.status(), await sent.text()).toBe(202);
-  const code = await codeFor(page.request, email, since);
-  const verified = await page.request.post("/api/auth/email/verify", { data: { email, code } });
+  const code = await codeFor(request, email, since);
+  const verified = await request.post("/api/auth/email/verify", { data: { email, code } });
   expect(verified.ok(), await verified.text()).toBeTruthy();
-  const { access_token: token } = (await verified.json()) as { access_token: string };
+  return ((await verified.json()) as { access_token: string }).access_token;
+}
+
+/** `Authorization` headers for `email`, signed in by mail (`tokenByMail`) — the staging-safe
+ * counterpart of `session.ts`'s `bearer`, which needs `/api/dev`. */
+export async function headersByMail(request: APIRequestContext, email: string): Promise<Record<string, string>> {
+  return { Authorization: `Bearer ${await tokenByMail(request, email)}` };
+}
+
+/** Signs `email` in, by mail (`tokenByMail`), and puts the token where the app reads it.
+ * For the people a journey is not about; the one it is about clicks through `/account`. */
+export async function signInByMail(page: Page, email: string, name = "Journey"): Promise<void> {
+  const token = await tokenByMail(page.request, email, name);
   await page.addInitScript(([key, value]) => window.localStorage.setItem(key, value), ["sbl.token", token]);
 }

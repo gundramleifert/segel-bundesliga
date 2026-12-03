@@ -63,6 +63,17 @@ story ID in the docstring. New features are added to stories first, then tested.
   every step is covered and every story it names is ●. A changed feature means checking
   the journeys whose steps name its story.
 
+  **Walked on staging too** (since 2026-12-02): every browser walk but J-9 carries
+  `{ staging: true }` and runs against https://staging.deutsche-segelliga.de with
+  `scripts/staging-journeys.sh` — the real site on a copy of production. Such a walk signs
+  in only by the mailed code (`e2e/mailbox.ts`; the league office once per walk,
+  `e2e/staging-helpers.ts::officeSession`), makes every club, series, event and person it
+  needs under fresh names (`e2e/staging-people.ts`), and touches no data it did not make;
+  nothing of `/api/dev`. `e2e/fixtures.ts::siteToWalk` refuses any outside site but a
+  `staging.` host. J-9 stays local: it needs a league with an act under way, and staging's
+  leagues are production's, all 2026 acts final. J-7 runs there because staging has
+  `SBL_FEATURES=payments`.
+
   **Evidence mode** — `EVIDENCE=1 playwright test` (`pnpm e2e:evidence`) records a video,
   a final screenshot and a full trace of every test, and writes an HTML report to
   `e2e-evidence/report/` (`pnpm e2e:evidence:show`): what each story's test actually

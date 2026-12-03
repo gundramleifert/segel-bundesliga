@@ -2,8 +2,8 @@ import type { Browser, Page, Response } from "@playwright/test";
 
 import { describeJourney, expect, step, test } from "./fixtures";
 import { openSection } from "./layout";
-import { freshAddress, LEAGUE_OFFICE, signInByMail } from "./mailbox";
-import { bearer, signIn } from "./session";
+import { freshAddress, signInByMail } from "./mailbox";
+import { officeSession, useToken } from "./staging-helpers";
 
 /** Journey J-8 (`docs/journeys/hosted-event.md`): a club hosts its own event — outside any
  * series, run by the club's own people. The club admin creates it in the wizard and names
@@ -13,7 +13,7 @@ import { bearer, signIn } from "./session";
  * race and declares it final, and a visitor reads the results.
  *
  * The main path, every person in a browser of their own (signed in with the code from
- * Mailpit, `e2e/mailbox.ts`; the league office by the dev login). The starting point is
+ * Mailpit, `e2e/mailbox.ts`; the league office too, `officeSession`). The starting point is
  * made through the API under fresh names per run: twelve clubs, the host club's admin and
  * team manager (each holding their club relation, Journey J-2), two applicant clubs' team
  * managers, and the race officer's account with no relation yet.
@@ -23,7 +23,12 @@ import { bearer, signIn } from "./session";
  * to-do (J-8.7, J-8.9), and the turned-down club reads the reason in its own list. Through
  * the API only the refusals the screens never offer (a third host team, the organizer
  * writing an access tuple or entering a result). The branch "act of a series" (J-8.1) is
- * walked by `api/tests/stories/test_journey_hosted_event.py`. */
+ * walked by `api/tests/stories/test_journey_hosted_event.py`.
+ *
+ * Needs nothing of `/api/dev`: everyone signs in with the code the site mails (`e2e/mailbox.ts`;
+ * the league office once per walk, `officeSession`), and everything it touches it makes
+ * itself, under fresh names — so it is walked on staging as well (`scripts/staging-journeys.sh`,
+ * tag `@staging`). */
 
 const TEAMS = 12;
 const BOATS = 6;
@@ -54,7 +59,8 @@ describeJourney("J-8: a club hosts its own event", () => {
     test.setTimeout(480_000);
     const stamp = (Date.now().toString(36).slice(-4) + Math.floor(Math.random() * 1296).toString(36)).toUpperCase();
     const TITLE = `Club Cup ${stamp}`;
-    const office = await bearer(request, LEAGUE_OFFICE);
+    const leagueOffice = await officeSession(request);
+    const office = leagueOffice.headers;
 
     // ------------------------------------------------------------- the starting point
     const clubs: Club[] = [];
@@ -82,7 +88,7 @@ describeJourney("J-8: a club hosts its own event", () => {
     const other = await browserOf(browser, baseURL!, (p) => signInByMail(p, applicantEmail, `Ada Applicant ${stamp}`));
     const latecomer = await browserOf(browser, baseURL!, (p) => signInByMail(p, lateEmail, `Lou Late ${stamp}`));
     const officer = await browserOf(browser, baseURL!, (p) => signInByMail(p, officerEmail, `Rita Race ${stamp}`));
-    const league = await browserOf(browser, baseURL!, (p) => signIn(p, LEAGUE_OFFICE));
+    const league = await browserOf(browser, baseURL!, (p) => useToken(p, leagueOffice.token));
     const visitor = page;
     for (const [user, relation, club] of [
       [boardEmail, "admin", host],
@@ -372,4 +378,4 @@ describeJourney("J-8: a club hosts its own event", () => {
 
     for (const p of [board, organizer, other, latecomer, officer, league]) await p.context().close();
   });
-});
+}, { staging: true });

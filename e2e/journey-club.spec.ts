@@ -2,20 +2,25 @@ import type { Browser, Page } from "@playwright/test";
 
 import { describeJourney, expect, step, test } from "./fixtures";
 import { openSection, openSwitcher } from "./layout";
-import { freshAddress, LEAGUE_OFFICE, signInByMail } from "./mailbox";
-import { bearer, signIn } from "./session";
+import { freshAddress, signInByMail } from "./mailbox";
+import { officeSession, useToken } from "./staging-helpers";
 
 /** Journey J-2 (`docs/journeys/club.md`): a new club gets going and runs itself — the
  * league office sets it up once and makes its first person the admin; the admin keeps the
  * crest and names the team manager; the team manager applies for a series; the league
  * office accepts, and from then on a visitor finds the club.
  *
- * Four people, four browsers: the league office (the seeded admin, by the dev login), the
+ * Four people, four browsers: the league office (`LEAGUE_OFFICE`, by mail), the
  * club's admin and its team manager (each registered on their own beforehand — the
  * journey's starting point, Story Z-4 — by the code from Mailpit, `e2e/mailbox.ts`), and a
  * visitor, signed in as nobody. The one thing made through the API is the published series
  * of this year the club applies for, the other half of the starting point: a fresh one per
- * run, so the stack's reused database never offers a series the club is already in. */
+ * run, so the stack's reused database never offers a series the club is already in.
+ *
+ * Needs nothing of `/api/dev`: everyone signs in with the code the site mails (`e2e/mailbox.ts`;
+ * the league office once per walk, `officeSession`), and everything it touches it makes
+ * itself, under fresh names — so it is walked on staging as well (`scripts/staging-journeys.sh`,
+ * tag `@staging`). */
 
 const PNG = Buffer.from(
   "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==",
@@ -39,13 +44,14 @@ describeJourney("J-2: a new club gets going and runs itself", () => {
     const year = new Date().getFullYear();
 
     // The starting point: a published series of this year, and both people registered.
+    const league = await officeSession(request);
     const created = await request.post("/api/admin/series", {
-      headers: await bearer(request, LEAGUE_OFFICE),
+      headers: league.headers,
       data: { name: `Journey-Serie ${stamp}`, year, starts_on: `${year}-05-01`, published: true },
     });
     expect(created.ok(), await created.text()).toBeTruthy();
     const series = (await created.json()) as { id: number; name: string };
-    const office = await browserOf(browser, baseURL!, (p) => signIn(p, LEAGUE_OFFICE));
+    const office = await browserOf(browser, baseURL!, (p) => useToken(p, league.token));
     const chair = await browserOf(browser, baseURL!, (p) => signInByMail(p, adminEmail, `Clara Chair ${stamp}`));
     const sport = await browserOf(browser, baseURL!, (p) => signInByMail(p, managerEmail, `Sam Sport ${stamp}`));
     const visitor = page;
@@ -180,4 +186,4 @@ describeJourney("J-2: a new club gets going and runs itself", () => {
 
     for (const p of [office, chair, sport]) await p.context().close();
   });
-});
+}, { staging: true });

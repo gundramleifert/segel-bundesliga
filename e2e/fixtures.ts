@@ -69,7 +69,7 @@ export const test = base.extend<
       // `E2E_WEB_PORT` moves the first stack, for a run beside one already on 5173.
       // `E2E_BASE_URL` points every worker at one site instead — staging, for the journeys
       // tagged `@staging` (scripts/staging-journeys.sh).
-      if (process.env.E2E_BASE_URL) return use(process.env.E2E_BASE_URL);
+      if (process.env.E2E_BASE_URL) return use(siteToWalk(process.env.E2E_BASE_URL));
       await use(`http://127.0.0.1:${Number(process.env.E2E_WEB_PORT ?? 5173) + workerInfo.parallelIndex}`);
     },
     { scope: "worker" },
@@ -174,4 +174,15 @@ export async function step<T>(stepId: string, what: string, body: () => Promise<
     }
   }
   return test.step(story ? `${stepId} · ${story}: ${what}` : `${stepId}: ${what}`, body);
+}
+
+/** The one outside site a walk may write to: staging. The journeys create clubs, series and
+ * people, and publish into a real league for a moment (J-6) — on production that would be
+ * the public site, so anything but a staging host is refused before a single request. */
+export function siteToWalk(url: string): string {
+  const host = new URL(url).hostname;
+  if (!host.startsWith("staging.") && host !== "127.0.0.1" && host !== "localhost") {
+    throw new Error(`E2E_BASE_URL=${url}: the walks write; only staging or a local stack may be walked`);
+  }
+  return url;
 }

@@ -12,6 +12,12 @@ describeJourney("J-9: a fan follows an act", () => {
   // season is over and names no crews, so the walk takes the practice 1. Liga — act 1
   // sailed, act 2 under way with every crew named, act 3 drawn. Its branches (a hidden
   // profile, a missed act) have nothing in the seed to point at; the pytest walk takes them.
+  //
+  // Not walked on staging (no `{ staging: true }`): it needs a league whose *current* year
+  // has an act under way with a crew named. Staging's data is production's — every act
+  // final, no crew named — and a walk cannot make one: no route creates a league (only
+  // `/api/dev/season` builds the practice one), and putting a series into a real league's
+  // current year would change that league's public pages, which a walk must leave alone.
   test("from the league's page to the standings", async ({ page, season }) => {
     await step("J-9.1", "a fan opens the league's page — the act being sailed comes first", async () => {
       await page.goto("/practice");

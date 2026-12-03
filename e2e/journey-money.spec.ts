@@ -1,10 +1,11 @@
 import { readFileSync } from "node:fs";
 
-import type { APIRequestContext, Browser, Page } from "@playwright/test";
+import type { APIRequestContext, Page } from "@playwright/test";
 
 import { describeJourney, expect, step, test } from "./fixtures";
 import { openSection, openSwitcher } from "./layout";
-import { bearer, signIn } from "./session";
+import { officeSession } from "./staging-helpers";
+import { acceptDpa, asBearer, browserWith, grant, newClub, newPerson } from "./staging-people";
 
 /** Journey J-7 (`docs/journeys/money.md`): from a claim to the bank — the main path, paid
  * through a SEPA file. The host club's admin names the treasurer and the day's helper;
@@ -19,9 +20,13 @@ import { bearer, signIn } from "./session";
  * processing agreement, Story V-17), an event the club hosts — standalone and unpublished,
  * so no public list other specs read changes — and two accounts that hold nothing yet,
  * the treasurer-to-be and the helper. J-7.17 (the file to the bank) happens offline.
+ *
+ * Needs nothing of `/api/dev`: the league office (`LEAGUE_OFFICE`) sets the start up, and
+ * every person is new, signed in with the code the site mails (`e2e/staging-people.ts`) —
+ * so it is walked on staging too (`@staging`; payments are switched on there, and the
+ * IBANs are test numbers, no bank is involved).
  */
 
-const ADMIN = "admin@sbl.example.com";
 const CLUB_IBAN = "DE02120300000000202051";
 const HELPER_IBAN = "DE89370400440532013000";
 const PNG = Buffer.from(
@@ -29,22 +34,26 @@ const PNG = Buffer.from(
   "base64",
 );
 
-type Setting = { clubId: number; clubName: string; eventId: number; chair: string; treasurer: string; helper: string };
-
-async function inBrowser(browser: Browser, baseURL: string, email: string): Promise<Page> {
-  const page = await (await browser.newContext({ baseURL, acceptDownloads: true })).newPage();
-  await signIn(page, email);
-  return page;
-}
+type Setting = {
+  clubId: number;
+  clubName: string;
+  eventId: number;
+  chair: string;
+  treasurer: string;
+  helper: string;
+  tokens: Map<string, string>;
+};
 
 describeJourney("J-7: from a claim to the bank", () => {
   test("a helper's hotel claim, decided by the treasurer, paid through one SEPA file", async ({ browser, baseURL, request }, testInfo) => {
     test.setTimeout(240_000);
     const stamp = `${testInfo.project.name}-${Date.now().toString(36)}${Math.floor(Math.random() * 1296).toString(36)}`;
     const the = await setUp(request, stamp);
-    const chair = await inBrowser(browser, baseURL!, the.chair);
-    const treasurer = await inBrowser(browser, baseURL!, the.treasurer);
-    const helper = await inBrowser(browser, baseURL!, the.helper);
+    const inBrowser = (email: string): Promise<Page> =>
+      browserWith(browser, baseURL!, the.tokens.get(email)!, { acceptDownloads: true });
+    const chair = await inBrowser(the.chair);
+    const treasurer = await inBrowser(the.treasurer);
+    const helper = await inBrowser(the.helper);
     const access = `my-club-access-${the.clubId}`;
 
     await step("J-7.1", "the club admin names the club's treasurer — a member, and its treasurer", async () => {
@@ -236,50 +245,37 @@ describeJourney("J-7: from a claim to the bank", () => {
 
     for (const p of [chair, treasurer, helper]) await p.context().close();
   });
-});
+  },
+  { staging: true },
+);
 
 /** The journey's starting point — not a step: a club with its admin, an event it hosts,
  *  and the treasurer-to-be and the helper with accounts that hold nothing. */
 async function setUp(request: APIRequestContext, stamp: string): Promise<Setting> {
-  const headers = await bearer(request, ADMIN);
+  const headers = (await officeSession(request)).headers;
   const tag = stamp.replace(/[^a-z0-9]/gi, "").slice(-6).toUpperCase();
   const clubName = `Segelclub Kasse ${tag}`;
-  const club = await request.post("/api/admin/clubs", {
-    headers,
-    data: { name: clubName, short_name: `SK${tag}`, city: "Kiel" },
-  });
-  expect(club.status(), await club.text()).toBe(201);
-  const clubId = ((await club.json()) as { id: number }).id;
+  const club = await newClub(request, headers, clubName, `SK${tag}`);
 
-  const slug = stamp.toLowerCase().replace(/[^a-z0-9-]/g, "-");
-  const [chair, treasurer, helper] = ["chair", "purse", "rib"].map((who) => `j7-${who}-${slug}@example.com`) as [string, string, string];
-  for (const [email, first] of [[chair, "Clara"], [treasurer, "Paula"], [helper, "Rita"]] as const) {
-    const account = await request.post("/api/auth/users", {
-      headers,
-      data: { email, first_name: first, last_name: `Journey ${tag}` },
-    });
-    expect(account.status(), await account.text()).toBe(201);
-  }
-  const granted = await request.post("/api/auth/tuples", {
-    headers,
-    data: { user: chair, relation: "admin", object: `club:${clubId}` },
-  });
-  expect(granted.ok(), await granted.text()).toBeTruthy();
-
+  const [chair, treasurer, helper] = await Promise.all(
+    (
+      [
+        ["j7-chair", "Clara"],
+        ["j7-purse", "Paula"],
+        ["j7-rib", "Rita"],
+      ] as const
+    ).map(([who, first]) => newPerson(request, headers, who, `${first} ${tag}`)),
+  );
+  await grant(request, headers, chair!.email, "admin", `club:${club.id}`);
   // The club's admin has accepted the data processing agreement (V-17, journey J-2).
-  const chairHeaders = await bearer(request, chair);
-  const dpa = (await (await request.get(`/api/clubs/${clubId}/dpa`, { headers: chairHeaders })).json()) as { version: string };
-  const accepted = await request.post(`/api/clubs/${clubId}/dpa`, {
-    headers: chairHeaders,
-    data: { version: dpa.version, authorized: true },
-  });
-  expect(accepted.ok(), await accepted.text()).toBeTruthy();
+  await acceptDpa(request, club.id, asBearer(chair!.token));
 
   const event = await request.post("/api/admin/events", {
     headers,
-    data: { title: `J-7 regatta ${tag}`, starts_on: "2026-05-30", ends_on: "2026-06-01", host_club_id: clubId },
+    data: { title: `J-7 regatta ${tag}`, starts_on: "2026-05-30", ends_on: "2026-06-01", host_club_id: club.id },
   });
   expect(event.ok(), await event.text()).toBeTruthy();
   const eventId = ((await event.json()) as { id: number }).id;
-  return { clubId, clubName, eventId, chair, treasurer, helper };
+  const tokens = new Map([chair!, treasurer!, helper!].map((p) => [p.email, p.token]));
+  return { clubId: club.id, clubName, eventId, chair: chair!.email, treasurer: treasurer!.email, helper: helper!.email, tokens };
 }

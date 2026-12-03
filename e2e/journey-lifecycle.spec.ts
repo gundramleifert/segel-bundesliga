@@ -3,8 +3,7 @@ import { readFileSync } from "node:fs";
 import type { Browser, Page } from "@playwright/test";
 
 import { describeJourney, expect, step, test } from "./fixtures";
-import { LEAGUE_OFFICE } from "./mailbox";
-import { bearer, signIn } from "./session";
+import { officeSession, useToken } from "./staging-helpers";
 
 /** Journey J-1 (`docs/journeys/lifecycle.md`): from an empty series to a scored matchday,
  * in a real browser — the walk `api/tests/stories/test_complete_lifecycle.py` makes through
@@ -30,7 +29,12 @@ import { bearer, signIn } from "./session";
  *   feature, JU-1…JU-5, is the pool of judges, not the decisions.)
  *
  * The race ids and boat numbers for the 16 races are read from the admin races endpoint;
- * every result itself is tapped on the entry screen. */
+ * every result itself is tapped on the entry screen.
+ *
+ * Needs nothing of `/api/dev`: everyone signs in with the code the site mails (`e2e/mailbox.ts`;
+ * the league office once per walk, `officeSession`), and everything it touches it makes
+ * itself, under fresh names — so it is walked on staging as well (`scripts/staging-journeys.sh`,
+ * tag `@staging`). */
 
 const BOATS = ["Black Seven", "Green Henry", "Blue Peter", "Red Baron", "Gray Mouse", "Yellow Submarine"];
 const TEAMS = 12;
@@ -63,10 +67,11 @@ describeJourney("J-1: from an empty series to a scored matchday", () => {
     const YEAR = 2100 + (Date.now() % 100);
     const SERIES = `Lifecycle Trophy ${stamp}`;
     const EVENT = `${SERIES} Act 1`;
-    const admin = await bearer(request, LEAGUE_OFFICE);
+    const league = await officeSession(request);
+    const admin = league.headers;
 
     const office = await guest(browser, baseURL!);
-    await signIn(office, LEAGUE_OFFICE);
+    await useToken(office, league.token);
     const visitor = await guest(browser, baseURL!);
 
     const clubIds = await step("J-1.1", "the league office creates 12 clubs; none is public yet", async () => {
@@ -328,4 +333,4 @@ describeJourney("J-1: from an empty series to a scored matchday", () => {
     await office.context().close();
     await visitor.context().close();
   });
-});
+}, { staging: true });

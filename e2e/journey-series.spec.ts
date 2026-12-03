@@ -1,8 +1,8 @@
 import type { Browser, Page } from "@playwright/test";
 
 import { describeJourney, expect, step, test } from "./fixtures";
-import { freshAddress, LEAGUE_OFFICE, signInByMail } from "./mailbox";
-import { bearer, signIn } from "./session";
+import { freshAddress, signInByMail } from "./mailbox";
+import { officeSession, useToken } from "./staging-helpers";
 import { openSection, openSwitcher } from "./layout";
 
 /** Journey J-4 (`docs/journeys/series.md`): the league office creates a series as a draft
@@ -16,7 +16,12 @@ import { openSection, openSwitcher } from "./layout";
  *
  * The branch "club applies" (J-4.4, J-4.5) is not walked: a club's *Squads* offers only
  * published series of this year and the next, and this walk's series lies far ahead so it
- * never meets the seeded ones (the pytest walk covers the branch). */
+ * never meets the seeded ones (the pytest walk covers the branch).
+ *
+ * Needs nothing of `/api/dev`: everyone signs in with the code the site mails (`e2e/mailbox.ts`;
+ * the league office once per walk, `officeSession`), and everything it touches it makes
+ * itself, under fresh names — so it is walked on staging as well (`scripts/staging-journeys.sh`,
+ * tag `@staging`). */
 
 const stamp = Date.now().toString(36).slice(-5).toUpperCase();
 const YEAR = 2100 + (Date.now() % 100);
@@ -36,7 +41,8 @@ describeJourney("J-4: An organizer sets up a series", () => {
     test.setTimeout(180_000);
 
     // Starting point: the clubs exist; the series manager has an account and no relation.
-    const admin = await bearer(request, LEAGUE_OFFICE);
+    const league = await officeSession(request);
+    const admin = league.headers;
     const clubs: { id: number; name: string }[] = [];
     for (const n of [1, 2]) {
       const name = `Journey Club ${n} ${stamp}`;
@@ -52,7 +58,7 @@ describeJourney("J-4: An organizer sets up a series", () => {
     await signInByMail(manager, managerEmail, `Serena Series ${stamp}`);
 
     const office = await context(browser, baseURL!);
-    await signIn(office, LEAGUE_OFFICE);
+    await useToken(office, league.token);
 
     const seriesId = await step("J-4.1", "the league office creates the series as a draft, with its squad limits", async () => {
       await office.goto("/office");
@@ -173,4 +179,4 @@ describeJourney("J-4: An organizer sets up a series", () => {
     await office.context().close();
     await manager.context().close();
   });
-});
+}, { staging: true });
