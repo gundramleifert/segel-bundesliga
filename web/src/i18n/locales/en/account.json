@@ -8,9 +8,9 @@
   "signIn": {
     "tabSignIn": "Sign in",
     "tabRegister": "Create an account",
-    "nameLabel": "Your name",
+    "firstNameLabel": "First name",
+    "lastNameLabel": "Last name",
     "birthDateLabel": "Date of birth",
-    "namePlaceholder": "First and last name",
     "registerHint": "A confirmation code will be sent to this address — the same way as signing in.",
     "emailLabel": "Email address",
     "emailPlaceholder": "you@example.com",

@@ -2,7 +2,7 @@
 // A message that fails to parse is otherwise rendered raw — braces and all — with no error,
 // and a left-over i18next `{{name}}` is such a message. Also checks that every language has
 // the source's keys and the same placeholders, so a translation cannot drop a `{count}`.
-import { readdirSync, readFileSync } from "node:fs";
+import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import IntlMessageFormat from "intl-messageformat";
 
@@ -64,6 +64,49 @@ for (const lang of languages.filter((l) => l !== source)) {
   }
   for (const id of messages[lang].keys())
     if (!messages[source].has(id)) errors.push(`${lang} ${id}: not in ${source}`);
+}
+
+// Every literal key the source asks for exists in English. A missing key renders as the raw
+// key (`signIn.firstNameLabel`) with no error. Each `t("…")` call is read against the nearest
+// `const { t } = useTranslation("ns")` above it in its file (aliases such as `t: tc` too);
+// an explicit `ns:key` or `{ ns: "…" }` names its own namespace; comments are skipped. Only literal keys are checked.
+const src = new URL("../src/", import.meta.url).pathname;
+const english = messages[source];
+const prefixes = new Set();
+for (const id of english.keys()) {
+  const parts = id.split(".");
+  for (let i = 1; i < parts.length; i++) prefixes.add(parts.slice(0, i).join("."));
+}
+function* sources(dir) {
+  for (const name of readdirSync(dir)) {
+    const path = join(dir, name);
+    if (statSync(path).isDirectory()) {
+      if (name !== "generated" && !name.startsWith(".")) yield* sources(path);
+    } else if (/\.tsx?$/.test(name)) yield path;
+  }
+}
+const binding = /const \{([^}]*)\} = useTranslation\(\s*(?:"([a-z]+)")?/g;
+for (const file of sources(src)) {
+  const text = readFileSync(file, "utf8");
+  const bindings = []; // [offset, name, ns]
+  for (const m of text.matchAll(binding)) {
+    for (const part of m[1].split(",")) {
+      const [key, alias] = part.split(":").map((x) => x.trim());
+      if (key === "t") bindings.push([m.index, alias || "t", m[2] || "common"]);
+    }
+  }
+  for (const name of new Set(bindings.map((b) => b[1]))) {
+    const call = new RegExp(`(?<![\\w.])${name}\\(\\s*"([^"]+)"(?:\\s*,\\s*\\{[^}]*?\\bns:\\s*"([a-z]+)")?`, "g");
+    for (const m of text.matchAll(call)) {
+      const line = text.slice(text.lastIndexOf("\n", m.index) + 1, m.index).trim();
+      if (line.startsWith("*") || line.startsWith("//")) continue; // a comment
+      const before = bindings.filter((b) => b[1] === name && b[0] < m.index).at(-1);
+      if (!before) continue;
+      const id = m[1].includes(":") ? m[1] : `${m[2] || before[2]}:${m[1]}`;
+      if (!english.has(id) && !prefixes.has(id))
+        errors.push(`${file.slice(src.length)}: t("${m[1]}") — ${id} is not in ${source}`);
+    }
+  }
 }
 
 if (errors.length) {
