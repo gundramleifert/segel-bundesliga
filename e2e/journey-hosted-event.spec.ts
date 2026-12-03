@@ -292,13 +292,13 @@ describeJourney("J-8: a club hosts its own event", () => {
       await expect(organizer.getByTestId(`admin-readiness-ready-${eventId}`)).toBeVisible();
     });
 
-    await step("J-8.11", "the league office draws the pairing list from the catalog", async () => {
-      // The draw is the league office's alone today — the journey's Open: "Who draws".
-      await league.goto(`/me/event/${eventId}`);
-      await openSection(league, "event", "pairing");
-      await league.getByTestId(`admin-manage-event-seed-${eventId}`).fill("1240");
-      await league.getByTestId(`admin-manage-event-draw-${eventId}`).click();
-      await expect(league.getByTestId(`admin-manage-event-draw-message-${eventId}-success`)).toBeVisible();
+    await step("J-8.11", "the organizer draws the pairing list from the catalog", async () => {
+      // Every organizer of the event draws (decided 2026-12-03): no step for the league office.
+      await organizer.goto(`/me/event/${eventId}`);
+      await openSection(organizer, "event", "pairing");
+      await organizer.getByTestId(`admin-manage-event-seed-${eventId}`).fill("1240");
+      await organizer.getByTestId(`admin-manage-event-draw-${eventId}`).click();
+      await expect(organizer.getByTestId(`admin-manage-event-draw-message-${eventId}-success`)).toBeVisible();
 
       await visitor.goto(`/events/${eventId}/pairing`);
       const pairing = visitor.getByTestId("site-act-pairing");

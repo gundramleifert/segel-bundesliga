@@ -483,6 +483,9 @@ Acceptance criteria:
 - **Shuffling does not change quality**: boat distribution, encounters, and boat changes depend
   on the structure of the list, not on which name is at which starting position.
 - The same seed produces the **same** draw — recoverable in case of dispute.
+- **Every organizer of the event draws** (decided 2026-12-03): the league office, the
+  event's or its series' `manager`, the site's race officer and the host club's admin —
+  the same people who set its clubs — and re-draws until the first race.
 - If no entry fits the configuration, the response says which ones are available. **The site
   never computes a list** (decided 2026-11-07, which dropped Story VA-3 and its compute job):
   a missing size is added to the catalog once, offline, with the command below.

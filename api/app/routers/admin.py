@@ -9,7 +9,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.auth import current_user, require_admin, require_event_officer
+from app.auth import current_user, require_event_manager_for, require_event_officer
 from app.db import get_session
 from app.live import event_topic, hub
 from app.models import Event
@@ -112,7 +112,7 @@ async def list_pairing_catalog() -> list[CatalogEntryOut]:
 @router.post(
     "/events/{event_id}/pairing/from-catalog",
     response_model=PublishResult,
-    dependencies=[Depends(require_admin)],
+    dependencies=[Depends(require_event_manager_for)],
     summary="Take finished list from catalog",
 )
 async def pairing_from_catalog(
@@ -160,7 +160,7 @@ async def pairing_from_catalog(
 @router.post(
     "/events/{event_id}/pairing/import",
     response_model=PublishResult,
-    dependencies=[Depends(require_admin)],
+    dependencies=[Depends(require_event_manager_for)],
     summary="Import finished list",
 )
 async def import_pairing(

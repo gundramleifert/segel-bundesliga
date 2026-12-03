@@ -5,7 +5,7 @@ training weekend — outside any series, with its own people**, so that **the si
 service to other clubs and not only the leagues' tool**. That is why an event need not
 belong to a series, and why a club's organizers may create an event their own club hosts.
 
-Who: team manager, club admin, event organizer, league office, race officer, visitor
+Who: team manager, club admin, event organizer, race officer, visitor
 Starting point: the clubs exist (Journey J-2); the host club has a team manager and a club
 admin; no event exists; the race officer has an account and no relation yet.
 Goal: a final, public event outside any series — its results show both of the host club's
@@ -18,7 +18,6 @@ sequenceDiagram
   actor TM as Team manager
   actor CA as Club admin
   actor O as Event organizer
-  actor A as League office
   actor R as Race officer
   participant P as Site
   actor V as Visitor
@@ -34,7 +33,7 @@ sequenceDiagram
   Note over TM,O: another request turned down — branch "turned down"
   O->>P: [J-8.10] sets the date
   P-->>O: ready
-  A->>P: [J-8.11] draws the pairing list from the catalog
+  O->>P: [J-8.11] draws the pairing list from the catalog
   O->>P: [J-8.12] starts the event
   R->>P: [J-8.13] enters every race
   R->>P: [J-8.14] declares the event final
@@ -81,7 +80,7 @@ sequenceDiagram
 | J-8.8 | turned down | V-6 | team manager | a second application, `requested` |
 | J-8.9 | turned down | A-9 | event organizer | `rejected`, and the applying club reads the reason in its own list |
 | J-8.10 | main | VA-8 | event organizer | the date is set; the readiness says `ready` |
-| J-8.11 | main | VA-7 | league office | a pairing list from the catalog with both host teams and the accepted club, not the rejected one |
+| J-8.11 | main | VA-7 | event organizer | a pairing list from the catalog with both host teams and the accepted club, not the rejected one |
 | J-8.12 | main | VA-8 | event organizer | the event is `live` |
 | J-8.13 | main | WL-2 | race officer | 16 races entered; the event's manager may not enter a result (403) — organizing is not racing |
 | J-8.14 | main | VA-10 | race officer | the event is `final` |
@@ -90,12 +89,9 @@ sequenceDiagram
 Retired steps: none
 
 Open:
-- **Who draws.** The draw (`POST /api/admin/events/{id}/pairing/from-catalog`) is
-  `require_admin` — the league office's alone — though VA-7 is told by the event organizer
-  and VA-6's wizard offers the draw as its third step on `/me/event/new`, where an
-  organizer outside the league office is refused. So J-8.11 is the one step the host club
-  cannot take itself. To decide: should the event's `manager` draw (and re-draw until the
-  first race), as they already start and close the event?
+- ~~Who draws.~~ Decided 2026-12-03 by the owner ("Paarungsliste kann jeder ziehen"): every
+  organizer of the event draws and re-draws until the first race, as they set its clubs
+  (`require_event_manager_for`); J-8.11 is the organizer's.
 - ~~Setting the clubs drops requests not listed.~~ Decided 2026-12-02: saving the field
   leaves waiting and rejected applications alone, and the editor ticks only entered clubs
   (Story A-9; `test_participation.py::TestEnteringAnEvent::test_listing_the_field_leaves_requests_and_rejections_alone`).

@@ -300,9 +300,10 @@ POLICY: dict[str, Row] = {
     "PUT /api/admin/events/{event_id}/clubs": Row(EVENT_ORGS, json={"clubs": []}),
     # The draw (4.6: the league office's alone for now).
     "GET /api/admin/pairing/catalog": Row(SIGNED_IN),
-    "POST /api/admin/events/{event_id}/pairing/from-catalog": Row(frozenset({SITE_ADMIN})),
+    # Every organizer of the event draws, as they set its clubs (decided 2026-12-03, J-8.11).
+    "POST /api/admin/events/{event_id}/pairing/from-catalog": Row(EVENT_ORGS),
     "POST /api/admin/events/{event_id}/pairing/import": Row(
-        frozenset({SITE_ADMIN}), json={"schedule_config": "x", "pairing_list": "x"}
+        EVENT_ORGS, json={"schedule_config": "x", "pairing_list": "x"}
     ),
     # Race day: the race committee's (WL-2, WL-3). Organizing is not racing.
     "GET /api/admin/events/{event_id}/races": Row(RACE_COMMITTEE),

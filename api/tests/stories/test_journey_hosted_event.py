@@ -240,12 +240,12 @@ class TestAClubHostsItsOwnEvent:
         ).json()
         assert report["ready"] is True, report
 
-        step("J-8.11", "the league office draws the pairing list from the catalog")
-        # The draw is the site admin's alone today (`require_admin`), though Stories VA-6
-        # and VA-7 give it to the event's organizer — the journey's Open: says so.
+        step("J-8.11", "the organizer draws the pairing list from the catalog")
+        # Every organizer of the event draws (decided 2026-12-03) — the host club needs
+        # the league office for nothing here.
         drawn = await client.post(
             f"/api/admin/events/{event_id}/pairing/from-catalog",
-            headers=office,
+            headers=organizer,
             json={"seed": 1240},
         )
         assert drawn.status_code == 200, drawn.text
