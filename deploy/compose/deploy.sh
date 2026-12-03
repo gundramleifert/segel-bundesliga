@@ -17,6 +17,7 @@ set -euo pipefail
 PROD_DIR="${PROD_DIR:-$HOME/sbl}"
 STAGING_DIR="${STAGING_DIR:-$HOME/sbl-staging}"
 PASSED="${PASSED:-$HOME/staging-passed}" # "<tag> <commit> <revision>" staging last passed
+JOURNEYS="${JOURNEYS:-$HOME/staging-journeys-passed}" # the rc whose journeys walked green on staging
 BACKUPS="${BACKUPS:-$HOME/backup}"
 
 say() { printf '\n== %s\n' "$*"; }
@@ -107,6 +108,10 @@ deploy_prod() {
     || die "$tag is ${target:0:7}, staging passed $rc at ${commit:0:7} — tag $tag on the commit staging passed, or stage a new rc"
   [[ $(git -C "$STAGING_DIR" rev-parse HEAD) == "$commit" && $(revision staging) == "$version" ]] \
     || die "staging no longer runs ${commit:0:7} at $version — deploy staging again"
+  # The browser journeys walked green on staging for this very rc (scripts/deploy.py prod,
+  # scripts/staging-journeys.sh) — decided 2026-12-03: no release without them.
+  [[ $(cat "$JOURNEYS" 2>/dev/null) == "$rc" ]] \
+    || die "the journeys have not passed on staging for $rc — scripts/deploy.py prod walks them first"
   local leaked; leaked=$(staging_only "$PROD_DIR/deploy/compose/.env")
   [[ -z $leaked ]] || die "production's .env has what only staging may have — remove it first:
 $leaked"

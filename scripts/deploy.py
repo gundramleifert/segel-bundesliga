@@ -152,6 +152,23 @@ def prod(
     if not yes:
         typer.confirm(f"Deploy {release} to {SITES['prod']}?", abort=True)
 
+    # The journeys, walked on staging, before production (decided 2026-12-03): the real site
+    # on a copy of production, signing in with the mailed codes. Walked with the specs of
+    # the commit staging runs, so a newer checkout cannot pass or fail for code staging
+    # does not have. Green, it is recorded on the server, where deploy.sh prod asks for it.
+    if remote("cat ~/staging-journeys-passed 2>/dev/null || true", capture=True) != rc:
+        if git("diff", "--name-only", commit, "HEAD", "--", "e2e", "playwright.config.ts"):
+            fail(f"the walks here differ from {rc}'s — check out {commit[:7]} (or stage again)")
+        step(f"journeys on staging ({rc})")
+        walked = subprocess.run(
+            [str(ROOT / "scripts" / "staging-journeys.sh")],
+            cwd=ROOT,
+            env={**os.environ, "STAGING_WORKERS": "3"},
+        )
+        if walked.returncode:
+            fail(f"journeys on staging are red — {release} not released")
+        remote(f"echo {shlex.quote(rc)} > ~/staging-journeys-passed")
+
     if not existing:
         step(f"{release} on {commit[:7]}")
         git("tag", "-a", release, "-m", f"Release {release} ({rc} passed staging)", commit)

@@ -72,9 +72,12 @@ rc **on the server** — the images carry their commit as the label
 `org.opencontainers.image.revision` — starts it (`db-setup` migrates) and records in
 `~/staging-passed` the rc, its commit and the Alembic revision it reached.
 
-`prod` reads `~/staging-passed`, asks, tags the release on that commit and runs `deploy.sh
-prod`: it refuses unless the release is that commit and staging still runs it at that
-revision, from images built from it; then it backs production up into
+`prod` reads `~/staging-passed`, asks, then **walks the journeys on staging**
+(`scripts/staging-journeys.sh`, three at a time, with the specs of the staged commit —
+it refuses from a checkout whose `e2e/` differs) and, green, records the rc in
+`~/staging-journeys-passed` (since 2026-12-03); then it tags the release on that commit and
+runs `deploy.sh prod`: it refuses unless the journeys passed for that rc, the release is
+that commit and staging still runs it at that revision, from images built from it; then it backs production up into
 `~/backup/<date-time>/` (database and uploads), checks the commit out, **re-tags staging's
 images as production's** — nothing is built again, production runs the very images
 staging ran — starts them and checks production reached the same revision.

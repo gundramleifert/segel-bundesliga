@@ -29,4 +29,4 @@ cd "$ROOT"
 E2E_BASE_URL="${E2E_BASE_URL:-https://staging.deutsche-segelliga.de}" \
 MAILPIT_URL="http://127.0.0.1:$LOCAL_PORT/mail" \
 JOURNEY_ADMIN="${JOURNEY_ADMIN:-journeys@sbl.example.com}" \
-  node_modules/.bin/playwright test --grep @staging --project chromium --workers 1 "$@"
+  node_modules/.bin/playwright test --grep @staging --project chromium --workers "${STAGING_WORKERS:-1}" "$@"
