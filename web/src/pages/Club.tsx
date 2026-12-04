@@ -1,9 +1,16 @@
-import { Button, Card } from "@heroui/react";
-import { useState, type ReactNode } from "react";
+import { Button, Card, Spinner } from "@heroui/react";
+import { useRef, useState, type ReactNode } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
-import { useGetClub, useListClubMembers, useReachedContext, useUpdateClubPage } from "../api/generated/sbl";
+import {
+  useDeleteClubHeader,
+  useGetClub,
+  useListClubMembers,
+  useReachedContext,
+  useUpdateClubPage,
+  useUploadClubHeader,
+} from "../api/generated/sbl";
 import { Relation } from "../api/types";
 import type { ClubDetail, ClubMemberSummary, Member } from "../api/types";
 import { useAsync, useAccount, useInvalidate } from "../api/useApi";
@@ -11,7 +18,7 @@ import { Badge, ErrorMessage, Loading, Empty, StatusBadge } from "../components/
 import { AskToJoin } from "../components/AskToJoin";
 import { Crest } from "../components/Crest";
 import { CrestEditor } from "../components/CrestEditor";
-import { EditPen } from "../components/EditPen";
+import { EditPen, PenIcon } from "../components/EditPen";
 import { Field } from "../components/Form";
 import { Stack } from "../components/Layouts";
 import { SailorName } from "../components/SailorName";
@@ -19,6 +26,7 @@ import { TabbedView } from "../components/Tabs";
 import { Tip } from "../components/Tip";
 import { INPUT_CLASS, errorText } from "../lib/admin";
 import { locationText, roleText, eventDates } from "../lib/format";
+import { PHOTO_ACCEPT } from "../lib/usePhotoUpload";
 
 type ClubTeam = NonNullable<ClubDetail["teams"]>[number];
 type ClubEvent = NonNullable<ClubTeam["events"]>[number];
@@ -107,22 +115,111 @@ function ClubHeader({ club, mayEdit, onChanged }: { club: ClubDetail; mayEdit: b
   return (
     <header
       data-testid="club-header"
-      className="mb-6 flex flex-wrap items-center gap-5 rounded-2xl border border-separator border-t-4 border-t-accent bg-surface p-5 sm:p-6"
+      className="mb-6 overflow-hidden rounded-2xl border border-separator border-t-4 border-t-accent bg-surface"
     >
-      {mayEdit ? (
-        // Story V-11: the crest is edited from the crest — the same editor as V-3.
-        <CrestEditor club={club} size="lg" onChanged={onChanged} testIdPrefix="club-crest">
-          {title}
-        </CrestEditor>
+      {(club.header || mayEdit) && <HeaderPicture club={club} mayEdit={mayEdit} onChanged={onChanged} />}
+      <div className="flex flex-wrap items-center gap-5 p-5 sm:p-6">
+        {mayEdit ? (
+          // Story V-11: the crest is edited from the crest — the same editor as V-3.
+          <CrestEditor club={club} size="lg" onChanged={onChanged} testIdPrefix="club-crest">
+            {title}
+          </CrestEditor>
+        ) : (
+          <>
+            <Crest src={club.logo_url} short={club.short_name} size="lg" testId="club-crest" />
+            {title}
+          </>
+        )}
+        {/* Story V-15: signed in and not in it, I may ask; nothing for a guest. */}
+        <AskToJoin clubId={club.id} testId="club-ask-to-join" />
+      </div>
+    </header>
+  );
+}
+
+/** The page's own width at most: the header strip is drawn across it. */
+const HEADER_SIZES = "(min-width: 72rem) 72rem, 100vw";
+
+/** The header picture (Story V-11, 2026-12-04): a wide strip above the crest and the name,
+ *  as wide as the screen on a phone. The club's admin changes it from the picture — the
+ *  pen opens the file chooser; without a picture, the empty strip itself is the button.
+ *  No library browsing: a file is picked, it goes into the library on the server, and it
+ *  comes back as WebP in the sizes the screen needs (`srcset`). Everyone else sees the
+ *  picture, or nothing at all. */
+function HeaderPicture({ club, mayEdit, onChanged }: { club: ClubDetail; mayEdit: boolean; onChanged: () => void }) {
+  const { t } = useTranslation("club");
+  const fileInput = useRef<HTMLInputElement>(null);
+  const upload = useUploadClubHeader({ mutation: { onSuccess: onChanged } });
+  const remove = useDeleteClubHeader({ mutation: { onSuccess: onChanged } });
+  const picture = club.header;
+  const pick = () => fileInput.current?.click();
+  return (
+    <div className="group relative" data-testid="club-header-strip">
+      {picture ? (
+        <img
+          src={picture.url}
+          srcSet={picture.srcset}
+          sizes={HEADER_SIZES}
+          width={picture.width}
+          height={picture.height}
+          alt=""
+          className="block aspect-[3/1] w-full object-cover sm:aspect-[4/1]"
+          data-testid="club-header-picture"
+        />
       ) : (
+        <button
+          type="button"
+          onClick={pick}
+          disabled={upload.isPending}
+          data-testid="club-header-add"
+          className="flex aspect-[6/1] w-full items-center justify-center gap-2 border-b border-dashed border-separator bg-surface-secondary text-sm text-muted outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-focus"
+        >
+          {upload.isPending ? <Spinner size="sm" /> : <PenIcon />}
+          {t("header.add")}
+        </button>
+      )}
+      {mayEdit && (
         <>
-          <Crest src={club.logo_url} short={club.short_name} size="lg" testId="club-crest" />
-          {title}
+          <input
+            ref={fileInput}
+            type="file"
+            accept={PHOTO_ACCEPT}
+            className="hidden"
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              // Reset first: the same file picked again after a failure fires no change.
+              e.target.value = "";
+              if (file) upload.mutate({ clubId: club.id, data: { file } });
+            }}
+            data-testid="club-header-input"
+          />
+          {picture && (
+            <>
+              <EditPen label={t("header.replace")} onPress={pick} testId="club-header-edit" />
+              {upload.isPending && (
+                <span className="absolute inset-0 grid place-items-center bg-surface/60" data-testid="club-header-busy">
+                  <Spinner size="sm" />
+                </span>
+              )}
+              <button
+                type="button"
+                onClick={() => remove.mutate({ clubId: club.id })}
+                disabled={remove.isPending}
+                data-testid="club-header-remove"
+                className="absolute bottom-3 right-3 rounded-full border border-separator bg-surface px-3 py-1 text-xs font-medium text-muted shadow-sm outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-focus pointer-fine:opacity-0 pointer-fine:group-hover:opacity-100 pointer-fine:focus-visible:opacity-100"
+              >
+                {t("header.remove")}
+              </button>
+            </>
+          )}
         </>
       )}
-      {/* Story V-15: signed in and not in it, I may ask; nothing for a guest. */}
-      <AskToJoin clubId={club.id} testId="club-ask-to-join" />
-    </header>
+      {(upload.isError || remove.isError) && (
+        <div className="px-5 pt-3 sm:px-6">
+          <ErrorMessage text={errorText(upload.error ?? remove.error)} testId="club-header-error" />
+        </div>
+      )}
+    </div>
   );
 }
 

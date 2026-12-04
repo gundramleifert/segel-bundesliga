@@ -333,6 +333,9 @@ Acceptance criteria:
   center-cropped to a square, and downsized to a fixed 512×512 JPEG regardless of the
   source aspect ratio or camera format. Rejected with a typed error if it's not a
   readable image, or over ~5&nbsp;MB.
+- Shown in the size it is drawn (2026-12-04, Story B-23): `GET /api/people/{id}/photo?w=256`
+  answers a WebP at most that size, made from the stored JPEG on first request — under the
+  same visibility rule as the photo itself.
 - The sailor can also view and correct their own `first_name`/`last_name`/`birth_date`
   (`GET`/`PATCH /api/people/me`) — previously only a team manager or admin could. **The
   date of birth only the person changes** (decided 2026-12-01; V-4). Not

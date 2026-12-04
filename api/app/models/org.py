@@ -85,6 +85,11 @@ class Club(Base, TimestampMixin):
     logo_url: Mapped[str | None] = mapped_column(String(300), default=None)
     # A few sentences for the club page — no rich text, no formatting.
     description: Mapped[str | None] = mapped_column(String(2000), default=None)
+    # The club page's header picture (Story V-11), a library entry (R-2) its admin uploads
+    # there. Deleted from the library, the page simply has none.
+    header_media_id: Mapped[int | None] = mapped_column(
+        ForeignKey("media_item.id", ondelete="SET NULL"), default=None
+    )
     lat: Mapped[float | None] = mapped_column(Numeric(9, 6), default=None)
     lon: Mapped[float | None] = mapped_column(Numeric(9, 6), default=None)
     # The rates this club reimburses for the events it hosts — km rate, per-diem, which

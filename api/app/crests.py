@@ -15,7 +15,7 @@ router that writes the file, and `app.schemas.public.ClubOut`, which resolves
 
 from __future__ import annotations
 
-from app.services import pictures
+from app.services import pictures, sized
 from app.storage import storage
 
 # Cap applied before any decoding — the whole raw upload is read into memory once. Lower
@@ -55,6 +55,7 @@ def crest_url(club_id: int) -> str | None:
 def delete_crest(club_id: int) -> None:
     """Removing a crest that isn't there is a no-op, not an error."""
     storage().delete(crest_key(club_id))
+    sized.forget(crest_key(club_id))
 
 
 def save_crest(club_id: int, raw: bytes) -> None:
@@ -80,3 +81,5 @@ def save_crest(club_id: int, raw: bytes) -> None:
     pictures.check(raw, code="club-crest", what="The crest", max_bytes=MAX_UPLOAD_BYTES)
     image = pictures.bounded(pictures.upright(raw, code="club-crest", alpha=True), MAX_EDGE)
     storage().put(crest_key(club_id), pictures.png(image))
+    # Shown as WebP in the size it is drawn (Story B-23), made from this file on request.
+    sized.forget(crest_key(club_id))

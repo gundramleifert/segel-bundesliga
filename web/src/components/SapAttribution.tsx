@@ -8,7 +8,7 @@ export const SAP_SAILING_URL = "https://www.sapsailing.com";
  *  `mobile/com.sap.sailing.racecommittee.app/res/drawable-xxxhdpi/sap_logo_150dp.png`).
  *  Transparent around the mark, so it stands on the light and the dark theme alike.
  *  Replace it with the file from SAP Brand Tools (brand.sap.com) once access is granted. */
-export const SAP_LOGO_SRC = "/brand/sap-logo.png";
+export const SAP_LOGO_SRC = "/brand/sap-logo.webp";
 
 /** The credit's shapes. Only the shape varies; the wording is the same everywhere:
  *  - `long`: one line, logo and phrase side by side — under a table, in a footer;

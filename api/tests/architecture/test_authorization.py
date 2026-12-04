@@ -272,6 +272,8 @@ POLICY: dict[str, Row] = {
     "PATCH /api/admin/clubs/{club_id}/page": Row(CLUB_DOOR, json={"city": "Kiel"}),
     "PUT /api/admin/clubs/{club_id}/series": Row(frozenset({SITE_ADMIN}), json={"series": []}),
     "POST /api/admin/clubs/{club_id}/logo": Row(CLUB_DOOR, upload=True),
+    "POST /api/admin/clubs/{club_id}/header": Row(CLUB_DOOR, upload=True),
+    "DELETE /api/admin/clubs/{club_id}/header": Row(CLUB_DOOR),
     "DELETE /api/admin/clubs/{club_id}/logo": Row(CLUB_DOOR),
     # ------------------------------------------------------------------------------------ an event
     "GET /api/admin/events/create-options": Row(SIGNED_IN),

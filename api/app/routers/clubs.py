@@ -29,7 +29,7 @@ from app.models import Club, Series, Team, TeamStatus
 from app.models.auth import ObjectType, Relation, User
 from app.pagination import Page, PageInput, PageParams, page_of, paginate
 from app.problems import Problem
-from app.schemas.public import ClubOut, SeriesOut
+from app.schemas.public import ClubOut, PictureOut, SeriesOut
 from app.services import club_page, current_year, dpa
 from app.services.lookup import get_or_404
 from app.services.registrations import Registration, RegistrationHasResults, sync_registrations
@@ -270,16 +270,59 @@ async def update_club_page(
 ) -> ClubOut:
     """Story V-11: the club's admin edits city, website and description where the page is
     shown; the site's admin is every club's admin in the model."""
+    _may_keep_page(acting, club_id)
+    club = await get_or_404(session, Club, club_id)
+    club_page.update_page(club, request.model_dump(exclude_unset=True))
+    await session.commit()
+    return ClubOut.model_validate(club)
+
+
+def _may_keep_page(acting: User, club_id: int) -> None:
+    """The club's admin keeps its page (V-11); the site's admin is every club's admin in
+    the model."""
     if not authz.check(acting, Relation.ADMIN, on=ObjectRef(ObjectType.CLUB, club_id)):
         raise Problem(
             403,
             "club-page-not-yours",
             "The club page is kept by the club's own admin or by administration.",
         )
+
+
+@crest_router.post(
+    "/{club_id}/header", response_model=PictureOut, summary="Upload the club page's picture"
+)
+async def upload_club_header(
+    club_id: int,
+    file: UploadFile = File(...),
+    session: AsyncSession = Depends(get_session),
+    acting: User = Depends(current_user),
+) -> PictureOut:
+    """Story V-11: the club's admin uploads the page's header picture there — into the
+    picture library (R-2), WebP in its sizes; again replaces it. No library browsing."""
+    _may_keep_page(acting, club_id)
     club = await get_or_404(session, Club, club_id)
-    club_page.update_page(club, request.model_dump(exclude_unset=True))
-    await session.commit()
-    return ClubOut.model_validate(club)
+    item = await club_page.set_header(
+        session, club, await file.read(), original_name=file.filename or "", user_id=acting.id
+    )
+    return PictureOut.of(item)
+
+
+@crest_router.delete(
+    "/{club_id}/header",
+    status_code=status.HTTP_204_NO_CONTENT,
+    summary="Remove the club page's picture",
+)
+async def delete_club_header(
+    club_id: int,
+    session: AsyncSession = Depends(get_session),
+    acting: User = Depends(current_user),
+) -> Response:
+    """Story V-11: takes the header picture away, and out of the library unless something
+    else uses it. Removing none is no error."""
+    _may_keep_page(acting, club_id)
+    club = await get_or_404(session, Club, club_id)
+    await club_page.remove_header(session, club)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
 # ------------------------------------------------------------------- Crest (V-3)

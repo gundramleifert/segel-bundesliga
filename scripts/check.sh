@@ -142,6 +142,8 @@ web_lane() {
   step "web i18n"        bash -c 'cd web && pnpm check:i18n'
   # A shade class (`text-slate-500`) has one value; a page naming one breaks in the other theme.
   step "web colours"     bash -c 'cd web && pnpm check:colours'
+  # A PNG screenshot or JPEG portrait is several times the WebP it could be (Story B-23).
+  step "web pictures"    bash -c 'cd web && pnpm check:pictures'
   step "web lint"        bash -c 'cd web && pnpm lint'
   step "web build"       bash -c 'cd web && pnpm build'
   step "spec typecheck"  pnpm typecheck

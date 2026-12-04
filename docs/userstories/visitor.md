@@ -392,7 +392,7 @@ https://brand.sap.com (decided 2026-11-03). It is for SAP employees and approved
 the account form asks for an **SAP contact** (Axel), and SAP may have to unlock us
 (partners are otherwise sent to SAP PartnerEdge). Until then the logo is the one in SAP's
 own repository (`sap_logo_150dp.png`), and Brand Tools' file replaces it in
-`web/public/brand/sap-logo.png` alone. An export or printout
+`web/public/brand/sap-logo.webp` alone. An export or printout
 carrying SAP's results (none yet) needs it too.
 
 Tests: `api/tests/stories/test_sap_attribution.py::TestSapIsCredited`, `e2e/visitor.spec.ts`
@@ -782,6 +782,30 @@ Acceptance criteria:
 - Protected areas respond with 401 instead of partial data.
 
 Tests: `api/tests/stories/test_series_assignment.py::TestGuestAccess`
+
+### B-23 ● Every picture comes in the size it is shown
+As a **visitor on a phone** I want **every picture to be no larger than the screen
+shows it**, so that **a page loads quickly on a mobile connection**.
+
+Decided 2026-12-04 (the owner): every picture on the site is WebP, and in the size that
+fits.
+
+Acceptance criteria:
+- Library pictures (R-2) already are: WebP at a few widths, `srcset`.
+- A **crest** (V-3) and a **sailor's photo** (S-2) are answered as WebP at a requested
+  size (`?w=`, rounded up to 32, 64, 128, 256 or 512 px) — the crest with its
+  transparency. They are made on first request from the stored file and kept beside it,
+  so no stored file is rewritten; replacing or removing the picture drops them. The
+  frontend asks for the size it draws, twice that for a sharp screen (`srcset` 1x/2x).
+- A **club's header picture** (V-11) is a library picture.
+- The site's own files — the logo, SAP's mark, the board's portraits, the handbook's
+  screenshots — are WebP; the handbook's screenshots are taken as WebP.
+- **The checks:** no display picture is answered as PNG or JPEG by a route other than
+  through the sized pictures (`tests/architecture/test_rules.py::test_a_picture_is_served_in_its_size`),
+  and no PNG, JPEG or GIF sits in `web/public` or `web/src` except the icons a browser
+  asks for by format (`web/scripts/check-pictures.mjs`).
+
+Tests: `api/tests/stories/test_sized_pictures.py::TestPicturesInTheirSize`
 
 ### Z-1 ● Sign in with Google, Microsoft or a one-time code
 As a **user** I want to **use an identity provider of my choice** (Google, Microsoft,

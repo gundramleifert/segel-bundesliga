@@ -23,7 +23,7 @@ from collections import Counter
 from datetime import date
 from typing import Any
 
-from fastapi import APIRouter, Depends, File, UploadFile, status
+from fastapi import APIRouter, Depends, File, Query, UploadFile, status
 from fastapi.responses import Response
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 from sqlalchemy import Select, delete, select
@@ -56,11 +56,11 @@ from app.pagination import (
 )
 from app.problems import Problem
 from app.schemas.public import MemberOut
-from app.services import dpa, is_minor, people, pictures
+from app.services import dpa, is_minor, people, pictures, sized
 from app.services.contexts import require_linked_person
 from app.services.lookup import get_or_404
 from app.services.participation import activate, end
-from app.storage import respond, storage
+from app.storage import storage
 
 router = APIRouter(prefix="/api/admin", tags=["administration"])
 me_router = APIRouter(prefix="/api/people", tags=["people"])
@@ -621,18 +621,23 @@ async def delete_my_photo(
     """Removing a photo that doesn't exist is not an error — there is simply nothing to do."""
     person = await require_linked_person(session, acting)
     storage().delete(_photo_key(person.id))
+    sized.forget(_photo_key(person.id))
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
 @me_router.get("/{person_id}/photo", summary="A person's photo")
 async def get_person_photo(
     person_id: int,
+    w: int | None = Query(
+        default=None, ge=1, le=4096, description="As WebP, at most this many px (Story B-23)"
+    ),
     session: AsyncSession = Depends(get_session),
     acting: User | None = Depends(optional_user),
 ) -> Response:
     """Serves the stored photo — see `_save_photo` for the minors-visibility rule this
     enforces. There is no placeholder here: the frontend already renders one when
-    `has_photo` is false, so a missing file is simply a 404."""
+    `has_photo` is false, so a missing file is simply a 404. ``w``: as WebP in the size it
+    is drawn (Story B-23), under the same rule."""
     person = await _person(session, person_id)
     if not storage().exists(_photo_key(person.id)):
         raise Problem(404, "person-photo-not-found", "This person has no photo.")
@@ -646,7 +651,7 @@ async def get_person_photo(
     # uploaded it from. `app/routers/waivers.py` treats the same unknown as blocking.
     minor = is_minor(person.birth_date, date.today()) is not False
     if (minor or not person.profile_public) and await connected_to_person(session, acting, person):
-        return await _photo_response(person.id)
+        return await _photo_response(person.id, w)
     if minor:
         raise Problem(
             403,
@@ -660,7 +665,7 @@ async def get_person_photo(
     if not person.profile_public:
         raise Problem(404, "person-photo-not-found", "This person has no photo.")
 
-    return await _photo_response(person.id)
+    return await _photo_response(person.id, w)
 
 
 def _me_out(person: Person) -> PersonMeOut:
@@ -678,8 +683,8 @@ def _photo_key(person_id: int) -> str:
     return f"sailors/{person_id}.jpg"
 
 
-async def _photo_response(person_id: int) -> Response:
-    found = await respond(_photo_key(person_id), "image/jpeg")
+async def _photo_response(person_id: int, width: int | None) -> Response:
+    found = await sized.respond_sized(_photo_key(person_id), "image/jpeg", width)
     if found is None:
         raise Problem(404, "person-photo-not-found", "This person has no photo.")
     return found
@@ -708,6 +713,7 @@ def _save_photo(person_id: int, raw: bytes) -> None:
     pictures.check(raw, code="person-photo", what="The photo", max_bytes=_MAX_UPLOAD_BYTES)
     image = pictures.square(pictures.upright(raw, code="person-photo"), _PHOTO_SIZE)
     storage().put(_photo_key(person_id), pictures.jpeg(image))
+    sized.forget(_photo_key(person_id))
 
 
 async def connected_to_person(session: AsyncSession, acting: User | None, person: Person) -> bool:

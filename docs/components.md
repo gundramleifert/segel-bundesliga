@@ -37,7 +37,7 @@ Everything shared lives in `web/src/components/`. A component never imports from
 | `SailorName.tsx` | `SailorName` — a sailor's name in a squad or lineup: a link to their page, or plain text when they switched it off (Story S-4). Never hand-write a link to `/sailors/:id` |
 | `PersonDocuments.tsx` | `PersonDocuments` — a person's licences on demand, for their organizers, on a person's row (Story S-5); hides itself on `documents-forbidden`. `ExpiredBadge` |
 | `FileDropzone.tsx` | `FileDropzone` — a file field you drop a file onto or tap to choose; checks the type on drop, keeps a hidden `<input type="file">` carrying the `testId` for `setInputFiles` |
-| `Crest.tsx` | `Crest` — a club's crest or an event's logo, `sm` / `md` / `lg`, the abbreviation standing in when there is none (Story V-3). Never a bare `<img src={…logo_url}>` |
+| `Crest.tsx` | `Crest` — a club's crest or an event's logo, `sm` / `md` / `lg`, the abbreviation standing in when there is none (Story V-3), asked for as WebP in the size it is drawn (`lib/pictures.ts::sizedPicture`, B-23). Never a bare `<img src={…logo_url}>` |
 | `MediaPicker.tsx` | `MediaPicker` — the picture library where a picture is wanted (the editor, a post's own picture): pick, upload, fetch from a web address, drop; hands the library entry to `onPick` (Story R-2) |
 | `MediaContextSelect.tsx` | `MediaContextSelect` — an event or a series (or none) for a picture, series with their events under them |
 | `Lightbox.tsx` | `Lightbox` — pictures full screen, one at a time (Story R-3): previous/next by button, swipe or arrow keys, Escape closes; the page behind does not scroll and the focus stays inside. Controlled — the gallery holds the index (`null` is closed) |
@@ -535,6 +535,6 @@ what varies is the shape, as **CVA variants** (`class-variance-authority`):
 - **`href`**: an act's own page at SAP (`sap_leaderboard_url`), else sapsailing.com;
   **`when`** false renders nothing, so a table with no result from SAP carries no credit.
 
-The logo (`web/public/brand/sap-logo.png`) is SAP's own file from its repository,
+The logo (`web/public/brand/sap-logo.webp`) is SAP's own file from its repository,
 transparent around the mark, so it stands on both themes; SAP Brand Tools' file replaces
 it once access is granted. `className` places it (margins), never styles it.

@@ -24,6 +24,7 @@ import { getToken, setToken } from "../../api/session";
 import { ErrorMessage, Loading } from "../../components/Blocks";
 import { ConfirmButton } from "../../components/ConfirmButton";
 import { INPUT_CLASS, errorText } from "../../lib/admin";
+import { sizedEdge } from "../../lib/pictures";
 
 /** Who is signed in, and the way out — the head of `/me/profile`. */
 export function AccountInfo({ account }: { account: AccountData }) {
@@ -250,7 +251,8 @@ export function SailorProfile() {
     let active = true;
     let localUrl: string | null = null;
     const token = getToken();
-    fetch(getGetPersonPhotoUrl(sailor.id), {
+    // Drawn at 80 px: asked for as WebP in that size, for this screen's density (B-23).
+    fetch(getGetPersonPhotoUrl(sailor.id, { w: sizedEdge(80 * (window.devicePixelRatio || 1)) }), {
       headers: token ? { Authorization: `Bearer ${token}` } : {},
     })
       .then((response) => (response.ok ? response.blob() : Promise.reject(response)))

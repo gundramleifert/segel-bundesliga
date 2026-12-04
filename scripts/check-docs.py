@@ -1083,11 +1083,12 @@ def check_handbook(markers: StoryMarkers, all_journeys: list[Journey], files: St
                          for m in STORY_HEADING.finditer(files.get(name, ""))
                          if m["marker"] == "●" and m["id"] not in cited_anywhere]
 
-    pngs = {p.name for p in SCREENSHOTS.glob("*.png")} if SCREENSHOTS.is_dir() else set()
-    warnings += [f"screenshot {shot} has no PNG under web/public/handbook/screenshots/"
-                 for shot in sorted(shots_used) if not any(n.startswith(f"{shot}_") for n in pngs)]
+    # WebP, as every picture the site ships (Story B-23, web/scripts/check-pictures.mjs).
+    pictures = {p.name for p in SCREENSHOTS.glob("*.webp")} if SCREENSHOTS.is_dir() else set()
+    warnings += [f"screenshot {shot} has no WebP under web/public/handbook/screenshots/"
+                 for shot in sorted(shots_used) if not any(n.startswith(f"{shot}_") for n in pictures)]
     warnings += [f"web/public/handbook/screenshots/{name} is used by no page"
-                 for name in sorted(pngs) if re.sub(r"_(en|de)(_phone)?\.png$", "", name) not in shots_used]
+                 for name in sorted(pictures) if re.sub(r"_(en|de)(_phone)?\.webp$", "", name) not in shots_used]
 
     before = read_baseline()
     if before is not None:

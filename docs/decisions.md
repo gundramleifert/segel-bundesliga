@@ -352,6 +352,17 @@ These points were deliberately decided this way; bypassing them costs a lot late
   from it, a cache rebuilt from the original when a size is missing (decided
   2026-10-20). A post's text stores only the address; alt text, size and credit come
   from the library when it is read (`media.for_readers`).
+- **Every picture shown is WebP, in the size it is shown** (decided 2026-12-04 by the
+  owner, Story B-23). A crest stays a PNG with its alpha, a photo a 512 px JPEG — what is
+  *stored* does not change, so production's files are untouched — but a page asks for
+  `?w=<px>` and gets a WebP made from the stored file on first request, kept under
+  `sized/` with the file's stamp in its key and dropped on replace or remove
+  (`app/services/sized.py`). A club page's header picture is a library entry
+  (`Club.header_media_id`, V-11); the site's own files and the handbook's screenshots are
+  WebP. The checks: `test_rules.py::test_a_picture_is_served_in_its_size` (no router
+  answers a stored PNG or JPEG through `respond`) and `web/scripts/check-pictures.mjs` (no
+  PNG, JPEG or GIF in `web/public` or `web/src` but the browser's icons, none over 250 KB).
+  A crest hosted elsewhere (`Club.logo_url`, from SAP's import) is shown as it comes.
 - **SAP Sailing Analytics: an offline oracle for tracking, the live scoring for 2027,
   hosted by SAP** (decided 2026-11-01). For **tracking and analytics** it stays an oracle,
   never our runtime: self-hosting it for six boats is the wrong size (8 GB, MongoDB,

@@ -3,7 +3,7 @@ import { fileURLToPath } from "node:url";
 
 import type { APIRequestContext, Page } from "@playwright/test";
 
-import { drawMarks, hideDevSwitcher, type Locale, LOCALES, SCREENSHOTS, settled } from "../capture";
+import { drawMarks, hideDevSwitcher, type Locale, LOCALES, saveWebp, SCREENSHOTS, settled } from "../capture";
 import { expect, test } from "../fixtures";
 import { signIn } from "../session";
 
@@ -25,7 +25,7 @@ import { signIn } from "../session";
 export type Text = Record<Locale, string>;
 
 export type GuideMeta = {
-  /** The page id: `web/src/handbook/<id>.<locale>.md`, pictures `<id>-<n>_<locale>.png`. */
+  /** The page id: `web/src/handbook/<id>.<locale>.md`, pictures `<id>-<n>_<locale>.webp`. */
   id: string;
   /** This file, relative to the repository — the page names it as its source. */
   source: string;
@@ -88,7 +88,7 @@ export function guide(meta: GuideMeta, walk: (run: GuideRun) => Promise<void>): 
           await settled(page, [mark]);
           await drawMarks(page, [{ target: mark, n }]);
           const shot = `${meta.id}-${written[locale].length + 1}`;
-          pictures[locale].push(await page.screenshot({ path: `${OUT}${shot}_${locale}.png` }));
+          pictures[locale].push(await saveWebp(page, await page.screenshot(), `${OUT}${shot}_${locale}.webp`));
           await page.evaluate(() => document.getElementById("handbook-marks")?.remove());
           return shot;
         };

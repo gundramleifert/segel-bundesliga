@@ -88,6 +88,7 @@ from app.schemas.public import (
     PersonDetail,
     PersonEventOut,
     PersonTeamOut,
+    PictureOut,
     SeasonSeriesOut,
     SeriesOut,
     SeriesStandingRow,
@@ -103,6 +104,7 @@ from app.services import (
     current_year,
     event_entries,
     published_series_of_every_year,
+    sized,
 )
 from app.services.announcements import issuers_for
 from app.services.lookup import get_or_404
@@ -115,7 +117,6 @@ from app.services.sap_scoring import (
     sap_viewer_url,
 )
 from app.services.standings import points_by_flight, race_flights
-from app.storage import respond
 from app.text import slugify
 
 router = APIRouter(prefix="/api", tags=["public"])
@@ -709,15 +710,22 @@ async def get_club(
     for team in teams:
         team.rank, team.of = places.get(team.id, (None, None))
 
+    header = await club_page.header_of(session, club)
     return ClubDetail(
         **ClubOut.model_validate(club).model_dump(),
         teams=teams,
         events=standalone,
+        header=PictureOut.of(header) if header is not None else None,
     )
 
 
 @router.get("/clubs/{club_id}/logo", summary="A club's crest")
-async def get_club_logo(club_id: int) -> Response:
+async def get_club_logo(
+    club_id: int,
+    w: int | None = Query(
+        default=None, ge=1, le=4096, description="As WebP, at most this many px (Story B-23)"
+    ),
+) -> Response:
     """Serves the uploaded crest — Story V-3.
 
     Public, like the rest of this router: a club emblem is on every table row and every
@@ -728,8 +736,11 @@ async def get_club_logo(club_id: int) -> Response:
 
     Needs no database round-trip — the file's presence answers the question. A club id
     that does not exist and a club without a crest are the same 404 here.
+
+    ``w``: the crest as WebP in the size it is drawn, transparency kept (Story B-23) —
+    without it the stored PNG, as every consumer had it.
     """
-    found = await respond(crest_key(club_id), "image/png")
+    found = await sized.respond_sized(crest_key(club_id), "image/png", w, alpha=True)
     if found is None:
         raise Problem(404, "club-crest-not-found", "This club has no uploaded crest.")
     return found

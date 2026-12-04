@@ -41,7 +41,7 @@ const SHOTS = [
 - **Ids from the API, not hardcoded**: look the club, series or event up through the
   generated paths (`bearer()` from `e2e/session.ts`) — the seed may change.
 - **Clip** dialogs and panels; a full-page shot of a panel is mostly chrome.
-- Write to `web/public/handbook/screenshots/<id>_<locale>.png` and `<id>_<locale>_phone.png`.
+- Write to `web/public/handbook/screenshots/<id>_<locale>.webp` and `<id>_<locale>_phone.webp` — WebP, encoded by the browser from Playwright's PNG (`e2e/capture.ts::saveWebp`, Story B-23).
 
 Run:
 

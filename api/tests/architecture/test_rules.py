@@ -222,6 +222,38 @@ def test_a_router_gains_no_query():
     assert not grown and not shrunk, "\n".join(message)
 
 
+#: A picture answered in the format it was stored: PNG and JPEG are what a crest and a photo
+#: are kept as, never what a screen is sent (Story B-23).
+_STORED_PICTURE_TYPES = {"image/png", "image/jpeg", "image/gif"}
+
+
+def test_a_picture_is_served_in_its_size():
+    """Story B-23: every picture shown is WebP in the size it is shown. A route that hands
+    a stored file to ``respond`` as PNG or JPEG sends a 512 px crest to a 32 px box — a
+    display picture goes through ``app/services/sized.py`` (or the library's variants),
+    which answer WebP at the size asked for."""
+    found = set()
+    for name, module in MODULES.items():
+        if not name.startswith("app/routers/"):
+            continue
+        for node in ast.walk(module):
+            if not (
+                isinstance(node, ast.Call)
+                and isinstance(node.func, ast.Name | ast.Attribute)
+                and (node.func.id if isinstance(node.func, ast.Name) else node.func.attr)
+                == "respond"
+            ):
+                continue
+            types = {
+                const.value
+                for arg in [*node.args, *(kw.value for kw in node.keywords)]
+                for const in ast.walk(arg)
+                if isinstance(const, ast.Constant) and const.value in _STORED_PICTURE_TYPES
+            }
+            found |= {f"{name}:{node.lineno} answers {kind}" for kind in sorted(types)}
+    _ratchet("a picture is served as WebP in its size (app/services/sized.py)", found, {})
+
+
 def test_a_service_never_imports_a_router():
     """Dependencies point inward: routers → services → models, never back."""
     found = {

@@ -3,7 +3,7 @@ import { fileURLToPath } from "node:url";
 
 import type { APIRequestContext, Page } from "@playwright/test";
 
-import { clipBox, type Clip, drawMarks, hideDevSwitcher, LOCALES, type Mark, maskIbans, SCREENSHOTS } from "./capture";
+import { clipBox, type Clip, drawMarks, hideDevSwitcher, LOCALES, type Mark, maskIbans, saveWebp, SCREENSHOTS } from "./capture";
 import { expect, type Season, test } from "./fixtures";
 import { bearer, bornIn, managedClub, seededSailors, signIn } from "./session";
 
@@ -15,8 +15,8 @@ import { bearer, bornIn, managedClub, seededSailors, signIn } from "./session";
  *   HANDBOOK_SHOTS=1 node_modules/.bin/playwright test e2e/handbook-shots.spec.ts --project chromium --workers 1
  *   HANDBOOK_SHOTS=1 node_modules/.bin/playwright test e2e/handbook-shots.spec.ts --project mobile --grep @phone --workers 1
  *
- * Each shot is taken in English and German (`<id>_<locale>.png`, on the phone
- * `<id>_<locale>_phone.png`), and the two must differ — a missing translation would
+ * Each shot is taken in English and German (`<id>_<locale>.webp`, on the phone
+ * `<id>_<locale>_phone.webp`), and the two must differ — a missing translation would
  * otherwise give the German page an English picture without anyone noticing. The dev role
  * switcher is hidden in every shot; ids come from the API, never from the seed's order.
  * Privacy: lists with their status only, never an opened scan, document or a full IBAN.
@@ -564,16 +564,15 @@ test.describe("Foundations: handbook screenshots", () => {
         await shot.redact?.(page);
         const marked = await drawMarks(page, shot.marks?.(ids) ?? []);
 
-        const file = `${OUT}${shot.id}_${locale}${phone ? "_phone" : ""}.png`;
-        const picture =
+        const file = `${OUT}${shot.id}_${locale}${phone ? "_phone" : ""}.webp`;
+        const png =
           phone && shot.phoneViewport
-            ? await page.screenshot({ path: file })
+            ? await page.screenshot()
             : await page.screenshot({
-                path: file,
                 fullPage: true,
                 clip: shot.clip ? await clipBox(page, shot.clip(ids), marked) : undefined,
               });
-        pictures.push(picture);
+        pictures.push(await saveWebp(page, png, file));
       }
       expect(Buffer.compare(pictures[0], pictures[1]), `${shot.id}: en and de look the same`).not.toBe(0);
     });

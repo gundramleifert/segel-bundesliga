@@ -41,6 +41,7 @@ import type {
   BoatOut,
   BodyImportMedia,
   BodyUploadClaimDocument,
+  BodyUploadClubHeader,
   BodyUploadClubLogo,
   BodyUploadEventWaiverScan,
   BodyUploadMedia,
@@ -95,9 +96,11 @@ import type {
   FixBatchOut,
   FromCatalogRequest,
   FromUrl,
+  GetClubLogoParams,
   GetClubParams,
   GetLeagueSeasonParams,
   GetPersonParams,
+  GetPersonPhotoParams,
   GuardianOut,
   HandledIn,
   Health200,
@@ -190,6 +193,7 @@ import type {
   PersonMeUpdate,
   PersonUpdate,
   PersonalDocumentOut,
+  PictureOut,
   PostAdminOut,
   PostCreate,
   PostOut,
@@ -606,23 +610,33 @@ export const useDeleteMyPhoto = <TError = ErrorType<ProblemDetails>,
       return useMutation(getDeleteMyPhotoMutationOptions(options), queryClient);
     }
 
-export const getGetPersonPhotoUrl = (personId: number,) => {
+export const getGetPersonPhotoUrl = (personId: number,
+    params?: GetPersonPhotoParams,) => {
+  const normalizedParams = new URLSearchParams();
 
+  Object.entries(params || {}).forEach(([key, value]) => {
 
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
 
+  const stringifiedParams = normalizedParams.toString();
 
-  return `/api/people/${personId}/photo`
+  return stringifiedParams.length > 0 ? `/api/people/${personId}/photo?${stringifiedParams}` : `/api/people/${personId}/photo`
 }
 
 /**
  * Serves the stored photo — see `_save_photo` for the minors-visibility rule this
  * enforces. There is no placeholder here: the frontend already renders one when
- * `has_photo` is false, so a missing file is simply a 404.
+ * `has_photo` is false, so a missing file is simply a 404. ``w``: as WebP in the size it
+ * is drawn (Story B-23), under the same rule.
  * @summary A person's photo
  */
-export const getPersonPhoto = async (personId: number, options?: RequestInit): Promise<unknown> => {
+export const getPersonPhoto = async (personId: number,
+    params?: GetPersonPhotoParams, options?: RequestInit): Promise<unknown> => {
 
-  return http<unknown>(getGetPersonPhotoUrl(personId),
+  return http<unknown>(getGetPersonPhotoUrl(personId,params),
   {
     ...options,
     method: 'GET'
@@ -635,23 +649,25 @@ export const getPersonPhoto = async (personId: number, options?: RequestInit): P
 
 
 
-export const getGetPersonPhotoQueryKey = (personId: number,) => {
+export const getGetPersonPhotoQueryKey = (personId: number,
+    params?: GetPersonPhotoParams,) => {
     return [
-    `/api/people/${personId}/photo`
+    `/api/people/${personId}/photo`, ...(params ? [params] : [])
     ] as const;
     }
 
 
-export const getGetPersonPhotoQueryOptions = <TData = Awaited<ReturnType<typeof getPersonPhoto>>, TError = ErrorType<ProblemDetails>>(personId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPersonPhoto>>, TError, TData>>, }
+export const getGetPersonPhotoQueryOptions = <TData = Awaited<ReturnType<typeof getPersonPhoto>>, TError = ErrorType<ProblemDetails>>(personId: number,
+    params?: GetPersonPhotoParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPersonPhoto>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getGetPersonPhotoQueryKey(personId);
+  const queryKey =  queryOptions?.queryKey ?? getGetPersonPhotoQueryKey(personId,params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getPersonPhoto>>> = ({ signal }) => getPersonPhoto(personId, { signal });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getPersonPhoto>>> = ({ signal }) => getPersonPhoto(personId,params, { signal });
 
 
 
@@ -665,7 +681,8 @@ export type GetPersonPhotoQueryError = ErrorType<ProblemDetails>
 
 
 export function useGetPersonPhoto<TData = Awaited<ReturnType<typeof getPersonPhoto>>, TError = ErrorType<ProblemDetails>>(
- personId: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPersonPhoto>>, TError, TData>> & Pick<
+ personId: number,
+    params: undefined |  GetPersonPhotoParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPersonPhoto>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getPersonPhoto>>,
           TError,
@@ -675,7 +692,8 @@ export function useGetPersonPhoto<TData = Awaited<ReturnType<typeof getPersonPho
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 export function useGetPersonPhoto<TData = Awaited<ReturnType<typeof getPersonPhoto>>, TError = ErrorType<ProblemDetails>>(
- personId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPersonPhoto>>, TError, TData>> & Pick<
+ personId: number,
+    params?: GetPersonPhotoParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPersonPhoto>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getPersonPhoto>>,
           TError,
@@ -685,7 +703,8 @@ export function useGetPersonPhoto<TData = Awaited<ReturnType<typeof getPersonPho
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 export function useGetPersonPhoto<TData = Awaited<ReturnType<typeof getPersonPhoto>>, TError = ErrorType<ProblemDetails>>(
- personId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPersonPhoto>>, TError, TData>>, }
+ personId: number,
+    params?: GetPersonPhotoParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPersonPhoto>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
@@ -693,11 +712,12 @@ export function useGetPersonPhoto<TData = Awaited<ReturnType<typeof getPersonPho
  */
 
 export function useGetPersonPhoto<TData = Awaited<ReturnType<typeof getPersonPhoto>>, TError = ErrorType<ProblemDetails>>(
- personId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPersonPhoto>>, TError, TData>>, }
+ personId: number,
+    params?: GetPersonPhotoParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPersonPhoto>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getGetPersonPhotoQueryOptions(personId,options)
+  const queryOptions = getGetPersonPhotoQueryOptions(personId,params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -1607,12 +1627,20 @@ export function useGetClub<TData = Awaited<ReturnType<typeof getClub>>, TError =
 
 
 
-export const getGetClubLogoUrl = (clubId: number,) => {
+export const getGetClubLogoUrl = (clubId: number,
+    params?: GetClubLogoParams,) => {
+  const normalizedParams = new URLSearchParams();
 
+  Object.entries(params || {}).forEach(([key, value]) => {
 
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
 
+  const stringifiedParams = normalizedParams.toString();
 
-  return `/api/clubs/${clubId}/logo`
+  return stringifiedParams.length > 0 ? `/api/clubs/${clubId}/logo?${stringifiedParams}` : `/api/clubs/${clubId}/logo`
 }
 
 /**
@@ -1626,11 +1654,15 @@ export const getGetClubLogoUrl = (clubId: number,) => {
  *
  * Needs no database round-trip — the file's presence answers the question. A club id
  * that does not exist and a club without a crest are the same 404 here.
+ *
+ * ``w``: the crest as WebP in the size it is drawn, transparency kept (Story B-23) —
+ * without it the stored PNG, as every consumer had it.
  * @summary A club's crest
  */
-export const getClubLogo = async (clubId: number, options?: RequestInit): Promise<unknown> => {
+export const getClubLogo = async (clubId: number,
+    params?: GetClubLogoParams, options?: RequestInit): Promise<unknown> => {
 
-  return http<unknown>(getGetClubLogoUrl(clubId),
+  return http<unknown>(getGetClubLogoUrl(clubId,params),
   {
     ...options,
     method: 'GET'
@@ -1643,23 +1675,25 @@ export const getClubLogo = async (clubId: number, options?: RequestInit): Promis
 
 
 
-export const getGetClubLogoQueryKey = (clubId: number,) => {
+export const getGetClubLogoQueryKey = (clubId: number,
+    params?: GetClubLogoParams,) => {
     return [
-    `/api/clubs/${clubId}/logo`
+    `/api/clubs/${clubId}/logo`, ...(params ? [params] : [])
     ] as const;
     }
 
 
-export const getGetClubLogoQueryOptions = <TData = Awaited<ReturnType<typeof getClubLogo>>, TError = ErrorType<ProblemDetails>>(clubId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getClubLogo>>, TError, TData>>, }
+export const getGetClubLogoQueryOptions = <TData = Awaited<ReturnType<typeof getClubLogo>>, TError = ErrorType<ProblemDetails>>(clubId: number,
+    params?: GetClubLogoParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getClubLogo>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getGetClubLogoQueryKey(clubId);
+  const queryKey =  queryOptions?.queryKey ?? getGetClubLogoQueryKey(clubId,params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getClubLogo>>> = ({ signal }) => getClubLogo(clubId, { signal });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getClubLogo>>> = ({ signal }) => getClubLogo(clubId,params, { signal });
 
 
 
@@ -1673,7 +1707,8 @@ export type GetClubLogoQueryError = ErrorType<ProblemDetails>
 
 
 export function useGetClubLogo<TData = Awaited<ReturnType<typeof getClubLogo>>, TError = ErrorType<ProblemDetails>>(
- clubId: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getClubLogo>>, TError, TData>> & Pick<
+ clubId: number,
+    params: undefined |  GetClubLogoParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getClubLogo>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getClubLogo>>,
           TError,
@@ -1683,7 +1718,8 @@ export function useGetClubLogo<TData = Awaited<ReturnType<typeof getClubLogo>>, 
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 export function useGetClubLogo<TData = Awaited<ReturnType<typeof getClubLogo>>, TError = ErrorType<ProblemDetails>>(
- clubId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getClubLogo>>, TError, TData>> & Pick<
+ clubId: number,
+    params?: GetClubLogoParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getClubLogo>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getClubLogo>>,
           TError,
@@ -1693,7 +1729,8 @@ export function useGetClubLogo<TData = Awaited<ReturnType<typeof getClubLogo>>, 
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 export function useGetClubLogo<TData = Awaited<ReturnType<typeof getClubLogo>>, TError = ErrorType<ProblemDetails>>(
- clubId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getClubLogo>>, TError, TData>>, }
+ clubId: number,
+    params?: GetClubLogoParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getClubLogo>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
@@ -1701,11 +1738,12 @@ export function useGetClubLogo<TData = Awaited<ReturnType<typeof getClubLogo>>, 
  */
 
 export function useGetClubLogo<TData = Awaited<ReturnType<typeof getClubLogo>>, TError = ErrorType<ProblemDetails>>(
- clubId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getClubLogo>>, TError, TData>>, }
+ clubId: number,
+    params?: GetClubLogoParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getClubLogo>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getGetClubLogoQueryOptions(clubId,options)
+  const queryOptions = getGetClubLogoQueryOptions(clubId,params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -7788,6 +7826,161 @@ export const useUpdateClubPage = <TError = ErrorType<ProblemDetails>,
         TContext
       > => {
       return useMutation(getUpdateClubPageMutationOptions(options), queryClient);
+    }
+
+export const getUploadClubHeaderUrl = (clubId: number,) => {
+
+
+
+
+  return `/api/admin/clubs/${clubId}/header`
+}
+
+/**
+ * Story V-11: the club's admin uploads the page's header picture there — into the
+ * picture library (R-2), WebP in its sizes; again replaces it. No library browsing.
+ * @summary Upload the club page's picture
+ */
+export const uploadClubHeader = async (clubId: number,
+    bodyUploadClubHeader: BodyUploadClubHeader, options?: RequestInit): Promise<PictureOut> => {
+    const formData = new FormData();
+formData.append(`file`, bodyUploadClubHeader.file);
+
+  return http<PictureOut>(getUploadClubHeaderUrl(clubId),
+  {
+    ...options,
+    method: 'POST'
+    ,
+    body: formData
+  }
+);}
+
+
+
+
+
+export const getUploadClubHeaderMutationKey = () => ['uploadClubHeader'] as const;
+
+export const getUploadClubHeaderMutationOptions = <TError = ErrorType<ProblemDetails>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof uploadClubHeader>>, TError,UploadClubHeaderMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof uploadClubHeader>>, TError,UploadClubHeaderMutationVariables, TContext> => {
+
+const mutationKey = getUploadClubHeaderMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof uploadClubHeader>>, UploadClubHeaderMutationVariables> = (props) => {
+          const {clubId,data} = props ?? {};
+
+          return  uploadClubHeader(clubId,data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UploadClubHeaderMutationResult = NonNullable<Awaited<ReturnType<typeof uploadClubHeader>>>
+    export type UploadClubHeaderMutationBody = BodyType<BodyUploadClubHeader>
+    export type UploadClubHeaderMutationError = ErrorType<ProblemDetails>
+    export type UploadClubHeaderMutationVariables = {clubId: number;data: BodyType<BodyUploadClubHeader>}
+
+    /**
+ * @summary Upload the club page's picture
+ */
+export const useUploadClubHeader = <TError = ErrorType<ProblemDetails>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof uploadClubHeader>>, TError,UploadClubHeaderMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof uploadClubHeader>>,
+        TError,
+        UploadClubHeaderMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUploadClubHeaderMutationOptions(options), queryClient);
+    }
+
+export const getDeleteClubHeaderUrl = (clubId: number,) => {
+
+
+
+
+  return `/api/admin/clubs/${clubId}/header`
+}
+
+/**
+ * Story V-11: takes the header picture away, and out of the library unless something
+ * else uses it. Removing none is no error.
+ * @summary Remove the club page's picture
+ */
+export const deleteClubHeader = async (clubId: number, options?: RequestInit): Promise<void> => {
+
+  return http<void>(getDeleteClubHeaderUrl(clubId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getDeleteClubHeaderMutationKey = () => ['deleteClubHeader'] as const;
+
+export const getDeleteClubHeaderMutationOptions = <TError = ErrorType<ProblemDetails>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteClubHeader>>, TError,DeleteClubHeaderMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof deleteClubHeader>>, TError,DeleteClubHeaderMutationVariables, TContext> => {
+
+const mutationKey = getDeleteClubHeaderMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteClubHeader>>, DeleteClubHeaderMutationVariables> = (props) => {
+          const {clubId} = props ?? {};
+
+          return  deleteClubHeader(clubId,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteClubHeaderMutationResult = NonNullable<Awaited<ReturnType<typeof deleteClubHeader>>>
+
+    export type DeleteClubHeaderMutationError = ErrorType<ProblemDetails>
+    export type DeleteClubHeaderMutationVariables = {clubId: number}
+
+    /**
+ * @summary Remove the club page's picture
+ */
+export const useDeleteClubHeader = <TError = ErrorType<ProblemDetails>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteClubHeader>>, TError,DeleteClubHeaderMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof deleteClubHeader>>,
+        TError,
+        DeleteClubHeaderMutationVariables,
+        TContext
+      > => {
+      return useMutation(getDeleteClubHeaderMutationOptions(options), queryClient);
     }
 
 export const getUploadClubLogoUrl = (clubId: number,) => {

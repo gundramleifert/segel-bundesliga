@@ -500,7 +500,7 @@ function ShotImage({ id, caption, locale, narrow }: { id: string; caption: strin
         </span>
       ) : (
         <img
-          src={`${import.meta.env.BASE_URL}handbook/screenshots/${candidates[attempt]}.png`}
+          src={`${import.meta.env.BASE_URL}handbook/screenshots/${candidates[attempt]}.webp`}
           alt={caption}
           onError={() => setAttempt((n) => n + 1)}
           className="block h-auto max-w-full rounded-lg shadow-md ring-2 ring-border"

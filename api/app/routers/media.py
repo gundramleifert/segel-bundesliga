@@ -525,13 +525,10 @@ async def get_media_file(file_name: str) -> Response:
     """``<name>.webp`` (the largest) or ``<name>-<edge>.webp`` for an edge of
     ``media.EDGES``; ``<name>.jpg`` and ``<name>-thumb.jpg`` from before WebP still answer.
     The name is random and a file never changes under it, so it is cached for good."""
+    # Every address — the old `.jpg` ones too — is answered from a WebP variant.
     key = await asyncio.to_thread(media.file_key, file_name)
     found = (
-        await respond(
-            key,
-            "image/webp" if key.endswith(".webp") else "image/jpeg",
-            {"Cache-Control": "public, max-age=31536000, immutable"},
-        )
+        await respond(key, "image/webp", {"Cache-Control": "public, max-age=31536000, immutable"})
         if key is not None
         else None
     )

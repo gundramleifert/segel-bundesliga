@@ -13,7 +13,7 @@ web/src/handbook/
 ├── roles.en.md                 roles.de.md
 ├── …
 └── .baseline/                  ← snapshot of the released structure, committed
-web/public/handbook/screenshots/<shot-id>_<locale>[_phone].png
+web/public/handbook/screenshots/<shot-id>_<locale>[_phone].webp
 ```
 
 **Why under `web/src/`**: Vite's `import.meta.glob` reaches only the project root, and the

@@ -12,7 +12,8 @@
     "typecheck": "tsc -b --force",
     "test": "vitest run",
     "check:i18n": "node scripts/check-i18n.mjs",
-    "check:colours": "node scripts/check-colours.mjs"
+    "check:colours": "node scripts/check-colours.mjs",
+    "check:pictures": "node scripts/check-pictures.mjs"
   },
   "dependencies": {
     "@heroui/react": "^3.2.4",

@@ -4,14 +4,15 @@ import { useTranslation } from "react-i18next";
 
 import { useDeleteClubLogo, useUploadClubLogo } from "../api/generated/sbl";
 import { errorText } from "../lib/admin";
+import { sizedPicture } from "../lib/pictures";
 import { ErrorMessage } from "./Blocks";
 import { PenIcon } from "./EditPen";
 import { Tip } from "./Tip";
 
 /** `md` beside a name in a list; `lg` in the club page's header (Story V-11), as `Crest`. */
 const BOX = {
-  md: { box: "size-10 rounded", img: "size-10", fallback: "text-xs", pen: "size-4" },
-  lg: { box: "size-20 rounded-xl", img: "size-20 p-1", fallback: "text-lg", pen: "size-6" },
+  md: { box: "size-10 rounded", img: "size-10", fallback: "text-xs", pen: "size-4", px: 40 },
+  lg: { box: "size-20 rounded-xl", img: "size-20 p-1", fallback: "text-lg", pen: "size-6", px: 72 },
 } as const;
 
 /** A club's crest, and the way to change it — Story V-3.
@@ -90,7 +91,7 @@ export function CrestEditor({
         >
           {club.logo_url ? (
             <img
-              src={club.logo_url}
+              {...sizedPicture(club.logo_url, box.px)}
               alt=""
               className={`${box.img} object-contain`}
               data-testid={`${testIdPrefix}-${club.id}`}

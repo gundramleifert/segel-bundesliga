@@ -7,6 +7,7 @@
  */
 import type { ClubEventOut } from './clubEventOut';
 import type { ClubTeamOut } from './clubTeamOut';
+import type { PictureOut } from './pictureOut';
 
 /**
  * The club page.
@@ -25,4 +26,5 @@ export interface ClubDetail {
   description?: string | null;
   teams?: ClubTeamOut[];
   events?: ClubEventOut[];
+  header?: PictureOut | null;
 }

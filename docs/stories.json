@@ -239,6 +239,14 @@
   "file": "docs/userstories/visitor.md",
   "anchor": "b-22--each-league-calls-its-events-by-its-own-word"
  },
+ "B-23": {
+  "title": "Every picture comes in the size it is shown",
+  "status": "●",
+  "role": "Visitor and Fans",
+  "phase": "The site",
+  "file": "docs/userstories/visitor.md",
+  "anchor": "b-23--every-picture-comes-in-the-size-it-is-shown"
+ },
  "B-3": {
   "title": "View pairing list",
   "status": "●",

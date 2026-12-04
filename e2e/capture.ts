@@ -1,3 +1,5 @@
+import { writeFileSync } from "node:fs";
+
 import type { Page } from "@playwright/test";
 
 /** Taking the handbook's pictures from the running stack — shared by the screenshot spec
@@ -11,6 +13,27 @@ export type Locale = (typeof LOCALES)[number];
 
 /** Where the pictures go — the viewer reads `shot:<id>` from here. */
 export const SCREENSHOTS = new URL("../web/public/handbook/screenshots/", import.meta.url);
+
+/** Writes a screenshot as WebP — every picture the site ships is (Story B-23,
+ * `web/scripts/check-pictures.mjs`). Playwright takes PNG or JPEG only, so the browser
+ * that took it encodes it: no image library in the specs. Answers the WebP's bytes. */
+export async function saveWebp(page: Page, png: Buffer, path: string): Promise<Buffer> {
+  const encoded = await page.evaluate(async (base64) => {
+    const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
+    const bitmap = await createImageBitmap(new Blob([bytes], { type: "image/png" }));
+    const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
+    canvas.getContext("2d")!.drawImage(bitmap, 0, 0);
+    const blob = await canvas.convertToBlob({ type: "image/webp", quality: 0.85 });
+    if (blob.type !== "image/webp") throw new Error(`the browser wrote ${blob.type}, not WebP`);
+    const out = new Uint8Array(await blob.arrayBuffer());
+    let text = "";
+    for (let i = 0; i < out.length; i += 0x8000) text += String.fromCharCode(...out.subarray(i, i + 0x8000));
+    return btoa(text);
+  }, png.toString("base64"));
+  const webp = Buffer.from(encoded, "base64");
+  writeFileSync(path, webp);
+  return webp;
+}
 
 /** The dev role switcher (bottom right) never appears in a picture. */
 export async function hideDevSwitcher(page: Page): Promise<void> {

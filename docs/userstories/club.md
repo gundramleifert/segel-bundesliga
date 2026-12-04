@@ -767,9 +767,11 @@ page's facts beside it.
 Refined 2026-12-03 (the owner: "spruce up the club's own page", keep it small): it is the
 club's **admin** who keeps the page, not its team manager — the page is the club's
 identity, like its crest (V-3) and its members (Z-3); the team manager organizes the
-sailing (review 4.1). Rich text and a header picture are not part of it: a club's admin
-has no access to the picture library, and a few plain paragraphs say what a club page
-needs to say.
+sailing (review 4.1). Rich text is not part of it: a few plain paragraphs say what a club
+page needs to say.
+
+Refined 2026-12-04 (the owner): the club's admin **uploads a header picture** for the
+page themselves — still without access to the picture library.
 
 Acceptance criteria:
 - On the club page's **Info** tab (Story B-11), the club's `admin` — and the site's
@@ -795,11 +797,27 @@ Acceptance criteria:
 - The club's organizers (`manager` or `admin`) find on the **Team** tab a link to their
   squads and applications in my space, and on the **Competition** tab one to their
   events and crews — the rules there do not change (V-1, V-2, V-6).
+- **A header picture** (2026-12-04): the club's `admin` uploads, replaces and removes it
+  on the page itself — a pen on the picture (or on an empty strip where it would be)
+  opens the file chooser, and a *Remove* control takes it away. No library browsing: the
+  admin picks a file, nothing else. The page shows the picture as a wide strip above the
+  crest and the name, on a phone as wide as the screen. Everyone else sees the picture
+  and no control; a club without one shows no strip at all.
+- The picture goes into the picture library like every upload (R-2): its type is its
+  content (`uploads.sniffed`), it is served as WebP in the size the screen needs
+  (`srcset`), the original never. `Club.header_media_id` links it; replacing or removing
+  it deletes the old library entry unless something else uses it — a post, another club,
+  or a regatta it belongs to. The check is the same as for the page (`club-page-not-yours`).
+- `GET /api/clubs/{id}` answers the picture as `header` — its address, `srcset`, width and
+  height — so the page reserves its room before it loads.
 
-Endpoint: `PATCH /api/admin/clubs/{club_id}/page`
+Endpoints: `PATCH /api/admin/clubs/{club_id}/page`, `POST`/`DELETE
+/api/admin/clubs/{club_id}/header`
 
 Tests: `api/tests/stories/test_club_page_edit.py::TestKeepTheClubPage`,
-`e2e/club-page.spec.ts` ("V-11: as a club admin I keep our club page where it is shown")
+`api/tests/stories/test_club_header.py::TestTheClubHeaderPicture`,
+`e2e/club-page.spec.ts` ("V-11: as a club admin I keep our club page where it is shown"),
+`e2e/club-page.spec.ts` ("V-11: as a club admin I give our club page a header picture")
 
 ### V-3 ● Upload club crest
 As a **team manager** I want to **upload our club's crest**,
@@ -828,6 +846,10 @@ Acceptance criteria:
   left at its own resolution. Rejected with a typed error if it is not a readable image
   (`/errors/club-crest-invalid-type`, `/errors/club-crest-invalid`) or over 2 MB
   (`/errors/club-crest-too-large`).
+- **Shown in the size it is drawn** (2026-12-04, Story B-23): `GET /api/clubs/{id}/logo?w=64`
+  answers the crest as a WebP — transparency kept — at most 64 px on its longer edge; the
+  stored PNG stays as it is and is answered without `w`. The sizes are made from it on
+  first request and kept beside it, so the crests already on the site needed no migration.
 
 **Storage**, as in S-2: a deterministic local path, `api/uploads/clubs/{club_id}.png` —
 the file's existence *is* the "has a crest" state, so no database column was added. Not

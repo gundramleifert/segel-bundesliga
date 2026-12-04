@@ -12,6 +12,9 @@ format, and that stays with each caller:
 * a **library picture** keeps its aspect ratio, at a few widths, as WebP (`bounded`,
   `webp`, `app/services/media.py`) — its original is kept too, privately.
 
+A crest and a photo are *shown* as WebP too, in the size they are drawn — made from the
+stored file on request (`app/services/sized.py`, Story B-23).
+
 Private papers — a waiver scan, a receipt — are not pictures: they are stored as
 uploaded, see `app/services/uploads.py`.
 """
@@ -110,11 +113,13 @@ def jpeg(image: Image.Image) -> bytes:
     return out.getvalue()
 
 
-def webp(image: Image.Image) -> bytes:
-    """A WebP without metadata — what the library serves: every browser the site supports
-    reads it, at about two thirds of a JPEG's size."""
+def webp(image: Image.Image, *, alpha: bool = False) -> bytes:
+    """A WebP without metadata — what the site serves: every browser the site supports
+    reads it, at about two thirds of a JPEG's size. ``alpha`` keeps an RGBA picture's
+    transparency (a crest's sizes, `app/services/sized.py`); a photo is flattened."""
     out = io.BytesIO()
-    image.convert("RGB").save(out, format="WEBP", quality=WEBP_QUALITY, method=4)
+    mode = "RGBA" if alpha and image.mode == "RGBA" else "RGB"
+    image.convert(mode).save(out, format="WEBP", quality=WEBP_QUALITY, method=4)
     return out.getvalue()
 
 

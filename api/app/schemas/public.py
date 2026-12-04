@@ -326,6 +326,23 @@ class ClubTeamOut(BaseModel):
     of: int | None = Field(default=None, description="How many rows the series table has")
 
 
+class PictureOut(BaseModel):
+    """A library picture as a page draws it (Story R-2): the largest size, every size for
+    `srcset`, and its own width and height, so the page keeps its room while it loads."""
+
+    url: str
+    srcset: str
+    width: int
+    height: int
+
+    @classmethod
+    def of(cls, item: Any) -> PictureOut:
+        """From a `MediaItem`."""
+        from app.services.media import srcset
+
+        return cls(url=item.url, srcset=srcset(item), width=item.width, height=item.height)
+
+
 class ClubDetail(ClubOut):
     """The club page.
 
@@ -335,6 +352,8 @@ class ClubDetail(ClubOut):
 
     teams: list[ClubTeamOut] = Field(default_factory=list)
     events: list[ClubEventOut] = Field(default_factory=list)
+    #: The header picture the club's admin uploaded (Story V-11) — none is no strip.
+    header: PictureOut | None = None
 
 
 class SapDifferenceOut(BaseModel):

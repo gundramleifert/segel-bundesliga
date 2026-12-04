@@ -168,6 +168,9 @@ check is the rule** — change the code, not the list.
 - Every stored file goes through `app/storage.py`; served only through the endpoint that
   checks who asks. An upload's type is its content (`uploads.sniffed`). Pictures are
   library entries (`app/services/media.py`); originals never served.
+- Every picture shown is WebP in the size it is shown: crests and photos sized on read
+  (`app/services/sized.py`), nothing stored rewritten (`test_a_picture_is_served_in_its_size`,
+  `web/scripts/check-pictures.mjs`).
 - Rich text is cleaned to an allowlist on every write (`app/services/rich_text.py`).
 - Secrets are sops-encrypted for SSH keys (`scripts/check-sops.py`).
 

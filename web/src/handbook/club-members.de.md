@@ -111,6 +111,10 @@ der Ecke (auf dem Handy ist er immer zu sehen): Drücken Sie ihn, ändern Sie *O
   neuen Absatz.
 - Die Website muss mit `http://` oder `https://` beginnen.
 - Name und Kürzel ändert die Geschäftsstelle.
+- **Kopfbild:** Drücken Sie den leeren Streifen über dem Stander (*Bild für die Seite
+  hinzufügen*) und wählen Sie ein Foto; der Stift auf dem Bild ersetzt es, *Bild
+  entfernen* nimmt es weg. Ein breites Foto passt am besten – die Seite zeigt es als
+  Streifen.
 
 Wer den Verein organisiert, findet auf den Reitern *Team* und *Wettbewerb* einen Link in
 den eigenen Bereich.

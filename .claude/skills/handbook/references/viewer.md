@@ -34,7 +34,7 @@ Pick the file for `i18n.resolvedLanguage`, falling back to `en`.
 - `react-markdown` is already a dependency; tables need **`remark-gfm`** — the one
   dependency the viewer may add (pnpm, in `web/`). Nothing else.
 - Custom renderers: `h2`/`h3` strip `{#anchor}` from the text and set it as `id`; `img`
-  with a `shot:` src resolves to `/handbook/screenshots/<id>_<locale>.png` (the `_phone`
+  with a `shot:` src resolves to `/handbook/screenshots/<id>_<locale>.webp` (the `_phone`
   variant under the `md` breakpoint when it exists) with the alt text as caption, and a
   "screenshot pending" box when it does not load; `a` with an internal path renders the
   router's `Link`, with `#anchor` resolves to `/help/<page>#anchor`, with `place:<id>`

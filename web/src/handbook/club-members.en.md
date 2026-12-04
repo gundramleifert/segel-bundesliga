@@ -101,6 +101,9 @@ leaves everything as it was.
   paragraph.
 - The website must start with `http://` or `https://`.
 - Name and abbreviation are the league office's to change.
+- **Header picture:** press the empty strip above the crest (*Add a picture for the
+  page*) and pick a photo; the pen on the picture replaces it, *Remove picture* takes it
+  away. A wide photo works best — the page shows it as a strip across.
 
 Organizers find a link into their space on the *Team* and *Competition* tabs.
 

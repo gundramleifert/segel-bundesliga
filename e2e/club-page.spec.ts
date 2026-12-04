@@ -1,4 +1,4 @@
-import type { APIRequestContext } from "@playwright/test";
+import type { APIRequestContext, Page } from "@playwright/test";
 
 import { describeStory, expect, test } from "./fixtures";
 import { expectNoSidewaysScroll } from "./layout";
@@ -138,6 +138,82 @@ describeStory("V-11: as a club admin I keep our club page where it is shown", ()
   });
 });
 
+/** A wide JPEG drawn by the browser — a header picture's shape, without a file in the repo. */
+async function widePicture(page: Page): Promise<Buffer> {
+  const base64 = await page.evaluate(() => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 1200;
+    canvas.height = 400;
+    const context = canvas.getContext("2d")!;
+    context.fillStyle = "#1d5aa0";
+    context.fillRect(0, 0, 1200, 400);
+    context.fillStyle = "#e6e6f0";
+    context.fillRect(0, 300, 1200, 100);
+    return canvas.toDataURL("image/jpeg", 0.8).split(",")[1];
+  });
+  return Buffer.from(base64, "base64");
+}
+
+describeStory("V-11: as a club admin I give our club page a header picture", () => {
+  // Leave the club as it was: other specs read it.
+  test.afterAll(async ({ request }) => {
+    const clubId = await managedClub(request, TEAM_MANAGER);
+    await request.delete(`/api/admin/clubs/${clubId}/header`, { headers: await bearer(request, ADMIN) });
+  });
+
+  test("the admin uploads it on the page; the team manager sees it and no control", async ({ page, request }) => {
+    const chair = await asvwAdmin(request);
+    const clubId = await managedClub(request, TEAM_MANAGER);
+    await signIn(page, chair);
+    await page.goto(`/clubs/${clubId}`);
+    // No picture yet: the empty strip is the way to add one.
+    await expect(page.getByTestId("club-header-add")).toBeVisible();
+    await page.getByTestId("club-header-input").setInputFiles({
+      name: "harbour.jpg",
+      mimeType: "image/jpeg",
+      buffer: await widePicture(page),
+    });
+    const picture = page.getByTestId("club-header-picture");
+    await expect(picture).toBeVisible();
+    // WebP in the sizes the screen needs, its own size reserved before it loads.
+    await expect(picture).toHaveAttribute("srcset", /\.webp 480w, .*\.webp 1200w$/);
+    await expect(picture).toHaveAttribute("width", "1200");
+    await expect(picture).toHaveAttribute("height", "400");
+    await expect.poll(() => picture.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+    await page.getByTestId("club-header-strip").hover();
+    await expect(page.getByTestId("club-header-edit")).toBeVisible();
+    await expect(page.getByTestId("club-header-remove")).toBeVisible();
+
+    // The team manager organizes the sailing, not the page: the picture, no control.
+    await signIn(page, TEAM_MANAGER);
+    await page.goto(`/clubs/${clubId}`);
+    await expect(page.getByTestId("club-header-picture")).toBeVisible();
+    await expect(page.getByTestId("club-header-edit")).toHaveCount(0);
+    await expect(page.getByTestId("club-header-remove")).toHaveCount(0);
+    await expect(page.getByTestId("club-header-input")).toHaveCount(0);
+  });
+
+  test("a guest on a phone sees it as wide as the screen; the admin removes it", async ({ page, request }, testInfo) => {
+    const clubId = await managedClub(request, TEAM_MANAGER);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(`/clubs/${clubId}`);
+    await expect(page.getByTestId("club-header-picture")).toBeVisible();
+    await expect(page.getByTestId("club-header-edit")).toHaveCount(0);
+    await expect(page.getByTestId("club-header-add")).toHaveCount(0);
+    const box = await page.getByTestId("club-header-picture").boundingBox();
+    expect(box!.width).toBeGreaterThan(300);
+    await expectNoSidewaysScroll(page, testInfo);
+
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await signIn(page, await asvwAdmin(request));
+    await page.goto(`/clubs/${clubId}`);
+    await page.getByTestId("club-header-strip").hover();
+    await page.getByTestId("club-header-remove").click();
+    await expect(page.getByTestId("club-header-picture")).toHaveCount(0);
+    await expect(page.getByTestId("club-header-add")).toBeVisible();
+  });
+});
+
 describeStory("V-3: the crest is changed from the crest on the public club page", () => {
   test("the site's admin uploads a crest in the header and removes it again", async ({ page, request }) => {
     // A club of its own, so no other spec's crest is touched.
@@ -158,6 +234,8 @@ describeStory("V-3: the crest is changed from the crest on the public club page"
       buffer: Buffer.from(PNG, "base64"),
     });
     await expect(page.getByTestId(`club-crest-${clubId}`)).toBeVisible();
+    // B-23: asked for as WebP in the size it is drawn, and twice that for a sharp screen.
+    await expect(page.getByTestId(`club-crest-${clubId}`)).toHaveAttribute("srcset", /&w=128 1x, .*&w=256 2x$/);
     await page.getByTestId(`club-crest-remove-${clubId}`).click();
     await expect(page.getByTestId(`club-crest-${clubId}`)).toHaveCount(0);
   });

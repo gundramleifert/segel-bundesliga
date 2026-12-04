@@ -165,6 +165,11 @@
     "team": "Team",
     "competition": "Competition"
   },
+  "header": {
+    "add": "Add a picture for the page",
+    "replace": "Replace the page's picture",
+    "remove": "Remove picture"
+  },
   "about": {
     "title": "About the club",
     "empty": "The club has not described itself yet.",

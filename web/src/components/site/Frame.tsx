@@ -54,7 +54,7 @@ export function TopBar({
       <div className="mx-auto flex h-14 max-w-6xl items-center gap-2 px-3 sm:gap-3 sm:px-4">
         <Link to={href.home()} className="shrink-0" data-testid="site-logo">
           <img
-            src="/brand/deutsche-segelliga-logo.jpg"
+            src="/brand/deutsche-segelliga-logo.webp"
             alt="Deutsche Segel-Liga"
             className="h-7 w-auto rounded bg-white p-0.5 sm:h-8"
             width={200}
