@@ -3,11 +3,11 @@ id: club-members
 type: guide
 order: 80
 audience: [club]
-stories: [Z-3, Z-5, V-4, V-8, V-9, V-10, V-15, V-16, A-8, V-13, V-3, V-17]
+stories: [Z-3, Z-5, V-4, V-8, V-9, V-10, V-15, V-16, A-8, V-13, V-3, V-17, V-11]
 journey: null
 route: /me/club/:id
-tags: [membership, organizer, parent, guardian, crest, mitglieder, organisation, erziehungsberechtigte, stander, vereinsverwaltung]
-title: "People, organizers and the crest"
+tags: [membership, organizer, parent, guardian, crest, club page, description, vereinsseite, beschreibung, mitglieder, organisation, erziehungsberechtigte, stander, vereinsverwaltung]
+title: "People, organizers and the club page"
 ---
 
 ## People, organizers and the crest
@@ -84,10 +84,25 @@ parent; × beside the parent's name removes the link.
 
 ### Change the crest {#club-members-crest}
 
-Club admin only, in [*your club* › *Club page*](place:club.page). Tap the crest — *Upload crest* or *Replace crest* — and choose an image
-of at most 2 MB; transparency is kept, the longest edge becomes at most 512 px.
-*Remove crest* takes it off. It shows on the club's page, in the club list and
-on the event's crews.
+Club admin only. On the club's public page (*Public page* on your club's overview), hover
+or tap the crest in the header: a pen appears — *Upload crest* or *Replace crest*. [*Your
+club* › *Club page*](place:club.page) leads there too. Choose an image of at most
+2 MB; transparency is kept, the longest edge becomes at most 512 px. *Remove crest* takes
+it off. It shows on the club's page, in the club list and on the event's crews.
+
+### Keep the club page {#club-members-page}
+
+Club admin only — the team manager sees the page as everyone does. On the public page's
+*Info* tab, the *About the club* card has a pen in its corner (on a phone it is always
+there): press it, change *City*, *Website* or *Description*, then *Save*; *Cancel*
+leaves everything as it was.
+
+- The description is plain text, up to 2000 characters; a blank line starts a new
+  paragraph.
+- The website must start with `http://` or `https://`.
+- Name and abbreviation are the league office's to change.
+
+Organizers find a link into their space on the *Team* and *Competition* tabs.
 
 Refused? See the [FAQ](#faq-club).
 

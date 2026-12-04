@@ -3,7 +3,7 @@ id: results-entry
 type: guide
 order: 160
 audience: [race-committee]
-stories: [WL-2, WL-4]
+stories: [WL-2, WL-4, VA-11]
 journey: null
 route: null
 tags: [results, protest, penalty, redress, ergebnisse, protestentscheidung, strafpunkte, wettfahrt, spieltag, act, matchday]
@@ -11,12 +11,10 @@ title: "Ergebnisse eintragen und korrigieren"
 ---
 ## Ergebnisse eintragen und korrigieren
 
-*Ergebnisse eingeben* auf der Seite der Veranstaltung dient Korrekturen; auf dem Wasser
-nutzen Sie den [Bildschirm Wettfahrtleitung](#race-control-finish). Öffnen über
+Ergebnisse kommen unter *Ergebnisse eingeben* hinein, am Tag und für spätere Korrekturen:
 [*die Veranstaltung* › *Ergebnisse*](place:event.results), *Ergebnisse eingeben* — sobald
-die Veranstaltung veröffentlicht ist. Für Wettfahrtleitung
-und Verwaltung der Website: vorherige, aktuelle und nächste Wettfahrt. Änderungen werden
-sofort gespeichert, ohne Speichern-Knopf; Punkte und Tabellen folgen live auf den
+die Veranstaltung veröffentlicht ist, für Wettfahrtleitung und Verwaltung der Website.
+Änderungen werden sofort gespeichert; Punkte und Tabellen folgen live auf den
 öffentlichen Seiten.
 
 ![Vorherige, aktuelle und nächste Wettfahrt: das Farbfeld eines Boots ①, seine Auswahlliste ②, *Alle Wettfahrten anzeigen* ③](shot:help-results-entry)
@@ -30,13 +28,12 @@ sofort gespeichert, ohne Speichern-Knopf; Punkte und Tabellen folgen live auf de
    Teams, ein Vorschlag) oder *Fest* und die Punkte eintragen.
 4. ZFP und SCP: zusätzlich den Zielplatz eintragen.
 
-- Der Tooltip jedes Codes sagt, wie er gewertet wird. DNS, DNF, OCS, UFD, BFD, DSQ, DNE
+- DNS, DNF, OCS, UFD, BFD, DSQ, DNE
   und RET: Starter + 1, schlechter als Letzter; DNE wird nie gestrichen
   ([Wertung](#terms-scoring)).
 - Zwei Boote auf einem Platz: Die Wettfahrt wird erst gespeichert, wenn das behoben ist.
 - Hat jedes Boot einen Platz oder einen Code, ist die Wettfahrt beendet.
-- Eine nicht gestartete Wettfahrt bekommt kein Ergebnis, solange eine andere läuft; eine
-  abgebrochene gar keins.
+- Eine abgebrochene Wettfahrt bekommt kein Ergebnis.
 
 ### Ein Ergebnis korrigieren {#results-entry-correct}
 
@@ -45,14 +42,13 @@ sofort gespeichert, ohne Speichern-Knopf; Punkte und Tabellen folgen live auf de
 
 - Sofort gespeichert; die Tabellen folgen. Zwei Geräte an einer Wettfahrt: Die spätere
   Änderung gilt.
-- Ergebnisse frieren nie ein: korrigierbar während des Tages und nach dem Abschluss.
+- Ergebnisse frieren nie ein, auch nicht nach dem Abschluss.
 - Die Jury entscheidet über einen Protest, trägt aber selbst nichts ein — die
   Wettfahrtleitung trägt ihre Entscheidung hier ein.
 
 ### Strafpunkte für die Veranstaltung {#results-entry-penalty}
 
-Für eine Strafe außerhalb einzelner Wettfahrten: verspätete Crewliste, verpasste
-Besprechung, Schaden am Boot.
+Für eine Strafe außerhalb einzelner Wettfahrten, etwa eine verspätete Crewliste.
 
 1. *Strafpunkte für die Veranstaltung* unter den Wettfahrten öffnen.
 2. Die Punkte des Teams (mehr als 0, höchstens 100) und eine *Begründung (optional)*
@@ -64,5 +60,13 @@ Besprechung, Schaden am Boot.
 - Die Tabelle der Veranstaltung zeigt *inkl. … Strafpunkte*, die Begründung als Tooltip.
 - Erneutes Speichern ersetzt sie; ein leeres Feld und *Speichern* entfernt sie. Auch eine
   abgeschlossene Veranstaltung nimmt sie noch an.
+
+### Aushänge {#results-entry-announce}
+
+[*die Veranstaltung* › *Schwarzes Brett*](place:event.notice-board), *Aushang veröffentlichen* — *Im Namen von*
+(*Wettfahrtleitung* oder *Veranstalter*, soweit Sie das sind), *Titel*, *Text*,
+*Veröffentlichen*. Er wird nummeriert (*Nr. 1*, *Nr. 2* …) und steht sofort auf der
+öffentlichen Seite der Veranstaltung, der neueste zuerst. *Zurückziehen* nimmt einen
+falschen ab; veröffentlichen Sie danach den richtigen.
 
 [Mein Bereich öffnen](place:space)

@@ -12,24 +12,21 @@ title: "Help for club admins and team managers"
 
 ## Help for club admins and team managers
 
-Two roles run a club, both in its context in *My space* — choose the club in the
-switcher; its sections are grouped under *People*, *Racing* and *Money*, plus *Club page*:
+Two roles run a club, in its context in *My space* — choose the club in the switcher:
 
-- **Club admin** — who is **in** the club: members, organizers, crest. Can do everything a
-  team manager can.
+- **Club admin** — who is **in** the club: members, organizers, crest; and all a team manager does.
 - **Team manager**, an *organizer* of the club — who **sails**: squads and crews.
 
 ### Your club's people {#start-club-people}
 
-- [Add people](#club-members-add) at *People*: a new person, or someone on record, by
-  email — club admin.
+- First [accept the data processing agreement](#club-members-dpa) — club admin.
+- [Add people](#club-members-add) at *People*: new, or on record by email — club admin.
 - [Answer requests to join](#club-members-requests) and invite people from other clubs —
   club admin.
-- [Name the organizers](#club-members-organizers): team manager, admin, treasurer — club
-  admin.
-- [Link a parent](#club-members-guardians) to a young sailor to accept the waiver online
-  — club admin or team manager.
+- [Name the organizers](#club-members-organizers): team manager, admin — club admin.
+- [Link a parent](#club-members-guardians) to a young sailor — club admin or team manager.
 - [Change the crest](#club-members-crest) — club admin.
+- [Keep the club page](#club-members-page) — club admin.
 
 ### Before the season {#start-club-season}
 
@@ -37,6 +34,8 @@ switcher; its sections are grouped under *People*, *Racing* and *Money*, plus *C
 - [Find your sailors](#squad-and-lineup-sailors) and
   [register the squad](#squad-and-lineup-squad), within the
   [squad size](#squad-and-lineup-size) — team manager.
+
+- [Host an event of your own](#create-event-wizard), outside a series — club admin.
 
 ### Before each event {#start-club-matchday}
 
@@ -50,6 +49,7 @@ switcher; its sections are grouped under *People*, *Racing* and *Money*, plus *C
 - [A sailor joins their club](#journey-member)
 - [An organizer sets up a series](#journey-series)
 - [A club's crew is cleared for an event](#journey-crew-cleared)
+- [A club hosts its own event](#journey-hosted-event)
 
 Who may do what: [roles](#roles-list).
 

@@ -12,7 +12,7 @@ title: "Eine Veranstaltung anlegen"
 ## Eine Veranstaltung anlegen
 
 Anlegen dürfen: die Geschäftsstelle und ihre Wettfahrtleitung jede Veranstaltung; die
-Organisation einer Serie deren Veranstaltungen, mit jedem Verein als Ausrichter; die Organisation
+Organisation einer Serie deren Veranstaltungen, mit jedem Verein als Ausrichter; die Verwaltung
 eines Vereins eine Veranstaltung außerhalb einer Serie, die der eigene Verein ausrichtet.
 Das Formular bietet nur an, was Sie wählen dürfen — Ihre Serien, die Ausrichter, die Sie
 nennen dürfen —, und *＋ Neue Veranstaltung* gibt es nur, wenn Sie eine anlegen dürfen.
@@ -22,7 +22,7 @@ Bildschirm, lässt sich seitlich schieben, die Seite selbst nicht.
 ### Die drei Schritte {#create-event-wizard}
 
 1. Die Geschäftsstelle: [*Ligabüro* › *Veranstaltungen*](place:admin.events),
-   [*＋ Neue Veranstaltung*](place:admin.new-event). Die Organisation eines Vereins:
+   [*＋ Neue Veranstaltung*](place:admin.new-event). Die Verwaltung eines Vereins:
    [*Ihr Verein* › *Ausrichten*](place:club.hosting), *+ Neue Veranstaltung*. Die
    Organisation einer Serie: [*die Serie* › *Veranstaltungen*](place:series.events), *+ Neue Veranstaltung*.
 2. *Allgemeines*: Pflicht ist nur *Name* ① (mindestens drei Zeichen). *Veranstaltung

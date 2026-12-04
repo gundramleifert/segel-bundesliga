@@ -25,7 +25,7 @@ when a protest is decided after the last race.
 | J-1.4 | Event organizer | the event exists with a title and its boats; the clubs registered for the series are its entries | [Create an event](#create-event-wizard) |
 | J-1.5 | Event organizer | *Still missing* names what the event lacks — here the team count and the date | [Readiness](#run-event-readiness) |
 | J-1.16 | Event organizer | team count and date are set; nothing is missing any more | [Configuration](#create-event-config) |
-| J-1.6 | League office | the pairing list is drawn; drawing again replaces it while nothing has been sailed | [Draw](#run-event-draw) |
+| J-1.6 | Event organizer | the pairing list is drawn; drawing again replaces it while nothing has been sailed | [Draw](#run-event-draw) |
 | J-1.7 | Event organizer | the event is in the public calendar | [Publish](#run-event-publish) |
 | J-1.8 | Visitor | the pairing list can be printed — where the server cannot print, the download is not offered | the public site |
 | J-1.9 | Event organizer | the event is *live* | [Start the event](#run-event-start) |
@@ -35,8 +35,7 @@ when a protest is decided after the last race.
 | J-1.13 | Jury, then race committee | the jury disqualifies a winner, months later, and a race officer enters the decision; the points and the tables follow at once | [Correct a result](#results-entry-correct) |
 | J-1.14 | Race committee | the race committee declares racing over: the event is *final*; results stay correctable | [Racing is over](#close-event-finish) |
 
-The event's organizers see the draw in *the event* › *Pairing list*, but today only the
-league office's administrators can draw (J-1.6); an organizer asks them for it.
+Every organizer of the event draws, in *the event* › *Pairing list* (J-1.6).
 
 ### If … {#journey-lifecycle-variations}
 

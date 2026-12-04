@@ -3,11 +3,11 @@ id: club-members
 type: guide
 order: 80
 audience: [club]
-stories: [Z-3, Z-5, V-4, V-8, V-9, V-10, V-15, V-16, A-8, V-13, V-3, V-17]
+stories: [Z-3, Z-5, V-4, V-8, V-9, V-10, V-15, V-16, A-8, V-13, V-3, V-17, V-11]
 journey: null
 route: /me/club/:id
-tags: [membership, organizer, parent, guardian, crest, mitglieder, organisation, erziehungsberechtigte, stander, vereinsverwaltung]
-title: "Personen, Organisation und Stander"
+tags: [membership, organizer, parent, guardian, crest, club page, description, vereinsseite, beschreibung, mitglieder, organisation, erziehungsberechtigte, stander, vereinsverwaltung]
+title: "Personen, Organisation und Vereinsseite"
 ---
 
 ## Personen, Organisation und Stander
@@ -92,11 +92,28 @@ Verknüpfung.
 
 ### Den Stander ändern {#club-members-crest}
 
-Nur die Vereinsverwaltung, in [*Ihr Verein* › *Vereinsseite*](place:club.page). Tippen Sie auf den Stander – *Stander hochladen* oder
-*Stander ersetzen* – und wählen Sie ein Bild von höchstens 2 MB; Transparenz bleibt
-erhalten, die längste Kante wird auf höchstens 512 px verkleinert. *Stander entfernen*
-nimmt ihn ab. Er erscheint auf der Vereinsseite, in der Vereinsliste und
-bei den Crews einer Veranstaltung.
+Nur die Vereinsverwaltung. Auf der öffentlichen Seite des Vereins (*Öffentliche Seite* in
+der Übersicht Ihres Vereins) zeigen oder tippen Sie auf den Stander im Kopf: Ein Stift
+erscheint – *Stander hochladen* oder *Stander ersetzen*. Auch [*Ihr Verein* ›
+*Vereinsseite*](place:club.page) führt dorthin. Wählen Sie ein Bild von höchstens 2 MB; Transparenz
+bleibt erhalten, die längste Kante wird auf höchstens 512 px verkleinert. *Stander
+entfernen* nimmt ihn ab. Er erscheint auf der Vereinsseite, in der Vereinsliste und bei
+den Crews einer Veranstaltung.
+
+### Die Vereinsseite pflegen {#club-members-page}
+
+Nur die Vereinsverwaltung – der Teammanager sieht die Seite wie alle anderen. Auf
+dem Reiter *Info* der öffentlichen Seite trägt die Karte *Über den Verein* einen Stift in
+der Ecke (auf dem Handy ist er immer zu sehen): Drücken Sie ihn, ändern Sie *Ort*,
+*Website* oder *Beschreibung* und dann *Speichern*; *Abbrechen* lässt alles, wie es war.
+
+- Die Beschreibung ist reiner Text, bis zu 2000 Zeichen; eine Leerzeile beginnt einen
+  neuen Absatz.
+- Die Website muss mit `http://` oder `https://` beginnen.
+- Name und Kürzel ändert die Geschäftsstelle.
+
+Wer den Verein organisiert, findet auf den Reitern *Team* und *Wettbewerb* einen Link in
+den eigenen Bereich.
 
 Abgelehnt? Siehe [FAQ](#faq-club).
 

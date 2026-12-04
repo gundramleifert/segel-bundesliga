@@ -20,7 +20,7 @@ the *League office* (user menu, or the context switcher). Each of its three
 |---|---|---|---|
 | [*Clubs*](place:admin.clubs): create, crest | ✓ | — | — |
 | [*Series*](place:admin.series): create, fill, publish | ✓ | — | — |
-| [*Events*](place:admin.events): create and run (the draw: admin only) | ✓ | — | ✓ |
+| [*Events*](place:admin.events): create and run | ✓ | — | ✓ |
 | [*People*](place:admin.sailors), [*Access*](place:admin.accounts) | ✓ | — | — |
 | [*News*](place:admin.news), [*Media*](place:admin.media) | ✓ | ✓ | — |
 
@@ -32,7 +32,7 @@ A club, series or event opened from here is its own context, with its own sectio
 - [Create the series](#admin-series-create) with its clubs, as a draft.
 - [Enter more clubs](#admin-clubs-series) as the field grows.
 - [Publish the series](#admin-series-publish) when it may be seen.
-- [Draw the pairing list](#run-event-draw) for each event.
+- [The draw](#run-event-draw): each event's organizers draw its pairing list.
 
 ### News and press {#start-administration-press}
 
@@ -42,11 +42,12 @@ A club, series or event opened from here is its own context, with its own sectio
 
 ### People and access {#start-administration-people}
 
-- [Where accounts come from](#admin-accounts-create) — not from you.
+- [Where accounts come from](#admin-accounts-create) — registration, or *New account*.
 - [Give a club its first admin](#admin-accounts-grant); from then on the club runs itself.
 - [Give a series its manager](#admin-series-manager).
 - [Take access away](#admin-accounts-remove).
 - [Find one account among hundreds](#admin-accounts-lists).
+- [Read the feedback](#admin-accounts-feedback) people send.
 
 ### Where this fits {#start-administration-journeys}
 

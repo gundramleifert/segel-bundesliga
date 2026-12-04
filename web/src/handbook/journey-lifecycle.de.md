@@ -26,7 +26,7 @@ deren Punkte sich noch ändern, wenn nach der letzten Wettfahrt ein Protest ents
 | J-1.4 | Veranstaltungsleitung | die Veranstaltung existiert mit Titel und Booten; die für die Serie gemeldeten Vereine sind ihre Teilnehmer | [Veranstaltung anlegen](#create-event-wizard) |
 | J-1.5 | Veranstaltungsleitung | *Es fehlt noch* nennt, was der Veranstaltung fehlt — hier Teamzahl und Datum | [Bereitschaft](#run-event-readiness) |
 | J-1.16 | Veranstaltungsleitung | Teamzahl und Datum sind gesetzt; es fehlt nichts mehr | [Konfiguration](#create-event-config) |
-| J-1.6 | Geschäftsstelle | die Pairing-Liste ist ausgelost; erneutes Auslosen ersetzt sie, solange nichts gesegelt ist | [Auslosen](#run-event-draw) |
+| J-1.6 | Veranstaltungsleitung | die Pairing-Liste ist ausgelost; erneutes Auslosen ersetzt sie, solange nichts gesegelt ist | [Auslosen](#run-event-draw) |
 | J-1.7 | Veranstaltungsleitung | die Veranstaltung steht im öffentlichen Kalender | [Veröffentlichen](#run-event-publish) |
 | J-1.8 | Besucher | die Pairing-Liste lässt sich drucken — wo der Server nicht drucken kann, wird der Download nicht angeboten | die öffentliche Website |
 | J-1.9 | Veranstaltungsleitung | die Veranstaltung *läuft* | [Veranstaltung starten](#run-event-start) |
@@ -36,9 +36,8 @@ deren Punkte sich noch ändern, wenn nach der letzten Wettfahrt ein Protest ents
 | J-1.13 | Jury, dann Wettfahrtleitung | die Jury disqualifiziert Monate später einen Sieger, und die Wettfahrtleitung trägt die Entscheidung ein; Punkte und Tabellen folgen sofort | [Ergebnis korrigieren](#results-entry-correct) |
 | J-1.14 | Wettfahrtleitung | die Wettfahrtleitung erklärt die Wettfahrten für beendet: die Veranstaltung ist *beendet*; Ergebnisse bleiben korrigierbar | [Wettfahrten sind beendet](#close-event-finish) |
 
-Die Veranstaltungsleitung sieht die Auslosung unter *die Veranstaltung* › *Pairing-Liste*,
-aber heute kann nur die Verwaltung der Geschäftsstelle auslosen (J-1.6); die
-Veranstaltungsleitung bittet sie darum.
+Jede Organisation der Veranstaltung lost aus, unter *die Veranstaltung* ›
+*Pairing-Liste* (J-1.6).
 
 ### Wenn … {#journey-lifecycle-variations}
 

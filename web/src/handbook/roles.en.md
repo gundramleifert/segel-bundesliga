@@ -23,7 +23,7 @@ the next click.
 | *Editor* | the site, a series or an event | News, press releases and pictures — the site's about everything, a series' or event's about that regatta. Organizes nothing: no clubs, events, results or money. |
 | *Race officer* (league) | the site | Race officer and organizer of every event. |
 | *Admin* (*Club admin*) | a club | Who is in the club and who organizes it; the crest. Everything an organizer does. Admin of every event the club hosts. |
-| *Organizer* (*Team manager*) | a club | Who sails: applications, squads, crews, sailors, guardians, waivers. Not the club's money — that is the treasurer's. Organizer of every event the club hosts. |
+| *Organizer* (*Team manager*) | a club | Who sails: applications, squads, crews, sailors, guardians, waivers. Not the club's money — that is the treasurer's. Organizes none of the club's hosted events — its admin does. |
 | *Treasurer* | a club | Pays the club's claims and those of every event it hosts. |
 | *Member* | a club | Belongs to the club by membership — the club's admin takes them in, nobody grants it as a role. Sees the club's *People*. |
 | *Admin* | a series | Everything on the series and its events, people included. |
@@ -38,8 +38,8 @@ the next click.
 | *Guardian* | a sailor under 18 | Accepts the child's waiver. |
 | Guest | — | Reads every public page. |
 
-An event's organizers and admins include those of its series and its host club; its race
-officers, those of its series.
+An event's organizers include those of its series and the league's race officers; its
+admins, those of its series and its host club; its race officers, those of its series.
 
 ### Who may do what {#roles-matrix}
 
@@ -56,22 +56,22 @@ club's hosted events · *squad* your club's squad sailors · *self* yourself · 
 | Create and deactivate accounts | ✓⁹ | — | — | — | — | — | — | — | — | — | — |
 | Create a series | ✓ | — | — | — | — | — | — | — | — | — | — |
 | Edit, publish a series, set its clubs | ✓ | — | — | own | — | — | — | — | — | — | — |
-| Apply for a series or event | ✓⁹ | — | — | — | — | — | — | own⁹ | own⁹ | — | — |
-| Accept or reject an application | ✓⁹ | — | events⁹ | own, series⁹ | own⁹ | — | — | hosted⁹ | hosted⁹ | — | — |
-| Create an event | ✓ | — | ✓ | series | — | — | — | hosted | hosted | — | — |
-| Edit, publish an event, set its clubs | ✓ | — | ✓ | series | own | — | — | hosted | hosted | — | — |
+| Apply for a series or event | ✓⁹ | — | — | — | — | — | — | own | own | — | — |
+| Accept or reject an application | ✓ | — | events | own, series | own | — | — | hosted | — | — | — |
+| Create an event | ✓ | — | ✓ | series | — | — | — | hosted | — | — | — |
+| Edit, publish an event, set its clubs | ✓ | — | ✓ | series | own | — | — | hosted | — | — | — |
 | Name an event's people | ✓ | — | — | —¹ | — | — | — | hosted | — | — | — |
-| Draw the pairing list | ✓ | — | — | — | — | — | — | — | — | — | — |
-| Start, close, call off, reopen an event | ✓ | — | ✓ | series | own | own | — | hosted | hosted | — | — |
-| Run races, enter and correct results | ✓ | — | ✓ | —¹ | — | own | — | hosted | — | — | — |
+| Draw the pairing list | ✓ | — | ✓ | series | own | — | — | hosted | — | — | — |
+| Start, close, call off, reopen an event | ✓ | — | ✓ | series | own | own | — | hosted | — | — | — |
+| Enter and correct results | ✓ | — | ✓ | —¹ | — | own | — | hosted | — | — | — |
 | Find and create people | ✓ | — | — | — | — | — | — | own | own | — | — |
 | Change a sailor's details | ✓⁹ | — | — | — | — | — | — | squad²˒⁹ | squad²˒⁹ | — | self |
 | Register the squad | ✓ | — | — | — | — | — | — | own | own | — | — |
-| Name the crew for an event | ✓⁹ | — | ✓⁹ | series⁹ | own⁹ | own⁹ | — | own, hosted⁹ | own, hosted⁹ | — | — |
+| Name the crew for an event | ✓⁹ | — | ✓⁹ | series⁹ | own⁹ | own⁹ | — | own, hosted⁹ | own⁹ | — | — |
 | Link a guardian | ✓⁹ | — | — | — | — | — | — | own | own | — | — |
 | Confirm a waiver for a sailor | ✓⁹ | — | — | — | — | — | — | squad⁹ | squad⁹ | — | self³ |
-| See a signed waiver form | ✓ | — | ✓ | series⁴ | own⁴ | own⁴ | — | squad, hosted⁴ | squad, hosted⁴ | — | self |
-| See an event's check-in list | ✓ | — | ✓ | series | own | own | — | hosted | hosted | — | — |
+| See a signed waiver form | ✓ | — | ✓ | series⁴ | own⁴ | own⁴ | — | squad, hosted⁴ | squad⁴ | — | self |
+| See an event's check-in list | ✓ | — | ✓ | series | own | own | — | hosted | — | — | — |
 | See the club's waiver overview | ✓⁹ | — | — | — | — | — | — | own | own | — | — |
 | See a person's documents | ✓ | — | ✓⁵ | series⁵ | own⁵ | — | — | own⁶ | own⁶ | — | self |
 | File an expense claim⁷ | — | — | — | series | own | own | own | — | — | — | own |
@@ -94,7 +94,8 @@ club's hosted events · *squad* your club's squad sailors · *self* yourself · 
 ### How you get a role {#roles-getting}
 
 - **An account first.** Signing in does not create one. You create it yourself with
-  *Create an account*; neither your club nor the league office can do it for you.
+  *Create an account* or from your club's invitation; the league office can also make
+  one under [*Access*](place:admin.accounts).
 - **League office roles:** its admin grants them under [*Access*](place:admin.accounts).
 - **Club:** the club's admin adds people and names its organizers at [*the club* ›
   *People*](place:club.people). Someone already in another club joins only with consent:

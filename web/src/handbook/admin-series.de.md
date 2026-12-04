@@ -41,8 +41,9 @@ keine Seite.
 
 ### Eine Serie veröffentlichen {#admin-series-publish}
 
-- **Entwurf:** Die Serie und ihre Veranstaltungen sind öffentlich verborgen; ihre Seite
-  antwortet mit „nicht gefunden“, und ihre Vereine werden über sie nicht aufgeführt.
+- **Entwurf:** Die Serie und ihre Veranstaltungen sind öffentlich verborgen — ihre Seite
+  antwortet mit „nicht gefunden“, ihre Vereine werden über sie nicht aufgeführt —, und
+  kein Verein kann sich bewerben.
 - *Veröffentlichen* ③ — das Abzeichen wird *Öffentlich*. Das sperrt nichts; jede
   Veranstaltung wird weiter einzeln veröffentlicht
   ([eine Veranstaltung veröffentlichen](#run-event-publish)).
@@ -54,9 +55,8 @@ keine Seite.
 Dafür gibt es keine Seite: Wer den Server betreibt, importiert vergangene Saisons aus SAP
 Sailing und die Meldeliste und die Dokumente der Bekanntmachungstafel einer Veranstaltung
 aus Manage2Sail. Ein Verein wird an seinem *Kürzel* erkannt; ein unbekannter wird angelegt.
-Segler werden nicht importiert. Importierte Serien und Veranstaltungen kommen als Entwurf
-an, wenn der Import sie nicht veröffentlicht — [veröffentlichen](#admin-series-publish) Sie
-sie selbst. Die Punkte werden hier berechnet, und ein Ergebnis, das die Wettfahrtleitung
+Segler werden nicht importiert. Importierte Serien und Veranstaltungen kommen womöglich als
+Entwurf an — [veröffentlichen](#admin-series-publish) Sie sie selbst. Die Punkte werden hier berechnet, und ein Ergebnis, das die Wettfahrtleitung
 erfasst hat, wird nie überschrieben.
 
 ### Einer Serie ihre Organisation geben {#admin-series-manager}

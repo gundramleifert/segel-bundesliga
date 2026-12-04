@@ -12,7 +12,7 @@ title: "Create an event"
 ## Create an event
 
 May create one: the league office and its race committee, any event; a series' manager
-the events of their series, with any club as host; a club's manager an event their own
+the events of their series, with any club as host; a club's admin an event their own
 club hosts outside a series. The form offers only what you may pick — your series, the
 hosts you may name — and *＋ New event* is there only if you may create one. Every
 screen of the league office and of My space works on a phone: a table wider than the screen scrolls sideways,
@@ -21,7 +21,7 @@ the page itself does not.
 ### The three steps {#create-event-wizard}
 
 1. The league office: [*League office* › *Events*](place:admin.events),
-   [*＋ New event*](place:admin.new-event). A club's organizer:
+   [*＋ New event*](place:admin.new-event). A club's admin:
    [*your club* › *Hosting*](place:club.hosting), *+ New event*. A series' manager:
    [*the series* › *Events*](place:series.events), *+ New event*.
 2. *General data*: only *Name* ① (three characters or more) is required. *Create Event*

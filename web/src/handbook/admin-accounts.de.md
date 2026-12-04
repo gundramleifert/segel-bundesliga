@@ -3,7 +3,7 @@ id: admin-accounts
 type: guide
 order: 220
 audience: [administration]
-stories: [Z-2, A-8, Z-6, A-11, A-13]
+stories: [Z-2, A-8, Z-6, A-11, A-13, A-15, S-9]
 journey: null
 route: null
 tags: [account, konto, access, zugriff, role, rolle, grant, revoke, password, search, suche]
@@ -21,8 +21,7 @@ nutzen darf. *Zugriff* gehört allein der Verwaltung der Seite.
 
 - Eine Person registriert sich auf [ihrer Kontoseite](/account) und bestätigt den
   zugeschickten Code ([registrieren](#account-register)).
-- Eine Anmeldung mit unbekannter Adresse legt nichts an; sie wird abgelehnt, mit Verweis
-  auf die Geschäftsstelle.
+- Eine Anmeldung mit unbekannter Adresse legt nichts an; sie wird abgelehnt.
 - Oder Sie legen es an: *＋ Neues Konto* unter *Zugriff* — Vorname, Nachname, E-Mail und
   die Rolle, mit der es beginnt, in einem Schritt. Die Person meldet sich dann mit einem
   Code an, der an diese Adresse geht.
@@ -31,13 +30,13 @@ nutzen darf. *Zugriff* gehört allein der Verwaltung der Seite.
 
 ### Zugriff vergeben {#admin-accounts-grant}
 
-Schritt für Schritt, mit Bildern: [Jemanden zur Verwaltung eines Vereins machen](#guide-access-grant-steps).
+Mit Bildern: [Jemanden zur Verwaltung eines Vereins machen](#guide-access-grant-steps).
 
 1. [*Zugriff*](place:admin.accounts): die Person nach Name oder E-Mail suchen.
 2. Spalte *Zugriff*: *＋ Zugriff vergeben*.
 3. *Für* (*Gesamte Seite*, *Einen Verein*, *Eine Serie*, *Eine Veranstaltung*), *Als*,
    *Welche*.
-4. *Vergeben*. Die neue Zeile zeigt die Rolle und wo sie gilt.
+4. *Vergeben*: Eine neue Zeile zeigt die Rolle und wo sie gilt.
 
 - **Die erste Verwaltung eines Vereins kommt von Ihnen:** *Einen Verein*, *Verwaltung*.
   Danach nimmt sie unter [*Personen*](place:club.people) die Personen des Vereins auf und
@@ -48,18 +47,14 @@ Schritt für Schritt, mit Bildern: [Jemanden zur Verwaltung eines Vereins machen
 - Ebenso im Feld *Personen* einer Serie ([Organisation der Serie](#admin-series-manager))
   und unter *die Veranstaltung* › [*Personen*](place:event.people) — aus
   [*Veranstaltungen*](place:admin.events) mit *In Mein Bereich öffnen*.
-- Abgelehnt: eine Rolle, die die Person dort schon hat. Was jede Rolle darf:
-  [Rollen](#roles-list). Änderungen gelten sofort, ohne neue Anmeldung.
+- Abgelehnt: eine Rolle, die dort schon besteht. Änderungen gelten sofort ([Rollen](#roles-list)).
 
 ### Zugriff entziehen {#admin-accounts-remove}
 
 - ✕ *Entziehen* entfernt genau diese Zeile; die übrigen Rollen der Person bleiben.
-- Abgelehnt: Ihre eigene *Verwaltung* der Seite (das muss eine andere Verwaltung tun);
-  die letzte *Verwaltung* eines Vereins, auch wenn noch eine *Organisation* bleibt —
-  „Dieser Verein braucht weiterhin mindestens eine Person in der Verwaltung.“ (zuerst eine
-  weitere *Verwaltung* benennen).
-- *Passwort löschen*, wo das Konto eines hat: Die Person meldet sich mit einem Code an
-  und setzt ein neues.
+- Abgelehnt: Ihre eigene *Verwaltung* der Seite (das tut eine andere Verwaltung); die
+  letzte *Verwaltung* eines Vereins — benennen Sie zuerst eine weitere.
+- *Passwort löschen*: Die Person meldet sich mit einem Code an und kann ein neues setzen.
 - Kein Knopf entfernt oder sperrt ein Konto; eines ohne Rollen meldet sich weiter an.
 
 ### Ein Konto unter Hunderten finden {#admin-accounts-lists}
@@ -71,5 +66,13 @@ Schritt für Schritt, mit Bildern: [Jemanden zur Verwaltung eines Vereins machen
 | Sortierung | *Name* oder *E-Mail* sortiert *Zugriff* oder *Personen*; nochmals kehrt um |
 | Adresse | enthält Seite, Sortierung und Suche: Neu laden behält sie; ein geschickter Link zeigt genau diese Liste |
 | *Vereine*, *Serien* | alle Zeilen auf einmal, ohne Suche |
+
+### Feedback {#admin-accounts-feedback}
+
+*Feedback*, im Benutzermenü auf jeder Seite, nimmt Seite, Sprache, Version, Fenster und
+Browser mit. [*Feedback*](place:admin.feedback) führt es, das Neueste zuerst, für die
+Verwaltung der Seite und jeden *Feedback-Empfang* (eine Rolle auf *Gesamte Seite*), der
+außerdem jede Nachricht per Mail erhält: nach Art und *Offen*/*Erledigt* filtern; *Als
+erledigt markieren*, *Wieder öffnen*. Antworten gehen per Mail.
 
 [Ligabüro öffnen](place:admin.accounts)

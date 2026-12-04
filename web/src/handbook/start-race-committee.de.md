@@ -12,30 +12,27 @@ title: "Hilfe für die Wettfahrtleitung"
 
 ## Hilfe für die Wettfahrtleitung
 
-Sie führen die Wettfahrten einer Veranstaltung vom Wasser aus durch und halten die Ergebnisse
-richtig. Jede Ihrer Veranstaltungen ist ein Kontext in Mein Bereich, unter *Kontext
-wechseln*; läuft eine, führt *Jetzt live* auf [*Ich* › *Übersicht*](place:space) direkt
-zu ihrer Wettfahrtleitung.
+Sie halten die Ergebnisse einer Veranstaltung richtig: am Tag eingetragen, später
+korrigiert. Die Wettfahrten auf dem Wasser laufen über SAP Sailing ([was das hier
+heißt](#race-control-start)). Jede Ihrer Veranstaltungen ist ein Kontext in Mein Bereich,
+unter *Kontext wechseln*; läuft eine, führt *Jetzt live* auf [*Ich* ›
+*Übersicht*](place:space) direkt zu ihren Ergebnissen.
 
-- **Wettfahrtleitung** – macht beides.
+- **Wettfahrtleitung** – trägt die Ergebnisse ein und korrigiert sie.
 - **Jury** – entscheidet über Proteste; die Wettfahrtleitung trägt die Entscheidungen ein,
   denn die Jury hat keinen Eingabebildschirm.
 - **Helfer** – arbeiten bei der Veranstaltung mit, ohne Wettfahrt-Bildschirm.
 
 ### Bei der Veranstaltung {#start-race-committee-day}
 
-- [Eine Wettfahrt starten](#race-control-start) — Vorbereitungssignal, Startfolge, AP.
-- [Eine Wettfahrt zurückrufen oder abbrechen](#race-control-recall).
-- [Eine Wettfahrt beenden](#race-control-finish): die Boote in Zielreihenfolge antippen.
-- [Ein Ergebnis eintragen oder berichtigen](#results-entry-enter), an Land unter
-  *Ergebnisse eingeben* ([*die Veranstaltung* › *Ergebnisse*](place:event.results)).
+- [Ein Ergebnis eintragen](#results-entry-enter) unter *Ergebnisse eingeben*
+  ([*die Veranstaltung* › *Ergebnisse*](place:event.results)): die Boote in
+  Zielreihenfolge antippen.
 - [Ein Ergebnis korrigieren](#results-entry-correct) — auch eine Protestentscheidung,
   selbst Wochen später.
 - [Einem Team Strafpunkte geben](#results-entry-penalty), für die ganze Veranstaltung.
 - Ist der Tag vorbei, [erklären Sie die Wettfahrten für beendet](#close-event-finish),
   in [*die Veranstaltung* › *Wettfahrtleitung*](place:event.race).
-- Eigene Reisekosten ausgelegt? [Reichen Sie eine Abrechnung ein](#file-a-claim-where),
-  auf der Veranstaltung.
 
 Wer was darf: [Rollen](#roles-list). Nicht weiter: [Fragen](#faq-race-committee).
 

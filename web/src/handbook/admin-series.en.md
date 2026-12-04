@@ -37,10 +37,10 @@ is refused. No screen changes name or year afterwards.
 
 ### Publish a series {#admin-series-publish}
 
-- **Draft:** the series and its events are hidden publicly; its page answers "not found",
-  and its clubs are not listed through it.
-- *Publish* ③ — the badge turns *Public*. It locks nothing; each event is still published on
-  its own ([publish an event](#run-event-publish)).
+- **Draft:** the series and its events are hidden publicly — its page answers "not found",
+  its clubs are not listed through it — and no club can apply.
+- *Publish* ③ — the badge turns *Public*. It locks nothing; each event is published on its
+  own ([publish an event](#run-event-publish)).
 - *Unpublish* — back to *Draft*; standings and events stay.
 - Its organizers: [*the series* › *Dates & publication*](place:series.dates).
 
@@ -49,8 +49,7 @@ is refused. No screen changes name or year afterwards.
 No screen does this: whoever runs the server imports past seasons from SAP Sailing, and an
 event's entry list and notice-board documents from Manage2Sail. A club is recognised by its
 *Short name*; an unknown one is created. Sailors are not imported. Imported series and
-events arrive as drafts unless the import publishes them — [publish](#admin-series-publish)
-them yourself. Points are computed here, and a result the race committee recorded is never
+events may arrive as drafts — [publish](#admin-series-publish) them yourself. Points are computed here, and a result the race committee recorded is never
 overwritten.
 
 ### Give a series its manager {#admin-series-manager}
