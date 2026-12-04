@@ -26,7 +26,8 @@ How SAP's REST API takes a league matchday (tried against `deploy/sap-local/`):
 - The draw is ``mark/addCompetitorToRace`` per race, after
   ``enableRaceLogForCompetitorRegistration`` for that race.
 - Sending again replaces SAP's draw: the race columns are removed and made anew, which
-  drops their registrations; teams already there are kept.
+  drops their registrations; teams already there are kept. The event's dates and whether
+  SAP shows it follow ours (``events/{id}/update``): published here since, public there.
 
 Refused once the event's first race froze it (VA-8): the draw SAP has must be the one
 sailed. A sent event's results come from SAP from then on (``results_source``, VA-14).
@@ -151,17 +152,16 @@ class SapWriter:
             "numberofraces": "0",
             "canBoatsOfCompetitorsChangePerRace": "true",
             "scoringScheme": "LOW_POINT",
-            # Shown on SAP's site only once it is public here — a draft stays a draft.
-            "ispublic": "true" if event.published else "false",
         }
-        if event.starts_on:
-            form["startdate"] = f"{event.starts_on.isoformat()}T08:00:00Z"
-        if event.ends_on:
-            form["enddate"] = f"{event.ends_on.isoformat()}T18:00:00Z"
+        form |= _when_and_shown(event)
         if group:
             form["leaderboardgroupids"] = group
         created = await self._call("POST", "v1/events/createEvent", data=form)
         return created.json().get("eventid") if created.content else None
+
+    async def update_event(self, event_id: str, event: Event) -> None:
+        """An event sent before: its dates, and whether SAP shows it — as it is here now."""
+        await self._call("PUT", f"v1/events/{event_id}/update", data=_when_and_shown(event))
 
     async def flights(self, name: str, flights: int, races_per_flight: int) -> None:
         regatta = await self.regatta(name) or {}
@@ -242,6 +242,17 @@ class SapWriter:
         )
 
 
+def _when_and_shown(event: Event) -> dict[str, str]:
+    """The event's dates, and whether SAP's site shows it: only once it is public here — a
+    draft stays a draft, and the send after publishing brings SAP along (VA-15)."""
+    form = {"ispublic": "true" if event.published else "false"}
+    if event.starts_on:
+        form["startdate"] = f"{event.starts_on.isoformat()}T08:00:00Z"
+    if event.ends_on:
+        form["enddate"] = f"{event.ends_on.isoformat()}T18:00:00Z"
+    return form
+
+
 class SapRefused(Exception):
     """SAP answered a write with an error — named, with the step it failed at."""
 
@@ -310,6 +321,8 @@ async def send_event(
         group = await writer.season_group(event.series.name) if event.series else None
         if await writer.regatta(name) is None:
             event.sap_event_id = await writer.create_event(event, name, group)
+        elif event.sap_event_id:
+            await writer.update_event(event.sap_event_id, event)
         if group:
             await writer.add_to_group(group, name)
             report.group = event.series.name

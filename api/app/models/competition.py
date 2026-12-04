@@ -253,6 +253,11 @@ class Event(Base, TimestampMixin):
     # SAP's id of the event the leaderboard belongs to — its event page is where the credit
     # leads (B-21): kept from ``createEvent`` on a send, found in the event list on import.
     sap_event_id: Mapped[str | None] = mapped_column(String(64), default=None)
+    # Where SAP's net points are not ours, as of the last fetch — ``{"team_id", "team",
+    # "ours", "theirs"}`` per team; empty when they agree. Ours stand; this is shown to whoever
+    # runs the event, never taken (Story WL-5, J-10.9). JSON, like ``print_settings``:
+    # nothing queries it.
+    sap_differences: Mapped[list[dict[str, Any]] | None] = mapped_column(JSON, default=None)
     results_source: Mapped[str] = mapped_column(
         String(8), default=ResultsSource.SITE, server_default=ResultsSource.SITE
     )

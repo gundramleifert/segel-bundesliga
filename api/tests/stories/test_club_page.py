@@ -71,6 +71,77 @@ class TestClubPage:
         assert response.json()["teams"] == []
 
 
+class TestClubPageTabs:
+    """B-11: the Competition tab answers "how did they do" — computed, never stored."""
+
+    async def test_a_series_team_carries_the_clubs_place_in_the_series(self, client, season_2):
+        """B-11: once an act is scored, the club's place in its series table, out of how many."""
+        club = (await client.get(f"/api/clubs/{await first_club()}")).json()
+        team = squad_team(club)
+
+        assert team["id"] == season_2.registrations[club["id"]]
+        assert team["of"] >= len(season_2.registrations)
+        assert 1 <= team["rank"] <= team["of"]
+
+    async def test_a_scored_event_carries_the_clubs_place_and_a_planned_one_none(
+        self, client, season_2
+    ):
+        """B-11: the final and the live act name the club's place; the planned act none."""
+        club = (await client.get(f"/api/clubs/{await first_club()}")).json()
+        events = {entry["event"]["id"]: entry for entry in squad_team(club)["events"]}
+
+        for scored in (season_2.final, season_2.live):
+            placings = events[scored]["placings"]
+            assert len(placings) == 1, placings
+            assert 1 <= placings[0]["rank"] <= placings[0]["of"]
+            assert placings[0]["team_name"]
+        assert events[season_2.planned]["placings"] == []
+
+    async def test_a_standalone_event_the_club_enters_is_listed(self, client):
+        """B-11: beside the series, the events of no series the club hosts *or enters* —
+        an accepted entry only; a request still waiting is not public."""
+        from app.models import Event, Team
+        from app.models.org import TeamStatus
+
+        club_id = await first_club()
+        async with SessionLocal() as session:
+            host = (
+                await session.execute(select(Club.id).where(Club.id != club_id).limit(1))
+            ).scalar_one()
+            entered = Event(
+                slug="b11-entered-regatta",
+                title="B-11 Entered Regatta",
+                host_club_id=host,
+                published=True,
+            )
+            waiting = Event(
+                slug="b11-waiting-regatta",
+                title="B-11 Waiting Regatta",
+                host_club_id=host,
+                published=True,
+            )
+            session.add_all([entered, waiting])
+            await session.flush()
+            session.add_all(
+                [
+                    Team(name="ASVW", club_id=club_id, event_id=entered.id),
+                    Team(
+                        name="ASVW",
+                        club_id=club_id,
+                        event_id=waiting.id,
+                        status=TeamStatus.REQUESTED,
+                    ),
+                ]
+            )
+            await session.commit()
+            entered_id, waiting_id = entered.id, waiting.id
+
+        club = (await client.get(f"/api/clubs/{club_id}")).json()
+        listed = {entry["event"]["id"] for entry in club["events"]}
+        assert entered_id in listed
+        assert waiting_id not in listed
+
+
 class TestSailorPage:
     """B-8: As a visitor, I want to see who someone is registered with and where they sail."""
 

@@ -5,12 +5,20 @@ import { useTranslation } from "react-i18next";
 import { useDeleteClubLogo, useUploadClubLogo } from "../api/generated/sbl";
 import { errorText } from "../lib/admin";
 import { ErrorMessage } from "./Blocks";
+import { PenIcon } from "./EditPen";
 import { Tip } from "./Tip";
+
+/** `md` beside a name in a list; `lg` in the club page's header (Story V-11), as `Crest`. */
+const BOX = {
+  md: { box: "size-10 rounded", img: "size-10", fallback: "text-xs", pen: "size-4" },
+  lg: { box: "size-20 rounded-xl", img: "size-20 p-1", fallback: "text-lg", pen: "size-6" },
+} as const;
 
 /** A club's crest, and the way to change it — Story V-3.
  *
- * Used by the admin screen's club list and by the club's own page in my space, where the
- * club's admin keeps it (the endpoint always let them; until then no screen did).
+ * Used by the admin screen's club list, by the club's own page in my space, where the
+ * club's admin keeps it, and in the header of the public club page for those who may
+ * (Story V-11), at `size="lg"`.
  *
  * The crest ("Stander") is uploaded as a file rather than pasted as a URL: most clubs have
  * the image, not a place to host it. The thumbnail sits on a checkerboard so a transparent
@@ -28,9 +36,11 @@ export function CrestEditor({
   club,
   onChanged,
   testIdPrefix,
+  size = "md",
   children,
 }: {
-  club: { id: number; name: string; logo_url?: string | null };
+  club: { id: number; name: string; short_name?: string; logo_url?: string | null };
+  size?: keyof typeof BOX;
   onChanged: () => void;
   /** e.g. `admin-club-crest` → `admin-club-crest-edit-<id>`, `admin-club-crest-<id>`, … */
   testIdPrefix: string;
@@ -43,6 +53,7 @@ export function CrestEditor({
   const remove = useDeleteClubLogo({ mutation: { onSuccess: onChanged } });
 
   const label = club.logo_url ? t("crest.replace") : t("crest.upload");
+  const box = BOX[size];
 
   return (
     <>
@@ -75,18 +86,18 @@ export function CrestEditor({
           disabled={upload.isPending}
           aria-label={`${label}: ${club.name}`}
           data-testid={`${testIdPrefix}-edit-${club.id}`}
-          className="crest-backdrop group relative grid size-10 shrink-0 cursor-pointer place-items-center overflow-hidden rounded border border-separator outline-none focus-visible:ring-2 focus-visible:ring-focus"
+          className={`crest-backdrop group relative grid ${box.box} shrink-0 cursor-pointer place-items-center overflow-hidden border border-separator outline-none focus-visible:ring-2 focus-visible:ring-focus`}
         >
           {club.logo_url ? (
             <img
               src={club.logo_url}
               alt=""
-              className="size-10 object-contain"
+              className={`${box.img} object-contain`}
               data-testid={`${testIdPrefix}-${club.id}`}
             />
           ) : (
-            <span aria-hidden className="text-xs text-faint">
-              —
+            <span aria-hidden className={`${box.fallback} font-bold text-faint`}>
+              {size === "lg" && club.short_name ? club.short_name.slice(0, 4) : "—"}
             </span>
           )}
           <span
@@ -101,18 +112,7 @@ export function CrestEditor({
             {upload.isPending ? (
               <Spinner size="sm" />
             ) : (
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth={2}
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="size-4"
-              >
-                <path d="M12 20h9" />
-                <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" />
-              </svg>
+              <PenIcon className={box.pen} />
             )}
           </span>
         </button>

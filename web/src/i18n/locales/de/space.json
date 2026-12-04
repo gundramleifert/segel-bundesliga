@@ -460,7 +460,8 @@
     "shortName": "Kurzname",
     "city": "Ort",
     "website": "Website",
-    "factsByOffice": "Name, Kurzname, Ort und Website ändert die Geschäftsstelle — schreiben Sie ihr, wenn etwas nicht stimmt.",
+    "pageHint": "Die Vereinsseite wird dort gepflegt, wo Besucher sie sehen: Die Vereinsverwaltung ändert dort mit dem Stift Stander, Ort, Website und Beschreibung. Name und Kurzname ändert die Geschäftsstelle.",
+    "openPage": "Vereinsseite öffnen",
     "applicationsTitle": "Für eine Serie oder Veranstaltung bewerben",
     "applicationsHint": "Eine Bewerbung zählt, sobald die Organisation der Serie oder Veranstaltung sie annimmt; bis dahin steht der Verein dort nicht.",
     "applicationStatus": {
@@ -523,6 +524,9 @@
     "fetch": "Ergebnisse jetzt holen",
     "fetching": "Wird geholt …",
     "fetched": "{count, plural, =0 {Keine neuen Ergebnisse} one {# Ergebnis übernommen} other {# Ergebnisse übernommen}}{warnings, plural, =0 {} one {, # Warnung} other {, # Warnungen}}.",
+    "synced": "Ergebnisse zuletzt um {time} von SAP Sailing übernommen.",
+    "differences": "Die Nettopunkte bei SAP Sailing weichen von den hier berechneten ab. Es gelten die Punkte hier — bitte die Ergebnisse bei SAP prüfen:",
+    "difference": "{team}: {ours} hier, {theirs} bei SAP Sailing",
     "raceManager": "Gewertet auf SAP Sailing: Die Wettfahrtleitung führt die Wettfahrten in SAPs Race-Manager-App. Den Tag hier starten und beenden — solange er läuft, übernimmt diese Seite die Ergebnisse von SAP."
   },
   "dpa": {

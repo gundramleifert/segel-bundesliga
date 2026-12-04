@@ -37,7 +37,6 @@ import { AddDialog } from "../../components/AddDialog";
 import { Async } from "../../components/Async";
 import { Badge, ErrorMessage } from "../../components/Blocks";
 import { ConfirmButton } from "../../components/ConfirmButton";
-import { CrestEditor } from "../../components/CrestEditor";
 import { Field, Message } from "../../components/Form";
 import { DataTable } from "../../components/DataTable";
 import { GrantForm } from "../../components/GrantForm";
@@ -689,15 +688,13 @@ function Leave({ clubId, onLeft }: { clubId: number; onLeft?: () => void }) {
   );
 }
 
-/** The club's own page (Story V-3): its crest, kept by the club's `admin` — and its name,
- * short name, city and website as the public page shows them. Those are the league
- * office's to change (`PATCH /api/admin/clubs/{id}` is the site admin's): the site's
- * admin, who reaches every club from the office, gets the fields (#39); everyone else
- * reads them, rather than meeting fields that would answer 403.
+/** The club's page in my space: a way to the public page, where its admin keeps the crest
+ * and the page in place (Stories V-3, V-11) — one place to edit, not two. The league
+ * office's fields — name, short name, city, website (`PATCH /api/admin/clubs/{id}` is the
+ * site admin's, #39) — stay here for the site's admin.
  */
 export function ClubPageSection({ clubId }: { clubId: number }) {
   const { t } = useTranslation("space");
-  const { t: tc } = useTranslation("club");
   const invalidate = useInvalidate();
   const { hasRole } = useAccount();
   const club = useAsync(useGetClub(clubId));
@@ -706,38 +703,15 @@ export function ClubPageSection({ clubId }: { clubId: number }) {
     <Async state={club} testId="my-club-page">
       {(data) => (
         <div className="grid grid-cols-[minmax(0,1fr)] gap-5" data-testid={`my-club-page-${clubId}`}>
-          <section className="flex flex-wrap items-center gap-3" data-testid={`my-club-crest-${clubId}-section`}>
-            <CrestEditor
-              club={data}
-              onChanged={() => invalidate("/api/clubs", "/api/admin/clubs")}
-              testIdPrefix="my-club-crest"
-            >
-              <p className="min-w-0 flex-1 text-sm text-muted">{tc("members.crestHint")}</p>
-            </CrestEditor>
-          </section>
-          {hasRole(Role.admin) ? (
+          <p className="text-sm text-muted">{t("clubSections.pageHint")}</p>
+          <div>
+            <Link to={`/clubs/${clubId}`} className="w-fit text-sm font-semibold text-accent-soft-foreground hover:underline" data-testid={`my-club-page-${clubId}-open`}>
+              {t("clubSections.openPage")}
+            </Link>
+          </div>
+          {hasRole(Role.admin) && (
             <ClubFacts club={data} onSaved={() => invalidate("/api/clubs", "/api/admin/clubs", "/api/me/contexts")} />
-          ) : (
-            <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1 text-sm" data-testid={`my-club-page-${clubId}-facts`}>
-              <dt className="text-muted">{t("clubSections.name")}</dt>
-              <dd>{data.name}</dd>
-              <dt className="text-muted">{t("clubSections.shortName")}</dt>
-              <dd>{data.short_name}</dd>
-              {data.city && (
-                <>
-                  <dt className="text-muted">{t("clubSections.city")}</dt>
-                  <dd>{data.city}</dd>
-                </>
-              )}
-              {data.website && (
-                <>
-                  <dt className="text-muted">{t("clubSections.website")}</dt>
-                  <dd className="break-all">{data.website}</dd>
-                </>
-              )}
-            </dl>
           )}
-          {hasRole(Role.admin) || <p className="text-sm text-muted">{t("clubSections.factsByOffice")}</p>}
         </div>
       )}
     </Async>

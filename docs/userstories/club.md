@@ -756,42 +756,52 @@ Endpoint: `GET /api/clubs/{club_id}/waivers`
 Tests: `api/tests/stories/test_waiver.py::TestClubOverview`,
 `e2e/my-space.spec.ts` ("S-1/Z-8/V-14: an unsigned waiver is a notice with its button, a badge, and a line in the club's list")
 
-### V-11 ○ Manage our own club page
-As a **club organizer** I want to **edit our club page where it is shown**,
+### V-11 ● Manage our own club page
+As a **club admin** I want to **edit our club page where it is shown**,
 so that I **do not have to ask administration to fix our description or our crest**.
 
-A `team_manager` can already upload the crest (Story V-3) and maintain sailors (V-4) — but
-through the admin area, which is a different page from the one the public reads. The club
-page is where a manager notices that the description is out of date, and it is where they
-should be able to fix it.
+The club page is where someone notices that the description is out of date, and it is
+where they should be able to fix it — not only in a section of my space that shows the
+page's facts beside it.
+
+Refined 2026-12-03 (the owner: "spruce up the club's own page", keep it small): it is the
+club's **admin** who keeps the page, not its team manager — the page is the club's
+identity, like its crest (V-3) and its members (Z-3); the team manager organizes the
+sailing (review 4.1). Rich text and a header picture are not part of it: a club's admin
+has no access to the picture library, and a few plain paragraphs say what a club page
+needs to say.
 
 Acceptance criteria:
-- On the club page (Story B-11), a manager of **this** club — and the site's `admin` for
-  any club (until 2026-10-24 also `editor`) — sees the page's own editing affordances. Everyone else sees the page exactly as it
-  is today, with no disabled buttons and no hint that an editing mode exists.
-- The check is `authz.check(acting, MANAGER, on=club)`, never `acting.club_id == club_id`:
-  the relation is held per club, so someone who organizes two clubs can maintain both,
-  and merely *representing* a club grants nothing (same rule as V-3).
-- **Info tab**: description, website and location are editable in place. Name and
-  abbreviation are **not** — the abbreviation is in the URL and in every external-id
-  mapping, so renaming a club stays an administration action.
-- **The crest is edited from the crest.** Hovering the crest shows a pen overlay when the
-  viewer may change it, and clicking it opens the file chooser — no separate "upload" button
-  beside it. Without the right, there is no overlay and the crest is just an image.
-- **Team tab**: a manager reaches the squad registration for their teams from here rather
-  than only from the admin area. The rules do not change — a squad hangs off the series
-  registration (V-1), and someone in a lineup cannot be dropped (V-2). The member roster
-  on this tab is the members-only one (V-10); a manager additionally sees the pending
-  requests they have to decide on (V-8), which no other member does.
-- **Competition tab** stays read-only for a manager: which series a club is enrolled in is
-  an administration decision (A-3), and entering an event goes through a request that
-  administration accepts (V-6, A-9). A manager sees the state of those requests here.
-- Every change is a normal API call against the endpoints that already enforce these rules;
-  no new permission path is invented in the frontend.
+- On the club page's **Info** tab (Story B-11), the club's `admin` — and the site's
+  `admin` for any club, who is every club's admin in the model (`admin from site`) — sees
+  a **pen on the About card**: on hover or keyboard focus, as on the crest. Pressing it
+  turns the card into a form in place: **city, website, description**. *Save* writes,
+  *Cancel* leaves everything as it was. Everyone else — the team manager included — sees
+  the page exactly as a guest does: no pen, no disabled control, no hint.
+- **Name and abbreviation are not editable here**: the abbreviation is in the URL of
+  every external-id mapping and on every results row, so renaming a club stays the league
+  office's action (A-1).
+- The description is **plain text, up to 2000 characters**; a blank line starts a new
+  paragraph, and the page shows it so. An emptied field clears it.
+- The website must be an `http://` or `https://` address — anything else is refused
+  with `club-website-invalid` (422) rather than put in a link a visitor clicks.
+- **The crest is edited from the crest** in the page's header — the pen over it opens the
+  file chooser, the same `CrestEditor` and the same rule as V-3. Without the right there
+  is no pen and the crest is just an image.
+- The check is `authz.check(acting, ADMIN, on=club)`, never `acting.club_id == club_id`;
+  anyone else gets `club-page-not-yours` (403), an unknown club 404. The page learns
+  whether to show the pen from the relations my space already answers for the club
+  (`GET /api/me/contexts/club/{id}`) — no second permission path in the frontend.
+- The club's organizers (`manager` or `admin`) find on the **Team** tab a link to their
+  squads and applications in my space, and on the **Competition** tab one to their
+  events and crews — the rules there do not change (V-1, V-2, V-6).
 
-Tests: none yet
+Endpoint: `PATCH /api/admin/clubs/{club_id}/page`
 
-### V-3 ◐ Upload club crest
+Tests: `api/tests/stories/test_club_page_edit.py::TestKeepTheClubPage`,
+`e2e/club-page.spec.ts` ("V-11: as a club admin I keep our club page where it is shown")
+
+### V-3 ● Upload club crest
 As a **team manager** I want to **upload our club's crest**,
 so that **we are recognizable on the page**.
 
@@ -803,9 +813,11 @@ Acceptance criteria:
   crests.
 - Replacing and removing are possible (`POST` again replaces; `DELETE` on a club without
   an uploaded crest is a no-op, not an error).
-- Appears in table, club overview, and matchday view; without crest the abbreviation field
-  remains — no placeholder is invented by the API, a club without a crest simply has no
-  file (`GET /api/clubs/{id}/logo` → 404).
+- Appears on the club page, the club list, and the matchday view; without crest the
+  abbreviation field remains — no placeholder is invented by the API, a club without a
+  crest simply has no file (`GET /api/clubs/{id}/logo` → 404). The crest beside every row
+  of a **results table** is Story B-17 (it waits for the league office's clearance to show
+  the clubs' marks there), no longer part of this story (2026-12-03).
 - **Transparency survives.** Deliberately *not* the sailor-photo pipeline (S-2), which
   flattens to RGB and re-encodes as JPEG: a crest is a logo drawn over colored surfaces
   (the home-page hero, the event cards), so flattening its alpha channel would put a
@@ -841,8 +853,10 @@ changes. Only the club's `admin` has the section. Until 2026-10-17 the only cont
 club's admin cannot open, so the endpoint let them upload and no screen did (found by
 Journey J-2). Both places use one component, `CrestEditor`.
 
-**The UI** in both places — the admin screen's club list (`ClubRow` in
-`web/src/pages/Admin.tsx`) and the club's page — is `web/src/components/CrestEditor.tsx`. The crest is edited
+**The UI** in all three places — the admin screen's club list (`ClubRow` in
+`web/src/pages/Admin.tsx`), the club's page in my space, and, since 2026-12-03, the header
+of the public club page for whoever may change it (Story V-11, at `size="lg"`) — is
+`web/src/components/CrestEditor.tsx`. The crest is edited
 **from the crest**: hovering (or keyboard-focusing) the thumbnail reveals a pen over it, and
 activating it opens the file chooser — there is deliberately no separate "upload"/"replace"
 button, which said the same thing twice and put the action a row's width away from the thing
@@ -856,4 +870,6 @@ happens to match the page.
 Endpoints: `POST /api/admin/clubs/{club_id}/logo`, `DELETE /api/admin/clubs/{club_id}/logo`,
 `GET /api/clubs/{club_id}/logo`
 
-Tests: `api/tests/stories/test_club_crest.py`
+Tests: `api/tests/stories/test_club_crest.py`,
+`e2e/my-space.spec.ts` ("V-3: a club's admin keeps the club's crest on the club's page"),
+`e2e/club-page.spec.ts` ("V-3: the crest is changed from the crest on the public club page")

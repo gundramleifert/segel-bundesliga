@@ -12,12 +12,12 @@ browser groups (`describeStory` / `describeJourney` in `e2e/`); the help pages
 journey names, a journey's walk with one Allure step per journey step. Results are not
 here — this page says what *exists*, the report what *passed*.
 
-**111 stories** — ● 83 implemented and tested · ◐ 20 partial · ○ 8 open. With backend tests: 96 · with browser tests: 80 · walked by a journey: 60 · **with no test at all: 7**.
+**111 stories** — ● 90 implemented and tested · ◐ 15 partial · ○ 6 open. With backend tests: 98 · with browser tests: 83 · walked by a journey: 60 · **with no test at all: 5**.
 
 ## Journeys
 
 - [J-1 ◐ From an empty series to a scored matchday](#j-1--from-an-empty-series-to-a-scored-matchday)
-- [J-2 ◐ A new club gets going and runs itself](#j-2--a-new-club-gets-going-and-runs-itself)
+- [J-2 ● A new club gets going and runs itself](#j-2--a-new-club-gets-going-and-runs-itself)
 - [J-3 ◐ A sailor joins their club](#j-3--a-sailor-joins-their-club)
 - [J-4 ◐ An organizer sets up a series](#j-4--an-organizer-sets-up-a-series)
 - [J-5 ◐ A club's crew is cleared for a matchday](#j-5--a-clubs-crew-is-cleared-for-a-matchday)
@@ -39,22 +39,22 @@ here — this page says what *exists*, the report what *passed*.
 |---|---|---|---|---|---|---|---|
 | J-1.1 | main | A-1 | ● | W1, W2 | — | `admin-clubs`<br>`journey-club`<br>`journey-lifecycle` | — |
 | J-1.2 | main | A-6 | ● | W1, W2 | — | `admin-series`<br>`journey-lifecycle`<br>`journey-series` | — |
-| J-1.3 | main | VA-8 | ● | W1, W2 | — | `admin-series`<br>`faq`<br>`journey-lifecycle`<br>`journey-series`<br>`run-event`<br>`terms` | — |
-| J-1.4 | main | VA-6 | ● | W1, W2 | — | `create-event`<br>`journey-lifecycle`<br>`journey-series` | — |
-| J-1.5 | main | VA-8 | ● | W1, W2 | — | `admin-series`<br>`faq`<br>`journey-lifecycle`<br>`journey-series`<br>`run-event`<br>`terms` | — |
-| J-1.15 | not ready | VA-8 | ● | W1, W2 | — | `admin-series`<br>`faq`<br>`journey-lifecycle`<br>`journey-series`<br>`run-event`<br>`terms` | — |
-| J-1.16 | main | VA-8 | ● | W1, W2 | — | `admin-series`<br>`faq`<br>`journey-lifecycle`<br>`journey-series`<br>`run-event`<br>`terms` | — |
-| J-1.6 | main | VA-7 | ● | W1, W2 | — | `journey-lifecycle`<br>`run-event` | — |
-| J-1.7 | main | VA-8 | ● | W1, W2 | — | `admin-series`<br>`faq`<br>`journey-lifecycle`<br>`journey-series`<br>`run-event`<br>`terms` | — |
+| J-1.3 | main | VA-8 | ● | W1, W2 | — | `admin-series`<br>`faq`<br>`journey-hosted-event`<br>`journey-lifecycle`<br>`journey-sap-scored`<br>`journey-series`<br>`run-event`<br>`terms` | — |
+| J-1.4 | main | VA-6 | ● | W1, W2 | — | `create-event`<br>`journey-hosted-event`<br>`journey-lifecycle`<br>`journey-series` | — |
+| J-1.5 | main | VA-8 | ● | W1, W2 | — | `admin-series`<br>`faq`<br>`journey-hosted-event`<br>`journey-lifecycle`<br>`journey-sap-scored`<br>`journey-series`<br>`run-event`<br>`terms` | — |
+| J-1.15 | not ready | VA-8 | ● | W1, W2 | — | `admin-series`<br>`faq`<br>`journey-hosted-event`<br>`journey-lifecycle`<br>`journey-sap-scored`<br>`journey-series`<br>`run-event`<br>`terms` | — |
+| J-1.16 | main | VA-8 | ● | W1, W2 | — | `admin-series`<br>`faq`<br>`journey-hosted-event`<br>`journey-lifecycle`<br>`journey-sap-scored`<br>`journey-series`<br>`run-event`<br>`terms` | — |
+| J-1.6 | main | VA-7 | ● | W1, W2 | — | `journey-hosted-event`<br>`journey-lifecycle`<br>`run-event` | — |
+| J-1.7 | main | VA-8 | ● | W1, W2 | — | `admin-series`<br>`faq`<br>`journey-hosted-event`<br>`journey-lifecycle`<br>`journey-sap-scored`<br>`journey-series`<br>`run-event`<br>`terms` | — |
 | J-1.8 | main | B-3 | ● | W1, W2 | — | `journey-lifecycle`<br>`run-event` | — |
-| J-1.9 | main | VA-8 | ● | W1, W2 | — | `admin-series`<br>`faq`<br>`journey-lifecycle`<br>`journey-series`<br>`run-event`<br>`terms` | — |
+| J-1.9 | main | VA-8 | ● | W1, W2 | — | `admin-series`<br>`faq`<br>`journey-hosted-event`<br>`journey-lifecycle`<br>`journey-sap-scored`<br>`journey-series`<br>`run-event`<br>`terms` | — |
 | J-1.10 | main | WL-2 | ◐ | W1, W2 | — | `journey-lifecycle`<br>`journey-press`<br>`results-entry` | — |
 | J-1.11 | main | B-1 | ● | W1, W2 | — | `journey-lifecycle`<br>`journey-series` | — |
-| J-1.12 | main | VA-8 | ● | W1, W2 | — | `admin-series`<br>`faq`<br>`journey-lifecycle`<br>`journey-series`<br>`run-event`<br>`terms` | — |
+| J-1.12 | main | VA-8 | ● | W1, W2 | — | `admin-series`<br>`faq`<br>`journey-hosted-event`<br>`journey-lifecycle`<br>`journey-sap-scored`<br>`journey-series`<br>`run-event`<br>`terms` | — |
 | J-1.13 | main | WL-2 | ◐ | W1, W2 | — | `journey-lifecycle`<br>`journey-press`<br>`results-entry` | — |
-| J-1.14 | main | VA-10 | ● | W1, W2 | — | `close-event`<br>`journey-lifecycle`<br>`terms` | — |
+| J-1.14 | main | VA-10 | ● | W1, W2 | — | `close-event`<br>`journey-hosted-event`<br>`journey-lifecycle`<br>`journey-sap-scored`<br>`terms` | — |
 
-### J-2 ◐ A new club gets going and runs itself
+### J-2 ● A new club gets going and runs itself
 
 [club.md](journeys/club.md) · help: `journey-club` · report: Allure → story *J-2 · A new club gets going and runs itself*, one step per row below
 
@@ -68,11 +68,11 @@ here — this page says what *exists*, the report what *passed*.
 | J-2.3 | main | A-8 | ● | W1, W2 | — | `admin-accounts`<br>`club-members`<br>`faq`<br>`guide-access-grant`<br>`journey-club`<br>`roles` | `guide-access-grant` |
 | J-2.4 | main | Z-8 | ● | W1, W2 | — | `journey-club`<br>`journey-crew-cleared`<br>`journey-member`<br>`my-space` | — |
 | J-2.11 | main | V-17 | ● | W1, W2 | — | `club-members` | — |
-| J-2.5 | main | V-3 | ◐ | W1, W2 | — | `club-members`<br>`journey-club` | — |
+| J-2.5 | main | V-3 | ● | W1, W2 | — | `club-members`<br>`journey-club` | — |
 | J-2.6 | last organizer | A-8 | ● | W1, W2 | — | `admin-accounts`<br>`club-members`<br>`faq`<br>`guide-access-grant`<br>`journey-club`<br>`roles` | — |
 | J-2.7 | main | A-8 | ● | W1, W2 | — | `admin-accounts`<br>`club-members`<br>`faq`<br>`guide-access-grant`<br>`journey-club`<br>`roles` | — |
 | J-2.8 | main | V-5 | ● | W1, W2 | — | `journey-club`<br>`journey-series`<br>`squad-and-lineup` | — |
-| J-2.9 | main | A-9 | ● | W1, W2 | — | `admin-clubs`<br>`journey-club`<br>`journey-series` | — |
+| J-2.9 | main | A-9 | ● | W1, W2 | — | `admin-clubs`<br>`journey-club`<br>`journey-hosted-event`<br>`journey-series` | — |
 | J-2.10 | main | B-7 | ● | W1, W2 | — | `journey-club` | — |
 
 ### J-3 ◐ A sailor joins their club
@@ -112,10 +112,10 @@ here — this page says what *exists*, the report what *passed*.
 | J-4.1 | main | A-6 | ● | W1, W2 | — | `admin-series`<br>`journey-lifecycle`<br>`journey-series` | — |
 | J-4.2 | main | Z-2 | ◐ | W1, W2 | — | `admin-accounts`<br>`guide-access-grant`<br>`journey-series`<br>`roles` | — |
 | J-4.3 | main | A-6 | ● | W1, W2 | — | `admin-series`<br>`journey-lifecycle`<br>`journey-series` | — |
-| J-4.7 | main | VA-8 | ● | W1, W2 | — | `admin-series`<br>`faq`<br>`journey-lifecycle`<br>`journey-series`<br>`run-event`<br>`terms` | — |
+| J-4.7 | main | VA-8 | ● | W1, W2 | — | `admin-series`<br>`faq`<br>`journey-hosted-event`<br>`journey-lifecycle`<br>`journey-sap-scored`<br>`journey-series`<br>`run-event`<br>`terms` | — |
 | J-4.4 | club applies | V-5 | ● | W1 | — | `journey-club`<br>`journey-series`<br>`squad-and-lineup` | — |
-| J-4.5 | club applies | A-9 | ● | W1 | — | `admin-clubs`<br>`journey-club`<br>`journey-series` | — |
-| J-4.6 | main | VA-6 | ● | W1, W2 | — | `create-event`<br>`journey-lifecycle`<br>`journey-series` | — |
+| J-4.5 | club applies | A-9 | ● | W1 | — | `admin-clubs`<br>`journey-club`<br>`journey-hosted-event`<br>`journey-series` | — |
+| J-4.6 | main | VA-6 | ● | W1, W2 | — | `create-event`<br>`journey-hosted-event`<br>`journey-lifecycle`<br>`journey-series` | — |
 | J-4.8 | main | B-1 | ● | W1, W2 | — | `journey-lifecycle`<br>`journey-series` | — |
 
 ### J-5 ◐ A club's crew is cleared for a matchday
@@ -202,27 +202,27 @@ here — this page says what *exists*, the report what *passed*.
 
 ### J-8 ◐ A club hosts its own event
 
-[hosted-event.md](journeys/hosted-event.md) · help: — · report: Allure → story *J-8 · A club hosts its own event*, one step per row below
+[hosted-event.md](journeys/hosted-event.md) · help: `journey-hosted-event` · report: Allure → story *J-8 · A club hosts its own event*, one step per row below
 
 - **W1** `test_journey_hosted_event.py::TestAClubHostsItsOwnEvent::test_from_the_form_to_the_public_results`
 - **W2** `journey-hosted-event.spec.ts::J-8: a club hosts its own event`
 
 | Step | Path | Story | | Walked by | Also covered by | Help | Guide |
 |---|---|---|---|---|---|---|---|
-| J-8.1 | act of a series | VA-6 | ● | W1 | — | `create-event`<br>`journey-lifecycle`<br>`journey-series` | — |
-| J-8.2 | main | VA-6 | ● | W1, W2 | — | `create-event`<br>`journey-lifecycle`<br>`journey-series` | — |
+| J-8.1 | act of a series | VA-6 | ● | W1 | — | `create-event`<br>`journey-hosted-event`<br>`journey-lifecycle`<br>`journey-series` | — |
+| J-8.2 | main | VA-6 | ● | W1, W2 | — | `create-event`<br>`journey-hosted-event`<br>`journey-lifecycle`<br>`journey-series` | — |
 | J-8.3 | main | Z-2 | ◐ | W1, W2 | — | `admin-accounts`<br>`guide-access-grant`<br>`journey-series`<br>`roles` | — |
-| J-8.4 | main | VA-8 | ● | W1, W2 | — | `admin-series`<br>`faq`<br>`journey-lifecycle`<br>`journey-series`<br>`run-event`<br>`terms` | — |
-| J-8.5 | main | VA-13 | ● | W1, W2 | — | `run-event` | — |
-| J-8.6 | main | V-6 | ● | W1, W2 | — | `squad-and-lineup` | — |
-| J-8.7 | main | A-9 | ● | W1, W2 | — | `admin-clubs`<br>`journey-club`<br>`journey-series` | — |
-| J-8.8 | turned down | V-6 | ● | W1, W2 | — | `squad-and-lineup` | — |
-| J-8.9 | turned down | A-9 | ● | W1, W2 | — | `admin-clubs`<br>`journey-club`<br>`journey-series` | — |
-| J-8.10 | main | VA-8 | ● | W1, W2 | — | `admin-series`<br>`faq`<br>`journey-lifecycle`<br>`journey-series`<br>`run-event`<br>`terms` | — |
-| J-8.11 | main | VA-7 | ● | W1, W2 | — | `journey-lifecycle`<br>`run-event` | — |
-| J-8.12 | main | VA-8 | ● | W1, W2 | — | `admin-series`<br>`faq`<br>`journey-lifecycle`<br>`journey-series`<br>`run-event`<br>`terms` | — |
+| J-8.4 | main | VA-8 | ● | W1, W2 | — | `admin-series`<br>`faq`<br>`journey-hosted-event`<br>`journey-lifecycle`<br>`journey-sap-scored`<br>`journey-series`<br>`run-event`<br>`terms` | — |
+| J-8.5 | main | VA-13 | ● | W1, W2 | — | `journey-hosted-event`<br>`run-event` | — |
+| J-8.6 | main | V-6 | ● | W1, W2 | — | `journey-hosted-event`<br>`squad-and-lineup` | — |
+| J-8.7 | main | A-9 | ● | W1, W2 | — | `admin-clubs`<br>`journey-club`<br>`journey-hosted-event`<br>`journey-series` | — |
+| J-8.8 | turned down | V-6 | ● | W1, W2 | — | `journey-hosted-event`<br>`squad-and-lineup` | — |
+| J-8.9 | turned down | A-9 | ● | W1, W2 | — | `admin-clubs`<br>`journey-club`<br>`journey-hosted-event`<br>`journey-series` | — |
+| J-8.10 | main | VA-8 | ● | W1, W2 | — | `admin-series`<br>`faq`<br>`journey-hosted-event`<br>`journey-lifecycle`<br>`journey-sap-scored`<br>`journey-series`<br>`run-event`<br>`terms` | — |
+| J-8.11 | main | VA-7 | ● | W1, W2 | — | `journey-hosted-event`<br>`journey-lifecycle`<br>`run-event` | — |
+| J-8.12 | main | VA-8 | ● | W1, W2 | — | `admin-series`<br>`faq`<br>`journey-hosted-event`<br>`journey-lifecycle`<br>`journey-sap-scored`<br>`journey-series`<br>`run-event`<br>`terms` | — |
 | J-8.13 | main | WL-2 | ◐ | W1, W2 | — | `journey-lifecycle`<br>`journey-press`<br>`results-entry` | — |
-| J-8.14 | main | VA-10 | ● | W1, W2 | — | `close-event`<br>`journey-lifecycle`<br>`terms` | — |
+| J-8.14 | main | VA-10 | ● | W1, W2 | — | `close-event`<br>`journey-hosted-event`<br>`journey-lifecycle`<br>`journey-sap-scored`<br>`terms` | — |
 | J-8.15 | main | B-2 | ● | W1, W2 | — | — | — |
 
 ### J-9 ● A fan follows an act
@@ -246,26 +246,27 @@ here — this page says what *exists*, the report what *passed*.
 
 ### J-10 ◐ A matchday scored live on SAP Sailing
 
-[sap-scored.md](journeys/sap-scored.md) · help: — · report: Allure → story *J-10 · A matchday scored live on SAP Sailing*, one step per row below
+[sap-scored.md](journeys/sap-scored.md) · help: `journey-sap-scored` · report: Allure → story *J-10 · A matchday scored live on SAP Sailing*, one step per row below
 
 - **W1** `test_journey_sap_scored.py::TestAMatchdayScoredOnSap::test_from_the_send_to_the_years_table`
+- **W2** `journey-sap-scored.spec.ts::J-10: a matchday scored live on SAP Sailing`
 
 | Step | Path | Story | | Walked by | Also covered by | Help | Guide |
 |---|---|---|---|---|---|---|---|
-| J-10.1 | main | VA-14 | ◐ | W1 | — | — | — |
-| J-10.16 | main | VA-15 | ◐ | W1 | `test_sap_send.py::test_sap_holds_the_event_its_teams_and_our_draw` | — | — |
-| J-10.4 | main | VA-8 | ● | W1 | — | `admin-series`<br>`faq`<br>`journey-lifecycle`<br>`journey-series`<br>`run-event`<br>`terms` | — |
-| J-10.5 | main | WL-5 | ◐ | *(offline)* | — | — | — |
-| J-10.6 | entered here | WL-5 | ◐ | W1 | — | — | — |
-| J-10.7 | main | WL-5 | ◐ | W1 | `test_sap_send.py::test_the_draw_goes_to_sap_and_the_results_come_back` | — | — |
-| J-10.8 | SAP unreachable | WL-5 | ◐ | W1 | — | — | — |
-| J-10.9 | points differ | WL-5 | ◐ | — | `test_sap_send.py::test_points_that_differ_at_sap_are_reported_and_ours_stand` | — | — |
-| J-10.10 | main | B-5 | ◐ | W1 | — | — | — |
-| J-10.11 | main | B-20 | ◐ | W1 | — | — | — |
-| J-10.12 | main | VA-10 | ● | W1 | — | `close-event`<br>`journey-lifecycle`<br>`terms` | — |
-| J-10.13 | protest later | WL-5 | ◐ | *(offline)* | — | — | — |
-| J-10.14 | protest later | WL-5 | ◐ | W1 | — | — | — |
-| J-10.15 | main | B-1 | ● | W1 | — | `journey-lifecycle`<br>`journey-series` | — |
+| J-10.1 | main | VA-14 | ● | W1, W2 | — | `journey-sap-scored`<br>`sap-scoring` | — |
+| J-10.16 | main | VA-15 | ● | W1, W2 | `test_sap_send.py::test_sap_holds_the_event_its_teams_and_our_draw` | `journey-sap-scored`<br>`sap-scoring` | — |
+| J-10.4 | main | VA-8 | ● | W1, W2 | — | `admin-series`<br>`faq`<br>`journey-hosted-event`<br>`journey-lifecycle`<br>`journey-sap-scored`<br>`journey-series`<br>`run-event`<br>`terms` | — |
+| J-10.5 | main | WL-5 | ● | *(offline)* | — | `journey-sap-scored`<br>`sap-scoring` | — |
+| J-10.6 | entered here | WL-5 | ● | W1, W2 | — | `journey-sap-scored`<br>`sap-scoring` | — |
+| J-10.7 | main | WL-5 | ● | W1, W2 | `test_sap_send.py::test_the_draw_goes_to_sap_and_the_results_come_back` | `journey-sap-scored`<br>`sap-scoring` | — |
+| J-10.8 | SAP unreachable | WL-5 | ● | W1 | — | `journey-sap-scored`<br>`sap-scoring` | — |
+| J-10.9 | points differ | WL-5 | ● | — | `test_sap_send.py::test_points_that_differ_at_sap_are_reported_and_ours_stand` | `journey-sap-scored`<br>`sap-scoring` | — |
+| J-10.10 | main | B-5 | ◐ | W1, W2 | — | — | — |
+| J-10.11 | main | B-20 | ● | W1, W2 | — | `journey-sap-scored`<br>`sap-scoring` | — |
+| J-10.12 | main | VA-10 | ● | W1, W2 | — | `close-event`<br>`journey-hosted-event`<br>`journey-lifecycle`<br>`journey-sap-scored`<br>`terms` | — |
+| J-10.13 | protest later | WL-5 | ● | *(offline)* | — | `journey-sap-scored`<br>`sap-scoring` | — |
+| J-10.14 | protest later | WL-5 | ● | W1, W2 | — | `journey-sap-scored`<br>`sap-scoring` | — |
+| J-10.15 | main | B-1 | ● | W1, W2 | — | `journey-lifecycle`<br>`journey-series` | — |
 
 ### J-11 ● A new club is onboarded, from nothing to its first member
 

@@ -1,4 +1,4 @@
-# J-2 ◐ A new club gets going and runs itself
+# J-2 ● A new club gets going and runs itself
 
 As the **association** I want **a club to be set up once by the league office and then to
 run itself** — its own admin, its crest, its organizers, its applications to compete — so

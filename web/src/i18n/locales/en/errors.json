@@ -41,6 +41,8 @@
   "club-crest-too-large": "The crest is too large. Please use a smaller file.",
   "club-crest-not-yours": "You can only change the crest of your own club.",
   "club-crest-not-found": "This club has no uploaded crest.",
+  "club-page-not-yours": "Only the club's own admin or administration can change the club page.",
+  "club-website-invalid": "The website must be a web address starting with http:// or https://.",
   "club-not-found": "This club does not exist.",
   "announcement-not-found": "This announcement does not exist.",
   "announcement-title-empty": "An announcement needs a title.",

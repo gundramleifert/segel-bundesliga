@@ -267,7 +267,9 @@ POLICY: dict[str, Row] = {
     "PATCH /api/admin/feedback/{feedback_id}": Row(FEEDBACK_READERS, json={"handled": True}),
     "GET /api/admin/clubs": Row(frozenset({SITE_ADMIN})),
     "POST /api/admin/clubs": Row(frozenset({SITE_ADMIN}), json={"name": "Az Club"}),
-    "PATCH /api/admin/clubs/{club_id}": Row(CLUB_DOOR, json={"city": "Kiel"}),
+    "PATCH /api/admin/clubs/{club_id}": Row(frozenset({SITE_ADMIN}), json={"city": "Kiel"}),
+    # The page's own fields — city, website, description — its admin keeps (V-11).
+    "PATCH /api/admin/clubs/{club_id}/page": Row(CLUB_DOOR, json={"city": "Kiel"}),
     "PUT /api/admin/clubs/{club_id}/series": Row(frozenset({SITE_ADMIN}), json={"series": []}),
     "POST /api/admin/clubs/{club_id}/logo": Row(CLUB_DOOR, upload=True),
     "DELETE /api/admin/clubs/{club_id}/logo": Row(CLUB_DOOR),

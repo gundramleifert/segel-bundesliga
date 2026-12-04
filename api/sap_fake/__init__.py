@@ -215,6 +215,20 @@ async def events(showNonPublic: bool = False) -> list[dict[str, Any]]:
     ]
 
 
+@app.put(f"{API}/v1/events/{{event_id}}/update")
+async def update_event(event_id: str, request: Request):
+    """What a send changes on an event it made before: its dates, whether it is public."""
+    r = next((r for r in store.regattas.values() if r.event_id == event_id), None)
+    if r is None:
+        return _missing(event_id)
+    form = await request.form()
+    if form.get("ispublic") is not None:
+        r.public = form["ispublic"] == "true"
+    r.start = str(form["startdate"]) if form.get("startdate") else r.start
+    r.end = str(form["enddate"]) if form.get("enddate") else r.end
+    return {}
+
+
 @app.delete(f"{API}/v1/events/{{event_id}}")
 async def delete_event(event_id: str):
     store.event_groups.pop(event_id, None)

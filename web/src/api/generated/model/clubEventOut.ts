@@ -6,6 +6,7 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { ClubCrewOut } from './clubCrewOut';
+import type { ClubPlacingOut } from './clubPlacingOut';
 import type { EventOut } from './eventOut';
 
 /**
@@ -17,4 +18,5 @@ import type { EventOut } from './eventOut';
 export interface ClubEventOut {
   event: EventOut;
   crews?: ClubCrewOut[];
+  placings?: ClubPlacingOut[];
 }

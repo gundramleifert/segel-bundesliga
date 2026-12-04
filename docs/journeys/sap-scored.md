@@ -118,6 +118,13 @@ Retired steps:
   creates the competitors from our teams, so there is nothing to match.
 - J-10.3 — branch "club unmatched"; gone with J-10.2.
 
+Decided 2026-12-03 (the owner's "Setze senden, werten, ergebnisse komplett um"):
+- **The race officer closes the day here** (VA-10, J-10.12) — a declaration, whatever SAP
+  shows (WL-5); the site never closes an event on its own.
+- **A difference in points is shown, and blocks nothing** (J-10.9): the event's *Scoring*
+  lists each team whose net points at SAP are not ours until the two agree; ours stand,
+  and closing the day stays open (WL-5).
+
 Open:
 - **Questions for SAP** (Axel): an account and permission on SAP's server for our sends
   (VA-15), and whether the API needs a key and has limits; whether boats are created by
@@ -126,11 +133,13 @@ Open:
   our domains in the server's frame-ancestors setting so the race viewer can be embedded
   (B-20); a push or a stream instead of asking every 10–30 s; whether the race committee
   enters penalties, redress and jury decisions in SAP too.
-- **Who closes the day** — the race officer here (VA-10), or the site when SAP marks the
-  leaderboard final.
-- **A difference in points** (J-10.9): reported only, or does the event's readiness block
-  closing until someone looks?
 
 Tests: `api/tests/stories/test_journey_sap_scored.py::TestAMatchdayScoredOnSap::test_from_the_send_to_the_years_table` — against the local SAP Sailing (`deploy/sap-local/`), skipped when none
-runs; J-10.9 in `api/tests/stories/test_sap_send.py`, against the same SAP. No imitation
-of SAP: the one we had hid what SAP's leaderboard really answers (docs/gotchas)
+runs; J-10.9 in `api/tests/stories/test_sap_send.py`, against the same SAP, and in
+`api/tests/stories/test_sap_fake.py`, against the fake and the local SAP alike. In the
+browser: `e2e/journey-sap-scored.spec.ts::J-10: a matchday scored live on SAP Sailing` —
+the main path and the branches "entered here" and "protest later", against the fake of
+SAP (`api/sap_fake/`) that the e2e stacks and staging run, SAP's race committee and jury
+being the fake's `/fake/sail` and `/fake/races`. The fake is believed only as far as
+`test_sap_fake.py` shows the local SAP agrees: the in-process imitation we once had hid
+what SAP's leaderboard really answers (docs/gotchas)

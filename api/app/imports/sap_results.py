@@ -106,14 +106,23 @@ async def _compare(
     competitors: list[dict[str, Any]],
     teams: dict[str, Team],
 ) -> None:
+    """SAP's net points against ours: each difference is a warning of the run and is kept on
+    the event (``sap_differences``) until the two agree — shown to whoever runs the event,
+    never taken (J-10.9)."""
     ours = {score.team_id: score.net for score in await compute_event(session, event.id)}
+    differences: list[dict[str, Any]] = []
     for competitor in competitors:
         team = teams.get(competitor["id"])
         theirs = competitor.get("netPoints")
         if team is None or theirs is None:
             continue
         # The matchday penalty is inside our net already (Story WL-4).
-        if abs(float(ours.get(team.id, 0.0)) - float(theirs)) > 0.01:
+        here = float(ours.get(team.id, 0.0))
+        if abs(here - float(theirs)) > 0.01:
             report.warnings.append(
                 f"{label} {team.name}: {ours.get(team.id)} net points here, {theirs} at SAP"
             )
+            differences.append(
+                {"team_id": team.id, "team": team.name, "ours": here, "theirs": float(theirs)}
+            )
+    event.sap_differences = differences or None

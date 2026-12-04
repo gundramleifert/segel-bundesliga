@@ -460,7 +460,8 @@
     "shortName": "Short name",
     "city": "City",
     "website": "Website",
-    "factsByOffice": "Name, short name, city and website are changed by the league office — write to it if one is wrong.",
+    "pageHint": "The club page is kept where visitors see it: its admin changes the crest, the city, the website and the description there, with the pen. Name and short name are the league office's.",
+    "openPage": "Open the club page",
     "applicationsTitle": "Apply for a series or an event",
     "applicationsHint": "An application counts once the organizer of the series or event accepts it; until then the club is not listed there.",
     "applicationStatus": {
@@ -523,6 +524,9 @@
     "fetch": "Fetch results now",
     "fetching": "Fetching …",
     "fetched": "{count, plural, =0 {No new results} one {# result taken} other {# results taken}}{warnings, plural, =0 {} one {, # warning} other {, # warnings}}.",
+    "synced": "Results last taken from SAP Sailing at {time}.",
+    "differences": "SAP Sailing's net points are not the ones derived here. The points here stand — check the results at SAP:",
+    "difference": "{team}: {ours} here, {theirs} at SAP Sailing",
     "raceManager": "Scored on SAP Sailing: the race committee runs the races in SAP's Race Manager app. Start and close the day here — while it is live, this site takes the results from SAP."
   },
   "dpa": {

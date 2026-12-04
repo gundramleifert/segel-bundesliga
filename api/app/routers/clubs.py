@@ -14,7 +14,7 @@ import asyncio
 
 from fastapi import APIRouter, Depends, File, UploadFile, status
 from fastapi.responses import Response
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -30,7 +30,7 @@ from app.models.auth import ObjectType, Relation, User
 from app.pagination import Page, PageInput, PageParams, page_of, paginate
 from app.problems import Problem
 from app.schemas.public import ClubOut, SeriesOut
-from app.services import current_year, dpa
+from app.services import club_page, current_year, dpa
 from app.services.lookup import get_or_404
 from app.services.registrations import Registration, RegistrationHasResults, sync_registrations
 from app.text import slugify
@@ -245,6 +245,41 @@ async def update_club(
 
     await session.commit()
     return (await _compose(session, [club]))[0]
+
+
+# --------------------------------------------------------------- Club page (V-11)
+
+
+class ClubPageUpdate(BaseModel):
+    """What the club's admin keeps on its page (Story V-11) — not name and abbreviation,
+    which stay the league office's (A-1). An empty string clears a field."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    city: str | None = Field(default=None, max_length=120)
+    website: str | None = Field(default=None, max_length=300)
+    description: str | None = Field(default=None, max_length=2000)
+
+
+@crest_router.patch("/{club_id}/page", response_model=ClubOut, summary="Keep the club page")
+async def update_club_page(
+    club_id: int,
+    request: ClubPageUpdate,
+    session: AsyncSession = Depends(get_session),
+    acting: User = Depends(current_user),
+) -> ClubOut:
+    """Story V-11: the club's admin edits city, website and description where the page is
+    shown; the site's admin is every club's admin in the model."""
+    if not authz.check(acting, Relation.ADMIN, on=ObjectRef(ObjectType.CLUB, club_id)):
+        raise Problem(
+            403,
+            "club-page-not-yours",
+            "The club page is kept by the club's own admin or by administration.",
+        )
+    club = await get_or_404(session, Club, club_id)
+    club_page.update_page(club, request.model_dump(exclude_unset=True))
+    await session.commit()
+    return ClubOut.model_validate(club)
 
 
 # ------------------------------------------------------------------- Crest (V-3)

@@ -60,6 +60,7 @@ import type {
   ClubMemberIn,
   ClubMemberOut,
   ClubOut,
+  ClubPageUpdate,
   ClubUpdate,
   ClubWaiverList,
   ConfirmWaiver,
@@ -7696,6 +7697,97 @@ export const useUpdateClub = <TError = ErrorType<ProblemDetails>,
         TContext
       > => {
       return useMutation(getUpdateClubMutationOptions(options), queryClient);
+    }
+
+export const getUpdateClubPageUrl = (clubId: number,) => {
+
+
+
+
+  return `/api/admin/clubs/${clubId}/page`
+}
+
+/**
+ * Story V-11: the club's admin edits city, website and description where the page is
+ * shown; the site's admin is every club's admin in the model.
+ * @summary Keep the club page
+ */
+export const updateClubPage = async (clubId: number,
+    clubPageUpdate: ClubPageUpdate, options?: RequestInit): Promise<ClubOut> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return http<ClubOut>(getUpdateClubPageUrl(clubId),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(clubPageUpdate)
+  }
+);}
+
+
+
+
+
+export const getUpdateClubPageMutationKey = () => ['updateClubPage'] as const;
+
+export const getUpdateClubPageMutationOptions = <TError = ErrorType<ProblemDetails>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateClubPage>>, TError,UpdateClubPageMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof updateClubPage>>, TError,UpdateClubPageMutationVariables, TContext> => {
+
+const mutationKey = getUpdateClubPageMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateClubPage>>, UpdateClubPageMutationVariables> = (props) => {
+          const {clubId,data} = props ?? {};
+
+          return  updateClubPage(clubId,data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateClubPageMutationResult = NonNullable<Awaited<ReturnType<typeof updateClubPage>>>
+    export type UpdateClubPageMutationBody = BodyType<ClubPageUpdate>
+    export type UpdateClubPageMutationError = ErrorType<ProblemDetails>
+    export type UpdateClubPageMutationVariables = {clubId: number;data: BodyType<ClubPageUpdate>}
+
+    /**
+ * @summary Keep the club page
+ */
+export const useUpdateClubPage = <TError = ErrorType<ProblemDetails>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateClubPage>>, TError,UpdateClubPageMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof updateClubPage>>,
+        TError,
+        UpdateClubPageMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdateClubPageMutationOptions(options), queryClient);
     }
 
 export const getUploadClubLogoUrl = (clubId: number,) => {

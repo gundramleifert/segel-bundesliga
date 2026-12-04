@@ -1,13 +1,9 @@
 {
   "loading": "Verein wird geladen …",
-  "teams": "Mannschaften",
-  "squad": "Kader der Serie",
-  "events": "Veranstaltungen",
   "events_empty": "Noch keine Termine.",
-  "ownEvents": "Eigene Veranstaltungen",
-  "ownEvents_desc": "Ohne Serie — sie zählen in keine Serienwertung.",
+  "ownEvents": "Weitere Veranstaltungen",
+  "ownEvents_desc": "Ohne Serie — Veranstaltungen, die der Verein ausrichtet oder bei denen er startet. Sie zählen in keine Serienwertung.",
   "unassigned": "Für den laufenden Jahrgang ist dieser Verein noch keiner Serie zugeordnet.",
-  "stats": "{count} gemeldet · {events, plural, one {# Veranstaltung} other {# Veranstaltungen}}",
   "stats_events": "{events, plural, one {# Veranstaltung} other {# Veranstaltungen}}",
   "website": "Website des Vereins",
   "clubDescription": "{short_name} · {city}",
@@ -162,5 +158,42 @@
     "expired": "Einladung abgelaufen",
     "resend": "Einladung erneut senden",
     "toAccount": "Zu einem Konto einladen"
-  }
+  },
+  "tabs": {
+    "label": "Verein",
+    "info": "Info",
+    "team": "Team",
+    "competition": "Wettbewerb"
+  },
+  "about": {
+    "title": "Über den Verein",
+    "empty": "Der Verein hat sich noch nicht beschrieben.",
+    "edit": "Vereinsseite bearbeiten",
+    "city": "Ort",
+    "website": "Website",
+    "description": "Beschreibung",
+    "descriptionHint": "Reiner Text, bis zu 2000 Zeichen. Eine Leerzeile beginnt einen neuen Absatz.",
+    "save": "Speichern",
+    "cancel": "Abbrechen"
+  },
+  "glance": {
+    "title": "Auf einen Blick",
+    "shortName": "Kürzel",
+    "city": "Ort",
+    "website": "Website",
+    "sailsIn": "Segelt in",
+    "noSeries": "In diesem Jahr in keiner Serie"
+  },
+  "squadsTitle": "Kader",
+  "squadsEmpty": "Für dieses Jahr ist kein Kader gemeldet.",
+  "squadCount": "{count, plural, one {# Segler:in} other {# Segler:innen}}",
+  "organize": {
+    "squads": "Kader und Bewerbungen in meinem Bereich",
+    "crews": "Veranstaltungen und Crews in meinem Bereich"
+  },
+  "place": {
+    "of": "von {of}",
+    "short": "Platz {rank} von {of}"
+  },
+  "hostBadge": "Ausrichter"
 }

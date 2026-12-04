@@ -393,7 +393,7 @@ Open: no browser test covers the entry form yet.
 Tests: `api/tests/stories/test_result_entry.py::TestMatchdayPenalty`,
 `api/tests/unit/test_scoring.py::test_a_matchday_penalty_counts_once_and_is_never_discarded`
 
-### WL-5 ◐ The race committee scores in SAP Sailing, the site follows
+### WL-5 ● The race committee scores in SAP Sailing, the site follows
 As **race committee** of an event scored on SAP Sailing (VA-14) I want to **enter results,
 penalties and protest decisions in SAP Sailing alone**, so that **there is one source of
 results on the day, and the site, its tables and its live pages follow by themselves**.
@@ -403,7 +403,10 @@ Acceptance criteria:
   takes what changed: finish position, code (DNF, OCS, …), redress, and the team's
   carried points (WL-4) — **raw data only**. The points are derived here as for every
   event (`compute_event`), and SAP's net points are compared with ours; a difference is
-  reported to the event's race officers and the league office, never silently taken.
+  shown to whoever runs the event — its race officers and organizers, and the league
+  office — on its *Scoring* and race day's *Results*, team by team, until the two agree
+  again; never silently taken, and it blocks nothing, closing the day included
+  (corrected 2026-12-03: "reported to" named no place; journey J-10's open question).
 - **Every open page follows** through the live stream (B-5), published after the commit.
 - **SAP is the source for this event**: entering or changing a result here is refused
   (`event-scored-on-sap`), the result screens say where results are entered and link to
@@ -424,11 +427,15 @@ entry, the matchday penalty, the race start, recall, abandon, race signals and t
 sequence answer
 `event-scored-on-sap` (409, with the leaderboard); results are entered in SAP's Race
 Manager app, and the site's race-control screen and result entry are not offered there
-(VA-14). *Set up › Scoring* fetches the results on request and links SAP's leaderboard.
-Still open: "results as of" on the pages.
+(VA-14). *Set up › Scoring* fetches the results on request, links SAP's leaderboard, says
+when the results were last taken and lists where SAP's net points are not ours
+(`EventOut.sap_differences`, kept by every fetch). While SAP fails or is three rounds
+behind, the act's results say "may be behind: last updated at 14:32" (`sap_stale`).
 
 Tests: `api/tests/stories/test_sap_send.py::TestBothDirections`,
 `api/tests/stories/test_sap_send.py::TestTheLivePoll`,
+`api/tests/stories/test_sap_fake.py::TestTheFakeAgreesWithSap::test_a_difference_in_points_stays_on_the_event_until_it_is_gone`,
 `api/tests/stories/test_journey_sap_scored.py::TestAMatchdayScoredOnSap`,
 `api/tests/stories/test_scoring_backend.py::TestTheEventChoosesItsScoring`,
-`e2e/sap-scoring.spec.ts`
+`e2e/sap-scoring.spec.ts`,
+`e2e/journey-sap-scored.spec.ts::J-10: a matchday scored live on SAP Sailing`

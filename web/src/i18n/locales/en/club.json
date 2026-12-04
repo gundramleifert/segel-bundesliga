@@ -1,13 +1,9 @@
 {
   "loading": "Loading club…",
-  "teams": "Teams",
-  "squad": "Squad",
-  "events": "Events",
   "events_empty": "No scheduled events.",
-  "ownEvents": "Own Events",
-  "ownEvents_desc": "Without a series — they don't count toward any series standings.",
+  "ownEvents": "Other events",
+  "ownEvents_desc": "Without a series — events the club hosts or enters. They count toward no series standings.",
   "unassigned": "This club is not assigned to any series for the current year.",
-  "stats": "{count} registered · {events} events",
   "stats_events": "{events, plural, one {# event} other {# events}}",
   "website": "Club website",
   "clubDescription": "{short_name} · {city}",
@@ -162,5 +158,42 @@
     "expired": "invitation expired",
     "resend": "Send invitation again",
     "toAccount": "Invite to an account"
-  }
+  },
+  "tabs": {
+    "label": "Club",
+    "info": "Info",
+    "team": "Team",
+    "competition": "Competition"
+  },
+  "about": {
+    "title": "About the club",
+    "empty": "The club has not described itself yet.",
+    "edit": "Edit the club page",
+    "city": "City",
+    "website": "Website",
+    "description": "Description",
+    "descriptionHint": "Plain text, up to 2000 characters. A blank line starts a new paragraph.",
+    "save": "Save",
+    "cancel": "Cancel"
+  },
+  "glance": {
+    "title": "At a glance",
+    "shortName": "Abbreviation",
+    "city": "City",
+    "website": "Website",
+    "sailsIn": "Sails in",
+    "noSeries": "No series this year"
+  },
+  "squadsTitle": "Squads",
+  "squadsEmpty": "No squad is registered for this year.",
+  "squadCount": "{count, plural, one {# sailor} other {# sailors}}",
+  "organize": {
+    "squads": "Squads and applications in my space",
+    "crews": "Events and crews in my space"
+  },
+  "place": {
+    "of": "of {of}",
+    "short": "Place {rank} of {of}"
+  },
+  "hostBadge": "Host"
 }

@@ -114,16 +114,19 @@ describeJourney("J-2: a new club gets going and runs itself", () => {
     });
 
     await step("J-2.5", "the club admin uploads the crest", async () => {
+      // My space's club page leads to the public page, where the crest is kept.
       await openSection(chair, "club", "club-page");
-      await expect(chair.getByTestId(`my-club-crest-${clubId}`)).toHaveCount(0);
-      await chair.getByTestId(`my-club-crest-input-${clubId}`).setInputFiles({
+      await chair.getByTestId(`my-club-page-${clubId}-open`).click();
+      await expect(chair.getByTestId(`club-crest-${clubId}`)).toHaveCount(0);
+      await chair.getByTestId(`club-crest-input-${clubId}`).setInputFiles({
         name: "stander.png",
         mimeType: "image/png",
         buffer: PNG,
       });
-      const crest = chair.getByTestId(`my-club-crest-${clubId}`);
+      const crest = chair.getByTestId(`club-crest-${clubId}`);
       await expect(crest).toBeVisible();
       await expect(crest).toHaveAttribute("src", new RegExp(`/api/clubs/${clubId}/logo\\?v=`));
+      await chair.goto(`/me/club/${clubId}`); // back to the club's space for the next steps
     });
 
     await step("J-2.6", "the only admin tries to step down — refused, the club keeps its admin", async () => {
@@ -181,6 +184,9 @@ describeJourney("J-2: a new club gets going and runs itself", () => {
       await visitor.getByTestId(`club-card-${clubId}`).click();
       await expect(visitor).toHaveURL(new RegExp(`/clubs/${clubId}$`));
       await expect(visitor.getByTestId("club-title")).toHaveText(CLUB.name);
+      // Info names the series it sails in; Competition carries its acts (Story B-11).
+      await expect(visitor.getByTestId("club-glance-series")).toContainText(series.name);
+      await visitor.getByTestId("club-competition-tab").click();
       await expect(visitor.getByTestId("club-teams-section")).toContainText(series.name);
     });
 

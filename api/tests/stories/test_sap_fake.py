@@ -116,6 +116,72 @@ class TestTheFakeAgreesWithSap:
             again = await send_event(session, SapWriter(sap.http, sap.api), event_id, BOATS)
         assert again.errors == [] and again.teams_created == 0 and again.teams_kept == 4
 
+    async def test_a_send_after_publishing_shows_the_event_at_sap(self, db, sap, name):  # noqa: F811
+        """VA-15: SAP shows the act publicly only once it is published here — sent as a
+        draft it is hidden there, and the send after publishing brings SAP along."""
+
+        async def public_at_sap() -> bool:
+            listed = await sap.http.get(f"{sap.api}/v1/events")
+            return name in [e["name"] for e in listed.raise_for_status().json()]
+
+        async with db() as session:
+            event_id = (await session.execute(select(Event.id))).scalar_one()
+            await send_event(session, SapWriter(sap.http, sap.api), event_id, BOATS)
+        assert not await public_at_sap()
+
+        async with db() as session:
+            event = await session.get(Event, event_id)
+            event.published = True
+            await session.commit()
+            again = await send_event(session, SapWriter(sap.http, sap.api), event_id, BOATS)
+        assert again.errors == []
+        assert await public_at_sap()
+
+    async def test_a_difference_in_points_stays_on_the_event_until_it_is_gone(
+        self,
+        db,  # noqa: F811
+        sap,
+        monkeypatch,
+    ):
+        """WL-5, J-10.9: SAP's net points not ours are kept on the event for its race
+        officers, organizers and the league office to see — never taken; once the two agree
+        again, the event says nothing. Here the difference is a result only this site has."""
+        monkeypatch.setattr(settings, "sap_base_url", sap.api)
+        async with db() as session:
+            event_id = (await session.execute(select(Event.id))).scalar_one()
+            await send_event(session, SapWriter(sap.http, sap.api), event_id, BOATS)
+        await sap.finish("F1", "Race 1", ["ASVW", "NRV"])
+        async with db() as session:
+            # F2's first race, ASVW first: a result SAP does not have.
+            entries = (
+                await session.execute(
+                    select(RaceEntry).join(Race).where(Race.sequence == 3).order_by(RaceEntry.id)
+                )
+            ).scalars()
+            for place, entry in enumerate(entries, start=1):
+                entry.finish_position, entry.code = place, "NONE"
+            await session.commit()
+
+        async with db() as session:
+            event = await session.get(Event, event_id)
+        await fetch_results(db, sap.http, event)
+        async with db() as session:
+            event = await session.get(Event, event_id)
+            differences = {d["team"]: (d["ours"], d["theirs"]) for d in event.sap_differences}
+        assert differences["ASVW 1"] == (2.0, 1.0)
+        assert "NRV 1" not in differences
+
+        async with db() as session:
+            for entry in (
+                await session.execute(select(RaceEntry).join(Race).where(Race.sequence == 3))
+            ).scalars():
+                entry.finish_position, entry.code = None, None
+            await session.commit()
+            event = await session.get(Event, event_id)
+        await fetch_results(db, sap.http, event)
+        async with db() as session:
+            assert not (await session.get(Event, event_id)).sap_differences
+
 
 class TestTheFakesOwnPage:
     async def test_sail_gives_every_drawn_race_a_finish(self, db, name):  # noqa: F811

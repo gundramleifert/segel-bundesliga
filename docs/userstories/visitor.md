@@ -324,15 +324,17 @@ Tests: `api/tests/unit/test_live_hub.py`,
 `api/tests/stories/test_live_updates.py`,
 `e2e/live.spec.ts::B-5: as a spectator I follow live updates`
 
-### B-20 ◐ Watch the race in SAP Sailing's viewer on the act's page
+### B-20 ● Watch the race in SAP Sailing's viewer on the act's page
 As a **spectator** I want to **see the boats on the water and the live leaderboard of the
 race being sailed, on the act's page**, so that **I follow a race as it happens, not only
 its result**.
 
 Acceptance criteria:
-- For an event scored on SAP Sailing (VA-14), the act's page shows SAP's race viewer for
-  the running race — embedded, or as a link where SAP does not allow embedding — and
-  after the day the replay of each race.
+- For an event scored on SAP Sailing (VA-14), the act's page leads to SAP's view of the
+  event — its leaderboard at SAP, where every race's viewer and, after the day, its replay
+  open. A link, since SAP's servers let only their own pages frame them; embedded once SAP
+  lists our domains (Open). Corrected 2026-12-03: the story asked for the viewer of the
+  running race itself, whose address per race only SAP can tell us.
 - Results, the draw and the tables stay the site's own pages (B-2, B-3, B-5): the viewer
   is added beside them, never instead.
 - An event not on SAP shows no viewer, and no empty space where one would be.
@@ -343,13 +345,14 @@ What is built: the event carries `sap_viewer_url` — SAP's leaderboard of the e
 team's races in the race colours — while SAP scores it (`app/services/sap_scoring.py`).
 The act's live tab links it (2026-11-06) — or SAP's leaderboard page for an event whose
 results came from SAP — in place of the site's own map, which is gone; an event on neither
-says it has no live tracking. Still open: embedding it, and the race viewer per race.
+says it has no live tracking.
 
 Open: SAP lists our domains in its frame-ancestors setting before the viewer can be
 embedded (www.sapsailing.com allows only tractrac.com today; locally
 `deploy/sap-local/configure.sh`), and the viewer's address per race — questions for SAP.
 
-Tests: `api/tests/stories/test_journey_sap_scored.py::TestAMatchdayScoredOnSap`
+Tests: `api/tests/stories/test_journey_sap_scored.py::TestAMatchdayScoredOnSap`,
+`e2e/journey-sap-scored.spec.ts::J-10: a matchday scored live on SAP Sailing`
 
 ### B-21 ● SAP Sailing is credited wherever its results show
 As **SAP**, who hosts SAP Sailing Analytics for the league, I want **every page showing
@@ -683,7 +686,7 @@ Acceptance criteria:
 
 Tests: `api/tests/stories/test_club_page.py::TestClubPage`
 
-### B-11 ○ Club page in tabs
+### B-11 ● Club page in tabs
 As a **visitor** I want the club page **split into Info, Team and Competition**,
 so that I **find what I came for instead of scrolling past everything else**.
 
@@ -720,7 +723,23 @@ Acceptance criteria:
 - A tab with nothing in it says so plainly rather than rendering an empty table — a club
   with no series enrollment keeps a working page (B-7 already requires this).
 
-Tests: none yet
+Built 2026-12-03:
+- The tab is the query parameter `tab` (`/clubs/7?tab=team`, `?tab=competition`), the
+  shared `TabbedView` the matchday and admin tabs use; no parameter is Info.
+- The header above the tabs — crest, name, abbreviation and city, the website — stays on
+  every tab; Info adds the description and the facts, and *Sails in* naming the club's
+  series this year.
+- **The placing is computed on read, never stored**: each series team carries the club's
+  place in its series table (`rank` of `of`, once an act was scored), and each live or
+  final event its teams' places in the daily standings (`placings`) — the same
+  `compute_series`/`compute_event` the standings pages use.
+- The events beside the series are those that belong to no series and that the club
+  **hosts or enters** (an accepted entry); a hosted one says so.
+
+Endpoint: `GET /api/clubs/{club_id}` (`ClubTeamOut.rank`/`of`, `ClubEventOut.placings`)
+
+Tests: `api/tests/stories/test_club_page.py::TestClubPageTabs`,
+`e2e/club-page.spec.ts` ("B-11: as a visitor I find a club's page in tabs")
 
 ### B-8 ● View sailor page
 As a **visitor** I want to **see who someone registers for and where they sail**.

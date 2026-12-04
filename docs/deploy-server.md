@@ -160,6 +160,10 @@ with the mailbox's `basicauth`, `rewrite / /fake/` (so `/sap/` opens the fake's 
 `reverse_proxy 127.0.0.1:8027` (the fake runs with
 `--root-path /sap`, so its page links stay under it). The credit under an act's results
 points at `http://sap-fake:8890`, the address the api knows — on staging only.
+`scripts/staging-journeys.sh` reaches the fake through its SSH tunnel too (the host's
+`127.0.0.1:8027`, locally `:18027`, `SAP_FAKE_URL`), where the walk of journey J-10 sails
+its act as SAP's race committee would — no password needed; without the profile the walk
+skips itself, saying so.
 Production never has the profile and keeps SAP unconfigured until SAP gives us its server. `deploy.sh prod`
 refuses while production's `.env` names the mailbox or the fake (`staging_only`).
 

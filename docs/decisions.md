@@ -488,7 +488,10 @@ few endpoints the site uses (the send of `sap_send.py`, the leaderboard `SapClie
 in memory, plus what SAP's race committee app does at the regatta: `POST /fake/races` and a
 page at `/fake/` that "sails" an act's drawn races. Staging runs it as the compose service
 `sap-fake` (profile `sapfake`, the api's image), its page behind the mailbox's password
-(docs/deploy-server.md § Staging's SAP Sailing). It replaces nothing: the integration's
+(docs/deploy-server.md § Staging's SAP Sailing). The e2e stacks run it too
+(`scripts/dev-stack.sh`, port 8890; with `SAP_URL` set, the local real SAP instead), and
+the browser walk of J-10 sails its act through `/fake/sail` and `/fake/races` — on
+staging through `scripts/staging-journeys.sh`'s SSH tunnel. It replaces nothing: the integration's
 tests stay against the local SAP, and `tests/stories/test_sap_fake.py` runs the same send,
 finish and fetch against both, so the fake is believed only as far as the real one agrees.
 Manage2Sail gets no fake for now: the running site never calls it, only the import does,

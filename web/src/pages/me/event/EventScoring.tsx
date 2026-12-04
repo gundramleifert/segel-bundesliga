@@ -9,6 +9,7 @@ import { Stack } from "../../../components/Layouts";
 import { SapAttribution } from "../../../components/SapAttribution";
 import { Select } from "../../../components/Select";
 import { errorText } from "../../../lib/admin";
+import { formatPoints, noticeTime } from "../../../lib/format";
 
 /** *Set up › Scoring* — where the event's results come from (Story VA-14): this site, or
  *  SAP Sailing. With SAP, the event is sent there (VA-15), its race committee works in
@@ -59,6 +60,25 @@ export function EventScoring({ event }: { event: EventSummary }) {
               </>
             )}
           </p>
+          {event.sap_synced_at && (
+            <p className="text-sm text-muted" data-testid="me-event-scoring-synced">
+              {t("scoring.synced", { time: noticeTime(event.sap_synced_at) })}
+            </p>
+          )}
+          {/* SAP's net points where they are not ours (WL-5, J-10.9): ours stand, this is
+              for whoever runs the event to look into. */}
+          {(event.sap_differences ?? []).length > 0 && (
+            <div className="rounded-md bg-warning-soft p-2 text-sm text-warning-soft-foreground" data-testid="me-event-scoring-differences">
+              <p>{t("scoring.differences")}</p>
+              <ul className="list-disc pl-5">
+                {event.sap_differences!.map((d) => (
+                  <li key={d.team_id} data-testid={`me-event-scoring-difference-${d.team_id}`}>
+                    {t("scoring.difference", { team: d.team, ours: formatPoints(d.ours), theirs: formatPoints(d.theirs) })}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
           <div className="flex flex-wrap gap-2">
             <Button
               size="sm"

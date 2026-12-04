@@ -78,6 +78,29 @@ if ! mailpit_up; then
   for _ in $(seq 30); do mailpit_up && break; sleep 1; done
   mailpit_up || { echo "no Mailpit on :$SBL_SMTP_PORT — docker compose -f compose.dev.yml up -d db mail" >&2; exit 1; }
 fi
+# SAP Sailing: the fake of it (`api/sap_fake/`, docs/decisions.md § A fake SAP Sailing),
+# one for every stack, as staging runs it — journey J-10 sends acts there and "sails" them
+# through its `/fake/*` endpoints. Each stack's acts are under names of their own, so the
+# stacks never meet in it. With SAP_URL set, the real local SAP instead (deploy/sap-local/,
+# as `tilt up` configures it), which e2e/sap-scoring.spec.ts needs.
+SAP_FAKE_PORT="${SAP_FAKE_PORT:-8890}"   # never 8888: that is the local real SAP
+if [[ -n "${SAP_URL:-}" ]]; then
+  export SBL_SAP_BASE_URL="$SAP_URL/sailingserver/api"
+  export SBL_SAP_USER="${SAP_USER:-admin}" SBL_SAP_PASSWORD="${SAP_PASSWORD:-admin}"
+  SBL_SAP_BOATS="$(python3 -c 'import json,sys; print(json.dumps({c: b["id"] for c, b in json.load(open(sys.argv[1])).items()}))' "$ROOT/deploy/sap-local/boats.json")"
+  export SBL_SAP_BOATS
+else
+  if curl -s -o /dev/null --max-time 1 "http://127.0.0.1:$SAP_FAKE_PORT/gwt/status"; then
+    echo "port $SAP_FAKE_PORT is already in use — an earlier stack's SAP fake still running? stop it first" >&2
+    exit 1
+  fi
+  export SBL_SAP_BASE_URL="http://127.0.0.1:$SAP_FAKE_PORT/sailingserver/api"
+  export SBL_SAP_USER=e2e SBL_SAP_PASSWORD=e2e   # any: the fake asks for no password
+  export SBL_SAP_BOATS='{"BLACK":"fake-black","GREEN":"fake-green","DARKBLUE":"fake-darkblue","RED":"fake-red","GRAY":"fake-gray","ORANGE":"fake-orange"}'
+fi
+# Quicker than staging's 20 s, so a walk waits less for SAP's results.
+export SBL_SAP_POLL_SECONDS="${SBL_SAP_POLL_SECONDS:-5}"
+
 SERVER="${SBL_E2E_SERVER_URL:-postgresql+asyncpg://sbl:sbl@localhost:5432/sbl}"
 url_of() { echo "${SERVER%/*}/sbl_e2e_$1"; }
 
@@ -131,6 +154,12 @@ if [[ "$MODE" == built ]]; then
 fi
 
 pids=()
+if [[ -z "${SAP_URL:-}" ]]; then
+  (cd "$ROOT/api" && exec uv run uvicorn sap_fake:app --port "$SAP_FAKE_PORT" --host 127.0.0.1 \
+     > "$LOGS/sap-fake.log" 2>&1) &
+  pids+=($!)
+  echo "SAP Sailing (fake) → :$SAP_FAKE_PORT — $LOGS/sap-fake.log"
+fi
 for ((i = 0; i < WORKERS; i++)); do
   api_port=$((8000 + i))
   web_port=$((5173 + i))
@@ -171,6 +200,9 @@ for _ in $(seq 1 60); do
     v=$(curl -s -o /dev/null -w "%{http_code}" "http://127.0.0.1:$((5173 + i))/" || true)
     [[ "$a" == "200" && "$v" == "200" ]] || { ready=0; break; }
   done
+  if [[ "$ready" == 1 && -z "${SAP_URL:-}" ]]; then
+    curl -s -o /dev/null --max-time 1 "http://127.0.0.1:$SAP_FAKE_PORT/gwt/status" || ready=0
+  fi
   [[ "$ready" == 1 ]] && break
   sleep 1
 done

@@ -291,6 +291,15 @@ class ClubCrewOut(BaseModel):
     members: list[MemberOut] = Field(default_factory=list)
 
 
+class ClubPlacingOut(BaseModel):
+    """One of the club's teams in an event's daily standings (Story B-11) — computed on
+    read, never stored."""
+
+    team_name: str
+    rank: int
+    of: int = Field(description="How many teams the daily standings rank")
+
+
 class ClubEventOut(BaseModel):
     """A matchday from the club's perspective — with those who sail there for it.
 
@@ -300,6 +309,8 @@ class ClubEventOut(BaseModel):
 
     event: EventOut
     crews: list[ClubCrewOut] = Field(default_factory=list)
+    # The club's places, once the event is live or final (Story B-11).
+    placings: list[ClubPlacingOut] = Field(default_factory=list)
 
 
 class ClubTeamOut(BaseModel):
@@ -310,6 +321,9 @@ class ClubTeamOut(BaseModel):
     series: SeriesOut
     members: list[MemberOut] = Field(default_factory=list)
     events: list[ClubEventOut] = Field(default_factory=list)
+    # The club's place in the series table, once an act was scored (Story B-11).
+    rank: int | None = None
+    of: int | None = Field(default=None, description="How many rows the series table has")
 
 
 class ClubDetail(ClubOut):
@@ -321,6 +335,15 @@ class ClubDetail(ClubOut):
 
     teams: list[ClubTeamOut] = Field(default_factory=list)
     events: list[ClubEventOut] = Field(default_factory=list)
+
+
+class SapDifferenceOut(BaseModel):
+    """A team whose net points at SAP Sailing are not the ones derived here (Story WL-5)."""
+
+    team_id: int
+    team: str
+    ours: float
+    theirs: float
 
 
 class EventOut(BaseModel):
@@ -373,6 +396,9 @@ class EventOut(BaseModel):
     # or has not answered for three rounds (review 6.3). The page says so.
     sap_stale: bool = False
     sap_synced_at: datetime | None = None
+    # Where SAP's net points are not ours, as of the last fetch (Story WL-5, J-10.9): shown
+    # to whoever runs the event; ours stand. Both numbers are public anyway.
+    sap_differences: list[SapDifferenceOut] = []
 
 
 class EventStandingRow(BaseModel):

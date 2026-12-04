@@ -137,7 +137,7 @@
  },
  "B-11": {
   "title": "Club page in tabs",
-  "status": "○",
+  "status": "●",
   "role": "Visitor and Fans",
   "phase": "Clubs and sailors",
   "file": "docs/userstories/visitor.md",
@@ -217,7 +217,7 @@
  },
  "B-20": {
   "title": "Watch the race in SAP Sailing's viewer on the act's page",
-  "status": "◐",
+  "status": "●",
   "role": "Visitor and Fans",
   "phase": "The matchday",
   "file": "docs/userstories/visitor.md",
@@ -644,7 +644,7 @@
  },
  "J-2": {
   "title": "A new club gets going and runs itself",
-  "status": "◐",
+  "status": "●",
   "role": "Journeys",
   "phase": "Journeys",
   "file": "docs/journeys/club.md",
@@ -1634,7 +1634,7 @@
  },
  "V-11": {
   "title": "Manage our own club page",
-  "status": "○",
+  "status": "●",
   "role": "Club: its admin and its team manager",
   "phase": "The club's page",
   "file": "docs/userstories/club.md",
@@ -1698,7 +1698,7 @@
  },
  "V-3": {
   "title": "Upload club crest",
-  "status": "◐",
+  "status": "●",
   "role": "Club: its admin and its team manager",
   "phase": "The club's page",
   "file": "docs/userstories/club.md",
@@ -1786,7 +1786,7 @@
  },
  "VA-14": {
   "title": "The event is scored on SAP Sailing",
-  "status": "◐",
+  "status": "●",
   "role": "Event Organizer",
   "phase": "Setting the event up",
   "file": "docs/userstories/event-organizer.md",
@@ -1794,7 +1794,7 @@
  },
  "VA-15": {
   "title": "Send the event and its pairing list to SAP Sailing",
-  "status": "◐",
+  "status": "●",
   "role": "Event Organizer",
   "phase": "Setting the event up",
   "file": "docs/userstories/event-organizer.md",
@@ -1890,7 +1890,7 @@
  },
  "WL-5": {
   "title": "The race committee scores in SAP Sailing, the site follows",
-  "status": "◐",
+  "status": "●",
   "role": "Race Committee",
   "phase": "Results",
   "file": "docs/userstories/race-committee.md",

@@ -9,6 +9,7 @@ import type { ClubOut } from './clubOut';
 import type { EventOutPrintSettings } from './eventOutPrintSettings';
 import type { EventStatus } from './eventStatus';
 import type { ResultsSource } from './resultsSource';
+import type { SapDifferenceOut } from './sapDifferenceOut';
 import type { SeriesOut } from './seriesOut';
 import type { VenueOut } from './venueOut';
 
@@ -42,4 +43,5 @@ export interface EventOut {
   sap_leaderboard_url?: string | null;
   sap_stale?: boolean;
   sap_synced_at?: string | null;
+  sap_differences?: SapDifferenceOut[];
 }

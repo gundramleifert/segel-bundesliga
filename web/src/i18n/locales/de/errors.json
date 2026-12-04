@@ -41,6 +41,8 @@
   "club-crest-too-large": "Der Stander ist zu groß. Nutze bitte eine kleinere Datei.",
   "club-crest-not-yours": "Sie können nur den Stander Ihres eigenen Vereins ändern.",
   "club-crest-not-found": "Für diesen Verein ist kein Stander hochgeladen.",
+  "club-page-not-yours": "Die Vereinsseite ändern nur der Admin des Vereins und die Geschäftsstelle.",
+  "club-website-invalid": "Die Website muss eine Webadresse sein, die mit http:// oder https:// beginnt.",
   "club-not-found": "Diesen Verein gibt es nicht.",
   "announcement-not-found": "Diese Bekanntmachung gibt es nicht.",
   "announcement-title-empty": "Eine Bekanntmachung braucht einen Titel.",

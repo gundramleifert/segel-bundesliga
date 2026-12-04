@@ -207,7 +207,7 @@ Tests: `api/tests/stories/test_event_lifecycle.py::TestSavingAnIncompleteEvent`,
 `api/tests/stories/test_complete_lifecycle.py::TestTheAdminEventList`,
 `e2e/lifecycle.spec.ts::VA-8: from a draft to a running event`
 
-### VA-14 ◐ The event is scored on SAP Sailing
+### VA-14 ● The event is scored on SAP Sailing
 As the **organizer of an event** I want to **say that this event's results come from SAP
 Sailing Analytics**, so that **the race committee works in the scoring system the league
 agreed on, and the site still shows every result without anyone typing it twice**.
@@ -222,11 +222,12 @@ Acceptance criteria:
   `ExternalId`, like every bridge to an outside system — never matched by name.
 - **Sending the event to SAP sets it** (VA-15): the leaderboard the send creates is the
   one named, nothing to type.
-- **An event SAP set up itself** can still be pointed at its leaderboard by hand. Only
-  then is it checked: the leaderboard exists, and each of its competitors is one of the
-  event's teams by **club code** (A-14's bridge). What does not match is named —
-  "KYC (SH): no team in this event" — and the setting is saved anyway (VA-8: saving
-  never requires validity); the event's readiness lists it.
+- **Only a send names the leaderboard** (corrected 2026-12-03). The story once let an
+  organizer point the event at a leaderboard SAP had set up itself, its competitors
+  matched to our teams by club code. But results come back only onto the teams and boats
+  the send linked — `apply_results` matches nothing by name and creates nothing (journey
+  step J-10.2 retired) — so a leaderboard named by hand would bring no result at all. An
+  act SAP set up itself is sent from here instead, which makes our teams and draw SAP's.
 - **Who may:** whoever may edit the event (VA-6). Switching back to this site keeps the
   results already taken from SAP; from then on they are entered here.
 - The configuration still belongs to the event (teams, boats, flights) and freezes with
@@ -248,14 +249,14 @@ Acceptance criteria:
 What is built: `results_source` (`site` | `sap`) on the event, set with the event's other
 settings (`PATCH /api/admin/events/{id}`) and by a successful send (VA-15); the event
 shows it with its `sap_leaderboard`; *Set up › Scoring* on the event's screen; the race
-control stepping aside. Still open: the readiness naming an unmatched competitor of a
-leaderboard named by hand.
+control stepping aside.
 
 Tests: `api/tests/stories/test_journey_sap_scored.py::TestAMatchdayScoredOnSap`,
 `api/tests/stories/test_scoring_backend.py::TestTheEventChoosesItsScoring`,
-`e2e/sap-scoring.spec.ts`
+`e2e/sap-scoring.spec.ts`,
+`e2e/journey-sap-scored.spec.ts::J-10: a matchday scored live on SAP Sailing`
 
-### VA-15 ◐ Send the event and its pairing list to SAP Sailing
+### VA-15 ● Send the event and its pairing list to SAP Sailing
 As the **organizer of an event** scored on SAP Sailing I want to **send the event, its
 teams, its boats and its pairing list to SAP with one button**, so that **SAP's
 leaderboard is set up from what we decided — nobody types the clubs or the draw a second
@@ -301,7 +302,11 @@ Acceptance criteria:
   sent are linked (`ExternalId`; a boat by leaderboard and
   SAP id together, as SAP's boats sail every act), which is how WL-5 puts each result on
   the team and boat of our draw — a club's second team is no club code (`KYC 2`).
-- Shown on SAP's site only while the event is published here.
+- **Shown on SAP's site only once it is published here** (corrected 2026-12-03: "while"
+  promised more than a send can keep). A draft is sent hidden; the send after publishing
+  — or withdrawing — brings SAP along, with the event's dates
+  (`PUT /api/v1/events/{id}/update`). Publishing here calls nobody: the organizer sends
+  again, as after a new draw.
 - Tried against SAP Sailing on one machine first: `deploy/sap-local/` — the whole draw of
   `demo-2-2026-act-3` (18 teams, 48 races, 288 team-on-boat pairs) arrived as sent
   (2026-11-01).
@@ -309,13 +314,19 @@ Acceptance criteria:
 What is built: `POST /api/events/{id}/sap/send` (whoever may edit the event), on
 `app/imports/sap_send.py` — also a command, `python -m app.imports sap-send <event>
 --boats boats.json`. The server's SAP account and boats are settings (`SBL_SAP_USER`,
-`SBL_SAP_PASSWORD` — a secret —, `SBL_SAP_BOATS`). The button is *Set up › Scoring* on the event's screen (VA-14). Still open: SAP's
-real account for us.
+`SBL_SAP_PASSWORD` — a secret —, `SBL_SAP_BOATS`). The button is *Set up › Scoring* on the event's screen (VA-14). Staging and the
+e2e stacks send to the fake of SAP (`api/sap_fake/`, docs/decisions.md § A fake SAP
+Sailing).
+
+Open: SAP's real account for us — production's `SBL_SAP_*`, a deployment step once SAP
+gives it (docs/deploy-server.md § Staging's SAP Sailing), not the site's.
 
 Tests: `api/tests/stories/test_sap_send.py::TestSendTheEventToSap`,
 `api/tests/stories/test_sap_send.py::TestBothDirections`,
+`api/tests/stories/test_sap_fake.py::TestTheFakeAgreesWithSap::test_a_send_after_publishing_shows_the_event_at_sap`,
 `api/tests/stories/test_journey_sap_scored.py::TestAMatchdayScoredOnSap`,
-`e2e/sap-scoring.spec.ts`
+`e2e/sap-scoring.spec.ts`,
+`e2e/journey-sap-scored.spec.ts::J-10: a matchday scored live on SAP Sailing`
 
 ## Participants and their waivers
 

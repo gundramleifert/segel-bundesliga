@@ -183,23 +183,15 @@ describeStory("Z-8/S-7: my space — one card per thing I am part of, and my pag
 });
 
 describeStory("V-3: a club's admin keeps the club's crest on the club's page", () => {
-  test("the admin uploads and removes it; a plain member sees no control", async ({ page, request }) => {
+  test("my space leads the admin to the crest on the public page; a plain member sees no section", async ({ page, request }) => {
     const { email, clubId } = await aClubAdmin(request);
     await signIn(page, email);
-    // The crest is the club's page, a section of its own since #32 (Story Z-10).
+    // The section leads to the public page, where the crest is kept (Stories V-3, V-11):
+    // one place to edit it, not two.
     await page.goto(`/me/club/${clubId}/club-page`);
-
-    const edit = page.getByTestId(`my-club-crest-edit-${clubId}`);
-    await expect(edit).toBeVisible();
-    await page.getByTestId(`my-club-crest-input-${clubId}`).setInputFiles({
-      name: "crest.png",
-      mimeType: "image/png",
-      buffer: Buffer.from(PNG, "base64"),
-    });
-    await expect(page.getByTestId(`my-club-crest-${clubId}`)).toBeVisible();
-    // Leave the club as it was: the other browser project, and other specs, read it.
-    await page.getByTestId(`my-club-crest-remove-${clubId}`).click();
-    await expect(page.getByTestId(`my-club-crest-${clubId}`)).toHaveCount(0);
+    await page.getByTestId(`my-club-page-${clubId}-open`).click();
+    await expect(page).toHaveURL(new RegExp(`/clubs/${clubId}`));
+    await expect(page.getByTestId(`club-crest-edit-${clubId}`)).toBeVisible();
 
     const member = (await devUsers(request)).find(
       (u) => u.email.endsWith("@asvw.example.com") && !u.roles.includes("club_admin"),
@@ -211,7 +203,7 @@ describeStory("V-3: a club's admin keeps the club's crest on the club's page", (
     await expect(page.getByTestId("workspace-section-club-club-page")).toHaveCount(0);
     await page.goto(`/me/club/${clubId}/club-page`);
     await expect(page.getByTestId("workspace-content-club-overview")).toBeVisible();
-    await expect(page.getByTestId(`my-club-crest-${clubId}-section`)).toHaveCount(0);
+    await expect(page.getByTestId(`my-club-page-${clubId}`)).toHaveCount(0);
   });
 });
 

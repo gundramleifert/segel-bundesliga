@@ -18,4 +18,7 @@ export interface ClubTeamOut {
   series: SeriesOut;
   members?: MemberOut[];
   events?: ClubEventOut[];
+  rank?: number | null;
+  /** How many rows the series table has */
+  of?: number | null;
 }

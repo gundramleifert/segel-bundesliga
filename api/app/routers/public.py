@@ -18,7 +18,7 @@ from datetime import date
 
 from fastapi import APIRouter, Depends, Header, Query
 from fastapi.responses import Response, StreamingResponse
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
@@ -67,6 +67,7 @@ from app.schemas.public import (
     ClubDetail,
     ClubEventOut,
     ClubOut,
+    ClubPlacingOut,
     ClubTeamOut,
     EventAccess,
     EventCrewList,
@@ -96,6 +97,7 @@ from app.schemas.public import (
     VenueOut,
 )
 from app.services import (
+    club_page,
     compute_event,
     compute_series,
     current_year,
@@ -670,23 +672,47 @@ async def get_club(
             for team, series in rows
         ]
 
-    # Events without a series cannot be grouped under a team — they appear separately.
-    # They are identified by the host club.
+    # Events without a series cannot be grouped under a team — they appear separately:
+    # those the club hosts or enters (Story B-11).
     standalone_events = (
-        await session.execute(
-            _only_public_events(
-                select(Event)
-                .options(*_EVENT_LOAD)
-                .where(Event.host_club_id == club.id, Event.series_id.is_(None))
-                .order_by(Event.starts_on)
+        (
+            await session.execute(
+                _only_public_events(
+                    select(Event)
+                    .options(*_EVENT_LOAD)
+                    .where(
+                        Event.series_id.is_(None),
+                        or_(
+                            Event.host_club_id == club.id,
+                            Event.id.in_(club_page.entered_events(club.id)),
+                        ),
+                    )
+                    .order_by(Event.starts_on)
+                )
             )
         )
-    ).scalars()
+        .scalars()
+        .all()
+    )
+    standalone = [ClubEventOut(event=_event_out(e)) for e in standalone_events]
+
+    # "How did they do" (Story B-11): computed on read, never stored.
+    entries = [entry for team in teams for entry in team.events] + standalone
+    placings, scores = await club_page.event_placings(
+        session, club.id, [(entry.event.id, entry.event.status) for entry in entries]
+    )
+    for entry in entries:
+        entry.placings = [ClubPlacingOut(**vars(p)) for p in placings.get(entry.event.id, [])]
+    places = await club_page.series_places(
+        session, [(team.id, team.series.id) for team in teams], scores
+    )
+    for team in teams:
+        team.rank, team.of = places.get(team.id, (None, None))
 
     return ClubDetail(
         **ClubOut.model_validate(club).model_dump(),
         teams=teams,
-        events=[ClubEventOut(event=_event_out(e)) for e in standalone_events],
+        events=standalone,
     )
 
 
@@ -1378,4 +1404,5 @@ def _event_out(event: Event) -> EventOut:
         sap_leaderboard_url=sap_leaderboard_url(event),
         sap_stale=sap_stale(event),
         sap_synced_at=event.sap_synced_at,
+        sap_differences=event.sap_differences or [],
     )
