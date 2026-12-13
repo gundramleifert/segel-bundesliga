@@ -860,7 +860,7 @@ Tests: `api/tests/stories/test_site.py::TestWhatTheSiteIs`,
 Open: the office's *Site* section; the mails, the association's home texts and the DPA
 still name the association (`KNOWN_SITE_NAMES`, `docs/club-site-architecture.md` § 6).
 
-### A-17 ◐ Bring a club's WordPress site over
+### A-17 ● Bring a club's WordPress site over
 As **the site's admin** of a club's installation I want **its WordPress site's posts and
 pages imported, pictures included**, so that **the club's history moves with it and its
 old links keep working**.
