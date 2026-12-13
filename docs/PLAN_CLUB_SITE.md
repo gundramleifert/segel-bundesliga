@@ -4,6 +4,11 @@ Status: **plan, nothing built** (written 2026-12-13 after the owner asked how th
 Regatta-Verein's site, rostocker-regatta-verein.de, could run on this code). Stories come
 first (`CLAUDE.md`, "Docs in this order"): this file is what they are written *from*.
 
+**Two clubs so far: the Rostocker Regatta-Verein (RRV) and the Akademischer Segelverein
+Warnemünde (ASVW, asvw.de)** — both WordPress sites the owner wants moved, each its own
+installation of this code. **What they need is pages and posts, nothing more** (the owner,
+2026-12-13).
+
 **The idea in one line: one code base, a second installation that knows one club.** Not a
 copy of the code, not a second app in the same database: the same images, deployed a second
 time with its own database, domain and configuration — and a profile that says "this site
@@ -25,6 +30,15 @@ WordPress (Astra theme, Jetpack), read 2026-12-13:
 - **Sponsors** as a row of logos on every page.
 - Everything is readable through the WordPress REST API (`/wp-json/wp/v2/…`) and an RSS
   feed (`/feed/`).
+
+The ASVW's site (asvw.de, WordPress 7.1, read 2026-12-13) is the same shape: about 20
+posts since 2025 (categories Allgemein, Berichte, Segelbundesliga, Sail360, Midsummer
+Cup), pages in two levels (*Verein* › Vorstand, Satzung, Beitragsordnung, Mitglied
+werden, Liegeplatzvergabe; *Regatten* › Mittwochsregatta, Warnemünder Woche; Jugend;
+Segelbundesliga › Das Team; Kontakt; Partner), and form and gallery plugins. Its
+*Intern: Mitgliederliste* pages are **not** imported: membership is not public here
+(CLAUDE.md), and the club's people live in its club space already. The ASVW is a club in
+the association's database too; its installation is separate all the same.
 
 ## 2. Decisions this plan rests on
 
@@ -75,7 +89,8 @@ WordPress (Astra theme, Jetpack), read 2026-12-13:
 
 ### 3.3 The club's own pages = the chapters (phase C-3)
 - An editor writes a page (title, slug, a short preview, rich text as a post's, a
-  picture) and orders the pages. Each page is a **chapter** of the home page (its preview)
+  picture) and orders the pages; a page may have a parent (the ASVW's *Verein* ›
+  *Satzung*): a top page is a chapter, its children are listed on its depth page. Each page is a **chapter** of the home page (its preview)
   and a **depth page** of its own (`/<slug>`). Über uns, Regatten, Jugendsport, Satzung,
   Pressestimmen are such pages.
 - The association's chapter pages stay built as they are; this is the club profile's way
@@ -89,7 +104,9 @@ WordPress (Astra theme, Jetpack), read 2026-12-13:
 - Run once per installation, with the club's consent (§5); prod data is final, so the
   import is idempotent and creates nothing twice.
 
-### 3.5 Feed aggregation (phase C-5)
+### 3.5 Feed aggregation (phase C-5, later)
+- Not needed for the two clubs (the owner: pages and posts only). Kept for the RRV's
+  *Vereinsleben* and the association's member-club news, if wanted later.
 - An editor adds a feed (URL, label, optionally the club it belongs to); the site polls it
   (RSS/Atom, a library such as `feedparser`) every hour and keeps its newest items.
 - A page "Vereinsleben" (and a block on the home page) lists them, newest first, with
@@ -106,14 +123,12 @@ one to two weeks in all, half of it C-1.
 
 ## 5. Open questions
 
-Answered 2026-12-13 by the owner, who is the Rostocker Regatta-Verein's second chairman:
-the site runs on our server, as our operation, and he points rostocker-regatta-verein.de
-at it. The club's own texts are the club's to move; that leaves the pictures and logos
-of others.
+Answered 2026-12-13 by the owner, the RRV's second chairman: the sites run on our server,
+as our operation, and he points the domains at them. **All texts and pictures of both
+sites may be taken over, and are to be imported.**
 
-1. The pictures in the old posts: whose are they, and may the club show them on the new
-   site as it does on the old one (a credit per picture, as `PLAN_SEEDING.md` asks)? The
-   member clubs' logos on *Über uns* likewise.
-2. Does it run its regattas with the event tools (entries, results, pairing lists), or is
-   the site news and pages only at first?
-3. Sponsors: a list of logos with links in the site settings, or a page of its own?
+1. Do the clubs run their regattas with the event tools (entries, results, pairing
+   lists), or are the sites pages and news only at first? (The owner: pages and posts.)
+2. Forms (the ASVW's WPForms/Forminator, e.g. *Mitglied werden*): a page with an address
+   to write to, or something more later?
+3. Sponsors and partners: a page of their own (as the ASVW's *Partner*) — the simplest.
