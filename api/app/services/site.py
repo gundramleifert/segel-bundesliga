@@ -11,6 +11,7 @@ so a link to the club's former site keeps working.
 from __future__ import annotations
 
 from typing import Any
+from urllib.parse import unquote
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -222,18 +223,22 @@ WORDPRESS = "wordpress"
 OLD_PATH = "old-path"
 
 
-def wordpress_key(host: str, kind: str, wp_id: int) -> str:
-    """``example.org:post:812`` — the host keeps two sites' ids apart."""
+def wordpress_key(host: str, kind: str, wp_id: int | str) -> str:
+    """``example.org:post:812`` — the host keeps two sites' ids apart. A picture is
+    ``media`` by its WordPress id, or ``file`` by a digest of its address when the site's
+    media list does not know it (`app/imports/wordpress.py`)."""
     return f"{host.lower().removeprefix('www.')}:{kind}:{wp_id}"
 
 
 def normalize_path(path: str) -> str:
     """``https://x.de/2026/06/01/cup/?a=1`` and ``/2026/06/01/cup`` are one address:
-    ``/2026/06/01/cup``. Query and fragment are no part of it; case is."""
+    ``/2026/06/01/cup``. Query and fragment are no part of it; case is. Percent-encoding
+    is read: WordPress writes ``/%c3%bcber``, a browser asks ``/%C3%BCber`` — both are
+    ``/über``."""
     path = path.split("#", 1)[0].split("?", 1)[0]
     if "://" in path:
         path = "/" + path.split("://", 1)[1].partition("/")[2]
-    return "/" + path.strip("/")
+    return "/" + unquote(path).strip("/")
 
 
 async def keep_old_address(session: AsyncSession, row: Post | SitePage, path: str) -> bool:
