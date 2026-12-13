@@ -17,9 +17,11 @@ from pathlib import Path
 from typing import NamedTuple
 
 from jinja2 import Environment, FileSystemLoader, StrictUndefined
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import settings
 from app.i18n import Locale
+from app.models import SiteSettings
 
 logger = logging.getLogger(__name__)
 
@@ -54,21 +56,84 @@ _env = Environment(
 class Mail(NamedTuple):
     subject: str
     body: str
+    #: The name a mail program shows for the sender — the site's (`Sender.from_name`).
+    from_name: str = ""
 
 
-def render_mail(name: str, locale: Locale = MAIL_LOCALE, /, **values: object) -> Mail:
-    """Mail ``name`` in ``locale``, filled with ``values`` and the footer's own (the
-    contact address, the site)."""
+class Sender(NamedTuple):
+    """Who a mail comes from — the site's settings row (Story A-16), so the same code
+    sends the association's mails and a club's. Never a name in a template."""
+
+    #: The row's full name — the footer's first line.
+    name: str
+    #: The row's short name — the site in a sentence (*Ihr Anmeldecode für …*).
+    short_name: str
+    #: The postal address after the name, one line: ``c/o … · Street 1 · 12345 Town``.
+    address: str
+    #: Where a reader writes to a person.
+    contact: str
+    #: The name a mail program shows for the sending address.
+    from_name: str
+
+
+def sender_of(row: SiteSettings) -> Sender:
+    """The row as a mail's sender. A site without a row yet — a fresh installation — is
+    named by its address (`SBL_SITE_URL`'s host) until its admin writes one."""
+    host = settings.site_host
+    name = row.name or row.short_name or host
+    short_name = row.short_name or name
+    lines = [line.strip() for line in (row.address or "").splitlines() if line.strip()]
+    # The address usually starts with the name the footer's first line already says.
+    if lines and lines[0] == name:
+        lines = lines[1:]
+    return Sender(
+        name=name,
+        short_name=short_name,
+        address=" · ".join(lines),
+        contact=settings.mail_contact or row.contact_email or settings.mail_sender,
+        from_name=settings.mail_from_name or short_name,
+    )
+
+
+async def site_sender(session: AsyncSession | None = None) -> Sender:
+    """The site's sender, read from its settings row — in ``session``, or in one of its
+    own (a mail is sent after the request's work is done)."""
+    from app.services import site
+
+    if session is not None:
+        return sender_of(await site.settings(session))
+    from app.db import SessionLocal
+
+    async with SessionLocal() as own:
+        return sender_of(await site.settings(own))
+
+
+def render_mail(
+    name: str, locale: Locale = MAIL_LOCALE, /, *, by: Sender, **values: object
+) -> Mail:
+    """Mail ``name`` in ``locale``, filled with ``values`` and the footer's own: who sends
+    it (``by``), the contact address, the site's address."""
     template = _env.get_template(f"{locale}/{name}.txt")
     context = template.new_context(
-        {"contact": settings.mail_contact, "site": settings.site_url, **values}
+        {
+            "contact": by.contact,
+            "site": settings.site_url,
+            "site_name": by.short_name,
+            "sender_name": by.name,
+            "sender_address": by.address,
+            **values,
+        }
     )
     subject = "".join(template.blocks["subject"](context)).strip()
-    return Mail(subject=subject, body=template.render(context.get_all()))
+    return Mail(subject, template.render(context.get_all()), by.from_name)
+
+
+async def _render(name: str, locale: Locale, /, **values: object) -> Mail:
+    return render_mail(name, locale, by=await site_sender(), **values)
 
 
 async def send_login_code(email: str, code: str, locale: Locale = MAIL_LOCALE) -> None:
-    mail = render_mail("login_code", locale, code=code, minutes=settings.otp_lifetime_minutes)
+    mail = await _render("login_code", locale, code=code, minutes=settings.otp_lifetime_minutes)
     await _deliver(email, mail, what="login code", secret=code)
 
 
@@ -83,7 +148,7 @@ async def send_invitation(
 ) -> None:
     """Story V-16: the club's invitation to an account — the link creates it and makes
     the reader a member of ``club``. Names the club and who invited, as the story asks."""
-    mail = render_mail(
+    mail = await _render(
         "invitation",
         locale,
         club=club,
@@ -106,7 +171,7 @@ async def send_jury_invitation(
     locale: Locale = MAIL_LOCALE,
 ) -> None:
     """Story JU-3: one mail per judge, naming every event newly asked."""
-    mail = render_mail(
+    mail = await _render(
         "jury_invitation",
         locale,
         name=name,
@@ -122,7 +187,7 @@ async def send_jury_approval(
     email: str, *, name: str, organizer: str, event: str, link: str, locale: Locale = MAIL_LOCALE
 ) -> None:
     """Story JU-5: the judge is on the event's jury."""
-    mail = render_mail(
+    mail = await _render(
         "jury_approved", locale, name=name, organizer=organizer, event=event, link=link
     )
     await _deliver(email, mail, what="jury approval", secret=link)
@@ -138,7 +203,7 @@ async def send_jury_message(
     locale: Locale = MAIL_LOCALE,
 ) -> None:
     """Story JU-3: the jury organizer writes to a judge."""
-    mail = render_mail(
+    mail = await _render(
         "jury_message", locale, name=name, organizer=organizer, subject=subject, text=text
     )
     await _deliver(email, mail, what="jury message", secret=subject)
@@ -160,7 +225,7 @@ async def send_feedback(
     locale: Locale = MAIL_LOCALE,
 ) -> None:
     """Story A-15: a new feedback, to each of the site's ``feedback_receiver``s."""
-    mail = render_mail(
+    mail = await _render(
         "feedback",
         locale,
         category=category,
@@ -189,7 +254,7 @@ async def _deliver(email: str, mail: Mail, *, what: str, secret: str) -> None:
 
     message = EmailMessage()
     message["Subject"] = mail.subject
-    message["From"] = formataddr((settings.mail_from_name, settings.mail_from))
+    message["From"] = formataddr((mail.from_name, settings.mail_sender))
     message["To"] = email
     message.set_content(mail.body)
 
@@ -266,7 +331,7 @@ def main() -> None:
     print(f"Connected to {where}: encrypted and signed in.")
     if args.send:
         asyncio.run(send_login_code(args.send, "000000"))
-        print(f"Test mail sent from {settings.mail_from} to {args.send}.")
+        print(f"Test mail sent from {settings.mail_sender} to {args.send}.")
 
 
 if __name__ == "__main__":

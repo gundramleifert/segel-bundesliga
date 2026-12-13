@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 
 import { DEV_TOOLS } from "../../dev/devTools";
 import { commit, environment, version } from "../../lib/environment";
-import { useAssociation, useLocalized } from "../../content";
+import { useLocalized, useSiteAbout } from "../../content";
 import { eventDates } from "../../lib/format";
 import { href, type Act } from "../../lib/site";
 import { useSite } from "../../lib/useSite";
@@ -20,7 +20,7 @@ export function GlassFooter() {
   const { t: tc } = useTranslation();
   const localized = useLocalized();
   const leagues = useLeagues();
-  const association = useAssociation().data;
+  const about = useSiteAbout();
   const site = useSite();
   const acts = useCurrentActs(leagues);
   const link = "text-muted hover:text-foreground hover:underline";
@@ -71,7 +71,7 @@ export function GlassFooter() {
           <Link data-testid="site-footer-about" to={href.about()} className="text-base font-semibold text-foreground hover:underline">
             {site?.name}
           </Link>
-          {association && <p className="mt-2 leading-relaxed">{localized(association.service)}</p>}
+          {about?.service && <p className="mt-2 leading-relaxed">{localized(about.service)}</p>}
           <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1">
             <Link data-testid="site-footer-calendar" to="/events" className={link}>{t("footer.calendar")}</Link>
             <Link data-testid="site-footer-all-clubs" to="/clubs" className={link}>{t("footer.allClubs")}</Link>

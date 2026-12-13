@@ -376,42 +376,17 @@ def _names_a_site(path: Path) -> bool:
 
 #: Known names in code, each file with its count — moved out file by file into the site's
 #: settings row and the database (PLAN_CLUB_SITE C-1). A ratchet: a new name fails, and so
-#: does a count that went down and was not lowered here.
-_MAILS = "PLAN C-1: the mails name the sender — the site's name and address from its row next"
-_SAP_NAMES = "PLAN C-1: the association's SAP import parses the association's regatta names"
-_TEST_CLUB = "PLAN C-1: examples and practice data name the seeded test club"
-_HOME_TEXTS = "PLAN C-1: the association's home texts and board — pages next"
-_DPA = "PLAN C-1: the data processing agreement names its processor — a page next"
+#: does a count that went down and was not lowered here. Emptied on 2026-12-13 down to the
+#: one file that is the association's own integration, not a site's text.
+_SAP_NAMES = (
+    "Kept on purpose (2026-12-13): the SAP import reads the regatta names SAP Sailing gives "
+    "the association's leagues (`Deutsche Junioren Segel-Liga 2026 - Act 4`) — an outside "
+    "system's format, parsed like M2S's, not a text this site shows. A club's installation "
+    "never runs it: it matches no regatta of theirs. Data-driving it from League rows would "
+    "put SAP's spelling into the leagues for one integration's sake"
+)
 KNOWN_SITE_NAMES: dict[str, str] = {
-    "api/app/config.py: 5": _MAILS,
     "api/app/imports/sap.py: 6": _SAP_NAMES,
-    "api/app/practice.py: 1": _TEST_CLUB,
-    "api/app/templates/mail/de/_base.txt: 3": _MAILS,
-    "api/app/templates/mail/de/feedback.txt: 1": _MAILS,
-    "api/app/templates/mail/de/invitation.txt: 2": _MAILS,
-    "api/app/templates/mail/de/jury_approved.txt: 1": _MAILS,
-    "api/app/templates/mail/de/jury_invitation.txt: 1": _MAILS,
-    "api/app/templates/mail/de/jury_message.txt: 1": _MAILS,
-    "api/app/templates/mail/de/login_code.txt: 1": _MAILS,
-    "api/app/templates/mail/en/_base.txt: 3": _MAILS,
-    "api/app/templates/mail/en/feedback.txt: 1": _MAILS,
-    "api/app/templates/mail/en/invitation.txt: 2": _MAILS,
-    "api/app/templates/mail/en/jury_approved.txt: 1": _MAILS,
-    "api/app/templates/mail/en/jury_invitation.txt: 1": _MAILS,
-    "api/app/templates/mail/en/jury_message.txt: 1": _MAILS,
-    "api/app/templates/mail/en/login_code.txt: 1": _MAILS,
-    "web/src/content/index.ts: 6": _HOME_TEXTS,
-    "web/src/content/photos.ts: 3": _HOME_TEXTS,
-    "web/src/handbook/journey-hosted-event.de.md: 2": _TEST_CLUB,
-    "web/src/handbook/journey-hosted-event.en.md: 2": _TEST_CLUB,
-    "web/src/handbook/my-space.de.md: 1": _TEST_CLUB,
-    "web/src/handbook/my-space.en.md: 1": _TEST_CLUB,
-    "web/src/handbook/run-event.de.md: 2": _TEST_CLUB,
-    "web/src/handbook/run-event.en.md: 2": _TEST_CLUB,
-    "web/src/i18n/locales/de/legal.json: 3": _DPA,
-    "web/src/i18n/locales/de/space.json: 1": _DPA,
-    "web/src/i18n/locales/en/legal.json: 3": _DPA,
-    "web/src/i18n/locales/en/space.json: 1": _DPA,
 }
 
 

@@ -1,5 +1,6 @@
 import os
 from enum import StrEnum
+from urllib.parse import urlsplit
 
 from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -140,19 +141,32 @@ class Settings(BaseSettings):
     # your provider's docs rather than assuming. smtp_ssl wins if both were set.
     smtp_starttls: bool = True
     smtp_ssl: bool = False
-    # The association is the Deutsche Segel-Liga and its domain is deutsche-segelliga.de —
-    # "segelbundesliga" is the name of one *series*, not of the association or this site
-    # (see CLAUDE.md). Whatever stands here must also be verified as a sender with the mail
-    # provider, or login codes are accepted and then silently dropped.
-    mail_from: str = "website@deutsche-segelliga.de"
-    # The name a mail program shows for that address.
-    mail_from_name: str = "Deutsche Segel-Liga"
+    # Who a mail comes from. Names no site (Story A-16): the sender's name and the footer
+    # are the site's settings row's (`app/mail.py::sender_of`); these only override them.
+    # The sending address: empty means `website@` this site's host (`SBL_SITE_URL`, a
+    # leading `www.` dropped) — `mail_sender`. Whatever is sent from must be verified as a
+    # sender with the mail provider, or login codes are accepted and then silently dropped.
+    mail_from: str = ""
+    # The name a mail program shows for that address; empty: the row's short name.
+    mail_from_name: str = ""
     # Where a reader of a mail can write to a person — the footer of every mail names it,
-    # because `mail_from` is a sending address nobody is promised to read.
-    mail_contact: str = "vorstand@deutsche-segelliga.de"
+    # because the sending address is one nobody is promised to read. Empty: the row's
+    # contact address.
+    mail_contact: str = ""
     # The address this site is reached at, without a trailing slash: the links in a mail
     # (privacy, legal notice) point here. The development frontend by default.
     site_url: str = "http://localhost:5173"
+
+    @property
+    def site_host(self) -> str:
+        """`SBL_SITE_URL`'s host, without a port or a leading ``www.``."""
+        host = urlsplit(self.site_url).hostname or "localhost"
+        return host.removeprefix("www.")
+
+    @property
+    def mail_sender(self) -> str:
+        """The address mails are sent from: `SBL_MAIL_FROM`, else ``website@`` the host."""
+        return self.mail_from or f"website@{self.site_host}"
 
 
 settings = Settings()

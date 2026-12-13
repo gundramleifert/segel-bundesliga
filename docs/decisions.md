@@ -531,6 +531,22 @@ generated from the route table rather than written by hand, which would forget t
 route. A changed path, like a WordPress permalink, stays an old address that leads on — an
 `ExternalId` of the row it leads to, so it always answers the row's current address.
 
+**Mails, home texts and the DPA name the site from its row** (2026-12-13, emptying the
+ratchet). A mail's sender, footer and the sentences naming the site are the row's
+(`app/mail.py::Sender`); `config.py` keeps no site's name or address as a default — the
+sending address is `website@` the host of `SBL_SITE_URL` unless `SBL_MAIL_FROM` says
+otherwise. German declines a name ("der Deutschen Segel-Liga"), a club's name cannot be
+declined by a template, so a German sentence names the site in quotes or after a noun
+(*auf die Website „Deutsche Segel-Liga“*) — a genitive column for one grammatical case
+was the alternative. The association's home texts, board and the leagues' texts are rows
+(`site_settings.about`, `league.about`, migration `0009_site_about`, word for word), in the
+two languages they were shown in — presentation stays in the components. The data
+processing agreement names the processor once, from the row's name, and says *the
+processor* everywhere else: smaller than a page, which has one language while the DPA has
+two and is versioned with its catalog text; the meaning did not change, so `DPA_VERSION`
+did not either. What stays is the SAP import's parser of the regatta names SAP gives the
+association's leagues — an outside system's format, not this site's text.
+
 ### The date of birth is the person's own
 
 Decided 2026-12-01 by the owner: "Geburtsdatum ist das Mitglied für verantwortlich. Kein

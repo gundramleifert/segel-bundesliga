@@ -24,9 +24,12 @@ export function freshAddress(who: string): string {
   return `${who}-${Date.now().toString(36)}${Math.floor(Math.random() * 1e4)}@example.com`;
 }
 
+/** A mail as Mailpit has it: who sent it, its subject and its text. */
+export type MailMessage = { From: { Name: string; Address: string }; Subject: string; Text: string };
+
 /** The newest mail to `email` that arrived after `since`, waited for. */
-async function newestMail(request: APIRequestContext, email: string, since: Date): Promise<string> {
-  let text = "";
+export async function newestMessage(request: APIRequestContext, email: string, since: Date): Promise<MailMessage> {
+  let message: MailMessage | null = null;
   await expect
     .poll(
       async () => {
@@ -37,13 +40,17 @@ async function newestMail(request: APIRequestContext, email: string, since: Date
         const messages = ((await found.json()).messages ?? []) as Summary[];
         const fresh = messages.find((m) => new Date(m.Created) >= since);
         if (!fresh) return false;
-        text = (await (await request.get(`${MAILPIT}/api/v1/message/${fresh.ID}`)).json()).Text as string;
+        message = (await (await request.get(`${MAILPIT}/api/v1/message/${fresh.ID}`)).json()) as MailMessage;
         return true;
       },
       { message: `a mail to ${email}`, timeout: 20_000 },
     )
     .toBe(true);
-  return text;
+  return message!;
+}
+
+async function newestMail(request: APIRequestContext, email: string, since: Date): Promise<string> {
+  return (await newestMessage(request, email, since)).Text;
 }
 
 /** The one-time code of the newest login mail to `email` since `since`. */

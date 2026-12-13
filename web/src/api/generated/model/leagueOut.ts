@@ -6,6 +6,7 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { EventTerm } from './eventTerm';
+import type { LeagueAbout } from './leagueAbout';
 
 /**
  * A competition that runs year after year — the public site's top level.
@@ -17,4 +18,5 @@ export interface LeagueOut {
   name: string;
   tagline?: string | null;
   event_term?: EventTerm;
+  about?: LeagueAbout | null;
 }

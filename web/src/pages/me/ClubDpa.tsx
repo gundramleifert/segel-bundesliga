@@ -7,6 +7,7 @@ import { errorText, useInvalidate } from "../../api/useApi";
 import { ErrorMessage } from "../../components/Blocks";
 import { formatDate } from "../../lib/format";
 import { LegalSections, type LegalSection } from "../../components/LegalText";
+import { useSite } from "../../lib/useSite";
 
 /** Story V-17: the club's admin reads and accepts the data processing agreement in force —
  * the club's side of *People*, squads, crews, claims and payments waits on it
@@ -22,9 +23,22 @@ export function ClubDpa({ clubId }: { clubId: number }) {
   });
   const [authorized, setAuthorized] = useState(false);
   const [reading, setReading] = useState(false);
+  // The processor is the site's operator — its row's name, never the catalog's (Story A-16);
+  // a site without a row yet is named by its address.
+  const site = useSite();
+  const processor = site && (site.name || window.location.host);
 
-  if (!status.data) return null;
-  const sections = legal("dpa.sections", { returnObjects: true }) as LegalSection[];
+  if (!status.data || !processor) return null;
+  // `returnObjects` hands the sections back unformatted (the ICU formatter sees only
+  // strings), so the one value in them is filled in here.
+  const fill = (text: string) => text.replaceAll("{processor}", processor);
+  const sections = (legal("dpa.sections", { returnObjects: true }) as LegalSection[]).map((section) => ({
+    ...section,
+    heading: fill(section.heading),
+    paragraphs: section.paragraphs.map(fill),
+    items: section.items?.map(fill),
+    open: section.open && fill(section.open),
+  }));
   const text = (
     <div className="mt-4 max-h-96 overflow-y-auto rounded-md bg-surface p-4" data-testid="club-dpa-text">
       <LegalSections sections={sections} testIdPrefix="club-dpa" />
@@ -61,7 +75,7 @@ export function ClubDpa({ clubId }: { clubId: number }) {
       className="rounded-lg border-2 border-warning/50 bg-warning-soft/40 p-4 sm:p-6"
     >
       <h2 className="text-lg font-semibold text-foreground">{t("dpa.title")}</h2>
-      <p className="mt-1 text-sm text-foreground">{t("dpa.why")}</p>
+      <p className="mt-1 text-sm text-foreground">{t("dpa.why", { processor })}</p>
       <p className="mt-1 text-sm text-muted">
         {t("dpa.version", { version: status.data.version })}
       </p>

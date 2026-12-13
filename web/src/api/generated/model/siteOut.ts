@@ -6,6 +6,7 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { PageLink } from './pageLink';
+import type { SiteAbout } from './siteAbout';
 import type { SiteClub } from './siteClub';
 
 /**
@@ -33,4 +34,6 @@ export interface SiteOut {
   club?: SiteClub | null;
   /** The published top pages, in their order — the top row's entries. */
   pages?: PageLink[];
+  /** What the home page says about the site; null: nothing. */
+  about?: SiteAbout | null;
 }

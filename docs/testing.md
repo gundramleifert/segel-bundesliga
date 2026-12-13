@@ -147,7 +147,7 @@ host hands out gets the asyncpg driver there. The **test suite** makes fresh dat
 its own on it — `sbl_test_<worker>`, plus `empty_database` for a test that builds its own
 small world — set in `api/tests/conftest.py` **at module level**, not in a fixture,
 because `app.config` builds its settings on import; `SBL_TEST_DATABASE_URL` names another
-server. The e2e stacks use `sbl_e2e_<i>` (`scripts/dev-stack.sh`). A command run in the
+server. Two checkouts running the suite on one server at once (agents in parallel worktrees) would share `sbl_test_gw0` — xdist names its workers the same every run — so each sets `SBL_TEST_RUN=<tag>_`, which prefixes the worker's name (`PYTEST_XDIST_WORKER` alone does nothing under `-n`: xdist overwrites it). The e2e stacks use `sbl_e2e_<i>` (`scripts/dev-stack.sh`). A command run in the
 agent sandbox cannot reach the server (its own network, no docker group): run tests with
 the sandbox off.
 
