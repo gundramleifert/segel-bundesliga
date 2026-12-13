@@ -159,6 +159,9 @@ const OFFICE_GROUPS = [
       accounts: { for: [Relation.admin] },
       news: { for: [Relation.admin, Relation.editor] },
       media: { for: [Relation.admin, Relation.editor] },
+      // The site's own pages (Story R-4) and what the site is (A-16).
+      pages: { for: [Relation.admin, Relation.editor] },
+      site: { for: [Relation.admin] },
       imports: { for: [Relation.admin] },
       // The pool of judges and every event's jury (Stories JU-1, JU-3, JU-5).
       jury: { for: [Relation.admin, ContextRelation.jury_organizer], feature: "jury" },
@@ -607,6 +610,7 @@ export const OFFICE_NEW_PAGES = {
   events: "events",
   people: "people",
   news: "news",
+  pages: "pages",
 } as const satisfies Record<string, OfficeSection>;
 
 export type OfficeArea = keyof typeof OFFICE_NEW_PAGES;

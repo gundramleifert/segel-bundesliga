@@ -57,7 +57,7 @@
  },
  "A-16": {
   "title": "What a site is: one code, its settings row",
-  "status": "◐",
+  "status": "●",
   "role": "Administration",
   "phase": "The admin screens",
   "file": "docs/userstories/administration.md",
@@ -265,7 +265,7 @@
  },
  "B-24": {
   "title": "A club's site: its pages as chapters, and its news",
-  "status": "○",
+  "status": "●",
   "role": "Visitor and Fans",
   "phase": "The site",
   "file": "docs/userstories/visitor.md",
@@ -1578,7 +1578,7 @@
  },
  "R-4": {
   "title": "Write the site's own pages",
-  "status": "◐",
+  "status": "●",
   "role": "Editorial",
   "phase": "The site's own pages",
   "file": "docs/userstories/editorial.md",

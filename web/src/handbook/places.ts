@@ -91,11 +91,14 @@ export const PLACES = {
   "admin.sailors": { path: "/office", section: "people" },
   "admin.news": { path: "/office", section: "news" },
   "admin.media": { path: "/office", section: "media" },
+  "admin.pages": { path: "/office", section: "pages" },
+  "admin.site": { path: "/office", section: "site" },
   "admin.accounts": { path: "/office", section: "accounts" },
   "admin.feedback": { path: "/office", section: "feedback" },
   "admin.new-club": { path: "/office/clubs/new" },
   "admin.new-series": { path: "/office/series/new" },
   "admin.new-event": { path: "/office/events/new" },
+  "admin.new-page": { path: "/office/pages/new" },
 } as const satisfies Record<string, PlaceDef>;
 
 export type PlaceId = keyof typeof PLACES;

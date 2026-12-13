@@ -811,7 +811,7 @@ Tests: `api/tests/stories/test_feedback.py::TestReadFeedback`,
 `web/tests/test_workspace.ts`,
 `e2e/feedback.spec.ts::S-9/A-15: feedback from any page, read in the league office`
 
-### A-16 ◐ What a site is: one code, its settings row
+### A-16 ● What a site is: one code, its settings row
 As **the site's admin** I want **the site's name, logo, contact, legal pages and the club
 it belongs to kept in the site's settings and pages, not in the code**, so that **the
 association's site, the ASVW's and the RRV's run the same code and differ only in their
@@ -842,23 +842,29 @@ Acceptance criteria:
   [B-24](visitor.md#b-24--a-clubs-site-its-pages-as-chapters-and-its-news)) when the
   settings name a club, else the association's.
 - **The site's admin changes the settings** (`PUT /api/admin/site`); anyone else is
-  refused. *(The office's screen for it is open.)*
+  refused. **Their screen is the league office's *Site* section** (`/office/site`): name,
+  short name, logo (an address, or a picture from the library), accent, contact and press
+  addresses, postal address, which published page is the legal notice and which the
+  privacy policy, and the club whose site it is (none: the association's home). A
+  refusal is worded (`site-legal-page-draft`); an editor has the *Pages* but not this.
 - **The association's installation keeps today's look**: the migration that brings the
   row writes the association's values and its two legal pages, word for word, where the
   database already has leagues — touching nothing else; a fresh installation starts with no
   row until its admin, its seed or its import writes one.
 
 Frontend: `web/src/lib/useSite.ts`, `web/src/components/site/Frame.tsx`,
-`web/src/components/site/Footer.tsx`, `web/src/pages/LegalNotice.tsx`
+`web/src/components/site/Footer.tsx`, `web/src/pages/LegalNotice.tsx`,
+`web/src/pages/office/SiteSettings.tsx`
 
 Tests: `api/tests/stories/test_site.py::TestWhatTheSiteIs`,
 `api/tests/stories/test_site.py::test_the_migration_writes_the_association_s_row_only_where_it_runs`,
 `api/tests/architecture/test_rules.py::test_the_code_names_no_site`,
 `e2e/site-profile.spec.ts::A-16/R-4: the association's site is its settings row and its pages`,
-`e2e/site-profile.spec.ts::A-16/R-4: a club's site is its settings row and its pages — the same code`
+`e2e/site-profile.spec.ts::A-16/R-4: a club's site is its settings row and its pages — the same code`,
+`e2e/club-site.spec.ts::A-16: the site's admin keeps what the site is`,
+`e2e/club-site.spec.ts::A-16/R-4: the association's settings and pages in its office`
 
-Open: the office's *Site* section; the mails, the association's home texts and the DPA
-still name the association (`KNOWN_SITE_NAMES`, `docs/club-site-architecture.md` § 6).
+Open: the mails, the association's home texts and the DPA still name the association (`KNOWN_SITE_NAMES`, `docs/club-site-architecture.md` § 6).
 
 ### A-17 ○ Bring a club's WordPress site over
 As **the site's admin** of a club's installation I want **its WordPress site's posts and

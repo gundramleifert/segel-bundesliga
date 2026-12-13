@@ -52,6 +52,21 @@ export function GlassFooter() {
             );
           })}
         </CardRow>
+        {site?.club ? (
+          // A club's site (Story B-24): its name, its address and how to reach it — from its
+          // settings, never the association's service.
+          <TextCard testId="site-footer-club">
+            <Link data-testid="site-footer-about" to={href.home()} className="text-base font-semibold text-foreground hover:underline">
+              {site.name}
+            </Link>
+            {site.address && <p className="mt-2 whitespace-pre-line leading-relaxed" data-testid="site-footer-address">{site.address}</p>}
+            {site.contact_email && (
+              <p className="mt-2">
+                <a href={`mailto:${site.contact_email}`} className={link} data-testid="site-footer-contact">{site.contact_email}</a>
+              </p>
+            )}
+          </TextCard>
+        ) : (
         <TextCard>
           <Link data-testid="site-footer-about" to={href.about()} className="text-base font-semibold text-foreground hover:underline">
             {site?.name}
@@ -62,6 +77,7 @@ export function GlassFooter() {
             <Link data-testid="site-footer-all-clubs" to="/clubs" className={link}>{t("footer.allClubs")}</Link>
           </p>
         </TextCard>
+        )}
         {/* The foot of every page, so the clearance for the fixed dev switches belongs here:
             without it they sit on the legal links § 5 DDG wants reachable. */}
         <div className={`flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 border-t border-separator pt-4 text-xs text-muted ${DEV_TOOLS ? "pb-20" : ""}`}>

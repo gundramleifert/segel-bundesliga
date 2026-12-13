@@ -38,9 +38,12 @@ import {
   NoticeBoardPage,
   PressPage,
   SeasonPage,
+  SiteNewsPage,
   StandingsPage,
 } from "./pages/league/Depth";
-import { AssociationAboutPage, AssociationHome } from "./pages/league/Home";
+import { AssociationAboutPage } from "./pages/league/Home";
+import { SiteHome } from "./pages/site/ClubHome";
+import { SitePageEditPage } from "./pages/office/PageEdit";
 import { LeagueHome } from "./pages/league/LeagueHome";
 import { SeriesList } from "./pages/league/SeriesList";
 import { SeriesPage } from "./pages/league/SeriesPage";
@@ -76,7 +79,8 @@ export default function App() {
           association's home, each league's chapter page and the depth pages behind it.
           They draw their own frame. A league's path is one free segment, so the static
           routes below (`/me`, `/office`, …) win over it by react-router's ranking. */}
-      <Route index element={<AssociationHome />} />
+      {/* The association's home, or a club's while the site's settings name one (B-24). */}
+      <Route index element={<SiteHome />} />
       {/* The DSBL was one league until 2026-10-16; its 1. Liga is its heir (Story B-16).
           Every path a league has, spelled out under `dsbl/`: a splat `dsbl/*` ranks below
           `:league/standings` (a static segment and a dynamic one beat a static one and a
@@ -85,7 +89,9 @@ export default function App() {
         <Route key={`dsbl/${sub}`} path={sub ? `dsbl/${sub}` : "dsbl"} element={<PrefixRedirect from="dsbl" to="1-liga" />} />
       ))}
       <Route path="about" element={<AssociationAboutPage />} />
-      {/* Story R-1: the association's article, under the association's frame. */}
+      {/* Story R-1: the association's article, under the association's frame; Story B-24:
+          the site's news, every post — a club's site has no league. */}
+      <Route path="news" element={<SiteNewsPage />} />
       <Route path="news/:slug" element={<AssociationArticlePage />} />
       {LEAGUE_ROUTES.map(([sub, page]) => (
         <Route key={`:league/${sub}`} path={sub ? `:league/${sub}` : ":league"} element={page} />
@@ -145,6 +151,9 @@ export default function App() {
         <Route path="office/sailors/new" element={<Navigate to="/office/people/new" replace />} />
         <Route path="office/news/new" element={<AdminPostPage />} />
         <Route path="office/news/:id" element={<AdminPostPage />} />
+        {/* Story R-4: a page of the site's, written and kept by its editorial. */}
+        <Route path="office/pages/new" element={<SitePageEditPage />} />
+        <Route path="office/pages/:id" element={<SitePageEditPage />} />
         {/* `/admin` before #32: every address of it redirects to its `/office` one. */}
         <Route path="admin" element={<AdminRedirect />} />
         {/* Spelled out for the same reason as the office's sections: a splat ranks below

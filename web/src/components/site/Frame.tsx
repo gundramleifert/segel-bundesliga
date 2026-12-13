@@ -24,7 +24,8 @@ export function useLeagues(): League[] {
 }
 
 /** The one navigation row: logo and *Association* (the association's home), the leagues,
- *  the account — the same entries everywhere, the current one marked (Story B-13). In the
+ *  the site's top pages, the account — the same entries everywhere, the current one marked
+ *  (Stories B-13, B-24). In the
  *  theme's colours, on whatever the page puts under it: the page shades the rows
  *  together and makes them stick (`Bars`, `Layout`). */
 export function TopBar({
@@ -41,9 +42,13 @@ export function TopBar({
   const inLeague = (slug: string) =>
     league?.slug === slug || pathname === href.league(slug) || pathname.startsWith(`${href.league(slug)}/`);
   const atHome = !league && (pathname === href.home() || pathname === href.about());
+  // Derived from the data, never switched (docs/club-site-architecture.md): *Association*
+  // while the settings name no club — a club's site is its logo and its own pages (Story
+  // B-24) —, the leagues while there are leagues, the site's published top pages always.
   const entries = [
-    { key: "association", to: href.home(), label: t("nav.association"), on: atHome },
+    ...(site && !site.club ? [{ key: "association", to: href.home(), label: t("nav.association"), on: atHome }] : []),
     ...leagues.map((l) => ({ key: `league-${l.slug}`, to: href.league(l.slug), label: l.short_name, on: inLeague(l.slug) })),
+    ...(site?.pages ?? []).map((p) => ({ key: `nav-${p.slug}`, to: p.path, label: p.title, on: pathname === p.path })),
   ];
   return (
     <header

@@ -156,4 +156,5 @@ export type { PageOut as SitePage } from "./generated/model/pageOut";
 export type { PageSummary as SitePageSummary } from "./generated/model/pageSummary";
 export type { PageAdmin as SitePageAdmin } from "./generated/model/pageAdmin";
 export type { PageLink as SitePageLink } from "./generated/model/pageLink";
+export type { PagePicture as SitePagePicture } from "./generated/model/pagePicture";
 export type { PageCreate as SitePageCreate, PageUpdate as SitePageUpdate } from "./generated/model";

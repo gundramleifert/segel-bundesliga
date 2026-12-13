@@ -222,5 +222,10 @@
     "previous": "Vorheriges Foto",
     "next": "Nächstes Foto",
     "position": "{at} von {count}"
+  },
+  "sitePage": {
+    "more": "Weiterlesen",
+    "children": "In diesem Bereich",
+    "edit": "Diese Seite bearbeiten"
   }
 }

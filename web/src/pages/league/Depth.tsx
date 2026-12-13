@@ -279,14 +279,27 @@ export function NewsPage() {
   );
 }
 
-function NewsGrid({ league }: { league: string }) {
+/** `/news` — the site's news, every post, newest first, a page at a time (Story B-24): a
+ *  club's site has no league, and its home page's News chapter leads here. Under the
+ *  site's frame without a sub-menu, as the association's article (Story R-1). */
+export function SiteNewsPage() {
+  const { t } = useTranslation("site");
+  return (
+    <DepthPage league={null} title={t("pages.news")} subnav={false}>
+      <NewsGrid />
+    </DepthPage>
+  );
+}
+
+/** A league's news — or, without one, the site's: a post then opens where its tags say. */
+function NewsGrid({ league }: { league?: string }) {
   const { t } = useTranslation("site");
   const news = useNews(league);
   return (
     <Async state={news} testId="site-news">
       {(items) => (
         <>
-          <NewsCards items={items} link={(n) => href.article(league, n.slug)} />
+          <NewsCards items={items} link={(n) => href.article(league ?? homeOf(n), n.slug)} />
           <MoreButton list={news} label={t("news.older")} testId="site-news-more-button" />
         </>
       )}
