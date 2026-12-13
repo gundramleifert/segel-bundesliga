@@ -17,9 +17,9 @@ changed, so it always leads to the row's
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
-from sqlalchemy import Boolean, CheckConstraint, ForeignKey, Integer, String, Text
+from sqlalchemy import JSON, Boolean, CheckConstraint, ForeignKey, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.models.base import Base, TimestampMixin
@@ -68,6 +68,10 @@ class SiteSettings(Base, TimestampMixin):
     club_id: Mapped[int | None] = mapped_column(
         ForeignKey("club.id", ondelete="SET NULL"), default=None
     )
+    # What the site says about itself on its home page — founded, history, record, its
+    # service, its board (`schemas.site.SiteAbout`), each text in the site's two languages:
+    # content, never code (Story A-16). Empty: the home page leaves those chapters out.
+    about: Mapped[dict[str, Any] | None] = mapped_column(JSON, default=None)
 
     club: Mapped[Club | None] = relationship()
     legal_notice_page: Mapped[SitePage | None] = relationship(foreign_keys=[legal_notice_page_id])

@@ -1,5 +1,5 @@
 {% extends "de/_base.txt" %}
-{% block subject %}Ihr Anmeldecode für die Deutsche Segel-Liga{% endblock %}
+{% block subject %}Ihr Anmeldecode für {{ site_name }}{% endblock %}
 {% block reason %}auf unserer Website ein Anmeldecode für diese Adresse angefordert wurde{% endblock %}
 {% block body %}
 Hallo,

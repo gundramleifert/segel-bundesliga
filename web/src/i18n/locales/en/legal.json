@@ -5,7 +5,7 @@
       {
         "heading": "1. Parties and subject",
         "paragraphs": [
-          "The controller is the club accepting this agreement. The processor is the Deutsche Segel-Liga e.V. (see the legal notice).",
+          "The controller is the club accepting this agreement. The processor is the operator of this website, {processor} (see the legal notice).",
           "The subject is running this website, on which the club manages its members, registers squads and crews, collects liability waivers, reimburses expenses and runs its own events. The agreement applies for as long as the club uses the website."
         ]
       },
@@ -23,7 +23,7 @@
         ]
       },
       {
-        "heading": "3. The Deutsche Segel-Liga's obligations",
+        "heading": "3. The processor's obligations",
         "items": [
           "It processes the data only on the club's documented instructions – the instruction is using the website – and never for its own purposes.",
           "Everyone with access to the data is bound to confidentiality.",
@@ -47,7 +47,7 @@
       {
         "heading": "5. The club's obligations",
         "paragraphs": [
-          "The club makes sure it brings its members' data onto the website on a legal basis, and informs them. For the Deutsche Segel-Liga's own competitions – entries, results, tables – the association is controller itself."
+          "The club makes sure it brings its members' data onto the website on a legal basis, and informs them. For the processor's own competitions – entries, results, tables – it is controller itself."
         ]
       }
     ]

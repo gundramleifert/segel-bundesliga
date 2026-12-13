@@ -80,7 +80,8 @@ the association's database too; its installation is separate all the same.
   no component names the association after that.
 - `GET /api/site` (open, reason: every visitor's first request) answers the profile, the
   club, the name, the navigation; the frontend's frame reads it. **Built** — see the
-  architecture file; what is left of the association's names is `KNOWN_SITE_NAMES`.
+  architecture file. The mails, the home texts and board, the leagues' texts and the DPA
+  followed (2026-12-13): `KNOWN_SITE_NAMES` holds only the SAP import's name parser.
 - The `club` home page is a **chapter page**, as a league's is (`docs/site-structure.md`,
   option E): one picture standing still, the dots on the right, each chapter a preview
   ending in a link to its own page. Its chapters are the club's own pages (§3.3) and its

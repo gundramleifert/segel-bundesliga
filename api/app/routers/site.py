@@ -25,6 +25,7 @@ from app.schemas.site import (
     PagePicture,
     PageSummary,
     PageUpdate,
+    SiteAbout,
     SiteClub,
     SiteOut,
     SiteUpdate,
@@ -52,6 +53,7 @@ async def _site_out(session: AsyncSession, row: SiteSettings) -> SiteOut:
         privacy=published(row.privacy_page),
         club=SiteClub.model_validate(row.club) if row.club is not None else None,
         pages=[PageLink.model_validate(p) for p in await service.top_pages(session)],
+        about=SiteAbout.model_validate(row.about) if row.about else None,
     )
 
 

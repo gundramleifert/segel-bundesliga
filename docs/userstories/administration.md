@@ -847,6 +847,24 @@ Acceptance criteria:
   row writes the association's values and its two legal pages, word for word, where the
   database already has leagues — touching nothing else; a fresh installation starts with no
   row until its admin, its seed or its import writes one.
+- **Every mail names the site it comes from, from its row**: the footer's sender is the
+  row's full name and its postal address, the contact the row's contact address, and the
+  sentences that name the site (*Ihr Anmeldecode für …*, the invitation, the jury's and the
+  feedback's reasons) its short name — in a German sentence as a name in quotes or after a
+  noun, so no declension of a club's name is needed. The sender's display name is
+  `SBL_MAIL_FROM_NAME`, else the row's short name; the sending address `SBL_MAIL_FROM`,
+  else `website@` the host of `SBL_SITE_URL` — `config.py` names no site.
+- **The association's home texts are its data**: the association's founding, history,
+  record, its service for clubs and its board (names, roles, portraits) are the settings
+  row's `about`; what a league is and what is at stake is the league's `about` — both in
+  the site's two languages, as they were in the code. A migration writes today's texts
+  word for word where they ran (the row exists, the leagues by their slugs) and rewrites
+  nothing. The press centre's contact is the row's press address.
+- **The data processing agreement names the processor from the row**: the party sentence
+  names the site's operator by the row's name, the rest of the contract says *the
+  processor* — the same contract for every installation, no catalog naming one.
+- **A club's installation names itself**: its mails, footer, home page and DPA say its
+  name, never the association's.
 
 Frontend: `web/src/lib/useSite.ts`, `web/src/components/site/Frame.tsx`,
 `web/src/components/site/Footer.tsx`, `web/src/pages/LegalNotice.tsx`
@@ -855,10 +873,17 @@ Tests: `api/tests/stories/test_site.py::TestWhatTheSiteIs`,
 `api/tests/stories/test_site.py::test_the_migration_writes_the_association_s_row_only_where_it_runs`,
 `api/tests/architecture/test_rules.py::test_the_code_names_no_site`,
 `e2e/site-profile.spec.ts::A-16/R-4: the association's site is its settings row and its pages`,
-`e2e/site-profile.spec.ts::A-16/R-4: a club's site is its settings row and its pages — the same code`
+`e2e/site-profile.spec.ts::A-16/R-4: a club's site is its settings row and its pages — the same code`,
+`api/tests/stories/test_site_names.py::TestMailsNameTheSite`,
+`api/tests/stories/test_site_names.py::TestTheHomeTextsAreData`,
+`api/tests/stories/test_site_names.py::test_the_migration_adds_the_texts_where_they_ran`,
+`api/tests/unit/test_mail.py::test_the_sender_is_the_site_s_row_unless_configured`,
+`api/tests/unit/test_mail.py::test_the_sending_address_is_the_site_s_host_unless_configured`,
+`e2e/site-names.spec.ts::A-16: the association's site names itself from its row, as the code did`,
+`e2e/site-names.spec.ts::A-16: a club's site names itself, never the association`
 
-Open: the office's *Site* section; the mails, the association's home texts and the DPA
-still name the association (`KNOWN_SITE_NAMES`, `docs/club-site-architecture.md` § 6).
+Open: the office's *Site* section; a screen for the `about` texts (written by the
+migration and the seed only, so far).
 
 ### A-17 ○ Bring a club's WordPress site over
 As **the site's admin** of a club's installation I want **its WordPress site's posts and

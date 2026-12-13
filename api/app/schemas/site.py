@@ -38,6 +38,46 @@ class PageLink(BaseModel):
         return f"/{self.slug}"
 
 
+class Localized(BaseModel):
+    """A text in both of the site's languages — content that stands where interface copy
+    would (a home page's chapter), so it is given in both."""
+
+    en: str
+    de: str
+
+
+class AboutPhoto(BaseModel):
+    """A picture the installation ships (`web/public/`), in its sizes."""
+
+    src: str
+    srcset: str | None = None
+
+
+class BoardMember(BaseModel):
+    name: str
+    role: Localized
+    photo: AboutPhoto | None = None
+
+
+class SiteAbout(BaseModel):
+    """What the site says about itself on its home page (Story A-16) — content, from the
+    settings row, never the code. Each text may be missing; the page leaves it out."""
+
+    founded: Localized | None = None
+    history: Localized | None = None
+    record: Localized | None = None
+    #: What the site offers clubs — the home page's *For clubs* chapter and the footer.
+    service: Localized | None = None
+    board: list[BoardMember] = Field(default_factory=list)
+
+
+class LeagueAbout(BaseModel):
+    """What a league is and what is at stake (Story A-16) — the league's row."""
+
+    intro: Localized
+    facts: list[Localized] = Field(default_factory=list)
+
+
 class SiteOut(BaseModel):
     """What the site is — the first request of every visitor (Story A-16). Empty strings
     and ``null`` on a fresh installation that has no settings yet."""
@@ -66,6 +106,9 @@ class SiteOut(BaseModel):
     pages: list[PageLink] = Field(
         default_factory=list,
         description="The published top pages, in their order — the top row's entries.",
+    )
+    about: SiteAbout | None = Field(
+        default=None, description="What the home page says about the site; null: nothing."
     )
 
 

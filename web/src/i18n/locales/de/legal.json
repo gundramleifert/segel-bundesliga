@@ -5,7 +5,7 @@
       {
         "heading": "1. Parteien und Gegenstand",
         "paragraphs": [
-          "Verantwortlicher ist der Verein, der diesen Vertrag annimmt. Auftragsverarbeiter ist die Deutsche Segel-Liga e.V. (siehe Impressum).",
+          "Verantwortlicher ist der Verein, der diesen Vertrag annimmt. Auftragsverarbeiter ist der Betreiber dieser Website, {processor} (siehe Impressum).",
           "Gegenstand ist der Betrieb dieser Website, auf der der Verein seine Mitglieder verwaltet, Kader und Crews meldet, Haftungserklärungen einholt, Auslagen abrechnet und eigene Veranstaltungen ausrichtet. Der Vertrag gilt, solange der Verein die Website nutzt."
         ]
       },
@@ -23,14 +23,14 @@
         ]
       },
       {
-        "heading": "3. Pflichten der Deutschen Segel-Liga",
+        "heading": "3. Pflichten des Auftragsverarbeiters",
         "items": [
-          "Sie verarbeitet die Daten nur auf dokumentierte Weisung des Vereins – die Weisung ist die Nutzung der Website – und nicht für eigene Zwecke.",
+          "Er verarbeitet die Daten nur auf dokumentierte Weisung des Vereins – die Weisung ist die Nutzung der Website – und nicht für eigene Zwecke.",
           "Wer Zugang zu den Daten hat, ist zur Vertraulichkeit verpflichtet.",
-          "Sie trifft die technischen und organisatorischen Maßnahmen nach Art. 32 DSGVO, wie in der Datenschutzerklärung beschrieben.",
-          "Sie unterstützt den Verein bei Anfragen Betroffener und meldet ihm eine Verletzung des Schutzes der Daten unverzüglich.",
-          "Nach Ende des Vertrags löscht sie die Daten des Vereins oder gibt sie zurück, soweit keine Aufbewahrungspflicht entgegensteht.",
-          "Sie stellt dem Verein die Nachweise zur Verfügung, die er zur Prüfung braucht."
+          "Er trifft die technischen und organisatorischen Maßnahmen nach Art. 32 DSGVO, wie in der Datenschutzerklärung beschrieben.",
+          "Er unterstützt den Verein bei Anfragen Betroffener und meldet ihm eine Verletzung des Schutzes der Daten unverzüglich.",
+          "Nach Ende des Vertrags löscht er die Daten des Vereins oder gibt sie zurück, soweit keine Aufbewahrungspflicht entgegensteht.",
+          "Er stellt dem Verein die Nachweise zur Verfügung, die er zur Prüfung braucht."
         ],
         "paragraphs": []
       },
@@ -47,7 +47,7 @@
       {
         "heading": "5. Pflichten des Vereins",
         "paragraphs": [
-          "Der Verein stellt sicher, dass er die Daten seiner Mitglieder auf einer Rechtsgrundlage auf die Website bringt, und informiert sie darüber. Für die eigenen Wettbewerbe der Deutschen Segel-Liga – Meldungen, Ergebnisse, Tabellen – ist sie selbst Verantwortliche."
+          "Der Verein stellt sicher, dass er die Daten seiner Mitglieder auf einer Rechtsgrundlage auf die Website bringt, und informiert sie darüber. Für die eigenen Wettbewerbe des Auftragsverarbeiters – Meldungen, Ergebnisse, Tabellen – ist er selbst Verantwortlicher."
         ]
       }
     ]

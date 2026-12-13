@@ -15,9 +15,9 @@ logo path, colour or text of one site in the code or the i18n catalogs.
 
 | Where | What | Examples |
 |---|---|---|
-| **Configuration** (`SBL_*`, `app/config.py`) | only what must be known before the database is reached, per installation | `SBL_DATABASE_URL`, `SBL_SITE_URL`, storage, SMTP, `SBL_MAIL_FROM`/`SBL_MAIL_FROM_NAME` |
-| **Database — the settings row** (`site_settings`, id 1) | what the site *is* | name, short name, logo address, accent colour, contact and press address, postal address, **which page is the legal notice and which the privacy policy**, the club whose site it is |
-| **Database — the rest** | what the site *has* | leagues, series, events, clubs, posts, the library, **site pages** (incl. the legal ones), old addresses (`ExternalId`) |
+| **Configuration** (`SBL_*`, `app/config.py`) | only what must be known before the database is reached, per installation — **with no site's value as a default** | `SBL_DATABASE_URL`, `SBL_SITE_URL`, storage, SMTP; `SBL_MAIL_FROM` (empty: `website@` the host of `SBL_SITE_URL`), `SBL_MAIL_FROM_NAME`, `SBL_MAIL_CONTACT` (empty: the row's) |
+| **Database — the settings row** (`site_settings`, id 1) | what the site *is* | name, short name, logo address, accent colour, contact and press address, postal address, **which page is the legal notice and which the privacy policy**, the club whose site it is, **`about`** — what its home page says about it (founded, history, record, service, board) |
+| **Database — the rest** | what the site *has* | leagues (with their **`about`**: intro and facts), series, events, clubs, posts, the library, **site pages** (incl. the legal ones), old addresses (`ExternalId`) |
 | **Files the installation ships** | assets only | `web/public/` (icons, the DSL logo `brand/…`, board portraits) — open: per installation, see § 6 |
 | **Code** | how any site works | no site's name, address or text |
 
@@ -38,10 +38,12 @@ not `web/src/api/generated/`, not tests) for `segel-?liga`, `asvw`, `rrv`, `warn
 remaining file with its exact count and its reason (PLAN C-1). A new name fails; a count
 that went down fails until its line is lowered or removed. **Never add a line to get green —
 move the text into the settings row, a page or the seed.** Failing-first: 44 files on
-2026-12-13 before anything moved; 30 after this round (the legal texts, the frame, the
-footer, the title, comments). What is left: the mail templates and `config.py`'s mail
-defaults, the association's SAP name parser, the association's home texts and board
-(`web/src/content/`), the DPA text, and examples naming the seeded test club.
+2026-12-13 before anything moved; 30 after the first round (the legal texts, the frame,
+the footer, the title, comments); **1 after the second** (the mails, `config.py`'s mail
+defaults, the home texts and board, the leagues' texts, the press contact, the DPA, the
+test club's examples). What is left, on purpose: `api/app/imports/sap.py`, which parses the
+names SAP Sailing gives the association's regattas — an outside system's format, not a
+text this site shows; a club's installation never runs it.
 
 ## 2. Module layout
 
@@ -77,6 +79,13 @@ reasons, `rich_text.clean_html` on every write.
 | `address` | str 500? | postal address, lines by `\n` |
 | `legal_notice_page_id`, `privacy_page_id` | FK `site_page`? | which pages are the legal notice and privacy policy |
 | `club_id` | FK `club`? | the club whose site it is ⇒ the club home |
+| `about` | JSON? | what the home page says about the site (`SiteAbout`): `founded`, `history`, `record`, `service` — each `{en, de}` — and `board: [{name, role: {en, de}, photo: {src, srcset}?}]`; empty: those chapters are left out. Migration `0009_site_about`; no screen yet, not part of `SiteUpdate` |
+
+**`league.about`** (JSON?, migration `0009_site_about`): what a league is and what is at stake —
+`{intro: {en, de}, facts: [{en, de}]}` (`LeagueAbout`), on `LeagueOut` everywhere a league is
+answered. Both `about`s are in the site's two languages because they stand where interface
+copy would and the association's site showed both; whether content keeps two languages is
+the owner's open decision (§ 6.4).
 
 A fresh installation has **no row**: `GET /api/site` answers empty strings and nulls.
 Migration `0008_site_profile` writes the association's row **only where the database has
@@ -139,7 +148,7 @@ have who-may rows in `test_authorization.py`.
 
 | Route | Who | Body / answer |
 |---|---|---|
-| `GET /api/site` | anyone | `SiteOut`: `name`, `short_name`, `logo_url?`, `accent?`, `contact_email?`, `press_email?`, `address?`, `legal_notice: PageLink?`, `privacy: PageLink?`, `club: {id, slug, name, short_name}?`, `pages: PageLink[]` (published top pages, in order, no legal ones) |
+| `GET /api/site` | anyone | `SiteOut`: `name`, `short_name`, `logo_url?`, `accent?`, `contact_email?`, `press_email?`, `address?`, `legal_notice: PageLink?`, `privacy: PageLink?`, `club: {id, slug, name, short_name}?`, `pages: PageLink[]` (published top pages, in order, no legal ones), `about: SiteAbout?` |
 | `GET /api/site/pages` | anyone | `PageSummary[]`: every published page but the legal ones, in order — `id, slug, title, preview?, parent_id?, position, picture?` (`picture: {url, srcset, alt, width, height, credit?}`); the club home's chapters are those with `parent_id: null` |
 | `GET /api/site/pages/{slug}` | anyone | `PageOut` = `PageSummary` + `body` (library pictures with sizes and credit, `media.for_readers`), `parent: PageLink?`, `children: PageSummary[]` (published); 404 `site-page-not-found` for a draft or unknown slug |
 | `GET /api/site/old-address?path=` | anyone | `{to}` — the current address of what the old one became; 404 `old-address-not-found` |
@@ -196,11 +205,21 @@ they apply.
 
 ## 6. Open points
 
-1. **Mails** name the association (`app/templates/mail/*`, `config.py` defaults; German
-   genitive "der Deutschen Segel-Liga"): the sender's name and address from the settings row.
-2. **The association's home texts and board** (`web/src/content/index.ts`, `photos.ts`): as
-   pages/rows of the association's database.
-3. **The DPA** (`legal.json` `dpa`, `space.json`) names the processor: a page, or a value.
+1. ~~**Mails**~~ — done: `app/mail.py::Sender` from the row (`site_sender`), templates get
+   `sender_name`, `sender_address`, `site_name`; a German sentence names the site in quotes
+   or after a noun (*auf die Website „…“*), so no declension is needed — a genitive column
+   was the alternative and is not worth it. Before the next production deploy: the
+   sending address is `SBL_MAIL_FROM`, else `website@` the host of `SBL_SITE_URL` — on the
+   association's server either gives `website@deutsche-segelliga.de` as before, but check
+   that one of them is set as expected.
+2. ~~**The association's home texts and board**~~ — done: `site_settings.about`,
+   `league.about` (migration `0009_site_about`, word for word). No screen to edit them yet.
+3. ~~**The DPA**~~ — done: the party sentence names the processor from the row's name
+   (`{processor}`), the rest says *the processor*. Chosen over a page because the DPA is
+   versioned with its catalog text (`DPA_VERSION`) and in two languages, while a page has
+   one; the meaning did not change for the association, so the version stays. On a club's
+   installation the club is its own processor's customer — whether a club site needs the
+   DPA at all is open.
 4. **English legal texts:** the pages are German; the English translations that were in the
    catalog went with the move. A page has one language — a second page per language and a
    language per page is a later decision.
@@ -210,7 +229,12 @@ they apply.
    enough so far.
 7. **Per-installation assets** (`web/public/`: favicon, apple-touch icon, the DSL logo,
    board portraits) ship with every build; a club installation still serves the DSL's
-   icons. The favicon from the settings (a library picture) would close it.
+   icons. The favicon from the settings (a column `icon_url` and `useSiteDocument` setting
+   the `<link rel=icon>`) would close it — left open: it needs `SiteUpdate` to grow while
+   the settings screen is being built against it.
+10. **The leagues' table marks** (`content/index.ts` `TABLE_MARKS`, `MEMBER_LEAGUES`) are
+    the association's rules keyed by league slug — they name no site and do nothing on a
+    club's installation, but are data in code; `Series.scoring` is their place.
 8. **Real 301s** for old addresses: today the SPA follows them (`<Navigate replace>`); a
    search engine sees a 200 first. A Caddy rule asking the API would make them real.
 9. **`/impressum` and `/datenschutz`** are pages of the association's database; a club
