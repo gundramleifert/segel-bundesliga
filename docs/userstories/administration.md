@@ -810,3 +810,84 @@ Tests: `api/tests/stories/test_feedback.py::TestReadFeedback`,
 `api/tests/stories/test_feedback.py::TestFeedbackReceivers`,
 `web/tests/test_workspace.ts`,
 `e2e/feedback.spec.ts::S-9/A-15: feedback from any page, read in the league office`
+
+### A-16 ◐ What a site is: one code, its settings row
+As **the site's admin** I want **the site's name, logo, contact, legal pages and the club
+it belongs to kept in the site's settings and pages, not in the code**, so that **the
+association's site, the ASVW's and the RRV's run the same code and differ only in their
+settings and their data** (decided 2026-12-13 by the owner, `docs/club-site-architecture.md`).
+
+Acceptance criteria:
+- **One code, three sites.** No file of the application names the association, a club
+  whose site this is, their towns or the association's address
+  (`api/tests/architecture/test_rules.py::test_the_code_names_no_site`, a ratchet: the
+  occurrences not yet moved are listed with their count, tied to the plan's C-1; a new one
+  fails, and so does a count that went down and was not lowered).
+- **The site's settings are one row** (`site_settings`): its name and short name, its
+  logo (an address — a file the installation ships or a library picture), an accent
+  colour (empty: the stylesheet's), its contact and press addresses, its postal address,
+  **which of its pages is the legal notice and which the privacy policy**, and the club
+  whose site it is, if it is one.
+- **The legal notice and the privacy policy are pages of the site's** (Story
+  [R-4](editorial.md#r-4--write-the-sites-own-pages)) at their own paths — `/impressum`,
+  `/datenschutz` on the association's — never fields or code (the owner, 2026-12-13). The
+  footer links to them; the old addresses `/legal-notice` and `/privacy` lead there. **A
+  site is never without them**: the page the settings name cannot be unpublished or
+  deleted, and a draft cannot be named.
+- **`GET /api/site` answers it to everyone** — the first request of every visitor — with
+  the top row's pages. The frame (logo, its name, the crumb), the footer, the home page's
+  heading and the browser tab's title read it; `index.html` names no site.
+- **What a site shows is derived from its data, not switched**: leagues in the top row
+  while there are leagues; the club's home page (Story
+  [B-24](visitor.md#b-24--a-clubs-site-its-pages-as-chapters-and-its-news)) when the
+  settings name a club, else the association's.
+- **The site's admin changes the settings** (`PUT /api/admin/site`); anyone else is
+  refused. *(The office's screen for it is open.)*
+- **The association's installation keeps today's look**: the migration that brings the
+  row writes the association's values and its two legal pages, word for word, where the
+  database already has leagues — touching nothing else; a fresh installation starts with no
+  row until its admin, its seed or its import writes one.
+
+Frontend: `web/src/lib/useSite.ts`, `web/src/components/site/Frame.tsx`,
+`web/src/components/site/Footer.tsx`, `web/src/pages/LegalNotice.tsx`
+
+Tests: `api/tests/stories/test_site.py::TestWhatTheSiteIs`,
+`api/tests/stories/test_site.py::test_the_migration_writes_the_association_s_row_only_where_it_runs`,
+`api/tests/architecture/test_rules.py::test_the_code_names_no_site`,
+`e2e/site-profile.spec.ts::A-16/R-4: the association's site is its settings row and its pages`,
+`e2e/site-profile.spec.ts::A-16/R-4: a club's site is its settings row and its pages — the same code`
+
+Open: the office's *Site* section; the mails, the association's home texts and the DPA
+still name the association (`KNOWN_SITE_NAMES`, `docs/club-site-architecture.md` § 6).
+
+### A-17 ○ Bring a club's WordPress site over
+As **the site's admin** of a club's installation I want **its WordPress site's posts and
+pages imported, pictures included**, so that **the club's history moves with it and its
+old links keep working**.
+
+Acceptance criteria:
+- `uv run python -m app.imports wordpress <base-url>` reads the site's REST API
+  (`/wp-json/wp/v2/` — posts, pages, media), every page of each.
+- **Every post becomes a news post** (published, with its date, its title, its excerpt
+  as the lead, its text cleaned like every text — `rich_text.clean_html`); its featured
+  picture and every picture in its text are copied **into the library**
+  (`media.fetch`/`media.store`), the text pointing at the library's copy.
+- **Every page becomes a page of the site** (Story [R-4](editorial.md#r-4--write-the-sites-own-pages)),
+  with its parent, its order and its picture.
+- **A member list is never imported** — a page whose title or address says
+  *Mitgliederliste*, or that is protected by a password: membership is not public here.
+- **Each keeps its WordPress id as an `ExternalId`** (`wordpress`,
+  `site.wordpress_key(host, kind, id)`), so a second run creates nothing twice — it updates
+  what changed.
+- **Old addresses lead to the new ones**: each post's and page's WordPress path is kept as
+  an old address (`ExternalId` `old-path`, `site.keep_old_address`), which the site follows
+  on an address it does not know (`GET /api/site/old-address`:
+  `/2026/06/01/midsummer-cup-2026/` → `/news/midsummer-cup-2026`).
+- `--profile CODE` also fills the site's settings from the WordPress site — its name, its
+  logo into the library — and names the club with this code as the site's club (made if
+  there is none).
+- Tested only against recordings of the RRV's and the ASVW's sites
+  (`api/tests/fixtures/wordpress/`).
+
+Tests: `api/tests/stories/test_site.py::TestOldAddresses` (the old addresses; the import is
+open)

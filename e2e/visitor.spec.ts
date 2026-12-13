@@ -58,8 +58,11 @@ const PUBLIC_PAGES: [path: string, ready: string][] = [
   ["/people/1", "sailor-registrations-section"],
   // The handbook is internal (Story B-18): a guest gets the sign-in prompt.
   ["/help", "help-sign-in"],
-  ["/legal-notice", "legal-notice-last-updated"],
-  ["/privacy", "privacy-last-updated"],
+  // The legal notice and the privacy policy are pages of the site's (Story A-16): the old
+  // addresses lead to them.
+  ["/legal-notice", "site-page-body"],
+  ["/privacy", "site-page-body"],
+  ["/impressum", "site-page-body"],
 ];
 
 describeStory("B-1/B-14: as a fan I see the series standings", () => {
@@ -263,13 +266,15 @@ test.describe("Foundations", () => {
     // § 5 DDG requires them to be reachable from anywhere on a German public site. They
     // are in the footer of every page — the internal screens' and the official pages'
     // (Story A-12); the account menu no longer repeats them.
+    // Wherever the site's settings say they are — `/impressum` on the association's.
     await page.goto("/clubs");
     await page.getByTestId("site-footer-legal-notice").click();
-    await expect(page).toHaveURL(/\/legal-notice$/);
+    await expect(page).toHaveURL(/\/impressum$/);
+    await expect(page.getByTestId("site-page-body")).toContainText("§ 18 Abs. 2 MStV");
 
     await page.goto("/1-liga/clubs");
-    await page.getByTestId("site-footer-legal-notice").click();
-    await expect(page).toHaveURL(/\/legal-notice$/);
+    await page.getByTestId("site-footer-privacy").click();
+    await expect(page).toHaveURL(/\/datenschutz$/);
   });
 
   test("the page never scrolls sideways — not even with a wide table", async ({ page, season }, testInfo) => {

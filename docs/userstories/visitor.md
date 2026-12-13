@@ -917,6 +917,31 @@ Open: The legal review by the association's board, and the placeholder values, a
 missing — see the open questions rendered on the pages themselves. No routine deletes
 waivers and scans or receipts yet; the first of them falls due in 2029.
 
+### B-24 ○ A club's site: its pages as chapters, and its news
+As a **visitor of a club's site** I want **its home page to show the club's pages and its
+latest news, each leading on**, so that **the club's site reads like the league's pages,
+without a league** (`docs/PLAN_CLUB_SITE.md` § 3.1, option E of `docs/site-structure.md`).
+
+Acceptance criteria:
+- **When the site's settings name a club** (Story [A-16](administration.md#a-16--what-a-site-is-one-code-its-settings-row)),
+  `/` is a chapter page: one picture standing still, the dots on the right, **one chapter per
+  top page** (its picture, its preview, *more* → its own page) and **a News chapter** — three
+  headlines, then *more news* → `/news`. A chapter with nothing to show is left out.
+- **The top row is the logo and the top pages** — no leagues while there are none, no
+  *Association* entry.
+- **Each page has its depth page** at `/<slug>`: its picture behind, its title, its text and
+  its children, each leading to its own page.
+- `/news` lists the site's news, newest first, a page at a time; an article opens at
+  `/news/<slug>`.
+- **An address the site does not know is looked up among the old addresses** (Story
+  [A-17](administration.md#a-17--bring-a-clubs-wordpress-site-over)) and followed;
+  otherwise it leads home, as before.
+- On a phone nothing scrolls sideways.
+
+Frontend: `web/src/pages/site/ClubHome.tsx`, `web/src/pages/site/SitePage.tsx`
+
+Tests:
+
 ### B-19 ● Switch between dark and light
 As **anyone using the site** I want to **switch between a dark and a light look**, so that
 I **can read comfortably in a bright room, on a pontoon in the sun, or at night**.

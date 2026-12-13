@@ -12,6 +12,14 @@
 #   scripts/dev-stack.sh --workers 4    # four isolated stacks, for a parallel run
 #   scripts/dev-stack.sh --dev          # Vite dev server instead, for editing by hand
 #   scripts/dev-stack.sh --keep         # leave the databases as they are
+#   scripts/dev-stack.sh --profile club # a club's site instead of the association's
+#
+# **Profiles.** The same code runs the association's site and the clubs'
+# (docs/club-site-architecture.md); what differs is the database. The default profile is the
+# association's — the seed. `--profile club` writes a practice club's site
+# (`app/practice_site.py`) into databases `sbl_e2e_club_<i>` and serves them on their own
+# ports — api 8100+i, web 5273+i — so both profiles can run side by side. Its specs run with
+# `SBL_E2E_PROFILE=club node_modules/.bin/playwright test`.
 #
 # **Why a built bundle by default.** The suite is dominated by page loads, and an unbundled
 # dev server answers one with hundreds of module requests. Building takes about two
@@ -34,21 +42,30 @@ mkdir -p "$LOGS"
 WORKERS=1
 RESEED=1
 MODE=built
+PROFILE=association
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --workers) WORKERS="$2"; shift 2 ;;
     --keep) RESEED=0; shift ;;
     --dev) MODE=dev; shift ;;
+    --profile) PROFILE="$2"; shift 2 ;;
     *) echo "unknown option: $1" >&2; exit 2 ;;
   esac
 done
+
+case "$PROFILE" in
+  association) API_BASE=8000 WEB_BASE=5173 DB_PREFIX=sbl_e2e_ SAP_DEFAULT=8890 ;;
+  club) API_BASE=8100 WEB_BASE=5273 DB_PREFIX=sbl_e2e_club_ SAP_DEFAULT=8891 ;;
+  *) echo "unknown profile: $PROFILE (association or club)" >&2; exit 2 ;;
+esac
+[[ "$PROFILE" == club ]] && LOGS="$LOGS/club" && mkdir -p "$LOGS"
 
 # `e2e/lifecycle.spec.ts` signs in through /api/dev/login, which only exists with this on.
 # It issues tokens without verification — never set it anywhere reachable.
 # A port still held by an earlier run's server means that server would answer this run's
 # readiness check and its tests — refuse rather than test the wrong stack.
 for ((i = 0; i < WORKERS; i++)); do
-  for port in $((8000 + i)) $((5173 + i)); do
+  for port in $((API_BASE + i)) $((WEB_BASE + i)); do
     if curl -s -o /dev/null --max-time 1 "http://127.0.0.1:$port/"; then
       echo "port $port is already in use — an earlier stack still running? stop it first" >&2
       exit 1
@@ -83,7 +100,7 @@ fi
 # through its `/fake/*` endpoints. Each stack's acts are under names of their own, so the
 # stacks never meet in it. With SAP_URL set, the real local SAP instead (deploy/sap-local/,
 # as `tilt up` configures it), which e2e/sap-scoring.spec.ts needs.
-SAP_FAKE_PORT="${SAP_FAKE_PORT:-8890}"   # never 8888: that is the local real SAP
+SAP_FAKE_PORT="${SAP_FAKE_PORT:-$SAP_DEFAULT}"   # never 8888: that is the local real SAP
 if [[ -n "${SAP_URL:-}" ]]; then
   export SBL_SAP_BASE_URL="$SAP_URL/sailingserver/api"
   export SBL_SAP_USER="${SAP_USER:-admin}" SBL_SAP_PASSWORD="${SAP_PASSWORD:-admin}"
@@ -102,7 +119,7 @@ fi
 export SBL_SAP_POLL_SECONDS="${SBL_SAP_POLL_SECONDS:-5}"
 
 SERVER="${SBL_E2E_SERVER_URL:-postgresql+asyncpg://sbl:sbl@localhost:5432/sbl}"
-url_of() { echo "${SERVER%/*}/sbl_e2e_$1"; }
+url_of() { echo "${SERVER%/*}/${DB_PREFIX}$1"; }
 
 # Drops and creates databases on $SERVER: `fresh <name>` empty, `copy <name> <template>`
 # as a copy of a seeded one — CREATE DATABASE … TEMPLATE, milliseconds instead of a seed.
@@ -127,18 +144,22 @@ PY
   )
 }
 
+# What the first database is filled with: the seed (the association's site), or a practice
+# club's site on an empty schema.
+SEED_MODULE=app.seed_test_setup
+[[ "$PROFILE" == club ]] && SEED_MODULE=app.practice_site
 if [[ "$RESEED" == 1 ]]; then
-  echo "seeding sbl_e2e_0 (fresh) …"
-  db_admin fresh sbl_e2e_0 > "$LOGS/seed.log" 2>&1 \
+  echo "seeding ${DB_PREFIX}0 (fresh, profile $PROFILE) …"
+  db_admin fresh "${DB_PREFIX}0" > "$LOGS/seed.log" 2>&1 \
     || { echo "no Postgres at $SERVER? (docker compose -f compose.dev.yml up -d db) — see $LOGS/seed.log"; exit 1; }
   (cd "$ROOT/api" && SBL_DATABASE_URL="$(url_of 0)" \
-     uv run python -m app.seed_test_setup > "$LOGS/seed.log" 2>&1) \
+     uv run python -m "$SEED_MODULE" > "$LOGS/seed.log" 2>&1) \
     || { echo "seeding failed — see $LOGS/seed.log"; exit 1; }
   # Seeded once and copied, rather than seeded N times: the seed takes about ten seconds
   # and produces the same rows every time. A template must have no open connection, and
   # the seed's are closed by now.
   for ((i = 1; i < WORKERS; i++)); do
-    db_admin copy "sbl_e2e_$i" sbl_e2e_0 >> "$LOGS/seed.log" 2>&1 \
+    db_admin copy "${DB_PREFIX}$i" "${DB_PREFIX}0" >> "$LOGS/seed.log" 2>&1 \
       || { echo "copying the seed failed — see $LOGS/seed.log"; exit 1; }
   done
 fi
@@ -161,9 +182,9 @@ if [[ -z "${SAP_URL:-}" ]]; then
   echo "SAP Sailing (fake) → :$SAP_FAKE_PORT — $LOGS/sap-fake.log"
 fi
 for ((i = 0; i < WORKERS; i++)); do
-  api_port=$((8000 + i))
-  web_port=$((5173 + i))
-  db="sbl_e2e_$i"
+  api_port=$((API_BASE + i))
+  web_port=$((WEB_BASE + i))
+  db="${DB_PREFIX}$i"
 
   # `exec`, so the PID kept below is the server's own and the EXIT trap reaches it. Without
   # it the trap killed the subshell and left `uv` and its uvicorn running, holding the
@@ -196,8 +217,8 @@ ready=0
 for _ in $(seq 1 60); do
   ready=1
   for ((i = 0; i < WORKERS; i++)); do
-    a=$(curl -s -o /dev/null -w "%{http_code}" "http://127.0.0.1:$((8000 + i))/api/series" || true)
-    v=$(curl -s -o /dev/null -w "%{http_code}" "http://127.0.0.1:$((5173 + i))/" || true)
+    a=$(curl -s -o /dev/null -w "%{http_code}" "http://127.0.0.1:$((API_BASE + i))/api/series" || true)
+    v=$(curl -s -o /dev/null -w "%{http_code}" "http://127.0.0.1:$((WEB_BASE + i))/" || true)
     [[ "$a" == "200" && "$v" == "200" ]] || { ready=0; break; }
   done
   if [[ "$ready" == 1 && -z "${SAP_URL:-}" ]]; then
@@ -213,6 +234,10 @@ if [[ "$ready" != 1 ]]; then
 fi
 
 echo
-echo "ready. now run:  node_modules/.bin/playwright test"
+if [[ "$PROFILE" == club ]]; then
+  echo "ready. now run:  SBL_E2E_PROFILE=club node_modules/.bin/playwright test"
+else
+  echo "ready. now run:  node_modules/.bin/playwright test"
+fi
 echo "Ctrl-C stops everything."
 wait

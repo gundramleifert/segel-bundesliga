@@ -6,8 +6,8 @@ import { LegacyRedirect, PrefixRedirect } from "./components/LegacyRedirect";
 import { HelpLanding, HelpPageView } from "./pages/Help";
 import { Account } from "./pages/Account";
 import { Invitation } from "./pages/Invitation";
-import { LegalNotice } from "./pages/LegalNotice";
-import { Privacy } from "./pages/Privacy";
+import { LegalNotice, Privacy } from "./pages/LegalNotice";
+import { PathFallback } from "./pages/site/PathFallback";
 import { Sailor } from "./pages/Sailor";
 import { LiveNow } from "./pages/LiveNow";
 import { RaceControl } from "./pages/RaceControl";
@@ -157,22 +157,25 @@ export default function App() {
         {/* Story B-18: the handbook, pages from web/src/handbook/. */}
         <Route path="help" element={<HelpLanding />} />
         <Route path="help/:page" element={<HelpPageView />} />
-        <Route path="legal-notice" element={<LegalNotice />} />
-        <Route path="privacy" element={<Privacy />} />
         {/* The former "standings" paths, from when the site presented a single league
             rather than several series — kept as redirects because they were the real URLs
             of a deployed build.
 
             Every route on this site is English. The German paths of the pre-rename build
             (`/tabelle`, `/termine`, `/spieltage`, `/vereine`, `/segler`, `/konto`,
-            `/verwaltung`) and the German legal aliases (`/impressum`, `/datenschutz`) are
-            deliberately gone: German is a language this site is *translated into*, never a
-            second set of identifiers. The catch-all below answers anyone who still tries
-            one. */}
+            `/verwaltung`) are deliberately gone: German is a language this site is
+            *translated into*, never a second set of identifiers. A site's own pages are
+            data and may have German paths (`/impressum`, Story R-4). The catch-all below
+            answers anyone who still tries one. */}
         <Route path="standings" element={<Navigate to="/" replace />} />
         <Route path="standings/:id" element={<LegacyRedirect to="/series/:id" />} />
-        <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
+      {/* Story A-16: the old addresses of the legal pages lead to the pages the site's
+          settings name; Story R-4: a page of the site's at its own path, else an old
+          address, else home (`PathFallback`). Outside `Layout`: each draws its own frame. */}
+      <Route path="legal-notice" element={<LegalNotice />} />
+      <Route path="privacy" element={<Privacy />} />
+      <Route path="*" element={<PathFallback />} />
       </Route>
     </Routes>
   );

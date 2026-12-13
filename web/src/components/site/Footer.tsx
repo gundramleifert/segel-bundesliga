@@ -6,6 +6,7 @@ import { commit, environment, version } from "../../lib/environment";
 import { useAssociation, useLocalized } from "../../content";
 import { eventDates } from "../../lib/format";
 import { href, type Act } from "../../lib/site";
+import { useSite } from "../../lib/useSite";
 import { useActTitle, useCurrentActs } from "./acts";
 import { Card, CardRow, TextCard } from "./Cards";
 import { SapAttribution } from "../SapAttribution";
@@ -20,6 +21,7 @@ export function GlassFooter() {
   const localized = useLocalized();
   const leagues = useLeagues();
   const association = useAssociation().data;
+  const site = useSite();
   const acts = useCurrentActs(leagues);
   const link = "text-muted hover:text-foreground hover:underline";
   return (
@@ -52,7 +54,7 @@ export function GlassFooter() {
         </CardRow>
         <TextCard>
           <Link data-testid="site-footer-about" to={href.about()} className="text-base font-semibold text-foreground hover:underline">
-            Deutsche Segel-Liga e.V.
+            {site?.name}
           </Link>
           {association && <p className="mt-2 leading-relaxed">{localized(association.service)}</p>}
           <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1">
@@ -64,8 +66,9 @@ export function GlassFooter() {
             without it they sit on the legal links § 5 DDG wants reachable. */}
         <div className={`flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 border-t border-separator pt-4 text-xs text-muted ${DEV_TOOLS ? "pb-20" : ""}`}>
           <p className="flex flex-wrap gap-x-4 gap-y-1">
-            <Link to="/legal-notice" className={link} data-testid="site-footer-legal-notice">{tc("userMenu.legalNotice")}</Link>
-            <Link data-testid="site-footer-privacy" to="/privacy" className={link}>{tc("userMenu.privacy")}</Link>
+            {/* The site's own pages, wherever they live (`/impressum`, Story A-16). */}
+            <Link to={site?.legal_notice?.path ?? "/legal-notice"} className={link} data-testid="site-footer-legal-notice">{tc("userMenu.legalNotice")}</Link>
+            <Link data-testid="site-footer-privacy" to={site?.privacy?.path ?? "/privacy"} className={link}>{tc("userMenu.privacy")}</Link>
           </p>
           <div className="space-y-1">
             <p>{t("footer.credits")}</p>

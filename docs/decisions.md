@@ -508,6 +508,29 @@ finish and fetch against both, so the fake is believed only as far as the real o
 Manage2Sail gets no fake for now: the running site never calls it, only the import does,
 tested on recorded answers.
 
+### One code, several sites
+
+Decided 2026-12-13 by the owner: the association's site (deutsche-segelliga.de) and the
+clubs' (asvw.de, rostocker-regatta-verein.de) run the same code, each its own installation
+with its own database — **"the difference is only configuration and database rows, never
+code."** A branch per site, or an `if` per site, is how two sites drift until one of them
+can no longer take the other's fixes; a club's name in a catalog is the first step there.
+So a site *is* its settings row (`site_settings`: name, logo, accent, contact, the club whose
+site it is) and its data; what it shows is derived — leagues while it has leagues, the
+club's home while the row names a club — and not switched (the plan's `SBL_SITE_PROFILE`
+was dropped for that). The check is `test_the_code_names_no_site`, a ratchet of the names
+not yet moved; the boundaries, contracts and tests are `docs/club-site-architecture.md`.
+
+The **legal notice and the privacy policy are pages** (decided the same day): written,
+edited and imported as every page, at their own path (`/impressum`, `/datenschutz`), named
+by the settings — not fields of the row and not catalog texts, which named the association
+in every installation. A site is never without them: the page the settings name cannot be
+unpublished or deleted. A page's path is flat (`/<slug>`, a child's too), so moving a page
+never moves its address; it never takes a first segment the app uses, and that list is
+generated from the route table rather than written by hand, which would forget the next
+route. A changed path, like a WordPress permalink, stays an old address that leads on — an
+`ExternalId` of the row it leads to, so it always answers the row's current address.
+
 ### The date of birth is the person's own
 
 Decided 2026-12-01 by the owner: "Geburtsdatum ist das Mitglied für verantwortlich. Kein

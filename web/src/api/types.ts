@@ -148,3 +148,12 @@ export { WaiverMethod } from "./generated/model/waiverMethod";
 export { ClaimStatus } from "./generated/model/claimStatus";
 export { PaymentState } from "./generated/model/paymentState";
 export { PaymentStatus } from "./generated/model/paymentStatus";
+/** Story A-16: what the site is — every name of a site comes from here, never the code. */
+export type { SiteOut as Site } from "./generated/model/siteOut";
+export type { SiteUpdate } from "./generated/model/siteUpdate";
+/** Story R-4: the site's own pages, each at `/<slug>`. */
+export type { PageOut as SitePage } from "./generated/model/pageOut";
+export type { PageSummary as SitePageSummary } from "./generated/model/pageSummary";
+export type { PageAdmin as SitePageAdmin } from "./generated/model/pageAdmin";
+export type { PageLink as SitePageLink } from "./generated/model/pageLink";
+export type { PageCreate as SitePageCreate, PageUpdate as SitePageUpdate } from "./generated/model";

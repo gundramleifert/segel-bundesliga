@@ -48,6 +48,7 @@ from app.routers import (
     public,
     sap,
     series,
+    site,
     tracking,
     waivers,
 )
@@ -98,11 +99,12 @@ app = FastAPI(
     generate_unique_id_function=_operation_id,
     # The association runs several series and the 1. Segel-Bundesliga is only one of them,
     # so neither the title nor the description may carry that name (see CLAUDE.md).
-    title="Deutsche Segel-Liga API",
+    # Nor any site's name: the same code runs several sites (`GET /api/site` names this one).
+    title="Sailing league website API",
     version="0.1.0",
     description=(
-        "Backend for the Deutsche Segel-Liga website: master data, standings, pairing "
-        "lists. Points are never stored, only computed from raw results."
+        "Backend for a sailing league's or a club's website: master data, standings, pairing "
+        "lists, pages and news. Points are never stored, only computed from raw results."
     ),
 )
 
@@ -185,6 +187,8 @@ app.include_router(media.admin_router)
 app.include_router(media.import_router)
 app.include_router(media.public_router)
 app.include_router(feedback.router)
+app.include_router(site.router)
+app.include_router(site.admin_router)
 
 if settings.dev_login:
     # Development only: login without verification to try out roles.

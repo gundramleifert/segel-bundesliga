@@ -343,3 +343,110 @@ def test_claude_md_names_only_relations_the_model_has():
     }
     found = {word for word in named if word not in relations | types}
     _ratchet("CLAUDE.md names only modelled relations", found, KNOWN_UNMODELLED_RELATIONS)
+
+
+# ------------------------------------------------------------------- one code, three sites
+
+#: What names one installation: the association, the two clubs whose sites run on this code
+#: too, their towns and the association's address. Decided 2026-12-13 by the owner: the
+#: difference between deutsche-segelliga.de, asvw.de and rostocker-regatta-verein.de is only
+#: configuration and database rows — never code (`docs/PLAN_CLUB_SITE.md` § 2).
+_SITE_NAMES = re.compile(
+    r"segel-?liga|asvw|\brrv\b|warnem(?:ü|ue|u)nde|rostock|rotterdamer|düsseldorfer yacht",
+    re.IGNORECASE,
+)
+_SITE_SCAN = [
+    (ROOT / "web" / "index.html", None),
+    (ROOT / "web" / "src", "*"),
+    (APP, "*"),
+]
+_SITE_SUFFIXES = {".py", ".ts", ".tsx", ".json", ".toml", ".css", ".html", ".txt", ".md", ".svg"}
+
+
+def _names_a_site(path: Path) -> bool:
+    """Seed data is rows by definition — what an installation starts with — and the
+    generated client is the API's own words."""
+    rel = path.relative_to(ROOT).as_posix()
+    return not (
+        rel.startswith(("web/src/api/generated/", "api/app/seed_data/"))
+        or path.name.startswith("seed")
+        or "__pycache__" in rel
+    )
+
+
+#: Known names in code, each file with its count — moved out file by file into the site's
+#: settings row and the database (PLAN_CLUB_SITE C-1). A ratchet: a new name fails, and so
+#: does a count that went down and was not lowered here.
+_MAILS = "PLAN C-1: the mails name the sender — the site's name and address from its row next"
+_SAP_NAMES = "PLAN C-1: the association's SAP import parses the association's regatta names"
+_TEST_CLUB = "PLAN C-1: examples and practice data name the seeded test club"
+_HOME_TEXTS = "PLAN C-1: the association's home texts and board — pages next"
+_DPA = "PLAN C-1: the data processing agreement names its processor — a page next"
+KNOWN_SITE_NAMES: dict[str, str] = {
+    "api/app/config.py: 5": _MAILS,
+    "api/app/imports/sap.py: 6": _SAP_NAMES,
+    "api/app/practice.py: 1": _TEST_CLUB,
+    "api/app/templates/mail/de/_base.txt: 3": _MAILS,
+    "api/app/templates/mail/de/feedback.txt: 1": _MAILS,
+    "api/app/templates/mail/de/invitation.txt: 2": _MAILS,
+    "api/app/templates/mail/de/jury_approved.txt: 1": _MAILS,
+    "api/app/templates/mail/de/jury_invitation.txt: 1": _MAILS,
+    "api/app/templates/mail/de/jury_message.txt: 1": _MAILS,
+    "api/app/templates/mail/de/login_code.txt: 1": _MAILS,
+    "api/app/templates/mail/en/_base.txt: 3": _MAILS,
+    "api/app/templates/mail/en/feedback.txt: 1": _MAILS,
+    "api/app/templates/mail/en/invitation.txt: 2": _MAILS,
+    "api/app/templates/mail/en/jury_approved.txt: 1": _MAILS,
+    "api/app/templates/mail/en/jury_invitation.txt: 1": _MAILS,
+    "api/app/templates/mail/en/jury_message.txt: 1": _MAILS,
+    "api/app/templates/mail/en/login_code.txt: 1": _MAILS,
+    "web/src/content/index.ts: 6": _HOME_TEXTS,
+    "web/src/content/photos.ts: 3": _HOME_TEXTS,
+    "web/src/handbook/journey-hosted-event.de.md: 2": _TEST_CLUB,
+    "web/src/handbook/journey-hosted-event.en.md: 2": _TEST_CLUB,
+    "web/src/handbook/my-space.de.md: 1": _TEST_CLUB,
+    "web/src/handbook/my-space.en.md: 1": _TEST_CLUB,
+    "web/src/handbook/run-event.de.md: 2": _TEST_CLUB,
+    "web/src/handbook/run-event.en.md: 2": _TEST_CLUB,
+    "web/src/i18n/locales/de/legal.json: 3": _DPA,
+    "web/src/i18n/locales/de/space.json: 1": _DPA,
+    "web/src/i18n/locales/en/legal.json: 3": _DPA,
+    "web/src/i18n/locales/en/space.json: 1": _DPA,
+}
+
+
+def test_the_code_names_no_site():
+    """One code, three sites: no file of the application names the association, a club
+    whose site this is, their towns or the association's address. Name, logo, contact,
+    legal notice and the club come from the site's settings row (``GET /api/site``),
+    the rest from the database — so a fourth site is a new installation, not a branch."""
+    found = set()
+    for base, pattern in _SITE_SCAN:
+        files = [base] if pattern is None else sorted(base.rglob(pattern))
+        for path in files:
+            if not path.is_file() or path.suffix not in _SITE_SUFFIXES or not _names_a_site(path):
+                continue
+            count = len(_SITE_NAMES.findall(path.read_text("utf-8")))
+            if count:
+                found.add(f"{path.relative_to(ROOT).as_posix()}: {count}")
+    _ratchet("the code names no site — only its settings row and data do", found, KNOWN_SITE_NAMES)
+
+
+def test_reserved_paths_are_the_routes():
+    """Story R-4: a site page lives at ``/<slug>``, so it may take no first segment the app
+    uses itself. The list a slug is checked against (`app/reserved_paths.txt`) is derived
+    from the frontend's route table, `web/public/` and the API's routes — a route added
+    without regenerating it (`uv run python -m app.reserved_paths`) fails here."""
+    from app import reserved_paths
+
+    assert reserved_paths.FILE.exists(), "run `uv run python -m app.reserved_paths`"
+    written = sorted(reserved_paths.reserved())
+    derived = reserved_paths.derived()
+    missing, stale = sorted(set(derived) - set(written)), sorted(set(written) - set(derived))
+    assert not missing and not stale, (
+        "Rule: app/reserved_paths.txt is the routes' first segments — regenerate it with "
+        f"`uv run python -m app.reserved_paths`.\n  missing: {missing}\n  stale: {stale}"
+    )
+    # Every first segment of a frontend route, spelled out — the derivation itself checked.
+    for segment in ("me", "office", "news", "events", "clubs", "help", "legal-notice", "api"):
+        assert segment in written

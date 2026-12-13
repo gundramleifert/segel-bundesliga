@@ -9,6 +9,7 @@ import { Block, DepthPage, useLeagues } from "../../components/site/Frame";
 import { Img } from "../../components/site/Media";
 import { BOARD, MEMBER_LEAGUES, homeOf, leagueAbout, useAssociation, useLocalized, useNews, type ArticleSummary } from "../../content";
 import { actsOf, currentAct, href } from "../../lib/site";
+import { useSite } from "../../lib/useSite";
 import { NewsTiles } from "./LeagueHome";
 import { StateBadge, actDates, useActTitle } from "./shared";
 
@@ -21,6 +22,7 @@ export function AssociationHome() {
   const leagues = useLeagues();
   const association = useAssociation().data;
   const news = useNews().data ?? [];
+  const site = useSite();
   // From the association's home a post opens in its first tag, Verein first (Story R-1).
   const articleHref = (n: ArticleSummary) => href.article(homeOf(n), n.slug);
   const seasons = useQueries({ queries: leagues.map((l) => getGetLeagueSeasonQueryOptions(l.slug)) });
@@ -30,7 +32,7 @@ export function AssociationHome() {
       id: "now",
       label: t("chapters.now"),
       // The page's one h1 names the page; every other chapter is titled with its name.
-      title: "Deutsche Segel-Liga e.V.",
+      title: site?.name ?? "",
       // The competitions in one chapter: what each is sailing now and what each is, on
       // one card — once a list here and the same four leagues as cards in a second one.
       body: (
@@ -139,13 +141,14 @@ export function AssociationAboutPage() {
   const { t } = useTranslation("site");
   const localized = useLocalized();
   const association = useAssociation().data;
+  const site = useSite();
   const members = useQueries({ queries: MEMBER_LEAGUES.map((l) => getGetLeagueSeasonQueryOptions(l)) });
   // The member leagues' clubs, once — each season names its own (Story B-14).
   const clubs = [
     ...new Map(members.flatMap((m) => m.data?.clubs ?? []).map((c) => [c.id, c])).values(),
   ];
   return (
-    <DepthPage league={null} title="Deutsche Segel-Liga e.V." kicker={t("home.aboutKicker")}>
+    <DepthPage league={null} title={site?.name ?? ""} kicker={t("home.aboutKicker")}>
       {association && (
         <>
           <TextCard className="mb-10">

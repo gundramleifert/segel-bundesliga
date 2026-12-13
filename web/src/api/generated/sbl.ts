@@ -163,20 +163,27 @@ import type {
   NetworkProbeParams,
   NoteBody,
   OidcLogin,
+  OldAddress,
+  OldAddressParams,
+  PageAdmin,
   PageCandidateOut,
   PageClubAdminOut,
   PageClubOut,
   PageClubPersonOut,
+  PageCreate,
   PageEventOut,
   PageFeedbackOut,
   PageJudgeOut,
   PageJuryEventOut,
   PageMediaOut,
+  PageOut,
   PagePersonAdminOut,
   PagePostAdminSummary,
   PagePostSummary,
   PagePublicPicture,
   PageSeriesAdminOut,
+  PageSummary,
+  PageUpdate,
   PageUserOut,
   PairingImportRequest,
   PairingList,
@@ -223,6 +230,8 @@ import type {
   SetClubs,
   SetCrewRequest,
   SettleBody,
+  SiteOut,
+  SiteUpdate,
   SmtpConfigOut,
   SquadOut,
   SquadSetRequest,
@@ -21529,6 +21538,871 @@ export const useMarkFeedback = <TError = ErrorType<ProblemDetails>,
         TContext
       > => {
       return useMutation(getMarkFeedbackMutationOptions(options), queryClient);
+    }
+
+export const getGetSiteUrl = () => {
+
+
+
+
+  return `/api/site`
+}
+
+/**
+ * Name, logo, contact, the legal pages, the club whose site it is, the top row's pages
+ * (Story A-16). Empty on a fresh installation that has no settings yet.
+ * @summary What the site is
+ */
+export const getSite = async ( options?: RequestInit): Promise<SiteOut> => {
+
+  return http<SiteOut>(getGetSiteUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetSiteQueryKey = () => {
+    return [
+    `/api/site`
+    ] as const;
+    }
+
+
+export const getGetSiteQueryOptions = <TData = Awaited<ReturnType<typeof getSite>>, TError = ErrorType<ProblemDetails>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSite>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetSiteQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getSite>>> = ({ signal }) => getSite({ signal });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getSite>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetSiteQueryResult = NonNullable<Awaited<ReturnType<typeof getSite>>>
+export type GetSiteQueryError = ErrorType<ProblemDetails>
+
+
+export function useGetSite<TData = Awaited<ReturnType<typeof getSite>>, TError = ErrorType<ProblemDetails>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSite>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getSite>>,
+          TError,
+          Awaited<ReturnType<typeof getSite>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetSite<TData = Awaited<ReturnType<typeof getSite>>, TError = ErrorType<ProblemDetails>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSite>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getSite>>,
+          TError,
+          Awaited<ReturnType<typeof getSite>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetSite<TData = Awaited<ReturnType<typeof getSite>>, TError = ErrorType<ProblemDetails>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSite>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary What the site is
+ */
+
+export function useGetSite<TData = Awaited<ReturnType<typeof getSite>>, TError = ErrorType<ProblemDetails>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSite>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetSiteQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getListPagesUrl = () => {
+
+
+
+
+  return `/api/site/pages`
+}
+
+/**
+ * Every published page in their order, without text — the home page's chapters are
+ * the ones without a parent (Story B-24). The legal pages are the footer's, not here.
+ * @summary The site's published pages
+ */
+export const listPages = async ( options?: RequestInit): Promise<PageSummary[]> => {
+
+  return http<PageSummary[]>(getListPagesUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListPagesQueryKey = () => {
+    return [
+    `/api/site/pages`
+    ] as const;
+    }
+
+
+export const getListPagesQueryOptions = <TData = Awaited<ReturnType<typeof listPages>>, TError = ErrorType<ProblemDetails>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPages>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListPagesQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listPages>>> = ({ signal }) => listPages({ signal });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listPages>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListPagesQueryResult = NonNullable<Awaited<ReturnType<typeof listPages>>>
+export type ListPagesQueryError = ErrorType<ProblemDetails>
+
+
+export function useListPages<TData = Awaited<ReturnType<typeof listPages>>, TError = ErrorType<ProblemDetails>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPages>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listPages>>,
+          TError,
+          Awaited<ReturnType<typeof listPages>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListPages<TData = Awaited<ReturnType<typeof listPages>>, TError = ErrorType<ProblemDetails>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPages>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listPages>>,
+          TError,
+          Awaited<ReturnType<typeof listPages>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListPages<TData = Awaited<ReturnType<typeof listPages>>, TError = ErrorType<ProblemDetails>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPages>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary The site's published pages
+ */
+
+export function useListPages<TData = Awaited<ReturnType<typeof listPages>>, TError = ErrorType<ProblemDetails>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPages>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getListPagesQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetPageUrl = (slug: string,) => {
+
+
+
+
+  return `/api/site/pages/${slug}`
+}
+
+/**
+ * The page at ``/<slug>`` with its text and its published children; 404 for a draft
+ * and for a path no page has — the frontend then asks ``/api/site/old-address``.
+ * @summary One published page
+ */
+export const getPage = async (slug: string, options?: RequestInit): Promise<PageOut> => {
+
+  return http<PageOut>(getGetPageUrl(slug),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetPageQueryKey = (slug: string,) => {
+    return [
+    `/api/site/pages/${slug}`
+    ] as const;
+    }
+
+
+export const getGetPageQueryOptions = <TData = Awaited<ReturnType<typeof getPage>>, TError = ErrorType<ProblemDetails>>(slug: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPage>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetPageQueryKey(slug);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getPage>>> = ({ signal }) => getPage(slug, { signal });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: slug !== null && slug !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPage>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetPageQueryResult = NonNullable<Awaited<ReturnType<typeof getPage>>>
+export type GetPageQueryError = ErrorType<ProblemDetails>
+
+
+export function useGetPage<TData = Awaited<ReturnType<typeof getPage>>, TError = ErrorType<ProblemDetails>>(
+ slug: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPage>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getPage>>,
+          TError,
+          Awaited<ReturnType<typeof getPage>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetPage<TData = Awaited<ReturnType<typeof getPage>>, TError = ErrorType<ProblemDetails>>(
+ slug: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPage>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getPage>>,
+          TError,
+          Awaited<ReturnType<typeof getPage>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetPage<TData = Awaited<ReturnType<typeof getPage>>, TError = ErrorType<ProblemDetails>>(
+ slug: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPage>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary One published page
+ */
+
+export function useGetPage<TData = Awaited<ReturnType<typeof getPage>>, TError = ErrorType<ProblemDetails>>(
+ slug: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPage>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetPageQueryOptions(slug,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getOldAddressUrl = (params: OldAddressParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/site/old-address?${stringifiedParams}` : `/api/site/old-address`
+}
+
+/**
+ * An address the site once had — a WordPress permalink, a page's former path — and
+ * the current address of what it became (Story A-17). 404 for any other path.
+ * @summary Where an old address leads
+ */
+export const oldAddress = async (params: OldAddressParams, options?: RequestInit): Promise<OldAddress> => {
+
+  return http<OldAddress>(getOldAddressUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getOldAddressQueryKey = (params?: OldAddressParams,) => {
+    return [
+    `/api/site/old-address`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getOldAddressQueryOptions = <TData = Awaited<ReturnType<typeof oldAddress>>, TError = ErrorType<ProblemDetails>>(params: OldAddressParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof oldAddress>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getOldAddressQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof oldAddress>>> = ({ signal }) => oldAddress(params, { signal });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof oldAddress>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type OldAddressQueryResult = NonNullable<Awaited<ReturnType<typeof oldAddress>>>
+export type OldAddressQueryError = ErrorType<ProblemDetails>
+
+
+export function useOldAddress<TData = Awaited<ReturnType<typeof oldAddress>>, TError = ErrorType<ProblemDetails>>(
+ params: OldAddressParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof oldAddress>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof oldAddress>>,
+          TError,
+          Awaited<ReturnType<typeof oldAddress>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useOldAddress<TData = Awaited<ReturnType<typeof oldAddress>>, TError = ErrorType<ProblemDetails>>(
+ params: OldAddressParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof oldAddress>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof oldAddress>>,
+          TError,
+          Awaited<ReturnType<typeof oldAddress>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useOldAddress<TData = Awaited<ReturnType<typeof oldAddress>>, TError = ErrorType<ProblemDetails>>(
+ params: OldAddressParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof oldAddress>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Where an old address leads
+ */
+
+export function useOldAddress<TData = Awaited<ReturnType<typeof oldAddress>>, TError = ErrorType<ProblemDetails>>(
+ params: OldAddressParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof oldAddress>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getOldAddressQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getUpdateSiteUrl = () => {
+
+
+
+
+  return `/api/admin/site`
+}
+
+/**
+ * The whole settings row (Story A-16) — the site's admin only.
+ * @summary Change what the site is
+ */
+export const updateSite = async (siteUpdate: SiteUpdate, options?: RequestInit): Promise<SiteOut> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return http<SiteOut>(getUpdateSiteUrl(),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(siteUpdate)
+  }
+);}
+
+
+
+
+
+export const getUpdateSiteMutationKey = () => ['updateSite'] as const;
+
+export const getUpdateSiteMutationOptions = <TError = ErrorType<ProblemDetails>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateSite>>, TError,UpdateSiteMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof updateSite>>, TError,UpdateSiteMutationVariables, TContext> => {
+
+const mutationKey = getUpdateSiteMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateSite>>, UpdateSiteMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  updateSite(data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateSiteMutationResult = NonNullable<Awaited<ReturnType<typeof updateSite>>>
+    export type UpdateSiteMutationBody = BodyType<SiteUpdate>
+    export type UpdateSiteMutationError = ErrorType<ProblemDetails>
+    export type UpdateSiteMutationVariables = {data: BodyType<SiteUpdate>}
+
+    /**
+ * @summary Change what the site is
+ */
+export const useUpdateSite = <TError = ErrorType<ProblemDetails>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateSite>>, TError,UpdateSiteMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof updateSite>>,
+        TError,
+        UpdateSiteMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdateSiteMutationOptions(options), queryClient);
+    }
+
+export const getAdminListPagesUrl = () => {
+
+
+
+
+  return `/api/admin/site/pages`
+}
+
+/**
+ * @summary Every page, drafts too
+ */
+export const adminListPages = async ( options?: RequestInit): Promise<PageAdmin[]> => {
+
+  return http<PageAdmin[]>(getAdminListPagesUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getAdminListPagesQueryKey = () => {
+    return [
+    `/api/admin/site/pages`
+    ] as const;
+    }
+
+
+export const getAdminListPagesQueryOptions = <TData = Awaited<ReturnType<typeof adminListPages>>, TError = ErrorType<ProblemDetails>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof adminListPages>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getAdminListPagesQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof adminListPages>>> = ({ signal }) => adminListPages({ signal });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof adminListPages>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type AdminListPagesQueryResult = NonNullable<Awaited<ReturnType<typeof adminListPages>>>
+export type AdminListPagesQueryError = ErrorType<ProblemDetails>
+
+
+export function useAdminListPages<TData = Awaited<ReturnType<typeof adminListPages>>, TError = ErrorType<ProblemDetails>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof adminListPages>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof adminListPages>>,
+          TError,
+          Awaited<ReturnType<typeof adminListPages>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useAdminListPages<TData = Awaited<ReturnType<typeof adminListPages>>, TError = ErrorType<ProblemDetails>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof adminListPages>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof adminListPages>>,
+          TError,
+          Awaited<ReturnType<typeof adminListPages>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useAdminListPages<TData = Awaited<ReturnType<typeof adminListPages>>, TError = ErrorType<ProblemDetails>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof adminListPages>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Every page, drafts too
+ */
+
+export function useAdminListPages<TData = Awaited<ReturnType<typeof adminListPages>>, TError = ErrorType<ProblemDetails>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof adminListPages>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getAdminListPagesQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getCreatePageUrl = () => {
+
+
+
+
+  return `/api/admin/site/pages`
+}
+
+/**
+ * A new page, a draft unless published (Story R-4). Its path is made from the title
+ * unless one is given; a path the app uses itself is refused.
+ * @summary Write a new page
+ */
+export const createPage = async (pageCreate: PageCreate, options?: RequestInit): Promise<PageAdmin> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return http<PageAdmin>(getCreatePageUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(pageCreate)
+  }
+);}
+
+
+
+
+
+export const getCreatePageMutationKey = () => ['createPage'] as const;
+
+export const getCreatePageMutationOptions = <TError = ErrorType<ProblemDetails>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createPage>>, TError,CreatePageMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof createPage>>, TError,CreatePageMutationVariables, TContext> => {
+
+const mutationKey = getCreatePageMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createPage>>, CreatePageMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  createPage(data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreatePageMutationResult = NonNullable<Awaited<ReturnType<typeof createPage>>>
+    export type CreatePageMutationBody = BodyType<PageCreate>
+    export type CreatePageMutationError = ErrorType<ProblemDetails>
+    export type CreatePageMutationVariables = {data: BodyType<PageCreate>}
+
+    /**
+ * @summary Write a new page
+ */
+export const useCreatePage = <TError = ErrorType<ProblemDetails>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createPage>>, TError,CreatePageMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof createPage>>,
+        TError,
+        CreatePageMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreatePageMutationOptions(options), queryClient);
+    }
+
+export const getUpdatePageUrl = (pageId: number,) => {
+
+
+
+
+  return `/api/admin/site/pages/${pageId}`
+}
+
+/**
+ * Only what is sent changes. A new path leaves the old one leading here; the legal
+ * notice and the privacy policy cannot be unpublished.
+ * @summary Change a page
+ */
+export const updatePage = async (pageId: number,
+    pageUpdate: PageUpdate, options?: RequestInit): Promise<PageAdmin> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return http<PageAdmin>(getUpdatePageUrl(pageId),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(pageUpdate)
+  }
+);}
+
+
+
+
+
+export const getUpdatePageMutationKey = () => ['updatePage'] as const;
+
+export const getUpdatePageMutationOptions = <TError = ErrorType<ProblemDetails>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updatePage>>, TError,UpdatePageMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof updatePage>>, TError,UpdatePageMutationVariables, TContext> => {
+
+const mutationKey = getUpdatePageMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updatePage>>, UpdatePageMutationVariables> = (props) => {
+          const {pageId,data} = props ?? {};
+
+          return  updatePage(pageId,data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdatePageMutationResult = NonNullable<Awaited<ReturnType<typeof updatePage>>>
+    export type UpdatePageMutationBody = BodyType<PageUpdate>
+    export type UpdatePageMutationError = ErrorType<ProblemDetails>
+    export type UpdatePageMutationVariables = {pageId: number;data: BodyType<PageUpdate>}
+
+    /**
+ * @summary Change a page
+ */
+export const useUpdatePage = <TError = ErrorType<ProblemDetails>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updatePage>>, TError,UpdatePageMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof updatePage>>,
+        TError,
+        UpdatePageMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdatePageMutationOptions(options), queryClient);
+    }
+
+export const getDeletePageUrl = (pageId: number,) => {
+
+
+
+
+  return `/api/admin/site/pages/${pageId}`
+}
+
+/**
+ * Its children move up to its parent. Never the legal notice or the privacy policy.
+ * @summary Delete a page
+ */
+export const deletePage = async (pageId: number, options?: RequestInit): Promise<void> => {
+
+  return http<void>(getDeletePageUrl(pageId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getDeletePageMutationKey = () => ['deletePage'] as const;
+
+export const getDeletePageMutationOptions = <TError = ErrorType<ProblemDetails>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deletePage>>, TError,DeletePageMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof deletePage>>, TError,DeletePageMutationVariables, TContext> => {
+
+const mutationKey = getDeletePageMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deletePage>>, DeletePageMutationVariables> = (props) => {
+          const {pageId} = props ?? {};
+
+          return  deletePage(pageId,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeletePageMutationResult = NonNullable<Awaited<ReturnType<typeof deletePage>>>
+
+    export type DeletePageMutationError = ErrorType<ProblemDetails>
+    export type DeletePageMutationVariables = {pageId: number}
+
+    /**
+ * @summary Delete a page
+ */
+export const useDeletePage = <TError = ErrorType<ProblemDetails>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deletePage>>, TError,DeletePageMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof deletePage>>,
+        TError,
+        DeletePageMutationVariables,
+        TContext
+      > => {
+      return useMutation(getDeletePageMutationOptions(options), queryClient);
     }
 
 export const getListTestUsersUrl = () => {

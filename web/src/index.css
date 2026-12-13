@@ -1,9 +1,9 @@
 @import "tailwindcss";
 @import "@heroui/react/styles";
 
-/* Colors taken from deutsche-segelliga.de: #3166B1 as the brand blue, #EBEDF2 as the quiet
-   backdrop, #121212 as the text color. The remaining values in that stylesheet are
-   WordPress theme defaults, not branding. */
+/* The default palette: #3166B1 as the brand blue, #EBEDF2 as the quiet backdrop, #121212 as
+   the text color. A site lays its own accent over it from its settings (`accent`, Story
+   A-16, `web/src/lib/useSite.ts`) — never a shade in the code. */
 @theme {
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
 
@@ -42,7 +42,7 @@
   --color-faint: var(--faint);
 }
 
-/* Light — the brand from deutsche-segelliga.de (#3166B1, the quiet backdrop #EBEDF2), on
+/* Light — the default palette (#3166B1, the quiet backdrop #EBEDF2), on
    HeroUI's names. Unlayered, so it wins over HeroUI's own defaults. */
 :root,
 [data-theme="light"] {

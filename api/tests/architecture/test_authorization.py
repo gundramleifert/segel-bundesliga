@@ -468,6 +468,14 @@ POLICY: dict[str, Row] = {
     "GET /api/admin/posts/{post_id}": Row(ANY_EDITOR),
     "PATCH /api/admin/posts/{post_id}": Row(ANY_EDITOR, json={"title": "Az post 2"}),
     "DELETE /api/admin/posts/{post_id}": Row(ANY_EDITOR),
+    # ------------------------------------------------------------------ the site (A-16, R-4)
+    # What the site is: its admin's alone. The site's pages: its editorial's — never a
+    # series' editor, the pages are the site's.
+    "PUT /api/admin/site": Row(frozenset({SITE_ADMIN}), json={"name": "Az", "short_name": "Az"}),
+    "GET /api/admin/site/pages": Row(SITE_EDITORS),
+    "POST /api/admin/site/pages": Row(SITE_EDITORS, json={"title": "Az page"}),
+    "PATCH /api/admin/site/pages/{page_id}": Row(SITE_EDITORS, json={"title": "Az page 2"}),
+    "DELETE /api/admin/site/pages/{page_id}": Row(SITE_EDITORS),
     # ------------------------------------------------------------------------------ pictures (R-2)
     "GET /api/admin/media": Row(ANY_EDITOR),
     "POST /api/admin/media": Row(ANY_EDITOR, upload=True, form={"series_id": "{series_id}"}),
@@ -682,6 +690,12 @@ async def _world(client, caplog, season) -> World:
     )
     assert key.status_code == 201, key.text
 
+    # A draft page of the site's (R-4).
+    page = await client.post(
+        "/api/admin/site/pages", headers=headers[EDITOR], json={"title": f"Az page {tag}"}
+    )
+    assert page.status_code == 201, page.text
+
     # A message sent with Feedback (S-9).
     sent = await client.post(
         "/api/feedback", headers=member, json={"category": "bug", "message": "x", "path": "/"}
@@ -724,6 +738,7 @@ async def _world(client, caplog, season) -> World:
             "media_name": media_name,
             "key_id": key.json()["id"],
             "feedback_id": sent.json()["id"],
+            "page_id": page.json()["id"],
         },
     )
 
@@ -769,6 +784,7 @@ async def matrix(client, caplog, season):
     await client.delete(f"/api/applications/{ids['application_id']}", headers=admin)
     await client.delete(f"/api/admin/posts/{ids['post_id']}", headers=admin)
     await client.delete(f"/api/admin/media/{ids['media_id']}", headers=admin)
+    await client.delete(f"/api/admin/site/pages/{ids['page_id']}", headers=admin)
     async with SessionLocal() as session:
         await session.execute(
             delete(JuryRequest).where(JuryRequest.user_id == ids["judge_user_id"])
