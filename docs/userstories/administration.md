@@ -905,10 +905,13 @@ Acceptance criteria:
   `/2026/06/01/midsummer-cup-2026/` → `/news/midsummer-cup-2026`); a percent-encoded path
   is the same address as its decoded one. Two posts of the old site with one permalink:
   the first (by WordPress id) keeps it, the run reports the other.
-- `--profile CODE` also fills the site's settings from the WordPress site — its name, its
-  logo into the library, its `impressum` and `datenschutz` pages as the legal notice and
-  privacy policy where none is named yet — and names the club with this code as the site's
-  club (made if there is none).
+- `--profile CODE` also fills the site's settings from the WordPress site — its name from
+  the API's root (never its tagline), its logo, or else its icon, into the library, the
+  contact and postal address read from its Impressum, its `impressum` and `datenschutz`
+  pages as the legal notice and privacy policy — and names the club with this code as the
+  site's club (made if there is none). **Only settings still empty are written**, so a
+  re-run never overwrites what the admin changed; a value the site does not state is left
+  empty and reported.
 - Every outside request goes through the guard of `media.fetch`: a public host only,
   checked on every redirect, with a time and size limit.
 - Tested only against recordings of the RRV's and the ASVW's sites

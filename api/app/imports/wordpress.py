@@ -726,50 +726,132 @@ class _Import:
     # ------------------------------------------------------------ the profile
 
     async def profile(self, code: str, root: dict[str, Any], pages: list[dict[str, Any]]) -> None:
-        """The site's settings from the WordPress site, and its club (Story A-17)."""
-        name = text_of(root.get("name")) or code
-        logo = await self.picture(self.index.by_wp_id(root.get("site_logo")))
-        club = (
-            (
-                await self.session.execute(
-                    select(Club)
-                    .where(func.lower(Club.short_name) == code.lower())
-                    .order_by(Club.id)
-                )
-            )
-            .scalars()
-            .first()
-        )
+        """The site's settings from the WordPress site, and its club (Story A-17): its name
+        from the API's root (never its tagline), its logo — or else its icon — into the
+        library, contact and postal address from its Impressum, its Impressum and
+        Datenschutz as the legal pages. **Only what is still empty is written**: a re-run
+        never overwrites what the admin changed. What the site does not say is reported."""
         current = await self.session.get(SiteSettings, 1)
-        if self.dry_run:
-            self.report.tally("updated" if current else "created", "site settings")
-            if club is None:
-                self.report.tally("created", "clubs")
-            return
-        if club is None:
-            club = Club(
-                slug=await unique_slug(self.session, Club, code), name=name, short_name=code
-            )
-            self.session.add(club)
-            await self.session.flush()
-            self.report.tally("created", "clubs")
-        fields: dict[str, Any] = {"name": name[:200], "short_name": code[:80], "club_id": club.id}
-        if logo is not None:
-            fields["logo_url"] = logo.url
+
+        def empty(column: str) -> bool:
+            return current is None or not getattr(current, column)
+
+        name = text_of(root.get("name")) or code
+        fields: dict[str, Any] = {}
+        if empty("name"):
+            fields["name"] = name[:200]
+        if empty("short_name"):
+            fields["short_name"] = code[:80]
+        if empty("logo_url"):
+            logo = self.index.by_wp_id(root.get("site_logo"))
+            if logo is None and root.get("site_icon_url"):
+                logo = self.index.resolve(root["site_icon_url"])
+            stored = await self.picture(logo)
+            if stored is not None and stored.name != _NOT_FETCHED:
+                fields["logo_url"] = stored.url
+            elif logo is None:
+                self.report.warnings.append("settings: the site names no logo and no icon")
+
         legal = {
             "legal_notice_page_id": ("impressum",),
             "privacy_page_id": ("datenschutz", "datenschutzerklaerung", "privacy-policy"),
         }
+        legal_items: dict[str, dict[str, Any]] = {}
         for column, slugs in legal.items():
-            if current is not None and getattr(current, column) is not None:
-                continue
             for item in pages:
-                row = self.pages_by_wp.get(item["id"])
-                if row is not None and row.published and unquote(item["slug"]) in slugs:
-                    fields[column] = row.id
+                if unquote(item["slug"]) in slugs and item["id"] in self.pages_by_wp:
+                    legal_items[column] = item
+                    row = self.pages_by_wp[item["id"]]
+                    if empty(column) and row is not None and row.published:
+                        fields[column] = row.id
                     break
+            else:
+                if empty(column):
+                    self.report.warnings.append(f"settings: no page {'/'.join(slugs)} found")
+
+        notice = legal_items.get("legal_notice_page_id")
+        found = contact_of(notice["content"]["rendered"]) if notice else Contact(None, None)
+        for column, value, what in (
+            ("contact_email", found.email, "contact address"),
+            ("address", found.address, "postal address"),
+        ):
+            if not empty(column):
+                continue
+            if value:
+                fields[column] = value
+            else:
+                self.report.warnings.append(f"settings: no {what} in the Impressum — left empty")
+
+        if empty("club_id"):
+            # The club with this code, made if there is none — never when one is named.
+            club = (
+                (
+                    await self.session.execute(
+                        select(Club)
+                        .where(func.lower(Club.short_name) == code.lower())
+                        .order_by(Club.id)
+                    )
+                )
+                .scalars()
+                .first()
+            )
+            if club is None:
+                self.report.tally("created", "clubs")
+                if not self.dry_run:
+                    club = Club(
+                        slug=await unique_slug(self.session, Club, code),
+                        name=name,
+                        short_name=code,
+                    )
+                    self.session.add(club)
+                    await self.session.flush()
+            if club is not None:
+                fields["club_id"] = club.id
+        if self.dry_run:
+            if fields:
+                self.report.tally("updated" if current else "created", "site settings")
+            return
+        if not fields:
+            self.report.tally("unchanged", "site settings")
+            return
         await site.save_settings(self.session, fields)
         self.report.tally("updated" if current else "created", "site settings")
+
+
+class Contact(NamedTuple):
+    email: str | None
+    address: str | None
+
+
+_EMAIL = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
+_MAILTO = re.compile(r'href\s*=\s*["\']mailto:([^"\'?]+)', re.I)
+_POSTAL_CODE = re.compile(r"^\d{4,5}\s+\S")
+_LINE_END = re.compile(r"<br\s*/?>|</(?:p|h\d|div|li|tr)>", re.I)
+
+
+def contact_of(rendered: str) -> Contact:
+    """The contact address and the postal address a legal notice states: the first
+    ``mailto:`` (else the first address in its text), and the lines up to the first one
+    that starts with a postal code — at most four, none a heading (``…:``, ``§``)."""
+    mailto = _MAILTO.search(rendered or "")
+    text = html.unescape(_TAG.sub("", _LINE_END.sub("\n", rendered or "")))
+    lines = [" ".join(line.split()) for line in text.splitlines()]
+    lines = [_INVISIBLE.sub("", line) for line in lines if line.strip()]
+    email = unquote(mailto[1]).strip() if mailto else None
+    if not email:
+        plain = _EMAIL.search(text)
+        email = plain[0] if plain else None
+    address = None
+    for i, line in enumerate(lines):
+        if _POSTAL_CODE.match(line):
+            block = [line]
+            for before in reversed(lines[max(0, i - 3) : i]):
+                if before.endswith(":") or "§" in before:
+                    break
+                block.insert(0, before)
+            address = "\n".join(block)[:500]
+            break
+    return Contact(email.lower()[:254] if email else None, address)
 
 
 def _depth(item: dict[str, Any], by_id: dict[int, dict[str, Any]]) -> int:

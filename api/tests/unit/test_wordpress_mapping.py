@@ -7,6 +7,7 @@ import pytest
 
 from app.imports.wordpress import (
     MediaIndex,
+    contact_of,
     finish,
     is_member_list,
     lead_of,
@@ -288,3 +289,18 @@ def test_links_into_the_old_site_become_paths_and_its_files_are_reported(index):
     assert f'href="https://{HOST}/wp-content/uploads/2020/satzung.pdf"' in out
     assert prepared.old_files == [f"https://{HOST}/wp-content/uploads/2020/satzung.pdf"]
     assert 'href="https://example.com/x"' in out
+
+
+def test_contact_and_address_are_read_from_a_legal_notice():
+    """A-17: the lines up to the postal code, without a heading; the first address."""
+    found = contact_of(
+        "<h2>Angaben gemäß § 5 TMG:</h2><p>Segelclub e.V.<br>Hafen 3<br>12345 Seestadt</p>"
+        "<p>Vertreten durch: A. Vorstand</p>"
+        '<p>Mail: <a href="mailto:Vorstand@Example.org">schreiben</a></p>'
+    )
+    assert found.email == "vorstand@example.org"
+    assert found.address == "Segelclub e.V.\nHafen 3\n12345 Seestadt"
+    nothing = contact_of("<p>Haftung für Inhalte</p>")
+    assert (nothing.email, nothing.address) == (None, None)
+    plain = contact_of("<p>E-Mail: info@club.example.org</p>")
+    assert plain.email == "info@club.example.org"

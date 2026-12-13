@@ -337,11 +337,10 @@ class TestImportAgain:
 
 
 class TestProfile:
-    async def test_the_profile_names_the_site_its_club_logo_and_legal_pages(
-        self, db, client, online
-    ):
-        """A-17: `--profile RRV` writes the settings row from the WordPress site — its name,
-        its logo into the library, its Impressum and Datenschutz — and its club."""
+    async def test_the_profile_is_taken_from_the_site(self, db, client, online):
+        """A-17: `--profile RRV` writes the settings row from the WordPress site — its name
+        (never the leftover tagline "Zeitplan"), its logo into the library, contact and
+        postal address from its Impressum, its Impressum and Datenschutz — and its club."""
         site = online(Site(RRV))
         report = await _import(db, site, profile="RRV")
         assert not report.errors, report.render()
@@ -351,6 +350,11 @@ class TestProfile:
             assert (row.name, row.short_name) == ("Rostocker Regatta Verein", "RRV")
             assert club.short_name == "RRV"
             assert row.logo_url.startswith("/api/media/")
+            assert row.contact_email == "kontakt@rostocker-regatta-verein.de"
+            assert row.address == (
+                "Rostocker Regatta Verein e.V.\nWarnowufer 65\n"
+                "c/o Büro Hanse Sail Rostock\n18057 Rostock"
+            )
             assert (await session.get(SitePage, row.legal_notice_page_id)).slug == "impressum"
             assert (await session.get(SitePage, row.privacy_page_id)).slug == "datenschutz"
 
@@ -362,6 +366,51 @@ class TestProfile:
         assert not again.errors
         async with db() as session:
             assert await _count(session, Club) == 1
+
+    async def test_a_site_without_a_logo_takes_its_icon_and_its_heading_is_no_address(
+        self, db, online
+    ):
+        """A-17: the ASVW's site names no logo, only an icon; its Impressum starts with
+        "Angaben gemäß § 5 TMG:", which is no line of the address."""
+        report = await _import(db, online(Site(ASVW)), profile="ASVW")
+        assert not report.errors, report.render()
+        async with db() as session:
+            row = await session.get(SiteSettings, 1)
+            assert row.name == "Akademischer Segelverein Warnemünde"
+            assert row.logo_url.startswith("/api/media/")
+            assert row.contact_email == "vorsitzender@asvw.de"
+            assert row.address.splitlines()[0] == "Akademischer SegelVerein Warnemünde e.V."
+            assert row.address.splitlines()[-1] == "18119 Rostock – Warnemünde"
+
+    async def test_what_the_admin_wrote_is_never_overwritten(self, db, online):
+        """A-17: only empty settings are filled — a re-run keeps what the admin changed,
+        and a value the site does not say is left empty and reported."""
+        async with db() as session:
+            session.add(
+                SiteSettings(
+                    id=1, name="Unser Verein", short_name="UV", contact_email="a@example.com"
+                )
+            )
+            await session.commit()
+
+        def no_contact(kind, items):
+            for item in items:
+                if kind == "pages" and item["slug"] == "impressum":
+                    item["content"]["rendered"] = "<p>Haftungsausschluss</p>"
+
+        report = await _import(db, online(Site(RRV, change=no_contact)), profile="RRV")
+        assert not report.errors, report.render()
+        async with db() as session:
+            row = await session.get(SiteSettings, 1)
+            assert (row.name, row.short_name, row.contact_email) == (
+                "Unser Verein",
+                "UV",
+                "a@example.com",
+            )
+            assert row.address is None
+            assert row.logo_url.startswith("/api/media/")
+            assert row.club_id is not None
+        assert any("postal address" in w for w in report.warnings), report.render()
 
 
 async def test_the_guard_refuses_a_site_on_the_own_network(db, online):
