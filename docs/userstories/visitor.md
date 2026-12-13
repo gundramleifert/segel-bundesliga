@@ -953,7 +953,7 @@ Tests: `e2e/club-site.spec.ts::B-24: a club's site — its pages as chapters, an
 `e2e/club-site.spec.ts::A-16/R-4: the association's settings and pages in its office`,
 `e2e/site-profile.spec.ts::A-16/R-4: a club's site is its settings row and its pages — the same code`
 
-### B-25 ○ News gathered from other sites
+### B-25 ● News gathered from other sites
 As a **visitor** I want to **read the newest headlines of the clubs' own sites in one list**,
 each with its source and date and leading to the article on its own site, so that **I see
 what happens in the clubs without visiting each site** (Story
@@ -976,6 +976,10 @@ Endpoints: `GET /api/site/feeds`, `GET /api/site/feed-items`
 
 Frontend: `web/src/components/site/Gathered.tsx`, `web/src/pages/site/SitePage.tsx`,
 `web/src/pages/site/ClubHome.tsx`
+
+Tests: `api/tests/stories/test_feeds.py::TestReading`,
+`e2e/gathered.spec.ts::B-25: news gathered from other sites`,
+`e2e/gathered.spec.ts::B-25: the association's site gathers nothing until it names feeds`
 
 ### B-19 ● Switch between dark and light
 As **anyone using the site** I want to **switch between a dark and a light look**, so that

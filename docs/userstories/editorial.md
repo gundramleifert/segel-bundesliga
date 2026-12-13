@@ -338,7 +338,7 @@ Tests: `api/tests/stories/test_site.py::TestTheSitesPages`,
 
 ## News from other sites
 
-### R-5 ○ Gather the news of other sites from their feeds
+### R-5 ● Gather the news of other sites from their feeds
 As **editorial** I want to **name the feeds of other sites — the member clubs' — and have
 their newest headlines gathered on a page of ours**, so that **the site shows what happens
 in its clubs without anyone copying it over** (`docs/PLAN_CLUB_SITE.md` § 3.5, phase C-5;
@@ -374,4 +374,10 @@ Acceptance criteria:
 Endpoints: `GET/POST /api/admin/site/feeds`, `PATCH/DELETE /api/admin/site/feeds/{feed_id}`,
 `POST /api/admin/site/feeds/{feed_id}/fetch`
 
-Frontend: `web/src/pages/office/Feeds.tsx`
+Frontend: `web/src/pages/office/Feeds.tsx`, `web/src/pages/office/PageEdit.tsx`
+
+Tests: `api/tests/unit/test_feed_parsing.py`,
+`api/tests/stories/test_feeds.py::TestKeepingFeeds`,
+`api/tests/stories/test_feeds.py::TestFetching`,
+`e2e/gathered.spec.ts::R-5: editorial keeps the feeds of other sites`,
+`web/tests/test_workspace.ts`
