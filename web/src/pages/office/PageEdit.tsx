@@ -38,6 +38,7 @@ type Draft = {
   media_id: number | null;
   picture: string | null;
   published: boolean;
+  shows_feeds: boolean;
 };
 
 const draftOf = (page?: SitePageAdmin): Draft => ({
@@ -49,6 +50,7 @@ const draftOf = (page?: SitePageAdmin): Draft => ({
   media_id: page?.media_id ?? null,
   picture: page?.picture?.url ?? null,
   published: page?.published ?? false,
+  shows_feeds: page?.shows_feeds ?? false,
 });
 
 /** `/office/pages/new` and `/office/pages/:id` — Story R-4: one page to write a page of
@@ -133,6 +135,7 @@ function PageForm({ page, pages }: { page?: SitePageAdmin; pages: SitePageAdmin[
       parent_id: draft.parent_id,
       media_id: draft.media_id,
       published,
+      shows_feeds: draft.shows_feeds,
     };
     if (page) {
       update.mutate({
@@ -215,6 +218,21 @@ function PageForm({ page, pages }: { page?: SitePageAdmin; pages: SitePageAdmin[
           <RichTextEditor value={draft.body} onChange={(html) => set("body", html)} testId="site-page-editor" />
         </Suspense>
       </div>
+
+      {/* Which page lists the news gathered from other sites is editorial's choice (R-5). */}
+      <label className="flex items-start gap-2 text-sm">
+        <input
+          type="checkbox"
+          className="mt-1"
+          checked={draft.shows_feeds}
+          onChange={(e) => set("shows_feeds", e.target.checked)}
+          data-testid="site-page-shows-feeds-input"
+        />
+        <span>
+          <span className="font-medium text-foreground">{t("sitePages.showsFeedsLabel")}</span>
+          <span className="block text-muted">{t("sitePages.showsFeedsHint")}</span>
+        </span>
+      </label>
 
       {/* The page's picture, from the library: the chapter's and the page's backdrop. */}
       <div className="grid grid-cols-[minmax(0,1fr)] gap-3 text-sm sm:grid-cols-[12rem_minmax(0,1fr)]">

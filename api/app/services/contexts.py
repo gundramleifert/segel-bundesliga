@@ -175,6 +175,7 @@ class Section(StrEnum):
     IMPORTS = "imports"
     FEEDBACK = "feedback"
     PAGES = "pages"  # the site's own pages (Story R-4)
+    FEEDS = "feeds"  # the feeds of other sites, gathered on a page (Story R-5)
     SITE = "site"  # what the site is, its settings row (Story A-16)
 
 

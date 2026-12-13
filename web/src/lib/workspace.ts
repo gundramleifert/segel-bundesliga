@@ -161,6 +161,8 @@ const OFFICE_GROUPS = [
       media: { for: [Relation.admin, Relation.editor] },
       // The site's own pages (Story R-4) and what the site is (A-16).
       pages: { for: [Relation.admin, Relation.editor] },
+      // The feeds of other sites, gathered on one of the site's pages (R-5).
+      feeds: { for: [Relation.admin, Relation.editor] },
       site: { for: [Relation.admin] },
       imports: { for: [Relation.admin] },
       // The pool of judges and every event's jury (Stories JU-1, JU-3, JU-5).

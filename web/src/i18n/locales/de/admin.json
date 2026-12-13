@@ -625,7 +625,9 @@
     "deleteButton": "Seite löschen",
     "deleteConfirm": "Endgültig löschen",
     "deleteCancel": "Behalten",
-    "leaveUnsaved": "Diese Seite hat ungespeicherte Änderungen. Trotzdem verlassen?"
+    "leaveUnsaved": "Diese Seite hat ungespeicherte Änderungen. Trotzdem verlassen?",
+    "showsFeedsLabel": "Zeigt die gesammelten Neuigkeiten anderer Websites",
+    "showsFeedsHint": "Unter ihrem Text die Überschriften der Feeds unter Feeds, die neuesten zuerst."
   },
   "siteSettings": {
     "title": "Was die Website ist",
@@ -649,5 +651,39 @@
     "clubSearchLabel": "Verein suchen",
     "saveButton": "Speichern",
     "saved": "Gespeichert."
+  },
+  "feeds": {
+    "title": "Feeds anderer Websites",
+    "hint": "Die Neuigkeiten anderer Websites — der Vereine eigene — stündlich aus ihren Feeds (RSS oder Atom) gesammelt: Überschrift, Datum, die kurze Zusammenfassung des Feeds und ein Link zum Artikel. Welche Seite sie zeigt, ist eine Einstellung der Seite unter Seiten.",
+    "newButton": "Feed hinzufügen",
+    "empty": "Noch keine Feeds — die Website sammelt nichts.",
+    "urlLabel": "Adresse des Feeds",
+    "urlHint": "RSS oder Atom — bei einer WordPress-Website ihre Adresse gefolgt von /feed/.",
+    "labelLabel": "Bezeichnung",
+    "labelHint": "Die Quelle, wie Lesende sie neben einer Überschrift sehen.",
+    "clubLabel": "Verein",
+    "noClub": "Kein Verein",
+    "clubSearchLabel": "Vereine suchen",
+    "addButton": "Hinzufügen und abrufen",
+    "saveButton": "Speichern",
+    "cancelButton": "Abbrechen",
+    "fetchButton": "Jetzt abrufen",
+    "fetching": "Wird abgerufen …",
+    "up": "{label} nach oben",
+    "down": "{label} nach unten",
+    "removeButton": "Entfernen",
+    "removeConfirm": "Feed und seine Überschriften entfernen",
+    "removeCancel": "Behalten",
+    "never": "Noch nicht abgerufen.",
+    "fetchedAt": "Abgerufen {when}",
+    "failedAt": "zuletzt versucht {when}",
+    "itemCount": "{count, plural, one {# Überschrift} other {# Überschriften}}",
+    "errors": {
+      "invalid": "Keine Webadresse",
+      "not-public": "Nicht im öffentlichen Internet",
+      "unreachable": "Nicht erreichbar",
+      "too-large": "Zu groß",
+      "not-a-feed": "Kein Feed"
+    }
   }
 }

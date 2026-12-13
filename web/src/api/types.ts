@@ -157,4 +157,8 @@ export type { PageSummary as SitePageSummary } from "./generated/model/pageSumma
 export type { PageAdmin as SitePageAdmin } from "./generated/model/pageAdmin";
 export type { PageLink as SitePageLink } from "./generated/model/pageLink";
 export type { PagePicture as SitePagePicture } from "./generated/model/pagePicture";
+/** Stories R-5, B-25: the feeds of other sites, and the headlines gathered from them. */
+export type { FeedAdmin } from "./generated/model/feedAdmin";
+export type { FeedSource } from "./generated/model/feedSource";
+export type { FeedItemOut as GatheredItem } from "./generated/model/feedItemOut";
 export type { PageCreate as SitePageCreate, PageUpdate as SitePageUpdate } from "./generated/model";

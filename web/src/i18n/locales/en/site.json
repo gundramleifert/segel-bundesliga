@@ -227,5 +227,12 @@
     "more": "Read more",
     "children": "In this section",
     "edit": "Edit this page"
+  },
+  "gathered": {
+    "title": "News from other sites",
+    "sources": "Source",
+    "all": "All",
+    "empty": "No news gathered yet.",
+    "older": "Older news"
   }
 }
