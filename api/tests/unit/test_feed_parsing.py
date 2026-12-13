@@ -46,11 +46,12 @@ def _item(n: int, *, date: str | None = None, guid: str | None = None, **parts: 
 
 class TestRss:
     def test_a_wordpress_feed_gives_title_link_date_and_summary(self):
-        """R-5: the RRV's own feed — every item, newest first, its date in UTC, its
+        """R-5: the RRV's own feed — every item once, newest first, its date in UTC, its
         summary plain text and short."""
         entries = parse(_read("rostocker-regatta-verein.de.rss.xml"), NOW)
 
-        assert len(entries) == 6
+        # Six items, the Midsummer Cup twice under one GUID (`https://asvw.de/?p=4150`).
+        assert len(entries) == 5
         dates = [e.published_at for e in entries]
         assert dates == sorted(dates, reverse=True), "newest first"
         assert all(d.tzinfo is not None and d.utcoffset() == timedelta(0) for d in dates)
@@ -184,7 +185,8 @@ class TestNotAFeed:
     @pytest.mark.parametrize(
         "raw",
         [
-            b"<!DOCTYPE html><html><head><title>Vereinsleben</title></head><body><p>Hallo</p></body></html>",
+            b"<!DOCTYPE html><html><head><title>Vereinsleben</title></head>"
+            b"<body><p>Hallo</p></body></html>",
             b"\x89PNG\r\n\x1a\n\x00\x00",
             b"",
             b"<rss><channel><title>broken",

@@ -106,5 +106,8 @@ class SitePage(Base, TimestampMixin):
         ForeignKey("site_page.id", ondelete="SET NULL"), index=True, default=None
     )
     published: Mapped[bool] = mapped_column(Boolean, default=False, server_default="0")
+    # Lists the news gathered from other sites' feeds under its text (Stories R-5, B-25) —
+    # which page does is editorial's choice, as its path is.
+    shows_feeds: Mapped[bool] = mapped_column(Boolean, default=False, server_default="0")
 
     media: Mapped[MediaItem | None] = relationship()

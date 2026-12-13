@@ -16,6 +16,7 @@ from app.models.competition import (
 )
 from app.models.editorial import ImportKey, MediaItem, MediaSource, Post, PostKind
 from app.models.feedback import FEEDBACK_MAX_LENGTH, Feedback, FeedbackCategory
+from app.models.feeds import Feed, FeedItem
 from app.models.finance import (
     ClaimStatus,
     ClubBankAccount,
@@ -65,6 +66,8 @@ from app.models.tracking import Course, Fix, Mark, Tracker
 from app.models.waiver import WaiverConfirmation, WaiverMethod, WaiverText
 
 __all__ = [
+    "Feed",
+    "FeedItem",
     "SitePage",
     "SiteSettings",
     "FEEDBACK_MAX_LENGTH",

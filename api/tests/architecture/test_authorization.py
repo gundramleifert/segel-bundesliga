@@ -476,6 +476,14 @@ POLICY: dict[str, Row] = {
     "POST /api/admin/site/pages": Row(SITE_EDITORS, json={"title": "Az page"}),
     "PATCH /api/admin/site/pages/{page_id}": Row(SITE_EDITORS, json={"title": "Az page 2"}),
     "DELETE /api/admin/site/pages/{page_id}": Row(SITE_EDITORS),
+    # The feeds of other sites gathered on this one (R-5): the site's editorial's.
+    "GET /api/admin/site/feeds": Row(SITE_EDITORS),
+    "POST /api/admin/site/feeds": Row(
+        SITE_EDITORS, json={"url": "https://example.com/az-feed/", "label": "Az"}
+    ),
+    "PATCH /api/admin/site/feeds/{feed_id}": Row(SITE_EDITORS, json={"label": "Az 2"}),
+    "DELETE /api/admin/site/feeds/{feed_id}": Row(SITE_EDITORS),
+    "POST /api/admin/site/feeds/{feed_id}/fetch": Row(SITE_EDITORS),
     # ------------------------------------------------------------------------------ pictures (R-2)
     "GET /api/admin/media": Row(ANY_EDITOR),
     "POST /api/admin/media": Row(ANY_EDITOR, upload=True, form={"series_id": "{series_id}"}),
@@ -695,6 +703,13 @@ async def _world(client, caplog, season) -> World:
         "/api/admin/site/pages", headers=headers[EDITOR], json={"title": f"Az page {tag}"}
     )
     assert page.status_code == 201, page.text
+    # A feed of another site's, never fetched (R-5).
+    feed = await client.post(
+        "/api/admin/site/feeds",
+        headers=headers[EDITOR],
+        json={"url": f"https://example.com/az-{tag}/feed/", "label": "Az"},
+    )
+    assert feed.status_code == 201, feed.text
 
     # A message sent with Feedback (S-9).
     sent = await client.post(
@@ -739,6 +754,7 @@ async def _world(client, caplog, season) -> World:
             "key_id": key.json()["id"],
             "feedback_id": sent.json()["id"],
             "page_id": page.json()["id"],
+            "feed_id": feed.json()["id"],
         },
     )
 
@@ -785,6 +801,7 @@ async def matrix(client, caplog, season):
     await client.delete(f"/api/admin/posts/{ids['post_id']}", headers=admin)
     await client.delete(f"/api/admin/media/{ids['media_id']}", headers=admin)
     await client.delete(f"/api/admin/site/pages/{ids['page_id']}", headers=admin)
+    await client.delete(f"/api/admin/site/feeds/{ids['feed_id']}", headers=admin)
     async with SessionLocal() as session:
         await session.execute(
             delete(JuryRequest).where(JuryRequest.user_id == ids["judge_user_id"])

@@ -162,6 +162,9 @@ class PageSummary(BaseModel):
     parent_id: int | None = None
     position: int = 0
     picture: PagePicture | None = None
+    shows_feeds: bool = Field(
+        default=False, description="Lists the news gathered from feeds under its text (R-5)."
+    )
 
 
 class PageOut(PageSummary):
@@ -202,6 +205,7 @@ class PageCreate(BaseModel):
     position: int = 0
     parent_id: int | None = None
     published: bool = False
+    shows_feeds: bool = False
 
 
 class PageUpdate(BaseModel):
@@ -217,6 +221,7 @@ class PageUpdate(BaseModel):
     position: int = None  # type: ignore[assignment]
     parent_id: int | None = None
     published: bool = None  # type: ignore[assignment]
+    shows_feeds: bool = None  # type: ignore[assignment]
 
 
 class OldAddress(BaseModel):

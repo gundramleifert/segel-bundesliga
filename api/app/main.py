@@ -36,6 +36,7 @@ from app.routers import (
     events,
     expenses,
     feedback,
+    feeds,
     guardians,
     invitations,
     jury,
@@ -52,6 +53,7 @@ from app.routers import (
     tracking,
     waivers,
 )
+from app.services import feeds as gathering_feeds
 from app.services import retention, sap_scoring
 from app.tracking.service import position_publisher
 
@@ -70,8 +72,14 @@ async def lifespan(_: FastAPI):
         if settings.retention_purge_hours > 0
         else None
     )
+    # The feeds of other sites, every hour (Story R-5) — off with SBL_FEED_POLL_MINUTES=0.
+    gathering = (
+        asyncio.create_task(gathering_feeds.poll(SessionLocal))
+        if settings.feed_poll_minutes > 0
+        else None
+    )
     yield
-    for task in (polling, purging):
+    for task in (polling, purging, gathering):
         if task is not None:
             task.cancel()
     # Cancel running optimizations cleanly instead of cutting them off mid-run, and end
@@ -189,6 +197,8 @@ app.include_router(media.public_router)
 app.include_router(feedback.router)
 app.include_router(site.router)
 app.include_router(site.admin_router)
+app.include_router(feeds.router)
+app.include_router(feeds.admin_router)
 
 if settings.dev_login:
     # Development only: login without verification to try out roles.

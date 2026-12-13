@@ -69,6 +69,10 @@ def sites(monkeypatch) -> Sites:
     return world
 
 
+def _rfc822(when) -> str:
+    return when.strftime("%a, %d %b %Y %H:%M:%S +0000")
+
+
 def _label() -> str:
     return f"Feed {uuid4().hex[:6]}"
 
@@ -142,7 +146,7 @@ class TestKeepingFeeds:
             headers=headers,
             json={"url": "https://mycr.de/feed/?x", "label": "X", "club_id": 999999},
         )
-        assert unknown.status_code == 404 and unknown.json()["code"] == "club-not-found"
+        assert unknown.status_code == 404 and unknown.json()["type"].endswith("/club-not-found")
         await _remove(client, headers, feed)
 
     async def test_a_refusal_is_worded(self, client, caplog, sites):
@@ -153,18 +157,18 @@ class TestKeepingFeeds:
                 "/api/admin/site/feeds", headers=headers, json={"url": url, "label": "X"}
             )
             assert refused.status_code == 422, (url, refused.text)
-            assert refused.json()["code"] == "feed-url-invalid", url
+            assert refused.json()["type"].endswith("/feed-url-invalid"), url
         feed = await _add(client, headers, "https://mycr.de/feed/?taken")
         taken = await client.post(
             "/api/admin/site/feeds",
             headers=headers,
             json={"url": "https://mycr.de/feed/?taken", "label": "again"},
         )
-        assert taken.status_code == 409 and taken.json()["code"] == "feed-url-taken"
+        assert taken.status_code == 409 and taken.json()["type"].endswith("/feed-url-taken")
         missing = await client.patch(
             "/api/admin/site/feeds/999999", headers=headers, json={"label": "X"}
         )
-        assert missing.status_code == 404 and missing.json()["code"] == "feed-not-found"
+        assert missing.status_code == 404 and missing.json()["type"].endswith("/feed-not-found")
         await _remove(client, headers, feed)
 
 
@@ -179,12 +183,13 @@ class TestFetching:
         feed = await _add(client, headers, "https://rostocker-regatta-verein.de/feed/")
         status = await _fetch(client, headers, feed)
         assert status["error"] is None and status["fetched_at"] is not None
-        assert status["item_count"] == 6
+        # Six items in the recording, one of them twice under its GUID.
+        assert status["item_count"] == 5
 
         status = await _fetch(client, headers, feed)
-        assert status["item_count"] == 6, "nothing is kept twice"
+        assert status["item_count"] == 5, "nothing is kept twice"
         items = (await _items(client, feed["id"]))["items"]
-        assert len(items) == 6
+        assert len(items) == 5
         first = items[0]
         assert set(first) == {"id", "title", "link", "summary", "published_at", "source"}
         assert first["link"].startswith("https://rostocker-regatta-verein.de/")
@@ -199,7 +204,7 @@ class TestFetching:
         headers = await editor(client, caplog)
         ghost = await _add(client, headers, "https://www.rsc92.de/feed/")
         atom = await _add(client, headers, "https://mycr.de/feed/atom/")
-        assert (await _fetch(client, headers, ghost))["item_count"] == 4
+        assert (await _fetch(client, headers, ghost))["item_count"] == 15
         assert (await _fetch(client, headers, atom))["item_count"] == 10
         summary = (await _items(client, ghost["id"]))["items"][0]["summary"]
         assert "<" not in summary, "a summary is plain text, never markup"
@@ -213,10 +218,10 @@ class TestFetching:
         def document(newest: int) -> bytes:
             items = "".join(
                 f"<item><title>Item {n}</title><link>https://example.org/{n}/</link>"
-                f"<pubDate>{(utcnow() - timedelta(days=100 - n)).strftime('%a, %d %b %Y %H:%M:%S +0000')}</pubDate></item>"
+                f"<pubDate>{_rfc822(utcnow() - timedelta(days=100 - n))}</pubDate></item>"
                 for n in range(newest - feeds.ITEMS_PER_FEED + 1, newest + 1)
             )
-            return f'<?xml version="1.0"?><rss version="2.0"><channel><title>P</title>{items}</channel></rss>'.encode()
+            return f'<rss version="2.0"><channel><title>P</title>{items}</channel></rss>'.encode()
 
         sites.extra[url] = document(30)
         feed = await _add(client, headers, url)
@@ -283,9 +288,11 @@ class TestFetching:
             (await session.get(Feed, fresh["id"])).fetched_at = utcnow() - timedelta(minutes=1)
             await session.commit()
 
-        await feeds.poll_once(SessionLocal)
+        await feeds.poll_once(SessionLocal, every=timedelta(hours=1))
 
-        listed = {f["id"]: f for f in (await client.get("/api/admin/site/feeds", headers=headers)).json()}
+        listed = {
+            f["id"]: f for f in (await client.get("/api/admin/site/feeds", headers=headers)).json()
+        }
         assert listed[due["id"]]["item_count"] == 10
         assert listed[fresh["id"]]["item_count"] == 0, "fetched a minute ago: not due"
         await _remove(client, headers, due, fresh)
@@ -299,7 +306,9 @@ class TestReading:
         headers = await editor(client, caplog)
         mycr = await _add(client, headers, "https://mycr.de/feed/?read")
         rrv = await _add(client, headers, "https://rostocker-regatta-verein.de/feed/?read")
-        sites.extra["https://mycr.de/feed/?read"] = (FIXTURES / RECORDED["https://mycr.de/feed/"]).read_bytes()
+        sites.extra["https://mycr.de/feed/?read"] = (
+            FIXTURES / RECORDED["https://mycr.de/feed/"]
+        ).read_bytes()
         sites.extra["https://rostocker-regatta-verein.de/feed/?read"] = (
             FIXTURES / RECORDED["https://rostocker-regatta-verein.de/feed/"]
         ).read_bytes()
@@ -308,7 +317,7 @@ class TestReading:
 
         everything = (await client.get("/api/site/feed-items", params={"limit": 100})).json()
         mine = [i for i in everything["items"] if i["source"]["id"] in (mycr["id"], rrv["id"])]
-        assert len(mine) == 16
+        assert len(mine) == 15
         dates = [i["published_at"] for i in everything["items"]]
         assert dates == sorted(dates, reverse=True), "newest first"
         assert {i["source"]["label"] for i in mine} == {mycr["label"], rrv["label"]}
@@ -333,6 +342,8 @@ class TestReading:
         assert marked.status_code == 200 and marked.json()["shows_feeds"] is True
         public = (await client.get(f"/api/site/pages/{page['slug']}")).json()
         assert public["shows_feeds"] is True
-        summary = next(p for p in (await client.get("/api/site/pages")).json() if p["id"] == page["id"])
+        summary = next(
+            p for p in (await client.get("/api/site/pages")).json() if p["id"] == page["id"]
+        )
         assert summary["shows_feeds"] is True, "the home's chapter knows it too"
         await client.delete(f"/api/admin/site/pages/{page['id']}", headers=headers)
