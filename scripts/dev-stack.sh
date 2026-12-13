@@ -13,6 +13,7 @@
 #   scripts/dev-stack.sh --dev          # Vite dev server instead, for editing by hand
 #   scripts/dev-stack.sh --keep         # leave the databases as they are
 #   scripts/dev-stack.sh --profile club # a club's site instead of the association's
+#   scripts/dev-stack.sh --slot 2       # ports +2000, own databases: beside another checkout's
 #
 # **Profiles.** The same code runs the association's site and the clubs'
 # (docs/club-site-architecture.md); what differs is the database. The default profile is the
@@ -43,12 +44,14 @@ WORKERS=1
 RESEED=1
 MODE=built
 PROFILE=association
+SLOT=0
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --workers) WORKERS="$2"; shift 2 ;;
     --keep) RESEED=0; shift ;;
     --dev) MODE=dev; shift ;;
     --profile) PROFILE="$2"; shift 2 ;;
+    --slot) SLOT="$2"; shift 2 ;;
     *) echo "unknown option: $1" >&2; exit 2 ;;
   esac
 done
@@ -59,6 +62,15 @@ case "$PROFILE" in
   *) echo "unknown profile: $PROFILE (association or club)" >&2; exit 2 ;;
 esac
 [[ "$PROFILE" == club ]] && LOGS="$LOGS/club" && mkdir -p "$LOGS"
+# `--slot N` moves a whole stack out of the way of another checkout's — ports by N×1000,
+# its own databases and logs — so agents in parallel worktrees each run their own e2e
+# stacks. Walk it with E2E_WEB_PORT=$((WEB_BASE)) (printed below).
+if ((SLOT > 0)); then
+  API_BASE=$((API_BASE + 1000 * SLOT)) WEB_BASE=$((WEB_BASE + 1000 * SLOT))
+  SAP_DEFAULT=$((SAP_DEFAULT + 10 * SLOT)) DB_PREFIX="${DB_PREFIX}s${SLOT}_"
+  LOGS="$LOGS/slot$SLOT" && mkdir -p "$LOGS"
+  echo "slot $SLOT: api from $API_BASE, web from $WEB_BASE — E2E_WEB_PORT=$WEB_BASE"
+fi
 
 # `e2e/lifecycle.spec.ts` signs in through /api/dev/login, which only exists with this on.
 # It issues tokens without verification — never set it anywhere reachable.
