@@ -65,7 +65,7 @@
  },
  "A-17": {
   "title": "Bring a club's WordPress site over",
-  "status": "○",
+  "status": "◐",
   "role": "Administration",
   "phase": "The admin screens",
   "file": "docs/userstories/administration.md",

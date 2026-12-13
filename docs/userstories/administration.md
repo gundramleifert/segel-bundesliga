@@ -860,34 +860,62 @@ Tests: `api/tests/stories/test_site.py::TestWhatTheSiteIs`,
 Open: the office's *Site* section; the mails, the association's home texts and the DPA
 still name the association (`KNOWN_SITE_NAMES`, `docs/club-site-architecture.md` § 6).
 
-### A-17 ○ Bring a club's WordPress site over
+### A-17 ◐ Bring a club's WordPress site over
 As **the site's admin** of a club's installation I want **its WordPress site's posts and
 pages imported, pictures included**, so that **the club's history moves with it and its
 old links keep working**.
 
 Acceptance criteria:
 - `uv run python -m app.imports wordpress <base-url>` reads the site's REST API
-  (`/wp-json/wp/v2/` — posts, pages, media), every page of each.
-- **Every post becomes a news post** (published, with its date, its title, its excerpt
-  as the lead, its text cleaned like every text — `rich_text.clean_html`); its featured
+  (`/wp-json/wp/v2/` — posts, pages, media), every page of each (`X-WP-TotalPages`).
+  **`--dry-run` writes nothing and fetches no picture**: it reports what a run would do —
+  posts, pages and pictures new and known, what it skips, the paths it had to change.
+- **Every post becomes a news post** (published, with its date — the site's own local date,
+  not UTC's —, its title with WordPress's entities read, its excerpt as the lead, its
+  author's name, its text cleaned like every text — `rich_text.clean_html`); its featured
   picture and every picture in its text are copied **into the library**
-  (`media.fetch`/`media.store`), the text pointing at the library's copy.
+  (`media.fetch`/`media.store`), the text pointing at the library's copy and never at the
+  old site.
+- **The text is made the site's**: shortcodes are taken out (`[youtube …]` and `[embed]`
+  become a link, `[caption]…[/caption]` keeps its words; a bracket in prose is prose),
+  Gutenberg's comments, styles, scripts and forms go, an embedded video becomes a link; a
+  gallery — FooGallery, the block gallery, Jetpack's tiled gallery — becomes its pictures,
+  in order, each the **original**, never a `-300x200` thumbnail; relative and
+  protocol-relative addresses are read against the page, Jetpack's `i0.wp.com` copies as
+  the site's own file. A link to another page of the old site becomes a path, so the old
+  addresses below lead it on; a link to a file on the old site that is no picture (a PDF)
+  is kept and **reported**.
 - **Every page becomes a page of the site** (Story [R-4](editorial.md#r-4--write-the-sites-own-pages)),
-  with its parent, its order and its picture.
-- **A member list is never imported** — a page whose title or address says
-  *Mitgliederliste*, or that is protected by a password: membership is not public here.
+  with its parent, its order, its excerpt as its preview and its picture; its slug is its
+  path. **A path the site uses itself, a league's or another page's is never a reason to
+  stop**: the page takes the first free of `<slug>`, `<parent's slug>-<slug>`,
+  `<slug>-<WordPress id>`, and the run reports it. The old site's front page comes over as
+  a **draft** — the club's home takes its place.
+- **A member list is never imported** — a page or post whose title or address says
+  *Mitgliederliste*, one named with `--skip <slug>`, one protected by a password, and
+  every page below one of them: membership is not public here. Each is reported.
 - **Each keeps its WordPress id as an `ExternalId`** (`wordpress`,
-  `site.wordpress_key(host, kind, id)`), so a second run creates nothing twice — it updates
-  what changed.
+  `site.wordpress_key(host, kind, id)`; a picture as `media`, one known only by its address
+  as `file`), so a second run creates nothing twice and fetches no picture again — it
+  updates what changed (a post's or page's title, text, date, lead, picture; a post's slug
+  is kept as made, a page that was published or withdrawn here stays so).
 - **Old addresses lead to the new ones**: each post's and page's WordPress path is kept as
   an old address (`ExternalId` `old-path`, `site.keep_old_address`), which the site follows
   on an address it does not know (`GET /api/site/old-address`:
-  `/2026/06/01/midsummer-cup-2026/` → `/news/midsummer-cup-2026`).
+  `/2026/06/01/midsummer-cup-2026/` → `/news/midsummer-cup-2026`); a percent-encoded path
+  is the same address as its decoded one. Two posts of the old site with one permalink:
+  the first (by WordPress id) keeps it, the run reports the other.
 - `--profile CODE` also fills the site's settings from the WordPress site — its name, its
-  logo into the library — and names the club with this code as the site's club (made if
-  there is none).
+  logo into the library, its `impressum` and `datenschutz` pages as the legal notice and
+  privacy policy where none is named yet — and names the club with this code as the site's
+  club (made if there is none).
+- Every outside request goes through the guard of `media.fetch`: a public host only,
+  checked on every redirect, with a time and size limit.
 - Tested only against recordings of the RRV's and the ASVW's sites
-  (`api/tests/fixtures/wordpress/`).
+  (`api/tests/fixtures/wordpress/`, `scripts/record-wordpress.py`).
 
-Tests: `api/tests/stories/test_site.py::TestOldAddresses` (the old addresses; the import is
-open)
+Tests: `api/tests/stories/test_wordpress_import.py::TestImportAClubSite`,
+`api/tests/stories/test_wordpress_import.py::TestImportAgain`,
+`api/tests/stories/test_wordpress_import.py::TestProfile`,
+`api/tests/unit/test_wordpress_mapping.py`,
+`api/tests/stories/test_site.py::TestOldAddresses`
