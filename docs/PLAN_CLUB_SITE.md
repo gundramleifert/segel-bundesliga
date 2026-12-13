@@ -106,11 +106,14 @@ one to two weeks in all, half of it C-1.
 
 ## 5. Open questions
 
-1. Does the Rostocker Regatta-Verein want to move, and does it hold the rights to its texts
-   and pictures (and to show the member clubs' logos)?
-2. Who runs it: our server and our operation, or theirs?
-3. Its domain: does rostocker-regatta-verein.de point at the new installation, and who
-   switches the DNS?
-4. Does it run its regattas with the event tools (entries, results, pairing lists), or is
+Answered 2026-12-13 by the owner, who is the Rostocker Regatta-Verein's second chairman:
+the site runs on our server, as our operation, and he points rostocker-regatta-verein.de
+at it. The club's own texts are the club's to move; that leaves the pictures and logos
+of others.
+
+1. The pictures in the old posts: whose are they, and may the club show them on the new
+   site as it does on the old one (a credit per picture, as `PLAN_SEEDING.md` asks)? The
+   member clubs' logos on *Über uns* likewise.
+2. Does it run its regattas with the event tools (entries, results, pairing lists), or is
    the site news and pages only at first?
-5. Sponsors: a list of logos with links in the site settings, or a free page?
+3. Sponsors: a list of logos with links in the site settings, or a page of its own?
