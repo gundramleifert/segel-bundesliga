@@ -4,10 +4,13 @@ Moved out of `CLAUDE.md` on 2026-11-12 (review 8.1), word for word — the issue
 
 ### From issue to merge
 
-Work is tracked as **GitHub issues** on `gundramleifert/segel-bundesliga`. **Committing
-directly to `main` is allowed** (the user's decision): a branch and a pull request are for
-work someone should read before it lands, not a gate on every change. The steps below are
-that branch-and-PR path; **`/issue`** (`.claude/skills/issue/`) walks it — `start <N>`,
+Work is tracked as **GitHub issues** on `gundramleifert/segel-bundesliga`. **Every change
+is committed on a feature branch, never on `main`** (the user's decision, 2026-12-13; from
+2026-10-12 until then direct commits to `main` were allowed). A branch with or without an
+issue: English, kebab-case, saying what it is (`club-site`, `42-waiver-reminder-mail`). It
+reaches `main` only when the user says so — as a pull request, squashed — and only `main`
+is deployed (`scripts/deploy.py` refuses anything else). The steps below are that
+branch-and-PR path for an issue; **`/issue`** (`.claude/skills/issue/`) walks it — `start <N>`,
 `pr`, `merge` (only on the user's word), `handover`, `accepted` / `rejected`, plus `new`
 and `status`. The tool is the `gh` CLI (`gh auth login` once; in the sandbox it needs
 `api.github.com` and `github.com`).
@@ -19,8 +22,8 @@ a second Compose stack beside production with a copy of production's data, **wit
 dev login** (`docs/deploy-server.md` § Our server; it replaced the Render instance on
 2026-11-19). A change reaches it as a release candidate `vX.Y.Z-rc.N`. So the
 PR **refers** to the issue and never closes it, and between merge and close the issue
-carries the label **`in-stakeholder-review`**. While nothing is in production, `main` is
-allowed to hold changes not yet accepted; that changes when there is a production.
+carries the label **`in-stakeholder-review`**. `main` may hold changes a stakeholder has not
+accepted yet — staging is built from it — but only changes the user has merged.
 
 1. **Read the issue** — `gh issue view <N> --comments`. If it describes new or changed
    behaviour, its acceptance criteria become a story (or an edit to one) in

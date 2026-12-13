@@ -224,9 +224,11 @@ Defined as dependencies in `api/app/auth.py`; roles are checked fresh from the d
 
 ## From issue to merge
 
-Committing directly to `main` is allowed. For an issue: `/issue` (branch, PR with
-`Refs #N` — never `Closes`, merge only on the user's word, hand over to the stakeholder;
-an issue is done when they accept it on staging). Details: `docs/workflow.md`.
+**Every change is committed on a feature branch, never on `main`** (the user, 2026-12-13);
+it reaches `main` only on the user's word, and only `main` is deployed. For an issue:
+`/issue` (branch, PR with `Refs #N` — never `Closes`, merge only on the user's word, hand
+over to the stakeholder; an issue is done when they accept it on staging). Details:
+`docs/workflow.md`.
 
 ## Working here
 
