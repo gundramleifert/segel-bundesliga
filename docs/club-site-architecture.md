@@ -56,7 +56,7 @@ defaults, the association's SAP name parser, the association's home texts and bo
 | Reserved first segments | `app/reserved_paths.py` → `app/reserved_paths.txt` (generated) | `web/src/App.tsx` is its source |
 | The association's values | `app/seed_data/site/association.json`, `app/seed_site.py`; migration `0008_site_profile` (frozen copy) | — |
 | A club's practice site | `app/practice_site.py` | — |
-| **WordPress import (next)** | `app/imports/wordpress.py`, a `wordpress` subcommand in `app/imports/__main__.py` | — |
+| **WordPress import** (A-17) | `app/imports/wordpress.py` (client, mapping, import), a `wordpress` subcommand in `app/imports/__main__.py`; `scripts/record-wordpress.py` records its fixtures | — |
 | **Club home, page editor (next)** | — | `web/src/pages/site/ClubHome.tsx`, `SitePage.tsx` (depth page with children), `web/src/pages/office/Pages.tsx`, `SiteSettings.tsx` |
 
 Rules that already hold and are checked: no router gains a query (`site.py` router has
@@ -122,8 +122,13 @@ them.
 
 | `source` | `entity_type` | `external_key` | Written by |
 |---|---|---|---|
-| `wordpress` | `post` / `site_page` | `site.wordpress_key(host, kind, id)` → `"rostocker-…de:post:812"` (host lower-cased, `www.` dropped) | the WordPress import (next) — a re-run finds the row, never by title |
-| `old-path` | `post` / `site_page` | `site.normalize_path(path)` → `/2026/06/01/cup` (no host, query, fragment or trailing slash; case kept) | `site.keep_old_address(session, row, path)` — the import for every permalink, `save_page` for a changed path |
+| `wordpress` | `post` / `site_page` / `media_item` | `site.wordpress_key(host, kind, id)` → `"rostocker-…de:post:812"` (host lower-cased, `www.` dropped); a picture `…:media:<attachment id>`, or `…:file:<sha256 of its address, 24 hex>` when the site names no attachment for it | the WordPress import (`app/imports/wordpress.py`) — a re-run finds the row, never by title, and fetches no picture again |
+| `old-path` | `post` / `site_page` | `site.normalize_path(path)` → `/2026/06/01/cup` (no host, query, fragment or trailing slash; case kept; **percent-encoding read**, so `/%c3%bcber` and `/%C3%BCber` are `/über`) | `site.keep_old_address(session, row, path)` — the import for every permalink, `save_page` for a changed path |
+
+A picture that arrives under two addresses with the same bytes is one library entry
+(`media.store`'s digest) with the first address's key. Two posts of an old site with one
+permalink (it happens): the first by WordPress id keeps the old address, the import reports
+the other.
 
 `ExternalId`'s unique constraints mean **one key of a source per row**: a post or page has
 one WordPress id and one old address (the import keeps the permalink; a later rename moves
@@ -168,7 +173,7 @@ catch-all `*` route is `PathFallback` too. `PathFallback`: a single segment → 
 | Unit | `api/tests/unit/test_migrations.py` | the models and `0008` agree |
 | E2E, association profile | `e2e/site-profile.spec.ts` (first group), `e2e/visitor.spec.ts` | logo alt and tab title from the row; `/legal-notice` → `/impressum`; footer links; nothing else changed (the existing visitor/home specs) |
 | E2E, club profile | `e2e/site-profile.spec.ts` (group with `{ profile: "club" }`) | the same frame and footer reading a club's row; its pages at their paths; no sideways scroll |
-| WordPress (next) | `api/tests/fixtures/wordpress/<host>/` recorded answers of `/wp-json/wp/v2/{posts,pages,media}` (and the root `/wp-json/`), served by an `httpx.MockTransport`; `media._transport` for the pictures | never a live call (CLAUDE.md: outside APIs only through recordings) |
+| WordPress (A-17) | `api/tests/fixtures/wordpress/<host>/` recorded answers of `/wp-json/wp/v2/{posts,pages,media}` (and the root `/wp-json/`) — a sample of the RRV's and the ASVW's sites, paged three at a time (`scripts/record-wordpress.py`) — served by an `httpx.MockTransport`; `media._transport` for the pictures. `tests/unit/test_wordpress_mapping.py` (the text: shortcodes, galleries, thumbnails, links), `tests/stories/test_wordpress_import.py` (counts, member lists, a second run, a changed post, old permalinks, clashes, the dry run, `--profile`) | never a live call (CLAUDE.md: outside APIs only through recordings) |
 
 **Running both profiles.**
 

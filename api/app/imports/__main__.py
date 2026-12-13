@@ -1,5 +1,5 @@
 """Import from SAP Sailing Analytics, Manage2Sail and TracTrac's recorded scoreboards
-(Story A-14).
+(Story A-14), and a club's WordPress site (Story A-17).
 
     uv run python -m app.imports sap --year 2023            # both divisions of 2023
     uv run python -m app.imports sap --years 2021-2023      # a range (also 2019,2021-2023)
@@ -19,6 +19,11 @@
 
     uv run python -m app.imports sap-send <event-slug> --base-url <api> --boats boats.json
                                                             # the event and its draw TO SAP
+
+    uv run python -m app.imports wordpress https://club.example.org --dry-run   # what it would do
+    uv run python -m app.imports wordpress https://club.example.org     # posts, pages, pictures
+    uv run python -m app.imports wordpress <url> --profile CODE   # also the settings and club
+    uv run python -m app.imports wordpress <url> --skip intern    # never this page, nor below it
 
 SAP's address is ``https://www.sapsailing.com/sailingserver/api``, or ``SBL_SAP_BASE_URL``
 / ``--base-url`` for another SAP instance — the public one has no season after 2023.
@@ -46,6 +51,7 @@ from app.imports.sap import SapClient, import_sap, parse_regatta_name, parse_yea
 from app.imports.sap_send import SapWriter, SendRefused, load_boats, send_event
 from app.imports.tractrac import FOLDER as TRACTRAC_FOLDER
 from app.imports.tractrac import import_tractrac
+from app.imports.wordpress import WordPressClient, import_wordpress, open_client
 from app.models import Event
 
 
@@ -119,10 +125,42 @@ def _parser() -> argparse.ArgumentParser:
         "--folder", default=str(TRACTRAC_FOLDER), help="the recorded acts (default: seed_data)"
     )
     tractrac.add_argument("--publish", action="store_true", help="publish what is imported")
+
+    wordpress = sub.add_parser(
+        "wordpress", help="a club's WordPress site: posts, pages and pictures (Story A-17)"
+    )
+    wordpress.add_argument("base_url", help="the site's address (https://club.example.org)")
+    wordpress.add_argument(
+        "--dry-run", action="store_true", help="report what would be done; write and fetch nothing"
+    )
+    wordpress.add_argument(
+        "--skip",
+        action="append",
+        default=[],
+        metavar="SLUG",
+        help="never import this page or post (and the pages below it), repeatable",
+    )
+    wordpress.add_argument(
+        "--profile",
+        metavar="CODE",
+        help="also fill the site's settings from the site and name the club with this code",
+    )
     return parser
 
 
 async def _run(args: argparse.Namespace) -> Report | None:
+    if args.source == "wordpress":
+        async with open_client() as http:
+            report = await import_wordpress(
+                SessionLocal,
+                WordPressClient(http, args.base_url),
+                dry_run=args.dry_run,
+                skip=args.skip,
+                profile=args.profile,
+            )
+        if args.dry_run:
+            print("dry run — nothing was written, no picture fetched")
+        return report
     if args.source == "tractrac":
         return await import_tractrac(SessionLocal, Path(args.folder), publish=args.publish)
     if args.source == "sap-send":
@@ -194,13 +232,18 @@ async def _run(args: argparse.Namespace) -> Report | None:
         )
 
 
+async def _run_and_close(args: argparse.Namespace) -> Report | None:
+    try:
+        return await _run(args)
+    finally:
+        # The pool's connections belong to the loop that opened them: closed in that one.
+        # A second `asyncio.run` for it found them "attached to a different loop".
+        await engine.dispose()
+
+
 def main(argv: list[str] | None = None) -> int:
     args = _parser().parse_args(argv)
-    try:
-        report = asyncio.run(_run(args))
-    finally:
-        # The pool's connections belong to the loop that opened them: close them in a loop.
-        asyncio.run(engine.dispose())
+    report = asyncio.run(_run_and_close(args))
     if report is None:
         return 0
     print(report.render())
