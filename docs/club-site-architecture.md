@@ -24,7 +24,7 @@ logo path, colour or text of one site in the code or the i18n catalogs.
 **Nothing is switched on or off per site; it is derived from the data:**
 
 - leagues in the top row ⇔ the database has leagues;
-- `/` is the **club's home** (B-24, next agent) ⇔ `site_settings.club_id` is set; else the
+- `/` is the **club's home** (B-24) ⇔ `site_settings.club_id` is set; else the
   association's home (today's);
 - the top row's pages ⇔ the published top-level site pages (minus the legal ones).
 
@@ -57,7 +57,8 @@ defaults, the association's SAP name parser, the association's home texts and bo
 | The association's values | `app/seed_data/site/association.json`, `app/seed_site.py`; migration `0008_site_profile` (frozen copy) | — |
 | A club's practice site | `app/practice_site.py` | — |
 | **WordPress import (next)** | `app/imports/wordpress.py`, a `wordpress` subcommand in `app/imports/__main__.py` | — |
-| **Club home, page editor (next)** | — | `web/src/pages/site/ClubHome.tsx`, `SitePage.tsx` (depth page with children), `web/src/pages/office/Pages.tsx`, `SiteSettings.tsx` |
+| **Club home, depth page, news list** (B-24, built) | — | `web/src/pages/site/ClubHome.tsx` (`SiteHome` at `/`: the club's home while `club` is set, else `AssociationHome`), `pages/site/SitePage.tsx` (`SitePageView`: picture, text, parent link, children, the editor's pen), `pages/league/Depth.tsx` (`SiteNewsPage` at `/news`); the top row (`TopBar`) adds the site's `pages` and drops *Association* while a club is named; the footer names a club site's address and contact |
+| **Page editor, settings screen** (R-4, A-16, built) | `Section.PAGES`, `Section.SITE` in `app/services/contexts.py` (the sidebar's keys) | the office's sections `pages` (site `admin`, `editor`) and `site` (site `admin`) in `lib/workspace.ts`; `pages/office/Pages.tsx` (tree, ↑/↓ renumber the siblings 1, 2, … through `PATCH position`), `pages/office/PageEdit.tsx` (`/office/pages/new`, `/office/pages/:id`), `pages/office/SiteSettings.tsx` (the whole row through `PUT /api/admin/site`; clubs searched on the server); `lib/sitePages.ts` (`pageTree`, `photoOf`) |
 
 Rules that already hold and are checked: no router gains a query (`site.py` router has
 none), Problems with codes worded in `errors.json` en+de, who-may rows, open routes with
