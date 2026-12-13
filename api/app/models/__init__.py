@@ -60,10 +60,13 @@ from app.models.racing import (
     RaceStatus,
     ResultCode,
 )
+from app.models.site import SitePage, SiteSettings
 from app.models.tracking import Course, Fix, Mark, Tracker
 from app.models.waiver import WaiverConfirmation, WaiverMethod, WaiverText
 
 __all__ = [
+    "SitePage",
+    "SiteSettings",
     "FEEDBACK_MAX_LENGTH",
     "Feedback",
     "FeedbackCategory",

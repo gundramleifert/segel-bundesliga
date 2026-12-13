@@ -53,6 +53,11 @@ OPEN: dict[str, str] = {
     "GET /api/media": "public — the library's published pictures",
     "GET /api/media/{file_name}": "public — the served sizes, never the original",
     "GET /api/waiver": "the waiver's text, read before signing",
+    # What the site is — every visitor's first request: name, logo, legal pages (A-16).
+    "GET /api/site": "public — the site's profile, every visitor's first request",
+    "GET /api/site/pages": "public — published pages only (R-4)",
+    "GET /api/site/pages/{slug}": "public — 404 for a draft (R-4)",
+    "GET /api/site/old-address": "public — where an old address leads, published targets only",
     # Signing in — nobody is signed in yet.
     "GET /api/auth/providers": "sign-in",
     "POST /api/auth/register": "sign-in (SBL_ALLOW_REGISTRATION)",

@@ -174,6 +174,8 @@ class Section(StrEnum):
     MEDIA = "media"
     IMPORTS = "imports"
     FEEDBACK = "feedback"
+    PAGES = "pages"  # the site's own pages (Story R-4)
+    SITE = "site"  # what the site is, its settings row (Story A-16)
 
 
 class Severity(StrEnum):

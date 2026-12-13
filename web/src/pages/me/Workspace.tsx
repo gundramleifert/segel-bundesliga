@@ -72,7 +72,7 @@ export function WorkspaceFrame({
 }: {
   current: ContextRef;
   name: string;
-  /** What the breadcrumb calls it — `ASVW` rather than the club's full name, which a
+  /** What the breadcrumb calls it — `NRV` rather than the club's full name, which a
    *  phone's header has no room for. */
   shortName?: string | null;
   relations: readonly string[];

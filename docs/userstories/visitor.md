@@ -917,6 +917,42 @@ Open: The legal review by the association's board, and the placeholder values, a
 missing — see the open questions rendered on the pages themselves. No routine deletes
 waivers and scans or receipts yet; the first of them falls due in 2029.
 
+### B-24 ● A club's site: its pages as chapters, and its news
+As a **visitor of a club's site** I want **its home page to show the club's pages and its
+latest news, each leading on**, so that **the club's site reads like the league's pages,
+without a league** (`docs/PLAN_CLUB_SITE.md` § 3.1, option E of `docs/site-structure.md`).
+
+Acceptance criteria:
+- **When the site's settings name a club** (Story [A-16](administration.md#a-16--what-a-site-is-one-code-its-settings-row)),
+  `/` is a chapter page: one picture standing still, the dots on the right, **one chapter per
+  top page** (its picture, its preview, *more* → its own page) and **a News chapter** — three
+  headlines, then *more news* → `/news`. A chapter with nothing to show is left out (the
+  News chapter while there is no news). Derived from the data, never switched: without a
+  club in the settings `/` is the association's home, exactly as before.
+- **The first chapter's title is the site's name** — the page's one `h1`; the first page's
+  own title heads its card. The others are titled with their page's title.
+- **The picture behind** is the first top page's picture, else the library's (as a league's
+  home page).
+- **The top row is the logo and the top pages** — no leagues while there are none, no
+  *Association* entry. The legal pages are the footer's, never in the row.
+- **Each page has its depth page** at `/<slug>`: its picture behind, its title, its text and
+  its children, each leading to its own page; a child names its parent, leading back.
+- `/news` lists the site's news, newest first, a page at a time; an article opens at
+  `/news/<slug>`.
+- **An address the site does not know is looked up among the old addresses** (Story
+  [A-17](administration.md#a-17--bring-a-clubs-wordpress-site-over)) and followed;
+  otherwise it leads home, as before.
+- **The footer of a club's site** names the site, its postal address and its contact
+  address, not the association's service.
+- On a phone nothing scrolls sideways.
+
+Frontend: `web/src/pages/site/ClubHome.tsx`, `web/src/pages/site/SitePage.tsx`,
+`web/src/pages/league/Depth.tsx` (`SiteNewsPage`), `web/src/components/site/Frame.tsx`
+
+Tests: `e2e/club-site.spec.ts::B-24: a club's site — its pages as chapters, and its news`,
+`e2e/club-site.spec.ts::A-16/R-4: the association's settings and pages in its office`,
+`e2e/site-profile.spec.ts::A-16/R-4: a club's site is its settings row and its pages — the same code`
+
 ### B-19 ● Switch between dark and light
 As **anyone using the site** I want to **switch between a dark and a light look**, so that
 I **can read comfortably in a bright room, on a pontoon in the sun, or at night**.

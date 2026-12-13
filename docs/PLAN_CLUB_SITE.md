@@ -1,8 +1,16 @@
 # A club's own site from the same code
 
-Status: **plan, nothing built** (written 2026-12-13 after the owner asked how the Rostocker
-Regatta-Verein's site, rostocker-regatta-verein.de, could run on this code). Stories come
-first (`CLAUDE.md`, "Docs in this order"): this file is what they are written *from*.
+Status: **C-1 and the foundation of C-3/C-4 built** (2026-12-13): the settings row, `GET
+/api/site`, site pages and their API, legal pages as pages, old addresses, the check, a club
+profile for the dev stack and the e2e suite. Written 2026-12-13 after the owner asked how the
+Rostocker Regatta-Verein's site, rostocker-regatta-verein.de, could run on this code.
+Stories come first (`CLAUDE.md`, "Docs in this order"): A-16, A-17, R-4, B-24.
+
+**→ The architecture — boundaries, module layout, API contracts, tests — is
+[`club-site-architecture.md`](club-site-architecture.md). Build from there.**
+
+**The owner's rule (2026-12-13): the difference between DSL, ASVW and RRV is only
+configuration and database rows — never code** (`test_rules.py::test_the_code_names_no_site`).
 
 **Two clubs so far: the Rostocker Regatta-Verein (RRV) and the Akademischer Segelverein
 Warnemünde (ASVW, asvw.de)** — both WordPress sites the owner wants moved, each its own
@@ -46,18 +54,18 @@ the association's database too; its installation is separate all the same.
    same server, its own database and storage, its own domain. Nothing in the code asks
    "which site am I" per request; the profile is read at start. A tenant column on every
    table is what this avoids.
-2. **The profile is configuration, the club is data.** `SBL_SITE_PROFILE=club` and
-   `SBL_SITE_CLUB=<club code>` (matched as every outside key is, `ExternalId`); name, crest,
-   colours, contact and legal notice come from that club's row and a small site settings
-   row, never from code. The association's site is the profile `association` — today's
-   behaviour, unchanged.
-3. **Features, not forks.** What a profile shows is the existing feature switch
-   (`SBL_FEATURES`) plus the profile: in `club`, no leagues, standings or league office
-   chapters; the club's page is the home page, its events are the regattas.
+2. **The profile is data, not configuration** (corrected 2026-12-13: there is no
+   `SBL_SITE_PROFILE` and no `SBL_SITE_CLUB`). The site's settings row names the site, its
+   logo, accent, contact, its legal pages and the club whose site it is (`club_id`); the
+   association's installation is its row with today's values (migration `0008`).
+3. **Derived, not switched.** Leagues show while the database has leagues; `/` is the club's
+   home while the settings name a club. The legal notice and the privacy policy are site
+   pages (`/impressum`, `/datenschutz`), named by the settings (the owner, 2026-12-13).
 4. **Every old post becomes a news post.** The WordPress posts are imported as `Post`
    (kind news) with their dates and pictures (into the media library); each
    keeps its WordPress id as an `ExternalId`, so an import can run again without doubles.
-   Old addresses (`/2026/06/01/midsummer-cup-2026/`) redirect to the new ones.
+   Old addresses (`/2026/06/01/midsummer-cup-2026/`) redirect to the new ones — an
+   `ExternalId` (`old-path`) on the post or page, `GET /api/site/old-address` (built).
 5. **Aggregated news link out, they are not copied.** A feed item is a title, a date, a
    short excerpt as the feed gives it, the source and the link — the text stays on the
    club's site (its rights are theirs). Items are a cache, refreshed on a schedule, never
@@ -71,7 +79,9 @@ the association's database too; its installation is separate all the same.
   `legal`/`space` texts that name the association. A check (as `check-colours.mjs`) that
   no component names the association after that.
 - `GET /api/site` (open, reason: every visitor's first request) answers the profile, the
-  club, the name, the navigation; the frontend's frame reads it.
+  club, the name, the navigation; the frontend's frame reads it. **Built** — see the
+  architecture file. The mails, the home texts and board, the leagues' texts and the DPA
+  followed (2026-12-13): `KNOWN_SITE_NAMES` holds only the SAP import's name parser.
 - The `club` home page is a **chapter page**, as a league's is (`docs/site-structure.md`,
   option E): one picture standing still, the dots on the right, each chapter a preview
   ending in a link to its own page. Its chapters are the club's own pages (§3.3) and its
@@ -91,7 +101,8 @@ the association's database too; its installation is separate all the same.
 - An editor writes a page (title, slug, a short preview, rich text as a post's, a
   picture) and orders the pages; a page may have a parent (the ASVW's *Verein* ›
   *Satzung*): a top page is a chapter, its children are listed on its depth page. Each page is a **chapter** of the home page (its preview)
-  and a **depth page** of its own (`/<slug>`). Über uns, Regatten, Jugendsport, Satzung,
+  and a **depth page** of its own (`/<slug>`, flat — a child's too). **Model and API built**;
+  the editor's screen, the club home and the depth page are next. Über uns, Regatten, Jugendsport, Satzung,
   Pressestimmen are such pages.
 - The association's chapter pages stay built as they are; this is the club profile's way
   to have chapters without code.

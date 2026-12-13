@@ -37,7 +37,8 @@ belong to any Series, and why a club's leadership can create an event their own 
 | `deploy/sap-local/` | **SAP Sailing Analytics on one machine** — the live scoring SAP hosts for us, run locally to build the integration against; the Google Cloud project with the Maps key; `README.md` there |
 | `docs/PLAN_SEEDING.md` | **What a fresh installation starts with** — the real 2022–2026 results, news, press and pictures, no examples; the site seed and why nothing invented is in it, sources and their rights, phases S-0…S-6, open questions |
 | `docs/PLAN_MEDIA.md` | **Pictures** — the media library and the automatic layout (galleries, shapes, crops), the plan Story R-2 is written from |
-| `docs/PLAN_CLUB_SITE.md` | **A club's own site from the same code** — a second installation with a club profile, news categories, free pages, the WordPress import, feed aggregation; plan, nothing built |
+| `docs/PLAN_CLUB_SITE.md` | **A club's own site from the same code** — a second installation with a club profile, news categories, free pages, the WordPress import, feed aggregation; the plan |
+| `docs/club-site-architecture.md` | **One code, several sites** — what is configuration, database, code; the settings row, site pages at `/<slug>`, legal pages, old addresses; the API contracts; both profiles' tests (`dev-stack.sh --profile club`) |
 | `docs/PLAN_LIVE_IMPLEMENTATION.md` | **Live data, tracking, race control** — the agreed plan, make/buy vs SAP Sailing Analytics, phases |
 | `api/app/imports/` | **Imports** from SAP Sailing (past DSBL matchdays, results) and Manage2Sail (entries, notice-board documents) — `uv run python -m app.imports --help`, Story A-14 |
 | `api/app/tracking/` | **Boats on the water** — geometry, polar, course, passings, ranking, the emulator; `settings.py` holds every tuned constant (`SBL_TRACKING_*`) |
@@ -91,6 +92,16 @@ scripts/check.sh                         # everything that must be green, before
 
 One line each; the reasons are in `docs/decisions.md`. **Where a line names a check, the
 check is the rule** — change the code, not the list.
+
+**One code, several sites**
+- **The difference between the association's site and a club's (DSL, ASVW, RRV) is only
+  configuration and database rows, never code** — the settings row (`GET /api/site`), site
+  pages, data (`test_rules.py::test_the_code_names_no_site`, a ratchet;
+  `docs/club-site-architecture.md`). What a site shows is derived from its data, not switched.
+- A site page lives at `/<slug>`, never a path the app uses (`app/reserved_paths.txt`,
+  generated from the routes; `test_reserved_paths_are_the_routes`); the legal notice and
+  privacy policy are such pages, named in the settings, never unpublished or deleted
+  (`tests/stories/test_site.py`). Old addresses are `ExternalId` rows (`old-path`).
 
 **Competition**
 - The site is several Series (1./2. Liga, Junioren, Pokal), and a service to other clubs:
@@ -199,6 +210,8 @@ Public endpoints show published data only and answer 404 for a draft.
 | Link a parent to a person as guardian | the manager or admin of a club the person is a member of; site `admin` |
 | Confirm a waiver for a person | the person; `admin`; the manager of a club they are a member of; their linked `guardian` while they are a minor |
 | Write news and press releases, keep pictures | `editor` of the site (all); of a series or an event (that regatta's) |
+| Write the site's own pages (R-4) | `editor` of the site — not a series' or an event's |
+| Change what the site is — its settings row (A-16) | the site's `admin` |
 | **Create** Event | additionally the `manager` of the series (its acts, naming any host) or the `admin` of the host club (outside a series only) |
 | File an expense claim | `race_officer`/`jury`/`manager`/`helper` held directly on the event (or the first three on its series); `member` of the club |
 | Decide and pay a claim | the event's direct `manager`, `treasurer` of event or club (and their admins); never the claimant |

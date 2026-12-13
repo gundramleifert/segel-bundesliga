@@ -508,6 +508,45 @@ finish and fetch against both, so the fake is believed only as far as the real o
 Manage2Sail gets no fake for now: the running site never calls it, only the import does,
 tested on recorded answers.
 
+### One code, several sites
+
+Decided 2026-12-13 by the owner: the association's site (deutsche-segelliga.de) and the
+clubs' (asvw.de, rostocker-regatta-verein.de) run the same code, each its own installation
+with its own database — **"the difference is only configuration and database rows, never
+code."** A branch per site, or an `if` per site, is how two sites drift until one of them
+can no longer take the other's fixes; a club's name in a catalog is the first step there.
+So a site *is* its settings row (`site_settings`: name, logo, accent, contact, the club whose
+site it is) and its data; what it shows is derived — leagues while it has leagues, the
+club's home while the row names a club — and not switched (the plan's `SBL_SITE_PROFILE`
+was dropped for that). The check is `test_the_code_names_no_site`, a ratchet of the names
+not yet moved; the boundaries, contracts and tests are `docs/club-site-architecture.md`.
+
+The **legal notice and the privacy policy are pages** (decided the same day): written,
+edited and imported as every page, at their own path (`/impressum`, `/datenschutz`), named
+by the settings — not fields of the row and not catalog texts, which named the association
+in every installation. A site is never without them: the page the settings name cannot be
+unpublished or deleted. A page's path is flat (`/<slug>`, a child's too), so moving a page
+never moves its address; it never takes a first segment the app uses, and that list is
+generated from the route table rather than written by hand, which would forget the next
+route. A changed path, like a WordPress permalink, stays an old address that leads on — an
+`ExternalId` of the row it leads to, so it always answers the row's current address.
+
+**Mails, home texts and the DPA name the site from its row** (2026-12-13, emptying the
+ratchet). A mail's sender, footer and the sentences naming the site are the row's
+(`app/mail.py::Sender`); `config.py` keeps no site's name or address as a default — the
+sending address is `website@` the host of `SBL_SITE_URL` unless `SBL_MAIL_FROM` says
+otherwise. German declines a name ("der Deutschen Segel-Liga"), a club's name cannot be
+declined by a template, so a German sentence names the site in quotes or after a noun
+(*auf die Website „Deutsche Segel-Liga“*) — a genitive column for one grammatical case
+was the alternative. The association's home texts, board and the leagues' texts are rows
+(`site_settings.about`, `league.about`, migration `0009_site_about`, word for word), in the
+two languages they were shown in — presentation stays in the components. The data
+processing agreement names the processor once, from the row's name, and says *the
+processor* everywhere else: smaller than a page, which has one language while the DPA has
+two and is versioned with its catalog text; the meaning did not change, so `DPA_VERSION`
+did not either. What stays is the SAP import's parser of the regatta names SAP gives the
+association's leagues — an outside system's format, not this site's text.
+
 ### The date of birth is the person's own
 
 Decided 2026-12-01 by the owner: "Geburtsdatum ist das Mitglied für verantwortlich. Kein

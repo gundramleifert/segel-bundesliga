@@ -36,6 +36,12 @@ async function practiceSeason(request: APIRequestContext, level: 1 | 2): Promise
   return (await response.json()) as Season;
 }
 
+/** Which site the stacks run (docs/club-site-architecture.md § Tests): the association's —
+ *  the seed — or a club's (`app/practice_site.py`). The same code; a spec for the club's
+ *  profile is a `describeStory(…, { profile: "club" })` group, tagged `@club`, and runs only
+ *  with `SBL_E2E_PROFILE=club` (`playwright.config.ts`); every other spec only without. */
+export const PROFILE: "association" | "club" = process.env.SBL_E2E_PROFILE === "club" ? "club" : "association";
+
 export const test = base.extend<
   { allureNoStory: void; season: Season; season2: Season },
   { stackBaseURL: string }
@@ -69,8 +75,11 @@ export const test = base.extend<
       // `E2E_WEB_PORT` moves the first stack, for a run beside one already on 5173.
       // `E2E_BASE_URL` points every worker at one site instead — staging, for the journeys
       // tagged `@staging` (scripts/staging-journeys.sh).
+      // `SBL_E2E_PROFILE=club` walks the club profile's stacks (`dev-stack.sh --profile club`,
+      // from 5273 on) — docs/club-site-architecture.md § Tests.
       if (process.env.E2E_BASE_URL) return use(siteToWalk(process.env.E2E_BASE_URL));
-      await use(`http://127.0.0.1:${Number(process.env.E2E_WEB_PORT ?? 5173) + workerInfo.parallelIndex}`);
+      const first = Number(process.env.E2E_WEB_PORT ?? (PROFILE === "club" ? 5273 : 5173));
+      await use(`http://127.0.0.1:${first + workerInfo.parallelIndex}`);
     },
     { scope: "worker" },
   ],
@@ -118,13 +127,14 @@ const STORY_TITLE = /^([A-Z]+-\d+(?:\/[A-Z]+-\d+)*): /;
  * rather than quietly left untagged, and `scripts/check-docs.py` checks every ID is a
  * real story. A group that covers no story ("Foundations") uses plain `test.describe`.
  */
-export function describeStory(title: string, body: () => void): void {
+export function describeStory(title: string, body: () => void, options: { profile?: "club" } = {}): void {
   const match = STORY_TITLE.exec(title);
   if (!match) {
     throw new Error(`describeStory: "${title}" must start with its story IDs, e.g. "VA-8/VA-9: …"`);
   }
   const ids = match[1].split("/");
-  test.describe(title, { tag: ids.map((id) => `@${id}`) }, () => {
+  const tags = [...ids.map((id) => `@${id}`), ...(options.profile ? [`@${options.profile}`] : [])];
+  test.describe(title, { tag: tags }, () => {
     labelStories(ids);
     body();
   });

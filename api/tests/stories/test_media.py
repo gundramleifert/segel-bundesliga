@@ -114,6 +114,20 @@ class TestLibrary:
         assert truncated.status_code == 422
         assert truncated.json()["type"].endswith("/media-invalid")
 
+    async def test_a_camera_s_multi_picture_jpeg_is_a_jpeg(self, client, caplog):
+        """R-2, A-17: a camera's MPO (a JPEG with a second picture behind it) is a JPEG —
+        Pillow names it `MPO`; seventeen of the ASVW's photos are such files."""
+        first, second = Image.new("RGB", (64, 48), (10, 80, 160)), Image.new("RGB", (64, 48))
+        buffer = io.BytesIO()
+        first.save(buffer, format="MPO", save_all=True, append_images=[second])
+        headers = await editor(client, caplog, "media-editor@example.com")
+        stored = await client.post(
+            "/api/admin/media",
+            headers=headers,
+            files={"file": ("IMG_4792.jpeg", buffer.getvalue(), "image/jpeg")},
+        )
+        assert stored.status_code == 201, stored.text
+
     async def test_the_camera_date_is_kept_and_the_rest_of_exif_is_not(self, client, caplog):
         """R-2: the day the photo was taken survives the re-encoding; the location does not."""
         headers = await editor(client, caplog, "media-editor@example.com")

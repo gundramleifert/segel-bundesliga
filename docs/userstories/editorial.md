@@ -289,3 +289,49 @@ Endpoints: `GET /api/media?league=`
 
 Tests: `api/tests/stories/test_media_public.py`,
 `e2e/media-public.spec.ts::R-3: the league's media page shows the library`
+
+## The site's own pages
+
+### R-4 ● Write the site's own pages
+As **editorial** I want to **write the site's own pages — *Über uns*, *Satzung*,
+*Jugendsport* — and order them**, so that **a club's site is its own pages without a line of
+code** (`docs/PLAN_CLUB_SITE.md` C-3).
+
+Acceptance criteria:
+- **The site's `editor` writes them** (and its `admin` through the model) — a series' or an
+  event's editor does not: the pages are the site's.
+- A page has a **title, a path** (`/<slug>`, flat — a child's too; made from the title,
+  changeable, unique; never a first segment the app uses — derived from its routes,
+  `app/reserved_paths.txt` — nor a league's), **a short preview**,
+  **the text** (rich text, cleaned on write like a post's), **a picture from the library**,
+  **its place** in the order and **a parent**, or none. A page is **a draft until published**;
+  the public site does not show a draft and its address answers 404.
+- **A page without a parent is a chapter** of the club's home page and an entry in the
+  top row; **its children are listed on its own page**.
+- **A changed path leaves the old one leading to the page** (an old address, Story
+  [A-17](administration.md#a-17--bring-a-clubs-wordpress-site-over)).
+- **A page is served at its path**: an address no route of the app knows is asked of the
+  pages, published only.
+- **Editorial keeps them in the league office's *Pages* section** (`/office/pages`): every
+  page, drafts too, as a tree in its order — each child under its parent, a draft and the
+  legal notice and privacy policy marked. **↑ / ↓ move a page among its siblings**; a new
+  page comes last among its siblings. ＋ opens `/office/pages/new`; a page is edited at
+  `/office/pages/<id>` — title, path, preview, the text in the editor posts are written
+  in, the picture from the library, the parent; saved as a draft, published, withdrawn,
+  deleted (its children move up).
+- **A refusal is worded**, never a bare code: a path the app uses (`site-page-path-reserved`),
+  another page's path (`site-page-path-taken`), unpublishing or deleting the legal notice
+  or the privacy policy (`site-page-is-legal`), a page under its own child
+  (`site-page-parent-loop`).
+- **The pen is on the page itself**: an editor reading a page at its path sees the pen on
+  it, leading to that page's editor (`EditPen`); a reader sees none.
+
+Frontend: `web/src/pages/site/PathFallback.tsx`, `web/src/pages/office/Pages.tsx`,
+`web/src/pages/office/PageEdit.tsx`, `web/src/pages/site/SitePage.tsx`, `web/src/lib/sitePages.ts`
+
+Tests: `api/tests/stories/test_site.py::TestTheSitesPages`,
+`api/tests/architecture/test_rules.py::test_reserved_paths_are_the_routes`,
+`e2e/club-site.spec.ts::R-4: editorial writes the site's own pages`,
+`e2e/club-site.spec.ts::A-16/R-4: the association's settings and pages in its office`,
+`web/tests/test_site_pages.ts`,
+`web/tests/test_workspace.ts`

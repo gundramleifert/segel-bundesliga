@@ -10,7 +10,6 @@ import { Gallery } from "../../components/site/Gallery";
 import {
   answeredEmpty,
   useGallery,
-  useLeagueAbout,
   useLocalized,
   useNews,
   useVideos,
@@ -32,7 +31,7 @@ function Chapters({ league, season, acts, year }: LeagueYear) {
   const localized = useLocalized();
   const actTitle = useActTitle();
   const actName = useActName();
-  const about = useLeagueAbout(league.slug).data;
+  const about = league.about;
   const newsList = useNews(league.slug);
   const news = newsList.data ?? [];
   const videos = useVideos(league.slug).data ?? [];
@@ -139,7 +138,7 @@ function Chapters({ league, season, acts, year }: LeagueYear) {
       body: (
         <>
           <TextCard className="text-lg leading-relaxed">{about ? localized(about.intro) : league.name}</TextCard>
-          {about && about.facts.length > 0 && (
+          {about?.facts && about.facts.length > 0 && (
             <CardRow testId="site-about-facts">
               {about.facts.map((f) => (
                 <li key={f.en}>

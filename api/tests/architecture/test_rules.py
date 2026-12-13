@@ -343,3 +343,85 @@ def test_claude_md_names_only_relations_the_model_has():
     }
     found = {word for word in named if word not in relations | types}
     _ratchet("CLAUDE.md names only modelled relations", found, KNOWN_UNMODELLED_RELATIONS)
+
+
+# ------------------------------------------------------------------- one code, three sites
+
+#: What names one installation: the association, the two clubs whose sites run on this code
+#: too, their towns and the association's address. Decided 2026-12-13 by the owner: the
+#: difference between deutsche-segelliga.de, asvw.de and rostocker-regatta-verein.de is only
+#: configuration and database rows — never code (`docs/PLAN_CLUB_SITE.md` § 2).
+_SITE_NAMES = re.compile(
+    r"segel-?liga|asvw|\brrv\b|warnem(?:ü|ue|u)nde|rostock|rotterdamer|düsseldorfer yacht",
+    re.IGNORECASE,
+)
+_SITE_SCAN = [
+    (ROOT / "web" / "index.html", None),
+    (ROOT / "web" / "src", "*"),
+    (APP, "*"),
+]
+_SITE_SUFFIXES = {".py", ".ts", ".tsx", ".json", ".toml", ".css", ".html", ".txt", ".md", ".svg"}
+
+
+def _names_a_site(path: Path) -> bool:
+    """Seed data is rows by definition — what an installation starts with — and the
+    generated client is the API's own words."""
+    rel = path.relative_to(ROOT).as_posix()
+    return not (
+        rel.startswith(("web/src/api/generated/", "api/app/seed_data/"))
+        or path.name.startswith("seed")
+        or "__pycache__" in rel
+    )
+
+
+#: Known names in code, each file with its count — moved out file by file into the site's
+#: settings row and the database (PLAN_CLUB_SITE C-1). A ratchet: a new name fails, and so
+#: does a count that went down and was not lowered here. Emptied on 2026-12-13 down to the
+#: one file that is the association's own integration, not a site's text.
+_SAP_NAMES = (
+    "Kept on purpose (2026-12-13): the SAP import reads the regatta names SAP Sailing gives "
+    "the association's leagues (`Deutsche Junioren Segel-Liga 2026 - Act 4`) — an outside "
+    "system's format, parsed like M2S's, not a text this site shows. A club's installation "
+    "never runs it: it matches no regatta of theirs. Data-driving it from League rows would "
+    "put SAP's spelling into the leagues for one integration's sake"
+)
+KNOWN_SITE_NAMES: dict[str, str] = {
+    "api/app/imports/sap.py: 6": _SAP_NAMES,
+}
+
+
+def test_the_code_names_no_site():
+    """One code, three sites: no file of the application names the association, a club
+    whose site this is, their towns or the association's address. Name, logo, contact,
+    legal notice and the club come from the site's settings row (``GET /api/site``),
+    the rest from the database — so a fourth site is a new installation, not a branch."""
+    found = set()
+    for base, pattern in _SITE_SCAN:
+        files = [base] if pattern is None else sorted(base.rglob(pattern))
+        for path in files:
+            if not path.is_file() or path.suffix not in _SITE_SUFFIXES or not _names_a_site(path):
+                continue
+            count = len(_SITE_NAMES.findall(path.read_text("utf-8")))
+            if count:
+                found.add(f"{path.relative_to(ROOT).as_posix()}: {count}")
+    _ratchet("the code names no site — only its settings row and data do", found, KNOWN_SITE_NAMES)
+
+
+def test_reserved_paths_are_the_routes():
+    """Story R-4: a site page lives at ``/<slug>``, so it may take no first segment the app
+    uses itself. The list a slug is checked against (`app/reserved_paths.txt`) is derived
+    from the frontend's route table, `web/public/` and the API's routes — a route added
+    without regenerating it (`uv run python -m app.reserved_paths`) fails here."""
+    from app import reserved_paths
+
+    assert reserved_paths.FILE.exists(), "run `uv run python -m app.reserved_paths`"
+    written = sorted(reserved_paths.reserved())
+    derived = reserved_paths.derived()
+    missing, stale = sorted(set(derived) - set(written)), sorted(set(written) - set(derived))
+    assert not missing and not stale, (
+        "Rule: app/reserved_paths.txt is the routes' first segments — regenerate it with "
+        f"`uv run python -m app.reserved_paths`.\n  missing: {missing}\n  stale: {stale}"
+    )
+    # Every first segment of a frontend route, spelled out — the derivation itself checked.
+    for segment in ("me", "office", "news", "events", "clubs", "help", "legal-notice", "api"):
+        assert segment in written

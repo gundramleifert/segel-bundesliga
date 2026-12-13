@@ -8,8 +8,9 @@
 // exists, the hook's body becomes a generated query and no page changes.
 //
 // Content is data, not interface copy: an article stays in the language it was written
-// in. The texts that describe the leagues and the association are given in both
-// languages, because they stand where interface copy would.
+// in. The texts that describe the leagues and the site are rows (`GET /api/site`'s
+// `about`, a league's `about`), given in both languages because they stand where
+// interface copy would.
 
 import { keepPreviousData, useQueries, type QueryKey, type UseQueryOptions } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
@@ -27,10 +28,12 @@ import type { PublicPicture } from "../api/generated/model/publicPicture";
 import type { ApiError } from "../api/http";
 import { PostKind, type Post, type PostSummary } from "../api/types";
 import { errorText, useAsync, type AsyncState } from "../api/useApi";
-import { OWN_PHOTOS, type Photo } from "./photos";
+import type { BoardMember } from "../api/generated/model/boardMember";
+import type { SiteAbout } from "../api/generated/model/siteAbout";
+import { useSite } from "../lib/useSite";
+import type { Photo } from "./photos";
 
 export type { Photo } from "./photos";
-export { OWN_PHOTOS } from "./photos";
 
 /** A text in both of the site's languages. */
 export type Localized = { en: string; de: string };
@@ -44,93 +47,22 @@ export function useLocalized() {
 
 const ready = <T,>(data: T): AsyncState<T> => ({ data, error: null, loading: false });
 
-// ---------------------------------------------------------------- the association
+// ---------------------------------------------------------------- the site
+//
+// What a league is and what is at stake is the league's own `about` (`League.about`).
 
-export const BOARD = [
-  { name: "Peter Weichsel", role: { en: "Chair", de: "Vorsitzender" }, photo: OWN_PHOTOS.chair },
-  { name: "Markus Westerwalbesloh", role: { en: "Vice chair", de: "Stellv. Vorsitzender" }, photo: OWN_PHOTOS.viceChair },
-  { name: "Tom Lukas Voigt", role: { en: "Treasurer", de: "Schatzmeister" }, photo: OWN_PHOTOS.treasurer },
-];
-
-// From deutsche-segelliga.de — the user's own site, so these texts are reused freely.
-const ASSOCIATION = {
-  founded: { en: "15 March 2014, Hamburg", de: "15. März 2014, Hamburg" },
-  history: {
-    en: "The Deutsche Segel-Bundesliga was started on 7 April 2013 by 17 founding clubs; the association followed on 15 March 2014 and has run the league on behalf of the Deutscher Segler-Verband since May 2014. It unites all 36 clubs of the 1. and 2. Liga.",
-    de: "Die Deutsche Segel-Bundesliga wurde am 7. April 2013 von 17 Gründungsvereinen ins Leben gerufen; der Verein folgte am 15. März 2014 und richtet die Liga seit Mai 2014 im Auftrag des Deutschen Segler-Verbands aus. Er vereint alle 36 Vereine der 1. und 2. Liga.",
-  },
-  record: {
-    en: "Record champion: Norddeutscher Regatta Verein, eight titles (2013, 2014, 2017, 2018, 2020, 2022, 2023, 2025).",
-    de: "Rekordmeister: Norddeutscher Regatta Verein, acht Titel (2013, 2014, 2017, 2018, 2020, 2022, 2023, 2025).",
-  },
-  service: {
-    en: "Pairing lists, results, live tracking, waivers and expense claims — the association's service for every club that runs its own regatta.",
-    de: "Pairing-Listen, Ergebnisse, Live-Tracking, Haftungsausschlüsse und Auslagen — der Service des Vereins für jeden Club, der seine eigene Regatta ausrichtet.",
-  },
-};
-
-export function useAssociation() {
-  return ready(ASSOCIATION);
+/** What the site says about itself on its home page — founding, history, record, its
+ *  service, its board — from its settings row (Story A-16): content, never code. Null
+ *  while it loads and on a site that says nothing; the chapters are then left out. */
+export function useSiteAbout(): SiteAbout | null {
+  return useSite()?.about ?? null;
 }
 
-// ---------------------------------------------------------------- the leagues
-
-export type LeagueAbout = { intro: Localized; facts: Localized[] };
-
-/** What a league is and what is at stake — condensed from deutsche-segelliga.de/wettbewerbe.
- *  Keyed by the league's slug; a league without an entry simply has no about text yet. */
-const LEAGUE_ABOUT: Record<string, LeagueAbout> = {
-  "1-liga": {
-    intro: {
-      en: "The top of German club sailing since 2013: the best sailors of 18 clubs — Olympians, seasoned professionals and rising talents — race side by side for their club, on J/70s the league provides and rotates after every race.",
-      de: "Die Spitze des deutschen Vereinssegelns seit 2013: Die besten Seglerinnen und Segler aus 18 Vereinen — Olympioniken, erfahrene Profis und junge Talente — segeln Seite an Seite für ihren Club, auf J/70, die die Liga stellt und nach jeder Wettfahrt tauscht.",
-    },
-    facts: [
-      { en: "18 clubs, 6 matchdays, the German championship plate and SAILING Champions League places.", de: "18 Vereine, 6 Spieltage, die Meisterschale und Startplätze in der SAILING Champions League." },
-      { en: "The last four go down to the 2. Liga.", de: "Die letzten vier steigen in die 2. Liga ab." },
-    ],
-  },
-  "2-liga": {
-    intro: {
-      en: "The second division of German club sailing: 18 clubs race the league's format — J/70, fleet race — at the same venues and weekends as the 1. Liga, for four places in it.",
-      de: "Die zweite Liga des deutschen Vereinssegelns: 18 Vereine segeln im Format der Liga — J/70, Fleet Race — an denselben Orten und Wochenenden wie die 1. Liga, um vier Plätze in ihr.",
-    },
-    facts: [
-      { en: "18 clubs, 5 matchdays, sailed alongside the 1. Liga's events.", de: "18 Vereine, 5 Spieltage, gesegelt bei den Events der 1. Liga." },
-      { en: "The first four go up to the 1. Liga.", de: "Die ersten vier steigen in die 1. Liga auf." },
-      { en: "Places 13–18 must requalify at the DSL-Pokal.", de: "Die Plätze 13–18 müssen sich beim DSL-Pokal neu qualifizieren." },
-    ],
-  },
-  "junioren-liga": {
-    intro: {
-      en: "The talent school of German club sailing since 2016: sailors aged AK16 to AK21 race the league's format — J/70, fleet race — with a real path upwards. Under the patronage of the Deutsche Segel-Liga e.V.; the Heinz Nixdorf Verein provides the boats.",
-      de: "Die Talentschmiede des deutschen Vereinssegelns seit 2016: Seglerinnen und Segler der AK16 bis AK21 segeln im Format der Liga — J/70, Fleet Race — mit einem echten Weg nach oben. Unter der Schirmherrschaft der Deutschen Segel-Liga e.V.; die Boote stellt der Heinz Nixdorf Verein.",
-    },
-    facts: [
-      { en: "Open to youth teams of every German sailing club.", de: "Offen für Jugendteams aller deutschen Segelvereine." },
-      { en: "The best teams qualify for the DSL-Pokal and the Youth SAILING Champions League.", de: "Die besten Teams qualifizieren sich für den DSL-Pokal und die Youth SAILING Champions League." },
-      { en: "Each act is organised by the club that hosts it.", de: "Jeder Act wird vom ausrichtenden Verein organisiert." },
-    ],
-  },
-  "dsl-pokal": {
-    intro: {
-      en: "Where amateur meets professional, since 2017: one compact weekend in autumn, after the league season, in which clubs from every level race each other — and the way into the 2. Liga.",
-      de: "Wo Amateure auf Profis treffen, seit 2017: ein kompaktes Wochenende im Herbst, nach der Ligasaison, an dem Vereine aller Ebenen gegeneinander segeln — und der Weg in die 2. Liga.",
-    },
-    facts: [
-      { en: "Who starts: the best of the 1. Liga, the top and the threatened of the 2. Liga, the best junior teams, and clubs that qualify by pre-entry.", de: "Am Start: die Besten der 1. Liga, die Spitze und die Gefährdeten der 2. Liga, die besten Juniorenteams und Vereine aus der Vorqualifikation." },
-      { en: "The best teams not yet in a Bundesliga earn a place in next season's 2. Liga.", de: "Die besten Teams, die noch in keiner Bundesliga segeln, erhalten einen Platz in der 2. Liga der nächsten Saison." },
-      { en: "A trophy of its own — coveted by established league teams too.", de: "Ein eigener Pokal — begehrt auch bei etablierten Ligateams." },
-    ],
-  },
-};
-
-export function useLeagueAbout(league: string) {
-  return ready(LEAGUE_ABOUT[league] ?? null);
+/** A board member's portrait as a photo, credited to the site whose picture it is. */
+export function boardPhoto(member: BoardMember, credit: string): Photo | undefined {
+  if (!member.photo) return undefined;
+  return { src: member.photo.src, srcset: member.photo.srcset ?? undefined, alt: member.name, credit, license: "", page: "" };
 }
-
-/** The same, outside a component — for a list of leagues. */
-export const leagueAbout = (league: string) => LEAGUE_ABOUT[league] ?? null;
 
 /** Where a table marks promotion, relegation and requalification — the league's rules,
  *  per division (`Series.level`). Content for now; it belongs to the series' rules
@@ -138,7 +70,7 @@ export const leagueAbout = (league: string) => LEAGUE_ABOUT[league] ?? null;
 export type TableMarks = { promotion?: number; relegation?: number; requalify?: [number, number] };
 
 const TABLE_MARKS: Record<string, Record<number, TableMarks>> = {
-  // deutsche-segelliga.de/wettbewerbe: four down, four up, 13–18 of the 2. Liga requalify.
+  // The leagues' rules: four down, four up, 13–18 of the 2. Liga requalify.
   "1-liga": { 1: { relegation: 4 } },
   "2-liga": { 2: { promotion: 4, requalify: [13, 18] } },
 };
@@ -294,8 +226,6 @@ export function useArticle(slug: string | undefined) {
   const query = useGetPost(slug ?? "", { query: { enabled: !!slug } });
   return { ...useAsync(query), notFound: query.error?.status === 404 };
 }
-
-export const PRESS_CONTACT = "presse@deutsche-segelliga.de";
 
 // ---------------------------------------------------------------- media
 

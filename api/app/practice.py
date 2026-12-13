@@ -44,6 +44,7 @@ from app.models import (
 )
 from app.models.racing import BOAT_COLORS
 from app.pairing.catalog import load_entry, shuffle_pairing
+from app.seed_users import TEST_CLUB
 from app.services import people, race_state
 from app.services.pairing_service import PairingDraft, publish_pairing
 from app.services.participation import activate
@@ -56,12 +57,12 @@ BOATS = 6
 FLIGHTS = 16
 SQUAD_SIZE = 10
 CREW = 4
-#: The three acts: (state, first day, the host club's slug). The planned one is the test
-#: club's in the 2. Liga, as the demo's act 3 was.
+#: The three acts: (state, first day, the host club's slug). The planned one is the seeded
+#: test club's (`seed_users.TEST_CLUB`) in the 2. Liga, as the demo's act 3 was.
 ACTS = [
     (EventStatus.FINAL, date(YEAR, 5, 8), "dtyc"),
     (EventStatus.LIVE, date(YEAR, 6, 12), "kyc-sh"),
-    (EventStatus.PLANNED, date(YEAR, 7, 17), "asvw"),
+    (EventStatus.PLANNED, date(YEAR, 7, 17), TEST_CLUB),
 ]
 
 

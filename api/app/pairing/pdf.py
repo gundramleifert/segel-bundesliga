@@ -236,7 +236,7 @@ def _render(request: PdfRequest) -> bytes:
         bottomMargin=TOP_MARGIN,
         title=request.title,
         subject="Pairing List",
-        creator="Deutsche Segel-Liga",
+        creator="Pairing list",  # no site's name: the same code runs several sites
         invariant=True,  # no timestamp or random id: the same list is the same file
     )
     if request.team_index is not None:
