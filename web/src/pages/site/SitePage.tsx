@@ -5,6 +5,7 @@ import type { SitePage } from "../../api/types";
 import { EditPen } from "../../components/EditPen";
 import { RichText } from "../../components/RichText";
 import { CardRow, MediaCard, Panel, tone } from "../../components/site/Cards";
+import { GatheredNews } from "../../components/site/Gathered";
 import { Block, DepthPage } from "../../components/site/Frame";
 import { href } from "../../lib/site";
 import { photoOf } from "../../lib/sitePages";
@@ -44,6 +45,8 @@ export function SitePageView({ page }: { page: SitePage }) {
           <EditPen label={t("sitePage.edit")} onPress={() => navigate(`/office/pages/${page.id}`)} testId="site-page-edit" />
         )}
       </div>
+      {/* A page editorial marked lists the news gathered from other sites (R-5, B-25). */}
+      {page.shows_feeds && <GatheredNews />}
       {children.length > 0 && (
         <Block title={t("sitePage.children")} testId="site-page-children">
           <CardRow>

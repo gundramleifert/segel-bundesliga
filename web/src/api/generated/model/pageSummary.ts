@@ -18,4 +18,6 @@ export interface PageSummary {
   parent_id?: number | null;
   position?: number;
   picture?: PagePicture | null;
+  /** Lists the news gathered from feeds under its text (R-5). */
+  shows_feeds?: boolean;
 }

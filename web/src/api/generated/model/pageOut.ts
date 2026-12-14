@@ -20,6 +20,8 @@ export interface PageOut {
   parent_id?: number | null;
   position?: number;
   picture?: PagePicture | null;
+  /** Lists the news gathered from feeds under its text (R-5). */
+  shows_feeds?: boolean;
   /** Cleaned HTML, library pictures with their sizes and credit. */
   body: string;
   parent?: PageLink | null;

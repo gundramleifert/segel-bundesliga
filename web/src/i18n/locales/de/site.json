@@ -227,5 +227,12 @@
     "more": "Weiterlesen",
     "children": "In diesem Bereich",
     "edit": "Diese Seite bearbeiten"
+  },
+  "gathered": {
+    "title": "Neuigkeiten anderer Websites",
+    "sources": "Quelle",
+    "all": "Alle",
+    "empty": "Noch keine Neuigkeiten gesammelt.",
+    "older": "Ältere Neuigkeiten"
   }
 }

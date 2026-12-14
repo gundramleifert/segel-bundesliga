@@ -11,6 +11,7 @@ import { EventsAdmin } from "../admin/events/EventList";
 import { MediaAdmin } from "../admin/media/MediaAdmin";
 import { PostsAdmin } from "../admin/posts/PostList";
 import { FeedbackAdmin } from "./Feedback";
+import { FeedsAdmin } from "./Feeds";
 import { SitePagesAdmin } from "./Pages";
 import { SiteSettingsAdmin } from "./SiteSettings";
 import { JuryOffice } from "./Jury";
@@ -21,7 +22,7 @@ import { WorkspaceFrame, type WorkspaceSection } from "../me/Workspace";
 /** Story Z-10: the league office — the site's own work, a context of the workspace like a
  *  club or an event (`/office/<section>`, issue #32). Only for someone with a site
  *  relation (`office` in `GET /api/me/contexts`); its sections are what those relations
- *  give (`lib/workspace.ts`): the admin all of them, editorial *News*, *Media* and *Pages*, the
+ *  give (`lib/workspace.ts`): the admin all of them, editorial *News*, *Media*, *Pages* and *Feeds*, the
  *  site's race committee the events it runs. Every object's own work lives in its
  *  context; an object opened from here becomes the context.
  *
@@ -69,6 +70,7 @@ export function OfficePage({ section: fixed }: { section?: string } = {}) {
     { key: "news", render: () => <PostsAdmin /> },
     { key: "media", render: () => <MediaAdmin /> },
     { key: "pages", render: () => <SitePagesAdmin /> },
+    { key: "feeds", render: () => <FeedsAdmin /> },
     { key: "site", render: () => <SiteSettingsAdmin /> },
     { key: "jury", render: () => <JuryOffice /> },
     { key: "feedback", render: () => <FeedbackAdmin /> },

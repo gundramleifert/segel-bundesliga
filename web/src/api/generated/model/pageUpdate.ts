@@ -23,4 +23,5 @@ export interface PageUpdate {
   position?: number;
   parent_id?: number | null;
   published?: boolean;
+  shows_feeds?: boolean;
 }

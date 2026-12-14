@@ -58,6 +58,9 @@ OPEN: dict[str, str] = {
     "GET /api/site/pages": "public — published pages only (R-4)",
     "GET /api/site/pages/{slug}": "public — 404 for a draft (R-4)",
     "GET /api/site/old-address": "public — where an old address leads, published targets only",
+    # The news gathered from other sites' feeds — public on those sites already (B-25).
+    "GET /api/site/feeds": "public — the gathered feeds' labels, the list's choice of source",
+    "GET /api/site/feed-items": "public — headlines other sites publish, linking out (B-25)",
     # Signing in — nobody is signed in yet.
     "GET /api/auth/providers": "sign-in",
     "POST /api/auth/register": "sign-in (SBL_ALLOW_REGISTRATION)",

@@ -90,6 +90,10 @@ import type {
   EventUpdate,
   EventWaiverList,
   FailBody,
+  FeedAdmin,
+  FeedCreate,
+  FeedSource,
+  FeedUpdate,
   FeedbackIn,
   FeedbackOut,
   FixBatchIn,
@@ -131,6 +135,7 @@ import type {
   ListClubPeopleParams,
   ListClubsParams,
   ListEventsParams,
+  ListFeedItemsParams,
   ListFeedbackParams,
   ListJudgesParams,
   ListJuryCandidatesParams,
@@ -172,6 +177,7 @@ import type {
   PageClubPersonOut,
   PageCreate,
   PageEventOut,
+  PageFeedItemOut,
   PageFeedbackOut,
   PageJudgeOut,
   PageJuryEventOut,
@@ -22403,6 +22409,649 @@ export const useDeletePage = <TError = ErrorType<ProblemDetails>,
         TContext
       > => {
       return useMutation(getDeletePageMutationOptions(options), queryClient);
+    }
+
+export const getListFeedSourcesUrl = () => {
+
+
+
+
+  return `/api/site/feeds`
+}
+
+/**
+ * Their labels in their order — the list's choice of source (Story B-25).
+ * @summary The feeds the site gathers
+ */
+export const listFeedSources = async ( options?: RequestInit): Promise<FeedSource[]> => {
+
+  return http<FeedSource[]>(getListFeedSourcesUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListFeedSourcesQueryKey = () => {
+    return [
+    `/api/site/feeds`
+    ] as const;
+    }
+
+
+export const getListFeedSourcesQueryOptions = <TData = Awaited<ReturnType<typeof listFeedSources>>, TError = ErrorType<ProblemDetails>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listFeedSources>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListFeedSourcesQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listFeedSources>>> = ({ signal }) => listFeedSources({ signal });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listFeedSources>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListFeedSourcesQueryResult = NonNullable<Awaited<ReturnType<typeof listFeedSources>>>
+export type ListFeedSourcesQueryError = ErrorType<ProblemDetails>
+
+
+export function useListFeedSources<TData = Awaited<ReturnType<typeof listFeedSources>>, TError = ErrorType<ProblemDetails>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listFeedSources>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listFeedSources>>,
+          TError,
+          Awaited<ReturnType<typeof listFeedSources>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListFeedSources<TData = Awaited<ReturnType<typeof listFeedSources>>, TError = ErrorType<ProblemDetails>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listFeedSources>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listFeedSources>>,
+          TError,
+          Awaited<ReturnType<typeof listFeedSources>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListFeedSources<TData = Awaited<ReturnType<typeof listFeedSources>>, TError = ErrorType<ProblemDetails>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listFeedSources>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary The feeds the site gathers
+ */
+
+export function useListFeedSources<TData = Awaited<ReturnType<typeof listFeedSources>>, TError = ErrorType<ProblemDetails>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listFeedSources>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getListFeedSourcesQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getListFeedItemsUrl = (params?: ListFeedItemsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/site/feed-items?${stringifiedParams}` : `/api/site/feed-items`
+}
+
+/**
+ * Newest first, a page at a time; ``feed_id`` narrows to one source (Story B-25).
+ * Each links out — nothing of the article is kept but its feed's short summary.
+ * @summary The headlines gathered from feeds
+ */
+export const listFeedItems = async (params?: ListFeedItemsParams, options?: RequestInit): Promise<PageFeedItemOut> => {
+
+  return http<PageFeedItemOut>(getListFeedItemsUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListFeedItemsQueryKey = (params?: ListFeedItemsParams,) => {
+    return [
+    `/api/site/feed-items`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getListFeedItemsQueryOptions = <TData = Awaited<ReturnType<typeof listFeedItems>>, TError = ErrorType<ProblemDetails>>(params?: ListFeedItemsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listFeedItems>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListFeedItemsQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listFeedItems>>> = ({ signal }) => listFeedItems(params, { signal });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listFeedItems>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListFeedItemsQueryResult = NonNullable<Awaited<ReturnType<typeof listFeedItems>>>
+export type ListFeedItemsQueryError = ErrorType<ProblemDetails>
+
+
+export function useListFeedItems<TData = Awaited<ReturnType<typeof listFeedItems>>, TError = ErrorType<ProblemDetails>>(
+ params: undefined |  ListFeedItemsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listFeedItems>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listFeedItems>>,
+          TError,
+          Awaited<ReturnType<typeof listFeedItems>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListFeedItems<TData = Awaited<ReturnType<typeof listFeedItems>>, TError = ErrorType<ProblemDetails>>(
+ params?: ListFeedItemsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listFeedItems>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listFeedItems>>,
+          TError,
+          Awaited<ReturnType<typeof listFeedItems>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListFeedItems<TData = Awaited<ReturnType<typeof listFeedItems>>, TError = ErrorType<ProblemDetails>>(
+ params?: ListFeedItemsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listFeedItems>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary The headlines gathered from feeds
+ */
+
+export function useListFeedItems<TData = Awaited<ReturnType<typeof listFeedItems>>, TError = ErrorType<ProblemDetails>>(
+ params?: ListFeedItemsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listFeedItems>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getListFeedItemsQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getAdminListFeedsUrl = () => {
+
+
+
+
+  return `/api/admin/site/feeds`
+}
+
+/**
+ * Each with when it was last fetched, its last error and its headlines' count.
+ * @summary The feeds, with their status
+ */
+export const adminListFeeds = async ( options?: RequestInit): Promise<FeedAdmin[]> => {
+
+  return http<FeedAdmin[]>(getAdminListFeedsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getAdminListFeedsQueryKey = () => {
+    return [
+    `/api/admin/site/feeds`
+    ] as const;
+    }
+
+
+export const getAdminListFeedsQueryOptions = <TData = Awaited<ReturnType<typeof adminListFeeds>>, TError = ErrorType<ProblemDetails>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof adminListFeeds>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getAdminListFeedsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof adminListFeeds>>> = ({ signal }) => adminListFeeds({ signal });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof adminListFeeds>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type AdminListFeedsQueryResult = NonNullable<Awaited<ReturnType<typeof adminListFeeds>>>
+export type AdminListFeedsQueryError = ErrorType<ProblemDetails>
+
+
+export function useAdminListFeeds<TData = Awaited<ReturnType<typeof adminListFeeds>>, TError = ErrorType<ProblemDetails>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof adminListFeeds>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof adminListFeeds>>,
+          TError,
+          Awaited<ReturnType<typeof adminListFeeds>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useAdminListFeeds<TData = Awaited<ReturnType<typeof adminListFeeds>>, TError = ErrorType<ProblemDetails>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof adminListFeeds>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof adminListFeeds>>,
+          TError,
+          Awaited<ReturnType<typeof adminListFeeds>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useAdminListFeeds<TData = Awaited<ReturnType<typeof adminListFeeds>>, TError = ErrorType<ProblemDetails>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof adminListFeeds>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary The feeds, with their status
+ */
+
+export function useAdminListFeeds<TData = Awaited<ReturnType<typeof adminListFeeds>>, TError = ErrorType<ProblemDetails>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof adminListFeeds>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getAdminListFeedsQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getCreateFeedUrl = () => {
+
+
+
+
+  return `/api/admin/site/feeds`
+}
+
+/**
+ * Not fetched yet: the next round does, or *fetch now* (Story R-5).
+ * @summary Add a feed
+ */
+export const createFeed = async (feedCreate: FeedCreate, options?: RequestInit): Promise<FeedAdmin> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return http<FeedAdmin>(getCreateFeedUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(feedCreate)
+  }
+);}
+
+
+
+
+
+export const getCreateFeedMutationKey = () => ['createFeed'] as const;
+
+export const getCreateFeedMutationOptions = <TError = ErrorType<ProblemDetails>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createFeed>>, TError,CreateFeedMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof createFeed>>, TError,CreateFeedMutationVariables, TContext> => {
+
+const mutationKey = getCreateFeedMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createFeed>>, CreateFeedMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  createFeed(data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateFeedMutationResult = NonNullable<Awaited<ReturnType<typeof createFeed>>>
+    export type CreateFeedMutationBody = BodyType<FeedCreate>
+    export type CreateFeedMutationError = ErrorType<ProblemDetails>
+    export type CreateFeedMutationVariables = {data: BodyType<FeedCreate>}
+
+    /**
+ * @summary Add a feed
+ */
+export const useCreateFeed = <TError = ErrorType<ProblemDetails>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createFeed>>, TError,CreateFeedMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof createFeed>>,
+        TError,
+        CreateFeedMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateFeedMutationOptions(options), queryClient);
+    }
+
+export const getUpdateFeedUrl = (feedId: number,) => {
+
+
+
+
+  return `/api/admin/site/feeds/${feedId}`
+}
+
+/**
+ * @summary Change a feed
+ */
+export const updateFeed = async (feedId: number,
+    feedUpdate: FeedUpdate, options?: RequestInit): Promise<FeedAdmin> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return http<FeedAdmin>(getUpdateFeedUrl(feedId),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(feedUpdate)
+  }
+);}
+
+
+
+
+
+export const getUpdateFeedMutationKey = () => ['updateFeed'] as const;
+
+export const getUpdateFeedMutationOptions = <TError = ErrorType<ProblemDetails>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateFeed>>, TError,UpdateFeedMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof updateFeed>>, TError,UpdateFeedMutationVariables, TContext> => {
+
+const mutationKey = getUpdateFeedMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateFeed>>, UpdateFeedMutationVariables> = (props) => {
+          const {feedId,data} = props ?? {};
+
+          return  updateFeed(feedId,data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateFeedMutationResult = NonNullable<Awaited<ReturnType<typeof updateFeed>>>
+    export type UpdateFeedMutationBody = BodyType<FeedUpdate>
+    export type UpdateFeedMutationError = ErrorType<ProblemDetails>
+    export type UpdateFeedMutationVariables = {feedId: number;data: BodyType<FeedUpdate>}
+
+    /**
+ * @summary Change a feed
+ */
+export const useUpdateFeed = <TError = ErrorType<ProblemDetails>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateFeed>>, TError,UpdateFeedMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof updateFeed>>,
+        TError,
+        UpdateFeedMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdateFeedMutationOptions(options), queryClient);
+    }
+
+export const getDeleteFeedUrl = (feedId: number,) => {
+
+
+
+
+  return `/api/admin/site/feeds/${feedId}`
+}
+
+/**
+ * The feed and its headlines.
+ * @summary Remove a feed
+ */
+export const deleteFeed = async (feedId: number, options?: RequestInit): Promise<void> => {
+
+  return http<void>(getDeleteFeedUrl(feedId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getDeleteFeedMutationKey = () => ['deleteFeed'] as const;
+
+export const getDeleteFeedMutationOptions = <TError = ErrorType<ProblemDetails>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteFeed>>, TError,DeleteFeedMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof deleteFeed>>, TError,DeleteFeedMutationVariables, TContext> => {
+
+const mutationKey = getDeleteFeedMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteFeed>>, DeleteFeedMutationVariables> = (props) => {
+          const {feedId} = props ?? {};
+
+          return  deleteFeed(feedId,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteFeedMutationResult = NonNullable<Awaited<ReturnType<typeof deleteFeed>>>
+
+    export type DeleteFeedMutationError = ErrorType<ProblemDetails>
+    export type DeleteFeedMutationVariables = {feedId: number}
+
+    /**
+ * @summary Remove a feed
+ */
+export const useDeleteFeed = <TError = ErrorType<ProblemDetails>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteFeed>>, TError,DeleteFeedMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof deleteFeed>>,
+        TError,
+        DeleteFeedMutationVariables,
+        TContext
+      > => {
+      return useMutation(getDeleteFeedMutationOptions(options), queryClient);
+    }
+
+export const getFetchFeedUrl = (feedId: number,) => {
+
+
+
+
+  return `/api/admin/site/feeds/${feedId}/fetch`
+}
+
+/**
+ * As the hourly round does, at once. A feed that fails answers 200 with its error —
+ * the failure is the feed's, not the request's.
+ * @summary Fetch a feed now
+ */
+export const fetchFeed = async (feedId: number, options?: RequestInit): Promise<FeedAdmin> => {
+
+  return http<FeedAdmin>(getFetchFeedUrl(feedId),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getFetchFeedMutationKey = () => ['fetchFeed'] as const;
+
+export const getFetchFeedMutationOptions = <TError = ErrorType<ProblemDetails>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fetchFeed>>, TError,FetchFeedMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof fetchFeed>>, TError,FetchFeedMutationVariables, TContext> => {
+
+const mutationKey = getFetchFeedMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof fetchFeed>>, FetchFeedMutationVariables> = (props) => {
+          const {feedId} = props ?? {};
+
+          return  fetchFeed(feedId,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type FetchFeedMutationResult = NonNullable<Awaited<ReturnType<typeof fetchFeed>>>
+
+    export type FetchFeedMutationError = ErrorType<ProblemDetails>
+    export type FetchFeedMutationVariables = {feedId: number}
+
+    /**
+ * @summary Fetch a feed now
+ */
+export const useFetchFeed = <TError = ErrorType<ProblemDetails>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fetchFeed>>, TError,FetchFeedMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof fetchFeed>>,
+        TError,
+        FetchFeedMutationVariables,
+        TContext
+      > => {
+      return useMutation(getFetchFeedMutationOptions(options), queryClient);
     }
 
 export const getListTestUsersUrl = () => {

@@ -110,6 +110,8 @@ class Settings(BaseSettings):
     sap_poll_seconds: int = 20
     # How often expired login codes and old audit rows are deleted (B-9); 0 turns it off (tests).
     retention_purge_hours: int = 24
+    # How often the feeds of other sites are fetched (R-5); 0 turns that off (tests, e2e).
+    feed_poll_minutes: int = 60
     otp_max_attempts: int = 5
 
     # Accounts normally arise through creation or import, not through login.

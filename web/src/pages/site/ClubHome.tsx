@@ -5,6 +5,7 @@ import type { Site, SitePageSummary } from "../../api/types";
 import { Loading } from "../../components/Blocks";
 import { ChapterScroller, type ChapterSpec } from "../../components/site/Chapters";
 import { Columns, MediaCard, TextCard } from "../../components/site/Cards";
+import { GatheredHeadlines } from "../../components/site/Gathered";
 import { PageLoading } from "../../components/site/Frame";
 import { homeOf, useNews, type ArticleSummary } from "../../content";
 import { href } from "../../lib/site";
@@ -56,14 +57,23 @@ function ClubHome({ site }: { site: Site }) {
 }
 
 /** One top page as a chapter: its picture beside its preview — the first page's title
- *  heading its card, since the chapter is titled with the site's name. */
+ *  heading its card, since the chapter is titled with the site's name. A page that lists
+ *  the news gathered from other sites shows the three newest headlines too (B-25). */
 function PageChapter({ page, heading }: { page: SitePageSummary; heading: boolean }) {
   const photo = photoOf(page.picture);
-  const text = (heading || page.preview) && (
+  const preview = (heading || page.preview) && (
     <TextCard className="text-lg" testId={`site-chapter-page-${page.slug}-preview`}>
       {heading && <h2 className="mb-2 text-2xl font-semibold text-foreground">{page.title}</h2>}
       {page.preview && <p className="leading-relaxed">{page.preview}</p>}
     </TextCard>
+  );
+  const text = page.shows_feeds ? (
+    <div className="grid content-start gap-4">
+      {preview}
+      <GatheredHeadlines testId={`site-chapter-page-${page.slug}-gathered`} />
+    </div>
+  ) : (
+    preview
   );
   if (!photo) return <>{text}</>;
   return (

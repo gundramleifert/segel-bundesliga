@@ -17,16 +17,18 @@ import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import {
+  getListFeedItemsQueryOptions,
   getListLeagueMediaQueryOptions,
   getListPostsQueryOptions,
   useGetPost,
   useListLeagueMedia,
 } from "../api/generated/sbl";
+import type { PageFeedItemOut } from "../api/generated/model/pageFeedItemOut";
 import type { PagePostSummary } from "../api/generated/model/pagePostSummary";
 import type { PagePublicPicture } from "../api/generated/model/pagePublicPicture";
 import type { PublicPicture } from "../api/generated/model/publicPicture";
 import type { ApiError } from "../api/http";
-import { PostKind, type Post, type PostSummary } from "../api/types";
+import { PostKind, type GatheredItem, type Post, type PostSummary } from "../api/types";
 import { errorText, useAsync, type AsyncState } from "../api/useApi";
 import type { BoardMember } from "../api/generated/model/boardMember";
 import type { SiteAbout } from "../api/generated/model/siteAbout";
@@ -204,6 +206,21 @@ export function useNews(league?: string, size = NEWS_PAGE) {
     (offset) => getListPostsQueryOptions({ kind: PostKind.news, league, limit: size, offset }),
     size,
     toSummary,
+  );
+}
+
+/** How many gathered headlines a list reads at a time (Story B-25). */
+export const GATHERED_PAGE = 20;
+const same = (item: GatheredItem) => item;
+
+/** The headlines gathered from other sites' feeds, newest first, a page at a time; one
+ *  source's when `feedId` is given — narrowed on the server, never here (Story B-25). */
+export function useGathered(feedId?: number, size = GATHERED_PAGE): Paged<GatheredItem> {
+  return usePages<PageFeedItemOut, GatheredItem>(
+    `gathered:${feedId ?? ""}:${size}`,
+    (offset) => getListFeedItemsQueryOptions({ feed_id: feedId, limit: size, offset }),
+    size,
+    same,
   );
 }
 

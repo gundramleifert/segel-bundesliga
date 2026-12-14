@@ -57,5 +57,6 @@ export const Section = {
   imports: 'imports',
   feedback: 'feedback',
   pages: 'pages',
+  feeds: 'feeds',
   site: 'site',
 } as const;

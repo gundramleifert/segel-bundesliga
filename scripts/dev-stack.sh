@@ -129,6 +129,9 @@ else
 fi
 # Quicker than staging's 20 s, so a walk waits less for SAP's results.
 export SBL_SAP_POLL_SECONDS="${SBL_SAP_POLL_SECONDS:-5}"
+# The feeds of other sites are never fetched by a stack (R-5): its practice feeds point at
+# example.com, and a walk reads no outside site. *Fetch now* still runs the guard.
+export SBL_FEED_POLL_MINUTES=0
 
 SERVER="${SBL_E2E_SERVER_URL:-postgresql+asyncpg://sbl:sbl@localhost:5432/sbl}"
 url_of() { echo "${SERVER%/*}/${DB_PREFIX}$1"; }

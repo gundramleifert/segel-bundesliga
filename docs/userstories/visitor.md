@@ -953,6 +953,34 @@ Tests: `e2e/club-site.spec.ts::B-24: a club's site — its pages as chapters, an
 `e2e/club-site.spec.ts::A-16/R-4: the association's settings and pages in its office`,
 `e2e/site-profile.spec.ts::A-16/R-4: a club's site is its settings row and its pages — the same code`
 
+### B-25 ● News gathered from other sites
+As a **visitor** I want to **read the newest headlines of the clubs' own sites in one list**,
+each with its source and date and leading to the article on its own site, so that **I see
+what happens in the clubs without visiting each site** (Story
+[R-5](editorial.md#r-5--gather-the-news-of-other-sites-from-their-feeds)).
+
+Acceptance criteria:
+- **A page marked *shows the gathered news*** lists, under its own text, the gathered
+  headlines, **newest first**, a page at a time: the title, the source's label, the date
+  and the feed's short summary; **the title leads to the article on its own site**, in a
+  new tab — nothing is copied here.
+- **A choice of source narrows the list** — asked of the server, never filtered in the
+  browser.
+- **On a club's home, that page is a chapter** like every top page (Story
+  [B-24](#b-24--a-clubs-site-its-pages-as-chapters-and-its-news)), with the three newest
+  headlines; a chapter with no headlines shows its preview only.
+- A site without feeds shows no such list; a feed that failed keeps showing what it had.
+- On a phone nothing scrolls sideways.
+
+Endpoints: `GET /api/site/feeds`, `GET /api/site/feed-items`
+
+Frontend: `web/src/components/site/Gathered.tsx`, `web/src/pages/site/SitePage.tsx`,
+`web/src/pages/site/ClubHome.tsx`
+
+Tests: `api/tests/stories/test_feeds.py::TestReading`,
+`e2e/gathered.spec.ts::B-25: news gathered from other sites`,
+`e2e/gathered.spec.ts::B-25: the association's site gathers nothing until it names feeds`
+
 ### B-19 ● Switch between dark and light
 As **anyone using the site** I want to **switch between a dark and a light look**, so that
 I **can read comfortably in a bright room, on a pontoon in the sun, or at night**.

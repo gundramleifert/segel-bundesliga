@@ -115,16 +115,32 @@ the association's database too; its installation is separate all the same.
 - Run once per installation, with the club's consent (§5); prod data is final, so the
   import is idempotent and creates nothing twice.
 
-### 3.5 Feed aggregation (phase C-5, later)
-- Not needed for the two clubs (the owner: pages and posts only). Kept for the RRV's
-  *Vereinsleben* and the association's member-club news, if wanted later.
-- An editor adds a feed (URL, label, optionally the club it belongs to); the site polls it
-  (RSS/Atom, a library such as `feedparser`) every hour and keeps its newest items.
-- A page "Vereinsleben" (and a block on the home page) lists them, newest first, with
-  source and date, each linking out.
-- Useful on the association's site too: the member clubs' news, gathered.
-- Fetching outside URLs: the same guard as `media.fetch` (public hosts only, size and
-  time limits).
+### 3.5 Feed aggregation (phase C-5) — built 2026-12-13
+- Wanted now for the RRV's *Vereinsleben* (the owner, 2026-12-13; at first "later": the two
+  clubs need only pages and posts). Stories R-5 (editorial keeps the feeds) and B-25 (a
+  visitor reads them); the contracts in `docs/club-site-architecture.md` § 3, § 4.
+- An editor adds a feed (URL, label, optionally the club it belongs to, its place); the
+  site polls it (RSS/Atom through `feedparser`) every hour — `app/services/feeds.py::poll`,
+  started in `app/main.py` beside SAP's results poll, `SBL_FEED_POLL_MINUTES` (0: off) —
+  and keeps its newest 20 headlines: title, date, the feed's short summary as plain text,
+  the link out. Deduplicated by GUID, else link; a failing feed keeps its headlines and
+  shows its last error in the office (*Feeds*).
+- **Which page lists them is a page's own mark** (`site_page.shows_feeds`), not a fixed
+  route: the RRV's imported *Vereinsleben* page keeps its path and text and lists them
+  under it; a top page that does carries the three newest in its home chapter. The source
+  is chosen on the server (`filters.FeedItemFilter`).
+- Useful on the association's site too: the member clubs' news, gathered — it shows nothing
+  until its editorial adds a feed.
+- Fetching outside URLs: one guard for every outside request — `app/services/outside.py`
+  (public hosts only, checked on each redirect, size and time limits, a User-Agent naming
+  the site), used by `media.fetch` and the feeds.
+- **The RRV's sources** (found 2026-12-13, recorded in `api/tests/fixtures/feeds/`): its
+  aggregator (WP RSS Aggregator) named `asvw`, `rsc`, `YCW`, `mycr`. `https://mycr.de/feed/`
+  (WordPress RSS 2.0, also `/feed/atom/`), `https://www.rsc92.de/rss/` (Ghost RSS 2.0;
+  `/feed/` redirects there; `rsc92.de` without `www` has a certificate for another name),
+  `https://asvw.de/feed/` (WordPress), the RRV's own `https://rostocker-regatta-verein.de/feed/`.
+  `mycr.info` no longer resolves (its old items still show on the RRV's page); the YCW's
+  feed was not found — open.
 
 ## 4. Order and size
 

@@ -118,15 +118,16 @@ describe("Story Z-10: the sections each person of §5 has", () => {
     expect(sectionsFor("series", [Relation.editor])).toEqual(["overview", "events", "standings", "news"]);
   });
 
-  test("the site editor: the league office with News, Media and the site's Pages only (R-4)", () => {
+  test("the site editor: the league office with News, Media, the site's Pages and Feeds only (R-4, R-5)", () => {
     const s = switcherEntries({ contexts: [], site: [Relation.editor], today: TODAY });
     expect(s.head.map((e) => e.ref.kind)).toEqual(["me", "office"]);
-    expect(sectionsFor("office", [Relation.editor])).toEqual(["overview", "news", "media", "pages"]);
+    expect(sectionsFor("office", [Relation.editor])).toEqual(["overview", "news", "media", "pages", "feeds"]);
   });
 
   test("the site admin: the league office complete", () => {
     expect(sectionsFor("office", [Relation.admin])).toEqual([
-      "overview", "clubs", "series", "events", "people", "accounts", "news", "media", "pages", "site", "imports", "jury",
+      "overview", "clubs", "series", "events", "people", "accounts", "news", "media", "pages", "feeds", "site", "imports",
+      "jury",
       "feedback",
     ]);
     expect(sectionsFor("office", [Relation.race_officer])).toEqual(["overview", "events"]);

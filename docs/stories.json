@@ -271,6 +271,14 @@
   "file": "docs/userstories/visitor.md",
   "anchor": "b-24--a-clubs-site-its-pages-as-chapters-and-its-news"
  },
+ "B-25": {
+  "title": "News gathered from other sites",
+  "status": "●",
+  "role": "Visitor and Fans",
+  "phase": "The site",
+  "file": "docs/userstories/visitor.md",
+  "anchor": "b-25--news-gathered-from-other-sites"
+ },
  "B-3": {
   "title": "View pairing list",
   "status": "●",
@@ -1583,6 +1591,14 @@
   "phase": "The site's own pages",
   "file": "docs/userstories/editorial.md",
   "anchor": "r-4--write-the-sites-own-pages"
+ },
+ "R-5": {
+  "title": "Gather the news of other sites from their feeds",
+  "status": "●",
+  "role": "Editorial",
+  "phase": "News from other sites",
+  "file": "docs/userstories/editorial.md",
+  "anchor": "r-5--gather-the-news-of-other-sites-from-their-feeds"
  },
  "S-1": {
   "title": "Submit the liability waiver for each competition I am entered in",

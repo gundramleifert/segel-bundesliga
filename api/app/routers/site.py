@@ -80,6 +80,7 @@ def _summary(page: SitePage) -> PageSummary:
         parent_id=page.parent_id,
         position=page.position,
         picture=_picture(page),
+        shows_feeds=page.shows_feeds,
     )
 
 

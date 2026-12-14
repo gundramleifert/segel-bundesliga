@@ -62,6 +62,8 @@ text this site shows; a club's installation never runs it.
 | **Club home, depth page, news list** (B-24, built) | — | `web/src/pages/site/ClubHome.tsx` (`SiteHome` at `/`: the club's home while `club` is set, else `AssociationHome`), `pages/site/SitePage.tsx` (`SitePageView`: picture, text, parent link, children, the editor's pen), `pages/league/Depth.tsx` (`SiteNewsPage` at `/news`); the top row (`TopBar`) adds the site's `pages` and drops *Association* while a club is named; the footer names a club site's address and contact |
 | **Page editor, settings screen** (R-4, A-16, built) | `Section.PAGES`, `Section.SITE` in `app/services/contexts.py` (the sidebar's keys) | the office's sections `pages` (site `admin`, `editor`) and `site` (site `admin`) in `lib/workspace.ts`; `pages/office/Pages.tsx` (tree, ↑/↓ renumber the siblings 1, 2, … through `PATCH position`), `pages/office/PageEdit.tsx` (`/office/pages/new`, `/office/pages/:id`), `pages/office/SiteSettings.tsx` (the whole row through `PUT /api/admin/site`; clubs searched on the server); `lib/sitePages.ts` (`pageTree`, `photoOf`) |
 
+| **Gathered news from other sites' feeds** (R-5, B-25, built) | `app/models/feeds.py` (`Feed`, `FeedItem`), `app/services/feeds.py` (parse, store, fetch, the hourly `poll` started in `app/main.py`), `app/routers/feeds.py`, `app/schemas/feeds.py`, `filters.FeedItemFilter`; every outside request through `app/services/outside.py` (also `media.fetch`) | `Section.FEEDS` → the office's `feeds` (site `admin`, `editor`): `pages/office/Feeds.tsx`; `components/site/Gathered.tsx` (`GatheredNews` under a marked page in `SitePageView`, `GatheredHeadlines` in its home chapter); `content::useGathered`; types `FeedAdmin`, `FeedSource`, `GatheredItem` |
+
 Rules that already hold and are checked: no router gains a query (`site.py` router has
 none), Problems with codes worded in `errors.json` en+de, who-may rows, open routes with
 reasons, `rich_text.clean_html` on every write.
@@ -108,6 +110,21 @@ migration touches nothing else.
 | `position` | int | order among siblings (then title, id) |
 | `parent_id` | FK `site_page`? | none ⇒ a top page: a chapter and a top-row entry |
 | `published` | bool | a draft is invisible: public routes answer 404 |
+| `shows_feeds` | bool | lists the news gathered from feeds under its text, and a top page's home chapter its three newest (R-5, B-25; migration `0010_feeds`) — on `PageSummary`, `PageCreate`, `PageUpdate` |
+
+### `feed`, `feed_item` — the news of other sites (R-5, B-25; migration `0010_feeds`)
+
+| Table | Columns |
+|---|---|
+| `feed` | `url` (str 2000, unique, http/https), `label` (str 80 — the source a reader sees), `club_id` FK `club`? (SET NULL), `position`, `fetched_at`? (the last fetch, good or bad), `error`? (a code: `invalid`, `not-public`, `unreachable`, `too-large`, `not-a-feed` — worded by the office), `error_detail`? (what the other side said) |
+| `feed_item` | `feed_id` FK (CASCADE), `key` (sha256 of the GUID, else the link; unique per feed), `title`, `link` (http/https only), `summary`? (plain text ≤ 300), `published_at` (UTC; undated or future: when first seen) |
+
+**A cache that links out**: at most `feeds.ITEMS_PER_FEED` (20) per feed, the newest; never
+edited here, never a post. A failing fetch keeps the items and records the error. The
+server polls every `SBL_FEED_POLL_MINUTES` (60; 0 off — tests, e2e stacks); a feed is due
+when not fetched within 90 % of that. Which page lists them is a page's mark, not a route:
+the site chooses the page and its path (the RRV's imported *Vereinsleben*), so nothing is
+reserved in `app/reserved_paths.txt`.
 
 **Paths never clash with the app.** A slug is refused (`409 site-page-path-reserved`) when
 it is a first segment the app uses — `app/reserved_paths.txt`, **generated** by
@@ -164,6 +181,14 @@ have who-may rows in `test_authorization.py`.
 | `PATCH /api/admin/site/pages/{id}` | the site's `editor` | `PageUpdate`: only what is sent; a new `slug` leaves the old path as an old address → `PageAdmin`; 409 `site-page-path-reserved`/`-taken`, `site-page-is-legal` (unpublishing), 422 `site-page-parent-loop` |
 | `DELETE /api/admin/site/pages/{id}` | the site's `editor` | 204; its children move up to its parent; 409 `site-page-is-legal` |
 
+| `GET /api/site/feeds` | anyone | `FeedSource[]`: `id, label, club: SiteClub?`, in order — the list's choice of source |
+| `GET /api/site/feed-items?feed_id=&limit=&offset=` | anyone | `Page[FeedItemOut]`: `id, title, link, summary?, published_at, source: {id, label}`, newest first (`FeedItemFilter`) |
+| `GET /api/admin/site/feeds` | the site's `editor` | `FeedAdmin[]` = `FeedSource` + `url, club_id?, position, fetched_at?, error?, error_detail?, item_count` |
+| `POST /api/admin/site/feeds` | the site's `editor` | `FeedCreate`: `url, label` (required), `club_id?`, `position` → 201 `FeedAdmin` (not fetched); 422 `feed-url-invalid`, 409 `feed-url-taken`, 404 `club-not-found` |
+| `PATCH /api/admin/site/feeds/{id}` | the site's `editor` | `FeedUpdate`: only what is sent; another `url` drops the old items → `FeedAdmin`; 404 `feed-not-found` |
+| `DELETE /api/admin/site/feeds/{id}` | the site's `editor` | 204, its items with it |
+| `POST /api/admin/site/feeds/{id}/fetch` | the site's `editor` | fetches now → `FeedAdmin`, 200 also when the feed failed (its `error` says why) |
+
 A series' or an event's editor writes **no** site page (`SITE_EDITORS` in the who-may rows).
 `PageLink` is `{slug, title, path}` with `path = "/" + slug`.
 
@@ -183,7 +208,12 @@ catch-all `*` route is `PathFallback` too. `PathFallback`: a single segment → 
 | Unit | `api/tests/unit/test_migrations.py` | the models and `0008` agree |
 | E2E, association profile | `e2e/site-profile.spec.ts` (first group), `e2e/visitor.spec.ts` | logo alt and tab title from the row; `/legal-notice` → `/impressum`; footer links; nothing else changed (the existing visitor/home specs) |
 | E2E, club profile | `e2e/site-profile.spec.ts` (group with `{ profile: "club" }`) | the same frame and footer reading a club's row; its pages at their paths; no sideways scroll |
+<<<<<<< HEAD
 | WordPress (A-17) | `api/tests/fixtures/wordpress/<host>/` recorded answers of `/wp-json/wp/v2/{posts,pages,media}` (and the root `/wp-json/`) — a sample of the RRV's and the ASVW's sites, paged three at a time (`scripts/record-wordpress.py`) — served by an `httpx.MockTransport`; `media._transport` for the pictures. `tests/unit/test_wordpress_mapping.py` (the text: shortcodes, galleries, thumbnails, links), `tests/stories/test_wordpress_import.py` (counts, member lists, a second run, a changed post, old permalinks, clashes, the dry run, `--profile`) | never a live call (CLAUDE.md: outside APIs only through recordings) |
+=======
+| Feeds (R-5, B-25) | `api/tests/unit/test_feed_parsing.py`, `api/tests/stories/test_feeds.py`, `e2e/gathered.spec.ts` (both profiles) | recordings of the RRV's and its member clubs' feeds in `api/tests/fixtures/feeds/`, served by an `httpx.MockTransport` (`feeds._transport`, `feeds._public`); the e2e stacks' practice feeds are stored, never fetched, and the feed an editor adds there is refused by the guard before any request |
+| WordPress (next) | `api/tests/fixtures/wordpress/<host>/` recorded answers of `/wp-json/wp/v2/{posts,pages,media}` (and the root `/wp-json/`), served by an `httpx.MockTransport`; `media._transport` for the pictures | never a live call (CLAUDE.md: outside APIs only through recordings) |
+>>>>>>> worktree-agent-abcf517736e5a6e8c
 
 **Running both profiles.**
 

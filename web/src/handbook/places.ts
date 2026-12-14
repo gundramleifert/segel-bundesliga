@@ -93,6 +93,7 @@ export const PLACES = {
   "admin.media": { path: "/office", section: "media" },
   "admin.pages": { path: "/office", section: "pages" },
   "admin.site": { path: "/office", section: "site" },
+  "admin.feeds": { path: "/office", section: "feeds" },
   "admin.accounts": { path: "/office", section: "accounts" },
   "admin.feedback": { path: "/office", section: "feedback" },
   "admin.new-club": { path: "/office/clubs/new" },
