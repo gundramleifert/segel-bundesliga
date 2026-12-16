@@ -146,8 +146,9 @@ check is the rule** — change the code, not the list.
   (`tests/architecture/test_access.py`); **every signed-in route has a who-may row**, and
   everyone outside it is refused (`tests/architecture/test_authorization.py`) — a new
   route writes down who it serves.
-- A host club's `manager` (its team manager) organizes **none** of its events; its admin
-  does (review 4.1). A club's treasurer is one of its members (review 4.3).
+- **A series' event is organized by the series, whoever hosts it**; a host club's admin
+  organizes only its own events, outside a series, its `manager` (the team manager) none
+  (review 4.1; `own_club` in `MODEL`). A club's treasurer is one of its members (review 4.3).
 - A member and a sailor are one `Person`, with an account always, and **one address — the
   account's** (`tests/stories/test_one_address.py`). An active `ClubMembership` is
   "member" and "sails for"; only the membership writes the `member` tuple. Who is in a
@@ -185,10 +186,10 @@ Public endpoints show published data only and answer 404 for a draft.
 | Create clubs and enroll in Series | `admin` |
 | Create Series | `admin` |
 | Set a Series' participants, dates, publication | `admin`; the series' `manager` |
-| Create and maintain Events | `admin`, site `race_officer`; the `manager` of the event or its series; the host club's `admin` — never its `manager`, the team manager (review 4.1) |
+| Create and maintain Events | `admin`, site `race_officer`; the `manager` of the event or its series; the host club's `admin` for an event outside a series — never its `manager`, the team manager (review 4.1) |
 | Accounts | `admin` |
 | Draw the pairing list | every organizer of the event (as *Create and maintain Events*) |
-| See, write and delete tuples on an object | its `admin` — site admin everywhere, a series' admin on its events, the host club's on its events; a club's admin on the club, its treasurer only among its members |
+| See, write and delete tuples on an object | its `admin` — site admin everywhere, a series' admin on its events, the host club's on its events outside a series; a club's admin on the club, its treasurer only among its members |
 | Enter results, run races, trackers | `race_officer` of the event — held on it, its series or the site |
 | Add a person to a club, invite, accept a request, crest, the club page (V-11) | `admin`; the club's `admin` (own club only); a person already in another club is invited and accepts, or asks and the club's admin accepts (V-15); one whose account cannot sign in yet only the site's `admin` adds |
 | Register participants for Series/Event, squads, lineups | the club's `manager` or `admin` (own club), site `admin` |

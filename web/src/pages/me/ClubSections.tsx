@@ -402,7 +402,7 @@ export function ClubApplications({ entry }: { entry: MyClubOut }) {
   );
 }
 
-/** Story Z-10: the events the club hosts, each opening its own context — where it is
+/** Story Z-10: the club's own events — hosted outside a series (Story Z-2) — each opening its own context — where it is
  * organized (a hosted event is not edited here) — and *+ New event*, the event wizard,
  * where a club's organizer creates one outside a series (VA-6).
  *

@@ -68,7 +68,7 @@ async def _saves_the_clubs_account(client, cast: Cast, treasurer) -> None:
 
 
 async def _names_the_helper(client, caplog, cast: Cast) -> dict[str, str]:
-    await _write(client, cast.club_admin, cast.helper_email, "helper", f"event:{cast.w.event}")
+    await _write(client, cast.club_admin, cast.helper_email, "helper", f"event:{cast.w.own_event}")
     return await _headers(client, caplog, cast.helper_email)
 
 
@@ -81,9 +81,9 @@ async def _saves_their_account(client, helper) -> None:
 
 async def _starts_a_claim(client, cast: Cast, helper) -> dict:
     targets = (await client.get("/api/me/claim-targets", headers=helper)).json()
-    assert ("event", cast.w.event) in {(t["kind"], t["id"]) for t in targets["targets"]}
+    assert ("event", cast.w.own_event) in {(t["kind"], t["id"]) for t in targets["targets"]}
     started = await client.post(
-        "/api/claims", headers=helper, json={"title": "Act weekend", "event_id": cast.w.event}
+        "/api/claims", headers=helper, json={"title": "Act weekend", "event_id": cast.w.own_event}
     )
     assert started.status_code == 201, started.text
     claim_id = started.json()["id"]
@@ -172,7 +172,7 @@ class TestFromAClaimToTheBank:
             json={"note": "The invoice says 160 €."},
         )
         assert rejected.json()["status"] == "rejected"
-        assert (await _event_needs(client, helper, w.event)).get("claim_rejected") == 1
+        assert (await _event_needs(client, helper, w.own_event)).get("claim_rejected") == 1
 
         step("J-7.10", "helper corrects the price and submits again")
         fixed = await client.put(
@@ -278,7 +278,7 @@ class TestFromAClaimToTheBank:
         step("J-7.11", "the event organizer files a claim too, and cannot decide it")
         organizer_email = f"orga-{uuid4().hex[:6]}@example.org"
         await person(organizer_email)
-        await _write(client, cast.club_admin, organizer_email, "manager", f"event:{w.event}")
+        await _write(client, cast.club_admin, organizer_email, "manager", f"event:{w.own_event}")
         organizer = await _headers(client, caplog, organizer_email)
         # The organizer decides others' claims on the event...
         assert (claim_id, "decide") in {
@@ -291,7 +291,7 @@ class TestFromAClaimToTheBank:
         )
         own = (
             await client.post(
-                "/api/claims", headers=organizer, json={"title": "Fuel", "event_id": w.event}
+                "/api/claims", headers=organizer, json={"title": "Fuel", "event_id": w.own_event}
             )
         ).json()
         await client.post(

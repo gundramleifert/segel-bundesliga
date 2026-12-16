@@ -175,7 +175,7 @@ describeJourney("J-8: a club hosts its own event", () => {
       await board.getByTestId(`${access}-add`).click();
       await expect(board.getByTestId(`${access}-form`)).toHaveCount(0);
       await expect(board.getByTestId(`${access}-list`)).toContainText(officerEmail);
-      // The event's own manager organizes it but keeps no access list (`admin from host_club`).
+      // The event's own manager organizes it but keeps no access list (`admin from own_club`).
       const refused = await organizer.request.post("/api/auth/tuples", {
         headers: await tokenOf(organizer),
         data: { user: officerEmail, relation: "race_officer", object: `event:${eventId}` },

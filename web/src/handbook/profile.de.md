@@ -56,7 +56,7 @@ Ihnen sehen sie nur diese — und jeder Blick wird protokolliert:
 - Organisation oder Admin eines Vereins, dessen Mitglied Sie sind, sobald er den
   Auftragsverarbeitungsvertrag angenommen hat;
 - die Organisation einer Veranstaltung, bei der Sie direkt mitarbeiten (Helfer,
-  Wettfahrtleitung, Organisation …), auch die ihrer Serie und ihres Ausrichters, sowie
+  Wettfahrtleitung, Organisation …), auch die ihrer Serie oder, außerhalb einer Serie, ihres Ausrichters, sowie
   Admin und Wettfahrtleitung des Ligabüros.
 
 ### Bankverbindung {#profile-bank}

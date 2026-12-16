@@ -3,6 +3,10 @@
 Clubs are master data — they appear later in the choice of host for an event.
 """
 
+from sqlalchemy import delete, select
+
+from app.db import SessionLocal
+from app.models import Team
 from app.models.auth import Role
 from tests.pages import all_items
 from tests.stories.test_login_and_roles import login_as, make_user
@@ -67,6 +71,40 @@ class TestClubCreation:
         second = await client.post("/api/admin/clubs", headers=headers, json=data)
         assert second.status_code == 409
         assert second.json()["type"] == "/errors/slug-taken"
+
+    async def test_a_new_abbreviation_reaches_the_tables(self, client, caplog, ids):
+        """Story A-1: a team is named with its club's abbreviation when it is entered, and
+        every table shows the team's name. A new abbreviation therefore renames the
+        club's teams, the second team's number kept, a name of another kind left alone."""
+        headers = await as_role(client, caplog, "sd6@example.com", Role.ADMIN)
+        created = await client.post(
+            "/api/admin/clubs",
+            headers=headers,
+            json={"name": "Renamed Club", "short_name": "RNCB", "city": "Berlin"},
+        )
+        club_id, event_id = created.json()["id"], ids.event("dsbl-1-2026-act-1")
+        async with SessionLocal() as session:
+            session.add_all(
+                Team(club_id=club_id, event_id=event_id, number=number, name=name)
+                for number, name in ((1, "RNCB"), (2, "RNCB 2"), (3, "Youth"))
+            )
+            await session.commit()
+
+        changed = await client.patch(
+            f"/api/admin/clubs/{club_id}", headers=headers, json={"short_name": " RNC (BE) "}
+        )
+        assert changed.status_code == 200, changed.text
+        assert changed.json()["short_name"] == "RNC (BE)"
+        assert changed.json()["slug"] == "rncb"  # the address stays: links keep working
+        async with SessionLocal() as session:
+            names = (
+                await session.scalars(
+                    select(Team.name).where(Team.club_id == club_id).order_by(Team.number)
+                )
+            ).all()
+            await session.execute(delete(Team).where(Team.club_id == club_id))
+            await session.commit()
+        assert names == ["RNC (BE)", "RNC (BE) 2", "Youth"]
 
 
 class TestCreatingAMatchday:
