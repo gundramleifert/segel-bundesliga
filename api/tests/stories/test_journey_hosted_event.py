@@ -120,7 +120,7 @@ class TestAClubHostsItsOwnEvent:
         officer_email = f"j8-officer-{tag}@example.com"
         await make_user(officer_email)
         # The event's manager organizes it but is not its admin — the access list is the
-        # club admin's (`admin from host_club`).
+        # club admin's (`admin from own_club`).
         assert (
             await client.post(
                 "/api/auth/tuples",

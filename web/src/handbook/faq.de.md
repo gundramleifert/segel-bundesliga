@@ -74,7 +74,7 @@ Es wird gesegelt, deshalb steht die Konfiguration fest; Ergebnisse bleiben ände
 
 #### Wie benenne ich Wettfahrtleitung und Helfer?
 Unter *die Veranstaltung* › *Personen* – nur eine Verwaltung: die der Veranstaltung,
-ihrer Serie, ihres Ausrichters oder der Geschäftsstelle: [Personen](#run-event-helpers).
+ihrer Serie, der Geschäftsstelle oder, außerhalb einer Serie, ihres Ausrichters: [Personen](#run-event-helpers).
 
 ### Für die Wettfahrtleitung {#faq-race-committee}
 

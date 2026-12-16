@@ -71,7 +71,7 @@ def bic_for(iban: IBAN, given: str | None) -> str | None:
 
 async def may_see_documents(session: AsyncSession, viewer: User, owner_id: int) -> bool:
     """The owner, and the owner's organizers (Story S-5): whoever is ``manager`` — by the
-    model, so the host club's and the series' managers are included — of an event the
+    model, so the series' managers and an own event's club admin are included — of an event the
     owner works directly, or of a club the owner is a member of."""
     if viewer.id == owner_id:
         return True

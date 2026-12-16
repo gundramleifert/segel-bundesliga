@@ -13,7 +13,7 @@ title: "Help for event organizers"
 ## Help for event organizers
 
 You run one event from first draft to the end of racing, as manager of the event, its
-series or its host club ([roles](#roles-list)).
+series or, outside a series, its host club ([roles](#roles-list)).
 
 Your screen is the event's context in My space: under *Switch context*, or from
 [*your series* › *Events*](place:series.events) or
@@ -27,7 +27,7 @@ Your screen is the event's context in My space: under *Switch context*, or from
 - [Draw the pairing list](#run-event-draw) and [set how it prints](#run-event-print).
 - [Publish the event](#run-event-publish) when it is worth showing.
 - [Name the race committee and helpers](#run-event-helpers) — an admin's job
-  (of the event, its series or host club).
+  (of the event, its series or, outside a series, its host club).
 - [Check the waivers](#event-checkin-list) of all squad members.
 
 ### On the day {#start-event-organizer-day}

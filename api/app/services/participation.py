@@ -97,6 +97,17 @@ def team_name(club: Club, number: int = 1) -> str:
     return club.short_name if number == 1 else f"{club.short_name} {number}"
 
 
+async def rename_teams(session: AsyncSession, club: Club, called: str) -> None:
+    """The club has a new abbreviation; ``called`` is the one before. Its teams carry the
+    abbreviation as their name (:func:`team_name`), which every table, pairing list and
+    crew page shows — so they follow, in past seasons too (Story A-1). A team named
+    otherwise keeps its name."""
+    before = Club(short_name=called)
+    for team in (await session.scalars(select(Team).where(Team.club_id == club.id))).all():
+        if team.name == team_name(before, team.number):
+            team.name = team_name(club, team.number)
+
+
 def membership_of(person: Person, club_id: int) -> ClubMembership | None:
     """The person's row for this club, whatever its status."""
     return next((link for link in person.club_memberships if link.club_id == club_id), None)

@@ -54,7 +54,7 @@ every look is logged:
 - the organizer or admin of a club you are a member of, once it accepted the data
   processing agreement;
 - the organizers of an event you work at directly (helper, race officer, organizer …),
-  including its series' and host club's, and the league office's admin and race officers.
+  including its series' or, outside a series, its host club's, and the league office's admin and race officers.
 
 ### Bank account {#profile-bank}
 

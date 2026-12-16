@@ -61,7 +61,7 @@ zurück. Wer den Scan öffnen kann:
 - Admin, Redaktion und Wettfahrtleitung der Geschäftsstelle;
 - Organisation oder Admin eines Vereins, für den Sie segeln;
 - bei einem Formular für eine einzelne Veranstaltung: deren Organisation und
-  Wettfahrtleitung, auch die ihrer Serie und ihres Ausrichters.
+  Wettfahrtleitung, auch die ihrer Serie oder, außerhalb einer Serie, ihres Ausrichters.
 
 Sonst niemand; jeder Blick wird protokolliert.
 

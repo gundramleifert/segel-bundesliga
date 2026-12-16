@@ -71,8 +71,8 @@ sequenceDiagram
 | Step | Path | Story | Who | What is then true |
 |---|---|---|---|---|
 | J-8.1 | act of a series | VA-6 | club admin | refused with `series-not-mine` (403): a club adds no act to a series it does not organize |
-| J-8.2 | main | VA-6 | club admin | the event exists with its host club, no series, no matchday, `teams_per_club` 2, as a draft; no club entered; every club is a candidate. The club's leadership creates it (`admin from host_club`) and names the team manager its `manager` — hosting alone makes the team manager nobody's organizer (review 4.1), so their own attempt is refused (403) |
-| J-8.3 | main | Z-2 | club admin | the person holds `race_officer` on the event — written by the host club's admin (`admin from host_club`); the event's own manager may not write it (403) |
+| J-8.2 | main | VA-6 | club admin | the event exists with its host club, no series, no matchday, `teams_per_club` 2, as a draft; no club entered; every club is a candidate. The club's leadership creates it (`admin from own_club`) and names the team manager its `manager` — hosting alone makes the team manager nobody's organizer (review 4.1), so their own attempt is refused (403) |
+| J-8.3 | main | Z-2 | club admin | the person holds `race_officer` on the event — written by the host club's admin (`admin from own_club`); the event's own manager may not write it (403) |
 | J-8.4 | main | VA-8 | event organizer | the event is published and in the public calendar, `series` empty — the field is not complete, and need not be |
 | J-8.5 | main | VA-13 | event organizer | nine invited clubs and the host club twice (`<short name>` and `<short name> 2`) are entered; a third host team is refused (`too-many-teams-per-club`) |
 | J-8.6 | main | V-6 | team manager | an application to the event, `requested` — not an entry: the readiness still says `pairing-team-count-mismatch` |

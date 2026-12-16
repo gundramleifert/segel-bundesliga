@@ -8,7 +8,7 @@ participants and their waivers, the draw, the day itself and the declaration tha
 is over. The stories stand in that order; the last one walks the whole way in one test.
 
 Who the organizer *is*: whoever holds `manager` on the event — directly, through its
-series, or as **admin** of the host club — plus the league office (Story Z-2). Not the
+series, or, for an event outside a series, as **admin** of the host club — plus the league office (Story Z-2). Not the
 host club's `manager`: that is its team manager, who decides who sails; hosting an event
 does not make them its organizer (review 4.1, decided 2026-11-12) — the club's admin names
 them the event's `manager` when they should be. The
@@ -101,7 +101,7 @@ so that **the date is set before details are finalized**.
 
 Acceptance criteria:
 - Access is available to **administration and the site's race committee**, and
-  to the event's **organizers**: the admin of the host club (for their own club as host —
+  to the event's **organizers**: the admin of the host club (an event outside a series, for their own club as host —
   until 2026-11-12 its manager, the team manager, review 4.1) and the manager of the
   series it belongs to (Stories VA-6, Z-2). Until 2026-10-17 this
   story still said "administration, editorial, and race committee" only, long after the
@@ -460,8 +460,8 @@ Acceptance criteria:
   check-in list.
 - Every confirmation is logged: who, when. **Built** — the confirmation row records it.
 
-Access: the event's organizers (its `manager`, its series' manager, the host club's
-admin) and race committee, plus the site's `admin` (until 2026-10-24 also `editor`, who
+Access: the event's organizers (its `manager`, its series' manager, outside a
+series the host club's admin) and race committee, plus the site's `admin` (until 2026-10-24 also `editor`, who
 neither confirms waivers nor sees their scans since). No fifth role was added — the
 on-site organizer is a `race_officer` or the event's `manager`; the host's team manager
 is neither since review 4.1 (2026-11-12).
@@ -495,7 +495,7 @@ Acceptance criteria:
   on the structure of the list, not on which name is at which starting position.
 - The same seed produces the **same** draw — recoverable in case of dispute.
 - **Every organizer of the event draws** (decided 2026-12-03): the league office, the
-  event's or its series' `manager`, the site's race officer and the host club's admin —
+  event's or its series' `manager`, the site's race officer and, outside a series, the host club's admin —
   the same people who set its clubs — and re-draws until the first race.
 - If no entry fits the configuration, the response says which ones are available. **The site
   never computes a list** (decided 2026-11-07, which dropped Story VA-3 and its compute job):

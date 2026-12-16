@@ -953,10 +953,10 @@ async def _clubs(session: AsyncSession, club_ids: list[int]) -> list[Club]:
 
 def _reach_of(acting: User):
     """The WHERE clause for the events a person's tuples reach, or None if none does: the
-    event itself, every event of a series they hold something on, every event a club they
-    hold something on hosts. Manager, race committee and jury alike — each has a screen
+    event itself, every event of a series they hold something on, every event outside a
+    series that a club they lead hosts. Manager, race committee and jury alike — each has a screen
     here; and editorial, whose posts and pictures name the regatta they are about. A club
-    reaches the events it hosts through its admin only."""
+    reaches its own events through its admin only."""
     relations = (
         Relation.ADMIN,
         Relation.MANAGER,
@@ -966,18 +966,19 @@ def _reach_of(acting: User):
     )
     events = authz.list_objects(acting, relations, ObjectType.EVENT)
     series = authz.list_objects(acting, relations, ObjectType.SERIES)
-    # Through a club only as its admin: hosting makes the club's leadership the events'
-    # organizers, never its team manager (review 4.1).
+    # Through a club only as its admin, never its team manager (review 4.1), and only the
+    # club's own events: a series' act is its series' to organize (the model's `own_club`).
     clubs = authz.list_objects(acting, Relation.ADMIN, ObjectType.CLUB)
     clauses = [
         column.in_(ids)
         for column, ids in (
             (Event.id, events),
             (Event.series_id, series),
-            (Event.host_club_id, clubs),
         )
         if ids
     ]
+    if clubs:
+        clauses.append(Event.host_club_id.in_(clubs) & Event.series_id.is_(None))
     return or_(*clauses) if clauses else None
 
 

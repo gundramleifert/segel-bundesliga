@@ -41,7 +41,8 @@ class World:
     club: int
     other_club: int
     series: int
-    event: int
+    event: int  # an act of the series, hosted by the club
+    own_event: int  # the club's own, outside a series: its admin organizes it
     orphan_event: int  # no host club
 
 
@@ -60,13 +61,19 @@ async def world() -> World:
             series_id=series.id,
             starts_on=date(2026, 6, 1),
         )
+        own = Event(
+            slug=f"c-{tag}",
+            title=f"Club cup {tag}",
+            host_club_id=club.id,
+            starts_on=date(2026, 6, 1),
+        )
         orphan = Event(slug=f"o-{tag}", title=f"Orphan {tag}")
-        session.add_all([event, orphan])
+        session.add_all([event, own, orphan])
         await session.commit()
     # Both clubs accepted the data processing agreement (Story V-17): a claim reaches them.
     await accept_dpa(club.id)
     await accept_dpa(other.id)
-    return World(club.id, other.id, series.id, event.id, orphan.id)
+    return World(club.id, other.id, series.id, event.id, own.id, orphan.id)
 
 
 async def _title_tag(event_id: int) -> str:

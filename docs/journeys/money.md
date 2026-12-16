@@ -104,7 +104,7 @@ sequenceDiagram
 |---|---|---|---|---|
 | J-7.1 | main | F-1 | club admin | the person holds `treasurer` on the club — and so on every event the club hosts |
 | J-7.2 | main | F-7 | treasurer | the club's account (holder, IBAN, BIC from the IBAN) is saved; only the treasurer and the club's admin read it |
-| J-7.3 | main | VA-12 | club admin | the person holds `helper` on the event — the host club's admin is the event's admin; no power on the event, but a claim on it |
+| J-7.3 | main | VA-12 | club admin | the person holds `helper` on the event — outside a series the host club's admin is the event's admin; no power on the event, but a claim on it |
 | J-7.4 | main | S-6 | helper | the helper's account is saved, checked by `schwifty`; only they read it |
 | J-7.5 | main | F-2 | helper | the event is among the helper's claim targets; a draft claim with a hotel item over a range of dates — submitting it now is refused, the invoice is missing (`expense-document-missing`) |
 | J-7.6 | main | F-5 | helper | the invoice is on the item, checked by content, under a random name |

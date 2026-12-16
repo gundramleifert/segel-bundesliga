@@ -22,7 +22,7 @@ the next click.
 | *Admin* (league office) | the site | Everything everywhere, people included. Series, accounts, pairing lists, waiver wording. |
 | *Editor* | the site, a series or an event | News, press releases and pictures — the site's about everything, a series' or event's about that regatta. Organizes nothing: no clubs, events, results or money. |
 | *Race officer* (league) | the site | Race officer and organizer of every event. |
-| *Admin* (*Club admin*) | a club | Who is in the club and who organizes it; the crest. Everything an organizer does. Admin of every event the club hosts. |
+| *Admin* (*Club admin*) | a club | Who is in the club and who organizes it; the crest. Everything an organizer does. Admin of the club's own events — outside a series; a series' event is organized by the series, whoever hosts it. |
 | *Organizer* (*Team manager*) | a club | Who sails: applications, squads, crews, sailors, guardians, waivers. Not the club's money — that is the treasurer's. Organizes none of the club's hosted events — its admin does. |
 | *Treasurer* | a club | Pays the club's claims and those of every event it hosts. |
 | *Member* | a club | Belongs to the club by membership — the club's admin takes them in, nobody grants it as a role. Sees the club's *People*. |
@@ -39,12 +39,12 @@ the next click.
 | Guest | — | Reads every public page. |
 
 An event's organizers include those of its series and the league's race officers; its
-admins, those of its series and its host club; its race officers, those of its series.
+admins, those of its series or — outside a series — its host club; its race officers, those of its series.
 
 ### Who may do what {#roles-matrix}
 
-✓ all · *own* your club, series or event · *series* your series' events · *hosted* your
-club's hosted events · *squad* your club's squad sailors · *self* yourself · — no.
+✓ all · *own* your club, series or event · *series* your series' events · *hosted* the
+events your club hosts outside a series (for claims: every event it hosts) · *squad* your club's squad sailors · *self* yourself · — no.
 
 | Action | League admin | Editor | League race officer | Series organizer | Event organizer | Race officer | Jury, helper | Club admin | Team manager | Treasurer | Member, sailor |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -103,7 +103,7 @@ club's hosted events · *squad* your club's squad sailors · *self* yourself · 
   remain.
 - **Series, event:** its admin, or the league office — at *the series* › *Race committee &
   jury*, at *the event* › [*People*](place:event.people). An event's admins include those of
-  its series and its host club; its organizer alone cannot name anyone.
+  its series or, outside a series, its host club; its organizer alone cannot name anyone.
 - **Guardian:** the child's club links the parent's account at [*the club* › *Minors &
   guardians*](place:club.minors).
 - **Photographer:** no role and no account — the editor sends an

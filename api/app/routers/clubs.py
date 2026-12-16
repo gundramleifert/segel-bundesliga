@@ -32,6 +32,7 @@ from app.problems import Problem
 from app.schemas.public import ClubOut, PictureOut, SeriesOut
 from app.services import club_page, current_year, dpa
 from app.services.lookup import get_or_404
+from app.services.participation import rename_teams
 from app.services.registrations import Registration, RegistrationHasResults, sync_registrations
 from app.text import slugify
 
@@ -239,9 +240,12 @@ async def update_club(
     session: AsyncSession = Depends(get_session),
 ) -> ClubAdminOut:
     club = await get_or_404(session, Club, club_id)
+    called = club.short_name
 
     for field, value in request.model_dump(exclude_unset=True).items():
         setattr(club, field, value.strip() if isinstance(value, str) else value)
+    if club.short_name != called:
+        await rename_teams(session, club, called)
 
     await session.commit()
     return (await _compose(session, [club]))[0]
