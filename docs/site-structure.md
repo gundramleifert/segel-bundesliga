@@ -20,7 +20,7 @@ are two leagues now, each a top-level entry like on deutsche-segelbundesliga.de,
 |---|---|---|
 | **1. Liga** — 1. Segel-Bundesliga | `/1-liga` | one series a year: 18 clubs, 6 matchdays |
 | **2. Liga** — 2. Segel-Bundesliga | `/2-liga` | one series a year: 18 clubs, 5 matchdays, sailed at the 1. Liga's venues and weekends |
-| **Junioren** — Deutsche Junioren Segel-Liga | `/junioren-liga` | one series a year, AK16–AK21 |
+| **Junioren** — Deutsche Junioren Segel-Liga | `/junioren-liga` | one series a year, AK16–AK23 (AK21 until 2026) |
 | **DSL-Pokal** | `/dsl-pokal` | one event a year, autumn |
 | the association, Deutsche Segel-Liga e.V. | `/` | its own pages |
 

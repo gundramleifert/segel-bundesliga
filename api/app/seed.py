@@ -226,7 +226,7 @@ async def seed() -> None:
             event_term=EventTerm.ACT,
             short_name="Junioren",
             name="Deutsche Junioren Segel-Liga",
-            tagline="AK16 to AK21 — the talent school of club sailing.",
+            tagline="AK16 to AK23 — the talent school of club sailing.",
             position=3,
         )
         cup = League(
