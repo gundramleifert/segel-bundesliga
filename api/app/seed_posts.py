@@ -407,7 +407,7 @@ POSTS: list[dict] = [
         "leagues": ["junioren-liga"],
         "teaser": "More youth teams than ever have entered this season.",
         "body": "Five clubs sail the Junioren-Liga for the first time this season. The league is "
-        "open to youth teams of every German sailing club, from AK16 to AK21.\n"
+        "open to youth teams of every German sailing club, from AK16 to AK23.\n"
         "\n"
         "The boats are provided by the Heinz Nixdorf Verein, so a club needs a crew, a coach "
         "and the will to travel — nothing more.",
