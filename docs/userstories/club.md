@@ -65,11 +65,11 @@ Endpoints: `GET /api/clubs/{club_id}/dpa`, `POST /api/clubs/{club_id}/dpa`
 
 Tests: `api/tests/stories/test_dpa.py`
 
-Open: the agreement's text still needs the association's lawyer's release; the
-sub-processors it names (Hetzner, STRATO) may change.
-A rewritten text (Art. 28(3) in full, an annex of technical and organisational measures)
-waits for that release as a draft in the pull request `dpa-draft`; `DPA_VERSION` is bumped
-only when it is released.
+Version 2026-12-22 (Art. 28(3) in full, an annex of technical and organisational
+measures; Hetzner and STRATO with their agreements) replaced 2026-11-07: every club accepts
+it again. Released by the association's board, not reviewed by a lawyer. Its confidentiality
+clause is backed by the site admins' undertaking (#84). Open: composing it from the
+permission model and the installation's features (#80); retention (#78).
 
 ## Members
 
