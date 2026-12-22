@@ -72,6 +72,20 @@ export async function tokenByMail(request: APIRequestContext, email: string, nam
   return ((await verified.json()) as { access_token: string }).access_token;
 }
 
+/** Accepts the confidentiality undertaking for the account behind `token` if it is asked of
+ * it (Story A-18) — as a new site admin does once: on staging the league office the journeys
+ * act as (`SBL_ADMIN_EMAILS`) is a fresh admin on every copy of production. Nothing when it
+ * is not asked or already accepted (the seeded `admin@`). */
+export async function acceptConfidentialityIfAsked(request: APIRequestContext, token: string): Promise<void> {
+  const headers = { Authorization: `Bearer ${token}` };
+  const state = await request.get("/api/me/confidentiality", { headers });
+  expect(state.ok(), await state.text()).toBeTruthy();
+  const { version, required, accepted } = (await state.json()) as { version: string; required: boolean; accepted: boolean };
+  if (!required || accepted) return;
+  const accept = await request.post("/api/me/confidentiality", { headers, data: { version } });
+  expect(accept.status(), await accept.text()).toBe(201);
+}
+
 /** `Authorization` headers for `email`, signed in by mail (`tokenByMail`) — the staging-safe
  * counterpart of `session.ts`'s `bearer`, which needs `/api/dev`. */
 export async function headersByMail(request: APIRequestContext, email: string): Promise<Record<string, string>> {

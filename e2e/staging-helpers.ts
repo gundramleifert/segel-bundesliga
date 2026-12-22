@@ -1,6 +1,6 @@
 import type { APIRequestContext, Page } from "@playwright/test";
 
-import { LEAGUE_OFFICE, tokenByMail } from "./mailbox";
+import { acceptConfidentialityIfAsked, LEAGUE_OFFICE, tokenByMail } from "./mailbox";
 
 /** Helpers for walks that run on staging as well (`{ staging: true }`, e2e/mailbox.ts). */
 
@@ -17,6 +17,7 @@ export async function officeSession(request: APIRequestContext): Promise<Session
   for (let attempt = 0; attempt < 3; attempt++) {
     try {
       const token = await tokenByMail(request, LEAGUE_OFFICE);
+      await acceptConfidentialityIfAsked(request, token);
       return { token, headers: { Authorization: `Bearer ${token}` } };
     } catch (error) {
       last = error;

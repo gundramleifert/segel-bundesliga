@@ -2,7 +2,7 @@ import type { Browser, Page } from "@playwright/test";
 
 import { describeJourney, expect, step, test } from "./fixtures";
 import { openSection } from "./layout";
-import { codeFor, freshAddress, LEAGUE_OFFICE, signInByMail } from "./mailbox";
+import { acceptConfidentialityIfAsked, codeFor, freshAddress, LEAGUE_OFFICE, signInByMail } from "./mailbox";
 
 /** Journey J-11 (`docs/journeys/onboarding.md`): a club from nothing to its first member —
  * the league office creates it, the person who will run it registers herself, is made its
@@ -20,6 +20,9 @@ const MEMBER = { first: "Mika", last: `Mitglied ${stamp}` };
 async function signedIn(browser: Browser, baseURL: string, email: string): Promise<Page> {
   const page = await (await browser.newContext({ baseURL })).newPage();
   await signInByMail(page, email);
+  const token = await page.evaluate(() => window.localStorage.getItem("sbl.token"));
+  expect(token, "signed in").toBeTruthy();
+  await acceptConfidentialityIfAsked(page.request, token!);
   return page;
 }
 
