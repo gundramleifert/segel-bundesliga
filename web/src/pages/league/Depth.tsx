@@ -14,13 +14,11 @@ import { ErrorMessage, Loading } from "../../components/Blocks";
 import { YouTubePlayer } from "../../components/site/Media";
 import { Gallery } from "../../components/site/Gallery";
 import {
-  PRESS_CONTACT,
   articleOf,
   homeOf,
   tableMarks,
   useArticle,
   useGallery,
-  useLeagueAbout,
   useLocalized,
   useNews,
   usePress,
@@ -31,6 +29,7 @@ import {
 } from "../../content";
 import { formatDate, locationText } from "../../lib/format";
 import { currentAct, href } from "../../lib/site";
+import { useSite } from "../../lib/useSite";
 import { RichText } from "../../components/RichText";
 import { ArticleView } from "./ArticleView";
 import { Documents } from "./act/NoticeBoard";
@@ -279,14 +278,27 @@ export function NewsPage() {
   );
 }
 
-function NewsGrid({ league }: { league: string }) {
+/** `/news` — the site's news, every post, newest first, a page at a time (Story B-24): a
+ *  club's site has no league, and its home page's News chapter leads here. Under the
+ *  site's frame without a sub-menu, as the association's article (Story R-1). */
+export function SiteNewsPage() {
+  const { t } = useTranslation("site");
+  return (
+    <DepthPage league={null} title={t("pages.news")} subnav={false}>
+      <NewsGrid />
+    </DepthPage>
+  );
+}
+
+/** A league's news — or, without one, the site's: a post then opens where its tags say. */
+function NewsGrid({ league }: { league?: string }) {
   const { t } = useTranslation("site");
   const news = useNews(league);
   return (
     <Async state={news} testId="site-news">
       {(items) => (
         <>
-          <NewsCards items={items} link={(n) => href.article(league, n.slug)} />
+          <NewsCards items={items} link={(n) => href.article(league ?? homeOf(n), n.slug)} />
           <MoreButton list={news} label={t("news.older")} testId="site-news-more-button" />
         </>
       )}
@@ -435,6 +447,8 @@ export function MediaContent({ league, limit }: { league: string; limit?: number
 
 export function PressPage() {
   const { t } = useTranslation("site");
+  // The press contact is the site's (its row's press address, Story A-16).
+  const press = useSite()?.press_email;
   return (
     <LeagueGate>
       {({ league }) => (
@@ -452,10 +466,12 @@ export function PressPage() {
                   <p className={`text-sm ${tone.muted}`}>{t(`press.${key}Text`)}</p>
                 </Card>
               ))}
-              <Card className="mb-3 p-4">
-                <p className={`font-semibold ${tone.text}`}>{t("press.contact")}</p>
-                <p className={`text-sm ${tone.muted}`}>{PRESS_CONTACT}</p>
-              </Card>
+              {press && (
+                <Card className="mb-3 p-4">
+                  <p className={`font-semibold ${tone.text}`}>{t("press.contact")}</p>
+                  <p className={`text-sm ${tone.muted}`}>{press}</p>
+                </Card>
+              )}
             </div>
           </Columns>
         </DepthPage>
@@ -515,18 +531,16 @@ function ReleaseText({ slug }: { slug: string }) {
 export function LeagueAboutPage() {
   const { t } = useTranslation("site");
   const localized = useLocalized();
-  const { league: slug = "" } = useParams();
-  const about = useLeagueAbout(slug).data;
   return (
     <LeagueGate>
       {({ league }) => (
         <DepthPage league={league} title={t("about.title", { league: league.short_name })} kicker={league.name}>
-          {about ? (
+          {league.about ? (
             <>
-              <TextCard className="mb-10 text-lg leading-relaxed">{localized(about.intro)}</TextCard>
+              <TextCard className="mb-10 text-lg leading-relaxed">{localized(league.about.intro)}</TextCard>
               <Block title={t("about.stake")}>
                 <CardRow>
-                  {about.facts.map((f) => (
+                  {(league.about.facts ?? []).map((f) => (
                     <li key={f.en}>
                       <Card className={`h-full p-4 text-sm leading-relaxed ${tone.muted}`}>{localized(f)}</Card>
                     </li>

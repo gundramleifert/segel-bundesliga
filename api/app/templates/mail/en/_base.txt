@@ -4,12 +4,18 @@
     they are still «folgt» in the legal notice and are not to be invented. A mail the site
     sends is transactional, so no unsubscribe link: it says what caused it instead.
     `--{{ " " }}` is "-- " with its space, the signature delimiter a mail program folds
-    away in a reply — written so no editor strips the space. -#}
+    away in a reply — written so no editor strips the space. Who sends it is the site's
+    settings row (`sender_name`, `sender_address`, `site_name` — `app/mail.py::Sender`),
+    never a name here: the same templates send the association's mails and a club's.
+    A German sentence names the site in quotes or after a noun, so a club's name needs
+    no declension. -#}
 {% block body %}{% endblock %}
 
 --{{ " " }}
-Deutsche Segel-Liga e.V.
-c/o Düsseldorfer Yacht-Club · Rotterdamer Straße 30 · 40474 Düsseldorf
+{{ sender_name }}
+{% if sender_address %}
+{{ sender_address }}
+{% endif %}
 
 You receive this email because {% block reason %}{% endblock %}.
 It was sent automatically — to reach a person, write to {{ contact }}.

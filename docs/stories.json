@@ -55,6 +55,22 @@
   "file": "docs/userstories/administration.md",
   "anchor": "a-15--read-the-feedback-and-receive-it-by-mail"
  },
+ "A-16": {
+  "title": "What a site is: one code, its settings row",
+  "status": "●",
+  "role": "Administration",
+  "phase": "The admin screens",
+  "file": "docs/userstories/administration.md",
+  "anchor": "a-16--what-a-site-is-one-code-its-settings-row"
+ },
+ "A-17": {
+  "title": "Bring a club's WordPress site over",
+  "status": "●",
+  "role": "Administration",
+  "phase": "The admin screens",
+  "file": "docs/userstories/administration.md",
+  "anchor": "a-17--bring-a-clubs-wordpress-site-over"
+ },
  "A-2": {
   "title": "Create matchday",
   "status": "●",
@@ -246,6 +262,22 @@
   "phase": "The site",
   "file": "docs/userstories/visitor.md",
   "anchor": "b-23--every-picture-comes-in-the-size-it-is-shown"
+ },
+ "B-24": {
+  "title": "A club's site: its pages as chapters, and its news",
+  "status": "●",
+  "role": "Visitor and Fans",
+  "phase": "The site",
+  "file": "docs/userstories/visitor.md",
+  "anchor": "b-24--a-clubs-site-its-pages-as-chapters-and-its-news"
+ },
+ "B-25": {
+  "title": "News gathered from other sites",
+  "status": "●",
+  "role": "Visitor and Fans",
+  "phase": "The site",
+  "file": "docs/userstories/visitor.md",
+  "anchor": "b-25--news-gathered-from-other-sites"
  },
  "B-3": {
   "title": "View pairing list",
@@ -1551,6 +1583,22 @@
   "phase": "Pictures",
   "file": "docs/userstories/editorial.md",
   "anchor": "r-3--show-the-librarys-photos-on-the-leagues-media-page"
+ },
+ "R-4": {
+  "title": "Write the site's own pages",
+  "status": "●",
+  "role": "Editorial",
+  "phase": "The site's own pages",
+  "file": "docs/userstories/editorial.md",
+  "anchor": "r-4--write-the-sites-own-pages"
+ },
+ "R-5": {
+  "title": "Gather the news of other sites from their feeds",
+  "status": "●",
+  "role": "Editorial",
+  "phase": "News from other sites",
+  "file": "docs/userstories/editorial.md",
+  "anchor": "r-5--gather-the-news-of-other-sites-from-their-feeds"
  },
  "S-1": {
   "title": "Submit the liability waiver for each competition I am entered in",

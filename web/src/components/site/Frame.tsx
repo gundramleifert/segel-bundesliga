@@ -8,6 +8,7 @@ import type { League } from "../../api/types";
 import { useAccount } from "../../api/useApi";
 import type { Photo } from "../../content";
 import { href } from "../../lib/site";
+import { useSite } from "../../lib/useSite";
 import { ThemeSwitch } from "../ThemeSwitch";
 import { UserMenu } from "../UserMenu";
 import { BAR_SHADE, PAGE_TITLE, SHADE_DOWN, tone } from "./Cards";
@@ -23,7 +24,8 @@ export function useLeagues(): League[] {
 }
 
 /** The one navigation row: logo and *Association* (the association's home), the leagues,
- *  the account — the same entries everywhere, the current one marked (Story B-13). In the
+ *  the site's top pages, the account — the same entries everywhere, the current one marked
+ *  (Stories B-13, B-24). In the
  *  theme's colours, on whatever the page puts under it: the page shades the rows
  *  together and makes them stick (`Bars`, `Layout`). */
 export function TopBar({
@@ -36,12 +38,17 @@ export function TopBar({
   const leagues = useLeagues();
   const { pathname } = useLocation();
   const { account, loading } = useAccount();
+  const site = useSite();
   const inLeague = (slug: string) =>
     league?.slug === slug || pathname === href.league(slug) || pathname.startsWith(`${href.league(slug)}/`);
   const atHome = !league && (pathname === href.home() || pathname === href.about());
+  // Derived from the data, never switched (docs/club-site-architecture.md): *Association*
+  // while the settings name no club — a club's site is its logo and its own pages (Story
+  // B-24) —, the leagues while there are leagues, the site's published top pages always.
   const entries = [
-    { key: "association", to: href.home(), label: t("nav.association"), on: atHome },
+    ...(site && !site.club ? [{ key: "association", to: href.home(), label: t("nav.association"), on: atHome }] : []),
     ...leagues.map((l) => ({ key: `league-${l.slug}`, to: href.league(l.slug), label: l.short_name, on: inLeague(l.slug) })),
+    ...(site?.pages ?? []).map((p) => ({ key: `nav-${p.slug}`, to: p.path, label: p.title, on: pathname === p.path })),
   ];
   return (
     <header
@@ -52,14 +59,19 @@ export function TopBar({
       data-environment={environment || undefined}
     >
       <div className="mx-auto flex h-14 max-w-6xl items-center gap-2 px-3 sm:gap-3 sm:px-4">
+        {/* The site's logo and name come from its settings (Story A-16), never the code. */}
         <Link to={href.home()} className="shrink-0" data-testid="site-logo">
-          <img
-            src="/brand/deutsche-segelliga-logo.webp"
-            alt="Deutsche Segel-Liga"
-            className="h-7 w-auto rounded bg-white p-0.5 sm:h-8"
-            width={200}
-            height={58}
-          />
+          {site?.logo_url ? (
+            <img
+              src={site.logo_url}
+              alt={site.short_name}
+              className="h-7 w-auto rounded bg-white p-0.5 sm:h-8"
+              width={200}
+              height={58}
+            />
+          ) : (
+            <span className="font-semibold text-foreground">{site?.short_name}</span>
+          )}
         </Link>
         {/* On a phone the colour alone says it: the row has no room for a word more. */}
         {environment && (
@@ -214,6 +226,7 @@ export function SubBar({
 /** A league's pages as the sub-menu — or the association's, outside a league. */
 export function LeagueSubBar({ league }: { league: League | null }) {
   const { t } = useTranslation("site");
+  const site = useSite();
   const current = useCurrentSibling(league);
   return (
     <SubBar
@@ -223,7 +236,7 @@ export function LeagueSubBar({ league }: { league: League | null }) {
       crumbs={[
         league
           ? { label: league.short_name, to: href.league(league.slug), current: current === href.league(league.slug) }
-          : { label: "Deutsche Segel-Liga", to: href.home(), current: current === href.home() },
+          : { label: site?.short_name ?? "", to: href.home(), current: current === href.home() },
       ]}
       items={siblings(league)
         .filter((s) => s.key !== "overview" && s.key !== "home")

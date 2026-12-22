@@ -265,5 +265,15 @@
   "event-final": "Diese Veranstaltung ist abgeschlossen und gewertet. Öffne sie wieder, bevor du sie absagst.",
   "crew-missing": "Benenne die Crew, bevor du das Team eincheckst.",
   "crew-waiver-missing": "Alle in der Crew müssen die Haftungsverzichtserklärung abgegeben haben, bevor das Team einchecken kann.",
-  "feedback-message-empty": "Feedback braucht eine Nachricht."
+  "feedback-message-empty": "Feedback braucht eine Nachricht.",
+  "feed-not-found": "Diesen Feed gibt es nicht mehr.",
+  "feed-url-invalid": "Das ist keine Webadresse — die Adresse eines Feeds beginnt mit https:// oder http://.",
+  "feed-url-taken": "Diesen Feed sammelt die Website schon.",
+  "site-page-not-found": "Diese Seite gibt es nicht, oder sie ist nicht veröffentlicht.",
+  "site-page-path-reserved": "Diese Adresse verwendet die Website selbst. Wählen Sie eine andere.",
+  "site-page-path-taken": "Eine andere Seite hat diese Adresse schon.",
+  "site-page-parent-loop": "Eine Seite kann nicht unter sich selbst oder eine ihrer eigenen Seiten gehängt werden.",
+  "site-page-is-legal": "Diese Seite ist das Impressum oder die Datenschutzerklärung der Website: Sie kann nicht zurückgezogen oder gelöscht werden. Benennen Sie zuerst in den Einstellungen der Website eine andere Seite.",
+  "site-legal-page-draft": "Impressum und Datenschutzerklärung müssen veröffentlichte Seiten sein.",
+  "old-address-not-found": "Diese Adresse gibt es nicht."
 }

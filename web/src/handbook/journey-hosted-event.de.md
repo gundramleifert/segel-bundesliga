@@ -29,7 +29,7 @@ aus — einen Vereinspokal, ein Trainingswochenende — außerhalb jeder Serie.
 | J-8.2 | Vereinsverwaltung | die Veranstaltung existiert als Entwurf, ausgerichtet vom Verein, in keiner Serie; die Verwaltung benennt den Teammanager als ihre Organisation — das Ausrichten allein macht niemanden zur Organisation | [Veranstaltung anlegen](#create-event-wizard) |
 | J-8.3 | Vereinsverwaltung | die Wettfahrtleitung hat diese Rolle auf der Veranstaltung — nur eine Verwaltung benennt die Personen der Veranstaltung | [Personen der Veranstaltung](#run-event-helpers) |
 | J-8.4 | Veranstaltungsleitung | die Veranstaltung ist veröffentlicht, auch wenn ihr Feld nicht vollständig ist | [Veröffentlichen](#run-event-publish) |
-| J-8.5 | Veranstaltungsleitung | die eingeladenen Vereine und der Ausrichter zweimal (`ASVW`, `ASVW 2`) sind gemeldet | [Was noch fehlt](#run-event-readiness) |
+| J-8.5 | Veranstaltungsleitung | die eingeladenen Vereine und der Ausrichter zweimal (`XYZ`, `XYZ 2`) sind gemeldet | [Was noch fehlt](#run-event-readiness) |
 | J-8.6 | Teammanager | ein weiterer Verein hat sich beworben — noch nicht gemeldet | [Wie der Verein hineinkommt](#squad-and-lineup-apply) |
 | J-8.7 | Veranstaltungsleitung | die Bewerbung ist angenommen: der Verein ist gemeldet | [Vereine, die sich bewerben](#run-event-applications) |
 | J-8.10 | Veranstaltungsleitung | das Datum ist gesetzt; es fehlt nichts mehr | [Was noch fehlt](#run-event-readiness) |

@@ -36,6 +36,7 @@ from app.routers import (
     events,
     expenses,
     feedback,
+    feeds,
     guardians,
     invitations,
     jury,
@@ -48,9 +49,11 @@ from app.routers import (
     public,
     sap,
     series,
+    site,
     tracking,
     waivers,
 )
+from app.services import feeds as gathering_feeds
 from app.services import retention, sap_scoring
 from app.tracking.service import position_publisher
 
@@ -69,8 +72,14 @@ async def lifespan(_: FastAPI):
         if settings.retention_purge_hours > 0
         else None
     )
+    # The feeds of other sites, every hour (Story R-5) — off with SBL_FEED_POLL_MINUTES=0.
+    gathering = (
+        asyncio.create_task(gathering_feeds.poll(SessionLocal))
+        if settings.feed_poll_minutes > 0
+        else None
+    )
     yield
-    for task in (polling, purging):
+    for task in (polling, purging, gathering):
         if task is not None:
             task.cancel()
     # Cancel running optimizations cleanly instead of cutting them off mid-run, and end
@@ -98,11 +107,12 @@ app = FastAPI(
     generate_unique_id_function=_operation_id,
     # The association runs several series and the 1. Segel-Bundesliga is only one of them,
     # so neither the title nor the description may carry that name (see CLAUDE.md).
-    title="Deutsche Segel-Liga API",
+    # Nor any site's name: the same code runs several sites (`GET /api/site` names this one).
+    title="Sailing league website API",
     version="0.1.0",
     description=(
-        "Backend for the Deutsche Segel-Liga website: master data, standings, pairing "
-        "lists. Points are never stored, only computed from raw results."
+        "Backend for a sailing league's or a club's website: master data, standings, pairing "
+        "lists, pages and news. Points are never stored, only computed from raw results."
     ),
 )
 
@@ -185,6 +195,10 @@ app.include_router(media.admin_router)
 app.include_router(media.import_router)
 app.include_router(media.public_router)
 app.include_router(feedback.router)
+app.include_router(site.router)
+app.include_router(site.admin_router)
+app.include_router(feeds.router)
+app.include_router(feeds.admin_router)
 
 if settings.dev_login:
     # Development only: login without verification to try out roles.

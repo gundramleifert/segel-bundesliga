@@ -1,12 +1,12 @@
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
-/** Shared rendering for the two legal pages (`pages/LegalNotice.tsx`, `pages/Privacy.tsx`).
+/** The rendering of a contract in sections — the club's data processing agreement
+ *  (`pages/me/ClubDpa.tsx`). The legal notice and the privacy policy were rendered here
+ *  too until they became pages of the site's (Story A-16).
  *
- *  Both pages are pure text: a list of sections, each a heading with paragraphs and
- *  optionally a bullet list and an "open question" callout. All of it comes from the
- *  `legal` i18n namespace, so both languages render through the runtime language switcher
- *  without any German literal in the source.
+ *  Pure text: a list of sections, each a heading with paragraphs and optionally a bullet
+ *  list and an "open question" callout, from the `legal` i18n namespace.
  */
 export interface LegalSection {
   heading: string;
@@ -27,9 +27,7 @@ const IS_PENDING = /^«[^»]+»$/;
 
 /** Highlights «…» markers — values that are genuinely not available yet.
  *
- *  The association's own Impressum lists its register court and register number as
- *  "[folgt]"; those two are carried over as markers rather than invented, and marking
- *  them makes an incomplete entry look incomplete instead of hiding in the prose.
+ *  Marking them makes an incomplete entry look incomplete instead of hiding in the prose.
  */
 function withPendingMarkers(text: string): ReactNode[] {
   return text.split(PENDING_SPLIT).map((part, index) =>
@@ -44,37 +42,6 @@ function withPendingMarkers(text: string): ReactNode[] {
     ) : (
       part
     ),
-  );
-}
-
-/** The banner on the privacy policy: its controller details are real, but the document
- *  as a whole is a draft with open points and has to be reviewed before it goes live.
- *  Deliberately loud — a half-finished privacy policy must not be mistaken for a
- *  finished one. */
-export function LegalDraftNotice({ testId }: { testId: string }) {
-  const { t } = useTranslation("legal");
-
-  return (
-    <div
-      role="alert"
-      data-testid={testId}
-      className="mb-8 rounded-lg border-2 border-warning/50 bg-warning-soft px-4 py-4 text-warning-soft-foreground"
-    >
-      <p className="flex items-center gap-2 text-base font-bold">
-        <span aria-hidden>⚠</span>
-        {t("draft.title")}
-      </p>
-      <p className="mt-2 text-sm">{t("draft.body")}</p>
-      <p className="mt-2 text-sm">{t("draft.openQuestions")}</p>
-    </div>
-  );
-}
-
-export function LegalLastUpdated({ text, testId }: { text: string; testId: string }) {
-  return (
-    <p data-testid={testId} className="mb-8 text-sm text-muted">
-      {text}
-    </p>
   );
 }
 

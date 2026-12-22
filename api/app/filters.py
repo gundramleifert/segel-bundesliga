@@ -28,6 +28,7 @@ from app.models import (
     EventStatus,
     Feedback,
     FeedbackCategory,
+    FeedItem,
     InvitationState,
     JudgeLicence,
     JudgeLicenceHolding,
@@ -364,6 +365,18 @@ class PublicPostFilter(ListFilter):
         model = Post
         sortable: ClassVar = {"published_on": Post.published_on, "title": Post.title}
         default_order: ClassVar = (Post.published_on.desc(), Post.id.desc())
+
+
+class FeedItemFilter(ListFilter):
+    """The gathered headlines (Story B-25), newest first; ``feed_id`` the choice of source."""
+
+    feed_id: int | None = Field(default=None, description="Only this feed's headlines")
+    order_by: list[str] | None = SORT
+
+    class Constants(ListFilter.Constants):
+        model = FeedItem
+        sortable: ClassVar = {"published_at": FeedItem.published_at}
+        default_order: ClassVar = (FeedItem.published_at.desc(), FeedItem.id.desc())
 
 
 class MediaFilter(ListFilter):

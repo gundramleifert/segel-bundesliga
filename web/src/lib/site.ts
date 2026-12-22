@@ -11,6 +11,10 @@ export const href = {
   noticeBoard: (league: string) => `/${league}/notice-board`,
   clubs: (league: string) => `/${league}/clubs`,
   news: (league: string) => `/${league}/news`,
+  /** The site's news, every post (Story B-24: a club's site has no league). */
+  siteNews: () => "/news",
+  /** A page of the site's — flat, a child's too (Story R-4). */
+  page: (slug: string) => `/${slug}`,
   /** A league's article — or, with no league, the association's (Story R-1). */
   article: (league: string | null, slug: string) => (league ? `/${league}/news/${slug}` : `/news/${slug}`),
   media: (league: string) => `/${league}/media`,

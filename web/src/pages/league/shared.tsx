@@ -1,6 +1,6 @@
 import { Fragment, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { Navigate, useParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
 
 import { useGetLeagueSeason } from "../../api/generated/sbl";
 import type { EventSummary, League, LeagueSeason } from "../../api/types";
@@ -8,8 +8,9 @@ import { useAsync } from "../../api/useApi";
 import { ErrorMessage, Loading } from "../../components/Blocks";
 import { ClubLink } from "../../components/ClubLink";
 import { PageLoading } from "../../components/site/Frame";
-import { actsOf, href, type Act, type ActState } from "../../lib/site";
+import { actsOf, type Act, type ActState } from "../../lib/site";
 import { eventDates } from "../../lib/format";
+import { PathFallback } from "../site/PathFallback";
 
 export type LeagueYear = { league: League; season: LeagueSeason; acts: Act[]; year: number | null };
 
@@ -20,9 +21,10 @@ export function LeagueGate({ children }: { children: (data: LeagueYear) => React
   const query = useGetLeagueSeason(league, year ? { year: Number(year) } : undefined);
   const season = useAsync(query);
   if (season.loading) return <PageLoading><Loading testId="league-loading" /></PageLoading>;
-  // A path that names no league goes home: `/whatever` lands here, because a league's
-  // path is a single free segment. Any other failure says so.
-  if (query.error?.status === 404) return <Navigate to={href.home()} replace />;
+  // A path that names no league is a page of the site's, an old address or nothing — home
+  // (`PathFallback`): `/impressum` lands here, because a league's path is a single free
+  // segment. Any other failure says so.
+  if (query.error?.status === 404) return <PathFallback />;
   if (season.error) return <PageLoading><ErrorMessage text={season.error} testId="league-error" /></PageLoading>;
   if (!season.data) return null;
   const data = season.data;

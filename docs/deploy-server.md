@@ -254,7 +254,7 @@ In `deploy/compose/.env`, at least:
 |---|---|
 | `SBL_CORS_ORIGINS` | `["https://<your domain>"]` |
 | `SBL_ADMIN_EMAILS` | `["you@…"]` — the first admin, made on their first sign-in (below, "The first admin") |
-| `SBL_SMTP_HOST`, `_PORT`, `_USER`, `SBL_MAIL_FROM` | your mail server; without one, sign-in codes only reach the api log |
+| `SBL_SMTP_HOST`, `_PORT`, `_USER`, `SBL_MAIL_FROM` | your mail server; without one, sign-in codes only reach the api log. `SBL_MAIL_FROM` empty: `website@` the host of `SBL_SITE_URL`; the sender's name and the footer are the site's settings row |
 | `SBL_ALLOW_REGISTRATION` | `false` until people may register themselves |
 | `WEB_PORT` | the port the TLS proxy (below) talks to, e.g. `8080` |
 
