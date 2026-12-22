@@ -1,5 +1,5 @@
-"""Stories JU-1 to JU-5: the jury organizer keeps the league's pool of judges, asks them
-for events, and whom they approve is the event's jury.
+"""Stories JU-1 to JU-6: the jury organizer keeps the league's pool of judges, asks them
+for events, and whom they approve is the event's jury — written to in one step.
 
 Each test signs in fresh addresses (docs/gotchas: counts against seed rows); the events
 are the seed's 1. Liga 2027 drafts, still planned, and a 2026 act that is over. Without
@@ -413,3 +413,52 @@ class TestApproving:
             f"/api/jury/events/{ids.event(OVER)}/judges/{judge}", headers=organizer
         )
         assert _problem_code(response) == "jury-event-closed"
+
+
+class TestWritingToAJury:
+    async def test_the_organizer_writes_to_the_event_jury_in_one_step(self, client, caplog, ids):
+        """JU-6: one mail to each judge approved for the event — also one since taken out of
+        the pool; not one only asked, one taken off, or a `jury` given another way."""
+        organizer = await _organizer(client, caplog)
+        kiel = ids.event(KIEL)
+        approved, approved_email, _ = await _judge(client, caplog, organizer)
+        left_pool, left_pool_email, _ = await _judge(client, caplog, organizer)
+        asked, asked_email, _ = await _judge(client, caplog, organizer)
+        taken_off, taken_off_email, _ = await _judge(client, caplog, organizer)
+        other_email = _address("other-jury")
+        await account(other_email, Grant(relation=Relation.JURY, event_id=kiel))
+        for judge in (approved, left_pool, taken_off):
+            response = await client.put(f"/api/jury/events/{kiel}/judges/{judge}", headers=organizer)
+            assert response.status_code == 200, response.text
+        await client.post(
+            "/api/jury/invitations",
+            headers=organizer,
+            json={"event_ids": [kiel], "user_ids": [asked]},
+        )
+        await client.delete(f"/api/jury/events/{kiel}/judges/{taken_off}", headers=organizer)
+        await client.delete(f"/api/jury/judges/{left_pool}", headers=organizer)
+
+        caplog.clear()
+        with caplog.at_level(logging.WARNING, logger="app.mail"):
+            response = await client.post(
+                f"/api/jury/events/{kiel}/messages",
+                headers=organizer,
+                json={"subject": "Anreise", "text": "Treffen Freitag 18 Uhr am Hafen."},
+            )
+        assert response.status_code == 200, response.text
+        mailed = _mailed(caplog)
+        assert response.json() == {"mailed": len(mailed)}
+        assert {approved_email, left_pool_email} <= set(mailed)
+        assert not {asked_email, taken_off_email, other_email} & set(mailed)
+        assert len(mailed) == len(set(mailed)), "one mail each"
+
+    async def test_an_event_that_does_not_exist(self, client, caplog):
+        """JU-6: 404 for an event that does not exist."""
+        organizer = await _organizer(client, caplog)
+        response = await client.post(
+            "/api/jury/events/999999/messages",
+            headers=organizer,
+            json={"subject": "x", "text": "y"},
+        )
+        assert response.status_code == 404
+        assert _problem_code(response) == "event-not-found"

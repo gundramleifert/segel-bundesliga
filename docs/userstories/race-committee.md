@@ -40,7 +40,7 @@ Endpoints: `GET/POST /api/jury/judges`, `DELETE /api/jury/judges/{user_id}`,
 
 Tests: `api/tests/stories/test_jury.py::TestThePool`,
 `web/tests/test_workspace.ts`,
-`e2e/jury.spec.ts::JU-1/JU-2/JU-3/JU-4/JU-5: the jury organizer staffs an event from the pool of judges`
+`e2e/jury.spec.ts::JU-1/JU-2/JU-3/JU-4/JU-5/JU-6: the jury organizer staffs an event from the pool of judges`
 
 ### JU-2 ● A judge says which licences they hold
 As a **judge** I want to **say which licences I hold**, so that **the jury organizer
@@ -58,7 +58,7 @@ Acceptance criteria:
 Endpoints: `GET /api/me/jury`, `PUT /api/me/jury/licences`
 
 Tests: `api/tests/stories/test_jury.py::TestLicences`,
-`e2e/jury.spec.ts::JU-1/JU-2/JU-3/JU-4/JU-5: the jury organizer staffs an event from the pool of judges`
+`e2e/jury.spec.ts::JU-1/JU-2/JU-3/JU-4/JU-5/JU-6: the jury organizer staffs an event from the pool of judges`
 
 ### JU-3 ● The jury organizer asks judges for events, many at once
 As the **jury organizer** I want to **ask judges whether they can do an event — several
@@ -88,7 +88,7 @@ Endpoints: `GET /api/jury/judges`, `GET /api/jury/events`, `POST /api/jury/invit
 `POST /api/jury/messages`
 
 Tests: `api/tests/stories/test_jury.py::TestAsking`,
-`e2e/jury.spec.ts::JU-1/JU-2/JU-3/JU-4/JU-5: the jury organizer staffs an event from the pool of judges`
+`e2e/jury.spec.ts::JU-1/JU-2/JU-3/JU-4/JU-5/JU-6: the jury organizer staffs an event from the pool of judges`
 
 ### JU-4 ● A judge answers: I can, or I cannot
 As a **judge** I want to **answer each request — I can do this event, or I cannot —**
@@ -106,7 +106,7 @@ Acceptance criteria:
 Endpoints: `GET /api/me/jury`, `PUT /api/me/jury/requests/{event_id}`
 
 Tests: `api/tests/stories/test_jury.py::TestAnswering`,
-`e2e/jury.spec.ts::JU-1/JU-2/JU-3/JU-4/JU-5: the jury organizer staffs an event from the pool of judges`
+`e2e/jury.spec.ts::JU-1/JU-2/JU-3/JU-4/JU-5/JU-6: the jury organizer staffs an event from the pool of judges`
 
 ### JU-5 ● The jury organizer approves or assigns — and the judge is the event's jury
 As the **jury organizer** I want to **approve a judge who is available, or put a judge
@@ -130,7 +130,32 @@ Endpoints: `PUT /api/jury/events/{event_id}/judges/{user_id}`,
 `DELETE /api/jury/events/{event_id}/judges/{user_id}`
 
 Tests: `api/tests/stories/test_jury.py::TestApproving`,
-`e2e/jury.spec.ts::JU-1/JU-2/JU-3/JU-4/JU-5: the jury organizer staffs an event from the pool of judges`
+`e2e/jury.spec.ts::JU-1/JU-2/JU-3/JU-4/JU-5/JU-6: the jury organizer staffs an event from the pool of judges`
+
+### JU-6 ○ The jury organizer writes to an event's whole jury in one step
+As the **jury organizer** I want to **write to everyone on one event's jury at once** —
+a reminder, a change, the arrival plan — so that **I need not filter the pool by
+*approved*, tick everyone and write** (#65).
+
+Acceptance criteria:
+- **The recipients are the event's jury as I approved it** (JU-5), found by the server
+  when I send (`POST /api/jury/events/{event_id}/messages`): a subject and a text, one
+  mail each. A judge I took out of the pool but left on the event's jury is written to —
+  they are still its jury; one taken off the event, or only asked, is not. Nobody else:
+  a `jury` given on the event some other way (Z-2) is not mine to write to.
+- *Office › Jury* offers it for each event picked as a column: choose the event, write,
+  send; the answer says how many were written to, none included.
+- An event over may still be written to (a thank-you, the claims); an event that does
+  not exist answers 404.
+- **Only when I send** — nothing is mailed automatically (decided 2026-12-22: automatic
+  mails as few as possible).
+- Anyone but the jury organizer (and the site's admin) is refused (403), as for every
+  route of the jury's office.
+
+Endpoints: `POST /api/jury/events/{event_id}/messages`
+
+Tests: `api/tests/stories/test_jury.py::TestWritingToAJury`,
+`e2e/jury.spec.ts::JU-1/JU-2/JU-3/JU-4/JU-5/JU-6: the jury organizer staffs an event from the pool of judges`
 
 ## On the water
 

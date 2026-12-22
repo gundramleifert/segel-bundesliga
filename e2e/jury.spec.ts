@@ -4,7 +4,7 @@ import { bearer, signIn } from "./session";
 
 const ADMIN = "admin@sbl.example.com"; // the site's admin is jury organizer too (JU-1)
 
-describeStory("JU-1/JU-2/JU-3/JU-4/JU-5: the jury organizer staffs an event from the pool of judges", () => {
+describeStory("JU-1/JU-2/JU-3/JU-4/JU-5/JU-6: the jury organizer staffs an event from the pool of judges", () => {
   test("added to the pool, asked, answering and approved", async ({ page, request }, testInfo) => {
     const admin = await bearer(request, ADMIN);
     // A fresh account each run, so the pool and its requests start empty for them.
