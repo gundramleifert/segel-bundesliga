@@ -17,7 +17,15 @@ from app.models import (
     WaiverConfirmation,
     WaiverText,
 )
-from app.models.auth import Grant, IdentityProvider, LoginCode, Relation, Role, User
+from app.models.auth import (
+    CONFIDENTIALITY_VERSION,
+    Grant,
+    IdentityProvider,
+    LoginCode,
+    Relation,
+    Role,
+    User,
+)
 from app.services import people
 from tests.accounts import account, join
 from tests.pages import all_items
@@ -238,7 +246,14 @@ class TestAdminWhitelist:
 
         await login_as(client, "chef@example.org", caplog)
         token = await login_as(client, "chef@example.org", caplog)
-        response = await client.get("/api/auth/me", headers={"Authorization": f"Bearer {token}"})
+        chef = {"Authorization": f"Bearer {token}"}
+        # The role takes effect once the confidentiality undertaking is accepted (A-17).
+        assert (await client.get("/api/auth/me", headers=chef)).json()["roles"] == []
+        accepted = await client.post(
+            "/api/me/confidentiality", headers=chef, json={"version": CONFIDENTIALITY_VERSION}
+        )
+        assert accepted.status_code == 201, accepted.text
+        response = await client.get("/api/auth/me", headers=chef)
         assert response.json()["roles"] == [Role.ADMIN]
 
         token = await login_as(client, "niemand@example.org", caplog)

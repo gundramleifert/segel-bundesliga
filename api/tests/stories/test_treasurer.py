@@ -13,7 +13,14 @@ from uuid import uuid4
 
 from app.db import SessionLocal
 from app.models import Club, Event, Series
-from app.models.auth import Grant, Relation, Role, User
+from app.models.auth import (
+    CONFIDENTIALITY_VERSION,
+    ConfidentialityUndertaking,
+    Grant,
+    Relation,
+    Role,
+    User,
+)
 from tests.accounts import account
 from tests.stories.test_login_and_roles import (
     _admin_headers,
@@ -27,7 +34,13 @@ HOST, OTHER_CLUB, SERIES = 11, 12, 21
 
 
 def _person(*grants: Grant) -> User:
-    return User(email="t@example.org", display_name="t", grants=list(grants))
+    # Bound to confidentiality, so a site admin's tuple is in effect (Story A-17).
+    return User(
+        email="t@example.org",
+        display_name="t",
+        grants=list(grants),
+        undertakings=[ConfidentialityUndertaking(version=CONFIDENTIALITY_VERSION)],
+    )
 
 
 def _event(event_id: int = 31, *, host: int | None = HOST) -> Event:

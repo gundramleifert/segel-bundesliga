@@ -9,13 +9,25 @@ import pytest
 from app import authz
 from app.authz import SITE, ObjectRef
 from app.models import Club, Event
-from app.models.auth import Grant, ObjectType, Relation, User, writable
+from app.models.auth import (
+    CONFIDENTIALITY_VERSION,
+    ConfidentialityUndertaking,
+    Grant,
+    ObjectType,
+    Relation,
+    User,
+    writable,
+)
 
 CLUB = ObjectRef(ObjectType.CLUB, 3)
 
 
-def person(*tuples: Grant) -> User:
-    return User(email="p@example.com", display_name="P", grants=list(tuples))
+def person(*tuples: Grant, bound: bool = True) -> User:
+    """Bound to confidentiality (Story A-17) unless ``bound=False``."""
+    undertakings = [ConfidentialityUndertaking(version=CONFIDENTIALITY_VERSION)] if bound else []
+    return User(
+        email="p@example.com", display_name="P", grants=list(tuples), undertakings=undertakings
+    )
 
 
 def test_objects_are_written_and_read_in_fga_notation():
@@ -48,6 +60,22 @@ def test_the_sites_admin_reaches_everything_but_lists_nothing():
     assert authz.check(site_admin, Relation.ADMIN, on=ObjectRef(ObjectType.PERSON, 9))
     # "Every club" is a query, not a list of tuples.
     assert authz.list_objects(site_admin, Relation.MANAGER, ObjectType.CLUB) == set()
+
+
+def test_the_sites_admin_waits_for_the_undertaking():
+    """Story A-17: unbound, the site's admin reaches nothing through the tuple — nor does
+    an undertaking of an older version bind."""
+    unbound = person(Grant(relation=Relation.ADMIN), bound=False)
+    assert not authz.check(unbound, Relation.ADMIN)
+    assert not authz.check(unbound, Relation.MANAGER, on=CLUB)
+    assert not authz.check(unbound, Relation.ADMIN, on=ObjectRef(ObjectType.PERSON, 9))
+    assert authz.read(unbound, Relation.ADMIN)  # the tuple is written all the same
+    old = person(Grant(relation=Relation.ADMIN), bound=False)
+    old.undertakings = [ConfidentialityUndertaking(version="2000-01-01")]
+    assert not authz.check(old, Relation.MANAGER, on=CLUB)
+    # Other relations are not bound.
+    editor = person(Grant(relation=Relation.EDITOR), bound=False)
+    assert authz.check(editor, Relation.EDITOR)
 
 
 def test_an_event_reaches_its_series_and_host_club():
