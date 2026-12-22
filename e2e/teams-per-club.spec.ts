@@ -23,6 +23,16 @@ describeStory("VA-13: a club enters more than one team", () => {
     const event = (await created.json()) as { id: number; teams_per_club: number };
     expect(event.teams_per_club).toBe(1);
 
+    // The clubs' save reaches the browser a second after it is stored: the poll below
+    // sees it first, and the next fill comes while the save's success is still on its way
+    // — the window in which that success once put the stored 2 back over the typed 1
+    // (CI, 2026-12-22). The field waits for the save, so the 1 is what gets saved.
+    await page.route(/\/api\/admin\/events\/\d+\/clubs$/, async (route) => {
+      if (route.request().method() === "GET") return route.continue();
+      const response = await route.fetch();
+      await new Promise((resolve) => setTimeout(resolve, 1000));
+      await route.fulfill({ response });
+    });
     await signIn(page, ADMIN);
     await page.goto("/office/events");
     await page.getByTestId(`admin-manage-event-toggle-${event.id}`).click();

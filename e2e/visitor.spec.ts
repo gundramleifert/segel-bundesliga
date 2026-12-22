@@ -583,9 +583,13 @@ describeStory("B-14: a league's page in chapters", () => {
     expect((await dots.boundingBox())!.width).toBeLessThan(64);
   });
 
-  test("a tap on a dot scrolls there, and leaves the address and the history alone", async ({ page }) => {
-    await page.goto("/1-liga");
-    await expect(page.getByTestId("site-chapter-standings")).toBeVisible();
+  test("a tap on a dot scrolls there, and leaves the address and the history alone", async ({ page, season }) => {
+    // The practice league, whose act 2 is live: its Results chapter and the first five
+    // above News get their data after the tap — the case that landed 12 px short on a
+    // phone (2026-12-22, when another spec had left a 1. Liga act live).
+    await practiceLists(page, true);
+    await page.goto("/practice");
+    await expect(page.getByTestId("site-chapter-results")).toBeVisible();
     const before = await page.evaluate(() => history.length);
     await page.locator('[data-dot="news"]').click();
     await expect(page.locator('[data-dot="news"]')).toHaveAttribute("aria-current", "true");
