@@ -515,7 +515,8 @@ Frontend: `web/src/pages/me/Confidentiality.tsx` (on *Account*)
 
 Tests: `api/tests/stories/test_confidentiality.py`,
 `api/tests/architecture/test_authorization.py` (the unbound admin, refused on every route
-only the site's admin serves)
+only the site's admin serves),
+`e2e/access.spec.ts::A-17: the site's admin is bound to confidentiality before the role takes effect`
 
 ## The admin screens
 

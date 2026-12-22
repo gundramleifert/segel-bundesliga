@@ -43,3 +43,31 @@ describeStory("A-8: the league office makes an account with its role", () => {
     await expect(page.getByTestId(`admin-accounts-tuples-${made.id}`)).toContainText(club.name);
   });
 });
+
+/** Story A-17: a new site admin's role waits for the confidentiality undertaking — the
+ * to-do on *Me* leads to *Account*, where it is read and accepted; then the office opens. */
+describeStory("A-17: the site's admin is bound to confidentiality before the role takes effect", () => {
+  test("A new site admin: the to-do, the undertaking, then the league office", async ({ page, request }) => {
+    const email = freshAddress("a17-admin");
+    const made = await request.post("/api/auth/users", {
+      headers: await bearer(request, ADMIN),
+      data: { email, first_name: "Vera", last_name: "Vertraulich", roles: ["admin"] },
+    });
+    expect(made.status()).toBe(201);
+
+    await signIn(page, email);
+    await page.goto("/me");
+    const todo = page.getByTestId("me-todo-me-confidentiality_missing");
+    await expect(todo).toBeVisible();
+    await todo.click();
+    await expect(page).toHaveURL(/\/me\/profile\/account$/);
+    await expect(page.getByTestId("confidentiality-text")).toBeVisible();
+    await page.getByTestId("confidentiality-accept").click();
+    await expect(page.getByTestId("confidentiality-accepted")).toBeVisible();
+
+    await page.goto("/me");
+    await expect(page.getByTestId("me-todo-me-confidentiality_missing")).toHaveCount(0);
+    await page.goto("/office");
+    await openSection(page, "office", "accounts");
+  });
+});
