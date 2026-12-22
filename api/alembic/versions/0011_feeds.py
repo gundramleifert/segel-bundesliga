@@ -4,8 +4,8 @@ Two new tables — the feeds editorial names and their headlines, a cache that l
 and a page's mark that it lists them. Nothing that exists is rewritten; no site has a feed
 until its editorial adds one.
 
-Revision ID: 0010_feeds
-Revises: 0009_site_about
+Revision ID: 0011_feeds
+Revises: 0010_site_about
 Create Date: 2026-12-13
 """
 
@@ -15,8 +15,8 @@ import sqlalchemy as sa
 
 from alembic import op
 
-revision: str = "0010_feeds"
-down_revision: str | None = "0009_site_about"
+revision: str = "0011_feeds"
+down_revision: str | None = "0010_site_about"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 

@@ -111,12 +111,14 @@ describeStory("B-1/B-14: as a fan I see the series standings", () => {
 
   test("the league's rules mark the table, and only where they apply", async ({ page }) => {
     await page.goto(STANDINGS);
-    // The 1. Liga's last four go down; it promotes nobody.
+    // The 1. Liga's last four requalify in the DSL-Pokal — nobody goes straight down (the
+    // league office, 2026-12-22); it promotes nobody.
     const table = page.getByTestId("site-standings-dsbl-1-2026");
     await expect(firstLiga(page)).toHaveCount(18);
-    await expect(table.locator('tr[data-mark="relegation"]')).toHaveCount(4);
+    await expect(table.locator('tr[data-mark="requalify"]')).toHaveCount(4);
+    await expect(table.locator('tr[data-mark="relegation"]')).toHaveCount(0);
     await expect(table.locator('tr[data-mark="promotion"]')).toHaveCount(0);
-    await expect(table.getByTestId("site-standings-legend")).toContainText("Relegation");
+    await expect(table.getByTestId("site-standings-legend")).toContainText("Requalification");
   });
 
   test("a series in no league keeps its own page", async ({ page }) => {
@@ -535,6 +537,14 @@ describeStory("B-14: a league's page in chapters", () => {
     await expect(page).toHaveURL(/\/practice\/standings$/);
   });
 
+  test("an abbreviation in the first five opens the club's page", async ({ page, season }) => {
+    // Feedback #5 of the league office (2026-12-22): as in the full table.
+    await page.goto("/practice");
+    const first = page.getByTestId(`site-top-five-${season.label}`).getByRole("link").first();
+    await first.click();
+    await expect(page).toHaveURL(/\/clubs\/\d+$/);
+  });
+
   test("Results is the running act", async ({ page, season }) => {
     await page.goto("/practice");
     await page.getByTestId("site-chapter-results-more").click();
@@ -653,6 +663,18 @@ describeStory("B-14: a league's page in chapters", () => {
     await expect(page.getByTestId("site-home-services").getByRole("listitem")).toHaveCount(6);
   });
 
+  test("the member clubs' figure opens their list, by abbreviation", async ({ page }) => {
+    // Feedback #7 of the league office (2026-12-22).
+    await page.goto("/");
+    await page.getByTestId("site-home-figure-clubs").click();
+    await expect(page).toHaveURL(/\/about$/);
+    const members = page.locator('[data-testid^="site-home-member-"] b');
+    await expect(members.first()).toBeVisible();
+    const shorts = await members.allTextContents();
+    expect(shorts.length).toBeGreaterThan(10);
+    expect(shorts).toEqual([...shorts].sort((a, b) => a.localeCompare(b, "de")));
+  });
+
   test("a news article has its own page: lead, byline, text, and more news", async ({ page }) => {
     // The invented examples are drafts on every site since the demo went (2026-11-06):
     // this test publishes the one it reads, as editorial would.
@@ -736,6 +758,15 @@ describeStory("B-15: the matchday page", () => {
     }
     // A guest does not get the race committee's tab.
     await expect(page.getByTestId("site-act-tab-entry")).toHaveCount(0);
+  });
+
+  test("a club in the act's results opens the club's page", async ({ page }) => {
+    // Every club name shown to read is a link (feedback of the league office, 2026-12-22).
+    await page.goto(`${FINISHED_ACT}/results`);
+    const club = page.getByTestId(/^matchday-standings-club-link-/).first();
+    await expect(club).toBeVisible();
+    await club.click();
+    await expect(page).toHaveURL(/\/clubs\/\d+$/);
   });
 
   test("the pairing list's club picker is legible on the glass, open or closed", async ({ page }) => {

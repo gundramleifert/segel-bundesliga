@@ -129,7 +129,7 @@ class TestOrganizersSeeDocuments:
             f"ha-{uuid4().hex[:6]}@example.org",
             Grant(relation=Relation.ADMIN, club_id=w.club),
         )
-        # The host club's team manager organizes nothing of its events (review 4.1).
+        # The event is a series' act: nobody of its host club organizes it (Story Z-2).
         host_team_manager = await login(
             client,
             caplog,
@@ -155,13 +155,13 @@ class TestOrganizersSeeDocuments:
             Grant(relation=Relation.JURY, event_id=w.event),
         )
 
-        for organizer in (event_manager, host_admin, own_club):
+        for organizer in (event_manager, own_club):
             listed = await client.get(f"/api/people/{helper_id}/documents", headers=organizer)
             assert [d["id"] for d in listed.json()] == [doc["id"]], listed.text
             file = await client.get(f"/api/documents/{doc['id']}/file", headers=organizer)
             assert file.status_code == 200
 
-        for outsider in (fellow, jury, host_team_manager):
+        for outsider in (fellow, jury, host_admin, host_team_manager):
             listed = await client.get(f"/api/people/{helper_id}/documents", headers=outsider)
             assert listed.status_code == 403
             assert _problem_code(listed) == "documents-forbidden"
@@ -181,8 +181,8 @@ class TestOrganizersSeeDocuments:
                 .scalars()
                 .all()
             )
-        # Three organizers looked; the owner's own look is not logged.
-        assert len(looks) == 3
+        # Two organizers looked; the owner's own look is not logged.
+        assert len(looks) == 2
 
     async def test_deleting_the_account_deletes_the_documents(self, client, caplog):
         email = f"gone-{uuid4().hex[:6]}@example.org"

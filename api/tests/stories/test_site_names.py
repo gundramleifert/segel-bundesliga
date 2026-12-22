@@ -137,13 +137,13 @@ class TestTheHomeTextsAreData:
             3,
         ]
         assert leagues["1-liga"]["about"]["facts"][1] == {
-            "en": "The last four go down to the 2. Liga.",
-            "de": "Die letzten vier steigen in die 2. Liga ab.",
+            "en": "The last four must requalify at the DSL-Pokal.",
+            "de": "Die letzten vier müssen sich beim DSL-Pokal neu qualifizieren.",
         }
 
 
 async def test_the_migration_adds_the_texts_where_they_ran(empty_database, monkeypatch):
-    """A-16: migration `0009_site_about` writes the home texts where they ran — the row the
+    """A-16: migration `0010_site_about` writes the home texts where they ran — the row the
     running site has, its leagues by their slugs — and nothing on a fresh installation or a
     league it does not know."""
     from alembic.config import Config
@@ -162,7 +162,7 @@ async def test_the_migration_adds_the_texts_where_they_ran(empty_database, monke
         " updated_at) VALUES (:slug, :slug, :slug, 1, 'matchday', now(), now())"
     )
     try:
-        await asyncio.to_thread(command.upgrade, config, "0007_club_header_media")
+        await asyncio.to_thread(command.upgrade, config, "0008_series_max_age_class")
         async with engine.begin() as connection:
             for slug in ("junioren-liga", "own-league"):
                 await connection.execute(text(insert), {"slug": slug})
@@ -174,7 +174,7 @@ async def test_the_migration_adds_the_texts_where_they_ran(empty_database, monke
         assert leagues["junioren-liga"]["intro"]["en"].startswith("The talent school")
         assert leagues["own-league"] is None, "a league the association never had gets none"
 
-        await asyncio.to_thread(command.downgrade, config, "0007_club_header_media")
+        await asyncio.to_thread(command.downgrade, config, "0008_series_max_age_class")
         async with engine.begin() as connection:
             await connection.execute(text("DELETE FROM league"))
         await asyncio.to_thread(command.upgrade, config, "head")

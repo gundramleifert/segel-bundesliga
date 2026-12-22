@@ -122,5 +122,9 @@
     "send": "Send",
     "thanks": "Thank you — your feedback has reached the league office.",
     "tooLong": "{count, plural, one {# character too many} other {# characters too many}}"
+  },
+  "overAge": {
+    "label": "Over age",
+    "hint": "Older than the series allows (its oldest age class, by year of birth). Only your club and the organizers see this; the jury decides."
   }
 }

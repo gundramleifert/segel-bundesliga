@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { SapAttribution } from "../../components/SapAttribution";
+import { ClubLink } from "../../components/ClubLink";
 import { Link } from "react-router-dom";
 
 import { useGetEvent, useGetSeriesTable } from "../../api/generated/sbl";
@@ -16,9 +17,9 @@ import {
   type ArticleSummary,
   type Video,
 } from "../../content";
-import { formatDate, locationText, teamLabel } from "../../lib/format";
+import { formatDate, locationText } from "../../lib/format";
 import { href, type Act } from "../../lib/site";
-import { LeagueGate, StateBadge, actDates, useActName, useActTitle, type LeagueYear } from "./shared";
+import { Dotted, HostedBy, LeagueGate, StateBadge, actDates, useActName, useActTitle, type LeagueYear } from "./shared";
 
 /** `/:league` — the league's page in chapters, each a preview ending in its own page
  *  (Story B-14). */
@@ -69,14 +70,14 @@ function Chapters({ league, season, acts, year }: LeagueYear) {
             body: (
               <Card className="p-5" testId="site-live-act">
                 <p className="text-lg text-muted">
-                  {[
-                    actTitle(live),
-                    actDates(live),
-                    locationText(live.first),
-                    live.first.host_club ? t("hostedBy", { host: live.first.host_club.name }) : null,
-                  ]
-                    .filter(Boolean)
-                    .join(" · ")}
+                  <Dotted
+                    parts={[
+                      actTitle(live),
+                      actDates(live),
+                      locationText(live.first),
+                      live.first.host_club && <HostedBy key="host" club={live.first.host_club} />,
+                    ]}
+                  />
                 </p>
                 <div className="my-5 flex flex-wrap gap-2 text-sm">
                   <Link data-testid="site-live-act-live" to={href.act(l, year, live.slug, "live")} className="rounded-full bg-default px-4 py-2 hover:bg-default-hover">{t("tabs.live")}</Link>
@@ -153,7 +154,7 @@ function Chapters({ league, season, acts, year }: LeagueYear) {
               <ul className="flex flex-wrap gap-2" data-testid="site-about-clubs">
                 {clubs.slice(0, 36).map((c) => (
                   <li key={c.id} className="rounded-full bg-default px-3 py-1 text-sm">
-                    {c.short_name}
+                    <ClubLink club={c} testId={`site-about-club-${c.id}`} />
                   </li>
                 ))}
               </ul>
@@ -320,7 +321,15 @@ function TopFive({ series, label }: { series: Series; label?: string }) {
       {rows.map((row) => (
         <li key={row.team.id} className="flex items-center gap-3 py-2">
           <span className="w-6 text-faint">{row.rank}</span>
-          <span className="flex-1 font-semibold">{teamLabel(row.team)}</span>
+          {/* The abbreviation opens the club's page, as in the full table (feedback #5). */}
+          <span className="flex-1">
+            <ClubLink
+              club={row.team.club}
+              team={row.team}
+              testId={`site-top-five-${series.slug}-club-${row.team.id}`}
+              className="font-semibold text-foreground underline-offset-2 hover:underline"
+            />
+          </span>
           <span className="tabular-nums">{row.points}</span>
         </li>
       ))}

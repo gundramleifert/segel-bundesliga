@@ -24,6 +24,11 @@ describeStory("A-8: the league office makes an account with its role", () => {
     await page.getByTestId("admin-accounts-new-first-name").fill("Svea");
     await page.getByTestId("admin-accounts-new-last-name").fill("Segler Neu");
     await page.getByTestId("admin-accounts-new-email").fill(email);
+    // Only what the form can pick an object of, each worded — `person` was offered with no
+    // list and its raw key for a label (2026-12-22).
+    const types = page.getByTestId("admin-accounts-tuple-type-new").locator("option");
+    expect(await types.evaluateAll((os) => os.map((o) => (o as HTMLOptionElement).value))).toEqual(["site", "club", "series", "event"]);
+    await expect(types.filter({ hasText: "objectTypeLabels" })).toHaveCount(0);
     await page.getByTestId("admin-accounts-tuple-type-new").selectOption("club");
     await page.getByTestId("admin-accounts-tuple-relation-new").selectOption("admin");
     await page.getByTestId("admin-accounts-tuple-object-new").selectOption(String(club.id));

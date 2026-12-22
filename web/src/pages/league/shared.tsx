@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useParams } from "react-router-dom";
 
@@ -6,6 +6,7 @@ import { useGetLeagueSeason } from "../../api/generated/sbl";
 import type { EventSummary, League, LeagueSeason } from "../../api/types";
 import { useAsync } from "../../api/useApi";
 import { ErrorMessage, Loading } from "../../components/Blocks";
+import { ClubLink } from "../../components/ClubLink";
 import { PageLoading } from "../../components/site/Frame";
 import { actsOf, type Act, type ActState } from "../../lib/site";
 import { eventDates } from "../../lib/format";
@@ -60,4 +61,26 @@ export function ExampleNote({ text }: { text?: string }) {
       {text ?? t("example")}
     </p>
   );
+}
+
+/** "hosted by Kieler Yacht-Club", the club's name opening its page (feedback, 2026-12-22).
+ *  The sentence is the translation's; the name is cut in where `{host}` stands. */
+export function HostedBy({ club }: { club: { id: number; name: string; short_name: string } }) {
+  const { t } = useTranslation("site");
+  const mark = "\u0000";
+  const [before, after = ""] = t("hostedBy", { host: mark }).split(mark);
+  return (
+    <>
+      {before}
+      <ClubLink club={club} tip={null} testId={`site-host-link-${club.id}`}>{club.name}</ClubLink>
+      {after}
+    </>
+  );
+}
+
+/** Parts of a line joined with " · ", the empty ones left out — like `.filter(Boolean).join(" · ")`,
+ *  for parts that are elements. */
+export function Dotted({ parts }: { parts: ReactNode[] }) {
+  const shown = parts.filter((p) => p !== null && p !== undefined && p !== false && p !== "");
+  return <>{shown.map((p, i) => <Fragment key={i}>{i > 0 && " · "}{p}</Fragment>)}</>;
 }

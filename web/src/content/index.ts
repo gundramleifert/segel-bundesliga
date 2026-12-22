@@ -72,8 +72,10 @@ export function boardPhoto(member: BoardMember, credit: string): Photo | undefin
 export type TableMarks = { promotion?: number; relegation?: number; requalify?: [number, number] };
 
 const TABLE_MARKS: Record<string, Record<number, TableMarks>> = {
-  // The leagues' rules: four down, four up, 13–18 of the 2. Liga requalify.
-  "1-liga": { 1: { relegation: 4 } },
+  // The 1. Liga's last four and the 2. Liga's 13–18 requalify in the DSL-Pokal — nobody
+  // goes straight down (the league office, 2026-12-22: "Relegation" was the cup's old
+  // name); the 2. Liga's first four go up.
+  "1-liga": { 1: { requalify: [15, 18] } },
   "2-liga": { 2: { promotion: 4, requalify: [13, 18] } },
 };
 

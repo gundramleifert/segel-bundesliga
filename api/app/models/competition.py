@@ -139,6 +139,9 @@ class Series(Base, TimestampMixin):
     # enforced when a squad is saved; the minimum is guidance the club screen shows.
     squad_min: Mapped[int] = mapped_column(default=4, server_default="4")
     squad_max: Mapped[int] = mapped_column(default=10, server_default="10")
+    # The oldest age class that may sail (Story V-18): the juniors' 23 in 2027 — the year
+    # minus the year of birth. Empty: no limit. Only marks, never refuses.
+    max_age_class: Mapped[int | None] = mapped_column(default=None)
     # Free-text description for the public standings page, written and rendered as
     # Markdown. Longer than a club's — this is where the scoring can be explained, sponsors
     # thanked, or a season recapped, so `Text` rather than a bounded `String`.

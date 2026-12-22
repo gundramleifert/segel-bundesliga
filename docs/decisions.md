@@ -11,7 +11,7 @@ These points were deliberately decided this way; bypassing them costs a lot late
   `app/services/standings.py::compute_event`/`compute_series` score it on every read. A
   protest decision changes one row, and the next read says so — no recompute to forget.
   `tests/architecture/test_rules.py` refuses a stored copy. A tie nothing breaks is shared
-  (1, 1, 3); the series breaks ties by the acts in sailing order.
+  (1, 1, 3); the series breaks ties as RRS A8 does: the better places first (A8.1), then the acts from the latest back (A8.2) — the latest act alone, before 2026-12-22, put the 2. Liga 2026's foot in the wrong order (feedback of the league office).
 - **Series instead of League + Season.** A `Series` is a set of events scored together —
   "1st Segel-Bundesliga 2026". `Series.year` is what finds the current year and a
   league's years; the name carries the year only for display.
@@ -161,9 +161,14 @@ These points were deliberately decided this way; bypassing them costs a lot late
   within it, people included (a sailor's is only derived: the site's); on a club the `admin` decides who is *in* it
   and the `manager` who *sails*. `or … from …` lines say what implies what: an object's
   admin is each of its relations, a series' people are its events', the host club's
-  admin and treasurer are its events', the site's race committee are managers of every event, and
+  treasurer is its events' and its admin that of its events **outside a series** (`own_club`), the site's race committee are managers of every event, and
   an editor of the site or a series is one of each event below it. A host club's
-  `manager` (its team manager) is **not** its events' manager (review 4.1). **Every permission question goes through `app/authz.py`**, named after
+  `manager` (its team manager) is **not** its events' manager (review 4.1). **A series'
+  event is organized by the series, whoever hosts it** (decided 2026-12-16, asked for by the
+  league office): until then the host club's admin was admin of the matchday too and could
+  change its setup, draw its pairing list and post on its notice board. Hosting makes the
+  club pay, so its treasurer still decides the matchday's claims; someone of the host
+  club who should help organize is named `manager` on the event. **Every permission question goes through `app/authz.py`**, named after
   OpenFGA's API so the interpreter behind it could become an OpenFGA server: `check`
   (`User.can` is its one-line sugar), `read` for the rare place where the tuple itself is
   the fact, `list_objects`, `ensure`, objects as `ObjectRef` (`club:3`). Nothing outside
@@ -539,7 +544,7 @@ otherwise. German declines a name ("der Deutschen Segel-Liga"), a club's name ca
 declined by a template, so a German sentence names the site in quotes or after a noun
 (*auf die Website „Deutsche Segel-Liga“*) — a genitive column for one grammatical case
 was the alternative. The association's home texts, board and the leagues' texts are rows
-(`site_settings.about`, `league.about`, migration `0009_site_about`, word for word), in the
+(`site_settings.about`, `league.about`, migration `0010_site_about`, word for word), in the
 two languages they were shown in — presentation stays in the components. The data
 processing agreement names the processor once, from the row's name, and says *the
 processor* everywhere else: smaller than a page, which has one language while the DPA has

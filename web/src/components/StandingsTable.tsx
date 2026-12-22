@@ -2,9 +2,10 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 
 import type { EventSummary, SeriesTable } from "../api/types";
-import { eventNumber, formatPoints, teamLabel } from "../lib/format";
+import { eventNumber, formatPoints } from "../lib/format";
 import { TableFrame } from "./Blocks";
 import { SapAttribution } from "./SapAttribution";
+import { ClubLink } from "./ClubLink";
 import { Tip } from "./Tip";
 
 /** Where a table marks promotion, relegation and requalification — by rank. */
@@ -103,15 +104,7 @@ export function StandingsTable({
                     {row.rank}
                   </td>
                   <td>
-                    <Tip text={row.team.club.name}>
-                      <Link
-                        to={`/clubs/${row.team.club.id}`}
-                        data-testid={`${testId}-club-link-${row.team.id}`}
-                        className="font-medium text-foreground underline-offset-2 hover:underline"
-                      >
-                        {teamLabel(row.team)}
-                      </Link>
-                    </Tip>
+                    <ClubLink club={row.team.club} team={row.team} testId={`${testId}-club-link-${row.team.id}`} />
                   </td>
                   <td className="text-right font-semibold tabular-nums">{formatPoints(row.points)}</td>
                   {data.events.map((event) => {

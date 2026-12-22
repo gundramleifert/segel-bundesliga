@@ -3,7 +3,7 @@
 The same code runs the association's site and the clubs' (`docs/club-site-architecture.md`);
 what differs is the settings row and the pages. The shared seeded database is the
 association's installation — its row and its two legal pages, as migration
-`0008_site_profile` wrote them on the running site.
+`0009_site_profile` wrote them on the running site.
 """
 
 from __future__ import annotations
@@ -235,7 +235,7 @@ class TestOldAddresses:
 async def test_the_migration_writes_the_association_s_row_only_where_it_runs(
     empty_database, monkeypatch
 ):
-    """A-16: migration `0008_site_profile` gives the running installation — a database
+    """A-16: migration `0009_site_profile` gives the running installation — a database
     with leagues — its settings row and legal pages, and a fresh one nothing."""
     from alembic.config import Config
 
@@ -250,7 +250,7 @@ async def test_the_migration_writes_the_association_s_row_only_where_it_runs(
     config.attributes["configure_logger"] = False
     engine = create_async_engine(empty_database)
     try:
-        await asyncio.to_thread(command.upgrade, config, "0007_club_header_media")
+        await asyncio.to_thread(command.upgrade, config, "0008_series_max_age_class")
         async with engine.begin() as connection:
             await connection.execute(
                 text(
@@ -273,7 +273,7 @@ async def test_the_migration_writes_the_association_s_row_only_where_it_runs(
         assert row[0] == "Deutsche Segel-Liga e.V."
         assert tuple(notice) == ("impressum", True)
 
-        await asyncio.to_thread(command.downgrade, config, "0007_club_header_media")
+        await asyncio.to_thread(command.downgrade, config, "0008_series_max_age_class")
         async with engine.begin() as connection:
             await connection.execute(text("DELETE FROM league"))
         await asyncio.to_thread(command.upgrade, config, "head")

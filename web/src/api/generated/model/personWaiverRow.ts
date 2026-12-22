@@ -22,4 +22,5 @@ export interface PersonWaiverRow {
   guardian_name?: string | null;
   confirmation_id?: number | null;
   scan_available?: boolean;
+  over_age?: boolean;
 }

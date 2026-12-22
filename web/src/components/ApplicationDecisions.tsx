@@ -1,4 +1,5 @@
 import { Button } from "@heroui/react";
+import { ClubLink } from "./ClubLink";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -71,7 +72,9 @@ function Decision({ row, id, onDecided }: { row: ApplicationOut; id: string; onD
   const failed = accept.error ?? reject.error;
   return (
     <li className="flex flex-col gap-2 py-3" data-testid={id}>
-      <span className="font-medium">{row.club.name}</span>
+      <span>
+        <ClubLink club={row.club} tip={null} testId={`${id}-club`}>{row.club.name}</ClubLink>
+      </span>
       <div className="flex flex-wrap items-center gap-2">
         <div className="min-w-0 flex-1">
           <input

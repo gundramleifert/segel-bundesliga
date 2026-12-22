@@ -19,6 +19,9 @@ Acceptance criteria:
 - The address (slug) is created from the abbreviation; umlauts are spelled out so `BYCÜ` and
   `BYC` don't collide. A taken address is rejected rather than silently overwritten.
 - Abbreviations are **not** normalized: `BYC (BA)` and `BYC (BE)` are different clubs.
+- **A changed abbreviation reaches every table**: the club's teams carry it as their name,
+  so they are renamed with it, past seasons included (a second team keeps its number). The
+  address stays, so links keep working. Found 2026-12-16 on `BYCB`.
 - **Only the site's `admin`** creates and maintains clubs and the other master data
   (decided 2026-10-24, `require_master_data`): the race committee, club accounts and
   editorial cannot. Until 2026-10-24 the site's `editor` could too; editorial writes news
@@ -26,7 +29,8 @@ Acceptance criteria:
 
 Endpoints: `POST /api/admin/clubs`, `PATCH /api/admin/clubs/{slug}`
 
-Tests: `api/tests/stories/test_master_data.py::TestClubCreation`,
+Tests: `api/tests/stories/test_master_data.py::TestClubCreation` (the new abbreviation:
+`::test_a_new_abbreviation_reaches_the_tables`),
 `api/tests/stories/test_series_assignment.py::TestClubCreationAndAssignment::test_only_the_admin_creates_a_club`
 
 ### A-7 ● Club can exist without competition
@@ -305,8 +309,10 @@ The model — almost every relation is scoped by a club, a series or an event:
 
 The rewrite rules (`or … from …` in the DSL) say what implies what: an object's `admin`
 is each of its other relations; a series' admin, manager, race officer or jury is that of
-every event in the series; the host club's admin and treasurer are those of every event
-it hosts — its manager, the team manager, is not (review 4.1, 2026-11-12); the site's race committee is manager of every event — the
+every event in the series; the host club's treasurer is that of every event it hosts, its
+admin that of the events it hosts **outside a series** — a series' event is organized by
+the series, whoever hosts it (decided 2026-12-16) — and its manager, the team manager, of
+none (review 4.1, 2026-11-12); the site's race committee is manager of every event — the
 league's committee keeps the setup rights it always had, while a race officer appointed
 for one event only runs its races; the site's editor is editor of every series and event,
 and a series' editor of its events'. Nothing else inherits. Until 2026-10-24 the site's
@@ -325,7 +331,7 @@ Acceptance criteria:
   a duplicate a 409 (`tuple-exists`).
 - **Who may see and write tuples on an object: its `admin`** — through the model, so the
   site's admin everywhere, a series' admin on its events, the host club's admin on the
-  events it hosts. An event's manager sets it up but does not name its people. A club's
+  events it hosts outside a series. An event's manager sets it up but does not name its people. A club's
   admin names its **treasurer** only among the club's active members
   (`tuple-not-a-member`, review 4.3): the treasurer reads every claimant's IBAN. Its
   organizers need not be members (A-8); the site's admin names anyone. Anyone else is refused (`tuple-forbidden`). Site

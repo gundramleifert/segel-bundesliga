@@ -57,7 +57,7 @@ the scan:
 - the league office's admin, editors and race officers;
 - the organizer or admin of a club you sail for;
 - for a form for one event: that event's organizers and race committee, including those
-  of its series and host club.
+  of its series or, outside a series, its host club.
 
 Nobody else; every look is logged.
 

@@ -16,4 +16,5 @@ export interface SquadOut {
   squad_max: number;
   members?: MemberOut[];
   lineups?: SquadLineupOut[];
+  over_age?: number[];
 }

@@ -33,7 +33,7 @@ Bestätigung für die Serie gilt für jede ihrer Veranstaltungen.
 | *Nicht erforderlich* | es ist noch kein Text veröffentlicht |
 
 *Check-in* gibt es für die Organisation der Veranstaltung — der Veranstaltung selbst,
-ihrer Serie oder ihres Ausrichters —, für ihre Wettfahrtleitung und für die
+ihrer Serie oder, außerhalb einer Serie, ihres Ausrichters —, für ihre Wettfahrtleitung und für die
 Geschäftsstelle.
 
 ![Die Check-in-Liste mit dem Status jeder Person](shot:help-event-checkin)

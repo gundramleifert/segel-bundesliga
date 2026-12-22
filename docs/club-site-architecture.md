@@ -56,7 +56,7 @@ text this site shows; a club's installation never runs it.
 | Who reads it | — | `components/site/Frame.tsx` (logo, its alt, the crumb), `components/site/Footer.tsx` (name, legal links), `pages/league/Home.tsx` (heading), `pages/LegalNotice.tsx` (`/legal-notice`, `/privacy` → the settings' pages) |
 | A path no route knows | — | `pages/site/PathFallback.tsx`: `PathFallback` (page → old address → home) and `SitePageView` (plain depth page; B-24 builds the real one on it) |
 | Reserved first segments | `app/reserved_paths.py` → `app/reserved_paths.txt` (generated) | `web/src/App.tsx` is its source |
-| The association's values | `app/seed_data/site/association.json`, `app/seed_site.py`; migration `0008_site_profile` (frozen copy) | — |
+| The association's values | `app/seed_data/site/association.json`, `app/seed_site.py`; migration `0009_site_profile` (frozen copy) | — |
 | A club's practice site | `app/practice_site.py` | — |
 | **WordPress import** (A-17) | `app/imports/wordpress.py` (client, mapping, import), a `wordpress` subcommand in `app/imports/__main__.py`; `scripts/record-wordpress.py` records its fixtures | — |
 | **Club home, depth page, news list** (B-24, built) | — | `web/src/pages/site/ClubHome.tsx` (`SiteHome` at `/`: the club's home while `club` is set, else `AssociationHome`), `pages/site/SitePage.tsx` (`SitePageView`: picture, text, parent link, children, the editor's pen), `pages/league/Depth.tsx` (`SiteNewsPage` at `/news`); the top row (`TopBar`) adds the site's `pages` and drops *Association* while a club is named; the footer names a club site's address and contact |
@@ -82,16 +82,16 @@ reasons, `rich_text.clean_html` on every write.
 | `address` | str 500? | postal address, lines by `\n` |
 | `legal_notice_page_id`, `privacy_page_id` | FK `site_page`? | which pages are the legal notice and privacy policy |
 | `club_id` | FK `club`? | the club whose site it is ⇒ the club home |
-| `about` | JSON? | what the home page says about the site (`SiteAbout`): `founded`, `history`, `record`, `service` — each `{en, de}` — and `board: [{name, role: {en, de}, photo: {src, srcset}?}]`; empty: those chapters are left out. Migration `0009_site_about`; no screen yet, not part of `SiteUpdate` |
+| `about` | JSON? | what the home page says about the site (`SiteAbout`): `founded`, `history`, `record`, `service` — each `{en, de}` — and `board: [{name, role: {en, de}, photo: {src, srcset}?}]`; empty: those chapters are left out. Migration `0010_site_about`; no screen yet, not part of `SiteUpdate` |
 
-**`league.about`** (JSON?, migration `0009_site_about`): what a league is and what is at stake —
+**`league.about`** (JSON?, migration `0010_site_about`): what a league is and what is at stake —
 `{intro: {en, de}, facts: [{en, de}]}` (`LeagueAbout`), on `LeagueOut` everywhere a league is
 answered. Both `about`s are in the site's two languages because they stand where interface
 copy would and the association's site showed both; whether content keeps two languages is
 the owner's open decision (§ 6.4).
 
 A fresh installation has **no row**: `GET /api/site` answers empty strings and nulls.
-Migration `0008_site_profile` writes the association's row **only where the database has
+Migration `0009_site_profile` writes the association's row **only where the database has
 leagues** (the running site), with its legal notice and privacy policy as two published
 pages, word for word (the German text — the binding one; the English translations that
 were in the catalog are gone with it, open point § 6). The seed (`seed()` →
@@ -110,9 +110,9 @@ migration touches nothing else.
 | `position` | int | order among siblings (then title, id) |
 | `parent_id` | FK `site_page`? | none ⇒ a top page: a chapter and a top-row entry |
 | `published` | bool | a draft is invisible: public routes answer 404 |
-| `shows_feeds` | bool | lists the news gathered from feeds under its text, and a top page's home chapter its three newest (R-5, B-25; migration `0010_feeds`) — on `PageSummary`, `PageCreate`, `PageUpdate` |
+| `shows_feeds` | bool | lists the news gathered from feeds under its text, and a top page's home chapter its three newest (R-5, B-25; migration `0011_feeds`) — on `PageSummary`, `PageCreate`, `PageUpdate` |
 
-### `feed`, `feed_item` — the news of other sites (R-5, B-25; migration `0010_feeds`)
+### `feed`, `feed_item` — the news of other sites (R-5, B-25; migration `0011_feeds`)
 
 | Table | Columns |
 |---|---|
@@ -249,7 +249,7 @@ they apply.
    association's server either gives `website@deutsche-segelliga.de` as before, but check
    that one of them is set as expected.
 2. ~~**The association's home texts and board**~~ — done: `site_settings.about`,
-   `league.about` (migration `0009_site_about`, word for word). No screen to edit them yet.
+   `league.about` (migration `0010_site_about`, word for word). No screen to edit them yet.
 3. ~~**The DPA**~~ — done: the party sentence names the processor from the row's name
    (`{processor}`), the rest says *the processor*. Chosen over a page because the DPA is
    versioned with its catalog text (`DPA_VERSION`) and in two languages, while a page has

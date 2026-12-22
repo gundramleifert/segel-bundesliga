@@ -1260,7 +1260,7 @@
   "story": "VA-12",
   "path": "main",
   "who": "club admin",
-  "what": "the person holds `helper` on the event — the host club's admin is the event's admin; no power on the event, but a claim on it"
+  "what": "the person holds `helper` on the event — outside a series the host club's admin is the event's admin; no power on the event, but a claim on it"
  },
  "J-7.4": {
   "journey": "J-7",
@@ -1366,14 +1366,14 @@
   "story": "VA-6",
   "path": "main",
   "who": "club admin",
-  "what": "the event exists with its host club, no series, no matchday, `teams_per_club` 2, as a draft; no club entered; every club is a candidate. The club's leadership creates it (`admin from host_club`) and names the team manager its `manager` — hosting alone makes the team manager nobody's organizer (review 4.1), so their own attempt is refused (403)"
+  "what": "the event exists with its host club, no series, no matchday, `teams_per_club` 2, as a draft; no club entered; every club is a candidate. The club's leadership creates it (`admin from own_club`) and names the team manager its `manager` — hosting alone makes the team manager nobody's organizer (review 4.1), so their own attempt is refused (403)"
  },
  "J-8.3": {
   "journey": "J-8",
   "story": "Z-2",
   "path": "main",
   "who": "club admin",
-  "what": "the person holds `race_officer` on the event — written by the host club's admin (`admin from host_club`); the event's own manager may not write it (403)"
+  "what": "the person holds `race_officer` on the event — written by the host club's admin (`admin from own_club`); the event's own manager may not write it (403)"
  },
  "J-8.4": {
   "journey": "J-8",
@@ -1743,6 +1743,14 @@
   "phase": "Data processing agreement",
   "file": "docs/userstories/club.md",
   "anchor": "v-17--accept-the-data-processing-agreement-first"
+ },
+ "V-18": {
+  "title": "See who is too old for a junior series",
+  "status": "●",
+  "role": "Club: its admin and its team manager",
+  "phase": "The club's page",
+  "file": "docs/userstories/club.md",
+  "anchor": "v-18--see-who-is-too-old-for-a-junior-series"
  },
  "V-2": {
   "title": "Select sailors for matchday",

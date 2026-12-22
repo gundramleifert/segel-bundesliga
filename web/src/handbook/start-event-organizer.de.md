@@ -13,7 +13,7 @@ title: "Hilfe für die Organisation einer Veranstaltung"
 ## Hilfe für die Organisation einer Veranstaltung
 
 Sie führen eine Veranstaltung vom ersten Entwurf bis zum Ende der Wettfahrten – als
-Organisation der Veranstaltung, ihrer Serie oder ihres Ausrichters ([Rollen](#roles-list)).
+Organisation der Veranstaltung, ihrer Serie oder, außerhalb einer Serie, ihres Ausrichters ([Rollen](#roles-list)).
 
 Ihr Bildschirm ist der Kontext der Veranstaltung in Mein Bereich: unter *Kontext
 wechseln* oder über [*Ihre Serie* › *Veranstaltungen*](place:series.events)
@@ -28,7 +28,7 @@ enthalten die Arbeit.
 - [Die Pairing-Liste auslosen](#run-event-draw) und [den Druck einstellen](#run-event-print).
 - [Veranstaltung veröffentlichen](#run-event-publish), sobald sie sich zeigen lässt.
 - [Wettfahrtleitung und Helfer benennen](#run-event-helpers) — Sache der
-  Verwaltung (der Veranstaltung, ihrer Serie oder ihres Ausrichters).
+  Verwaltung (der Veranstaltung, ihrer Serie oder, außerhalb einer Serie, ihres Ausrichters).
 - [Haftungsausschlüsse prüfen](#event-checkin-list) aller Kadermitglieder.
 
 ### Am Tag {#start-event-organizer-day}

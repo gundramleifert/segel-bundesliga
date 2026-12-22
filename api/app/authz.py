@@ -79,7 +79,8 @@ Edges = dict[str, tuple[ObjectRef, ...]]
 
 
 def _edges(on: On) -> Edges:
-    """The site always; for a loaded event its series and host club; for a loaded sailor
+    """The site always; for a loaded event its series and host club — ``own_club`` too when
+    it is the club's own event, outside any series; for a loaded sailor
     the clubs they sail for."""
     edges: Edges = {"site": (SITE,)}
     kind = type(on).__name__
@@ -88,6 +89,8 @@ def _edges(on: On) -> Edges:
             edges["series"] = (ObjectRef(ObjectType.SERIES, on.series_id),)  # type: ignore[attr-defined]
         if on.host_club_id is not None:  # type: ignore[attr-defined]
             edges["host_club"] = (ObjectRef(ObjectType.CLUB, on.host_club_id),)  # type: ignore[attr-defined]
+            if on.series_id is None:  # type: ignore[attr-defined]
+                edges["own_club"] = edges["host_club"]
     elif kind == "Person":
         edges["club"] = tuple(ObjectRef(ObjectType.CLUB, c) for c in on.club_ids)  # type: ignore[attr-defined]
     return edges

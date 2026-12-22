@@ -140,13 +140,15 @@ SITE = ObjectRef(ObjectType.SITE)
 #: * ``or <relation>`` — another relation on the same object satisfies it.
 #: * ``or <relation> from <edge>`` — the relation on the object at the end of ``edge``:
 #:   ``site`` (every object hangs off the one site), and for an event ``series`` and
-#:   ``host_club`` — its two containers, both foreign keys on the row.
+#:   ``host_club`` — its two containers, both foreign keys on the row — and ``own_club``:
+#:   the host club of an event **outside a series**. A series' event is organized by the
+#:   series, whoever hosts it (decided 2026-12-16).
 #: * A line starting with ``or`` continues the ``define`` above it (our one addition to
 #:   the DSL, so a long rule stays under the line length).
 #:
 #: Read: almost every relation is scoped by a club, a series or an event. ``admin`` of an
 #: object is everything within it — including who else holds what on it — and a series'
-#: admin is admin of its events, the host club's admin of the events it hosts, the site's
+#: admin is admin of its events, a club's admin of the club's own events, the site's
 #: admin of all. ``manager`` is the setup work (clubs, events, schedules) without the
 #: people. On a club the split reads: the ``admin`` decides who is *in* the club —
 #: members, organizers, the club's tuples (among its members, Story A-8) — the ``manager``
@@ -200,7 +202,7 @@ type series
 
 type event
   relations
-    define admin: [user] or admin from series or admin from host_club or admin from site
+    define admin: [user] or admin from series or admin from own_club or admin from site
     define manager: [user] or admin or manager from series or race_officer from site
     define race_officer: [user] or admin or race_officer from series
       or race_officer from site

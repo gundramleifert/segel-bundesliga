@@ -538,6 +538,8 @@ Acceptance criteria:
   **opens the page whenever no matchday is live**. ***About*** carries the league's text, its clubs and the link
   to the press centre. ***Archive*** lists the earlier years, each leading to that year's
   standings; with no earlier year it is left out.
+- **A club's abbreviation in the top five opens its club's page**, with the club's name on
+  hover — as in the full table (feedback of the league office, 2026-12-22).
 - **The league's page shows its current year**: the newest year of *its* series that is
   not in the future (Story A-4's rule, asked per league — the DSBL publishing next year's
   series must not empty the Junioren-Liga's page). `GET /api/leagues/{slug}` answers with
@@ -566,7 +568,9 @@ Acceptance criteria:
   focus when the page opens, and Space, Page Down and the arrows move it.
 - The depth pages: `/:league/standings` (each division's full table, a column per act; promotion,
   relegation and requalification marked on the row's edge and named in a legend, where
-  the league's rules say so; the archive by year at `/:league/:year/standings`), `/:league/season`
+  the league's rules say so — the 1. Liga's 15–18 and the 2. Liga's 13–18 *requalify* in
+  the DSL-Pokal, nobody goes straight down (corrected 2026-12-22 by the league office: the
+  1. Liga's last four were marked *relegation*, the DSL-Pokal's name in the league's first years); the archive by year at `/:league/:year/standings`), `/:league/season`
   (every act, expanding to its venue, host and links into its tabs), `/:league/clubs`,
   `/:league/notice-board`, `/:league/news`, `/:league/media`, `/:league/press`,
   `/:league/about`, and `/about` for the association.
@@ -617,6 +621,14 @@ Acceptance criteria:
   under the top bar.
 - An act with several divisions offers a switch between them inside the tab; each
   division is its own event underneath.
+- **The host clubs' crests** stand beside the act's place and state, one per club, each
+  opening its club's page (feedback of the league office, 2026-12-22). What a host adds
+  beyond that — news, pictures, notices — comes through the event's `editor` and the notice
+  board, which the series' organization grants.
+- **Club names on the public pages link to the club's page** — results, pairing list,
+  crews, standings, the host in the act's line, the first five, the member clubs —
+  abbreviation shown, full name as tooltip (`ClubLink`; feedback of the league office,
+  2026-12-22).
 - An event that belongs to no league — a club's own regatta — keeps its page at
   `/events/:id`, in the same frame and with the same tabs.
 - **The page follows the stream** (Story B-5): when the race committee starts or finishes

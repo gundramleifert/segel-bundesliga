@@ -112,11 +112,12 @@ class TestEventTerm:
 
     async def test_each_league_says_its_word(self, client):
         """B-22: Spieltag for the 1. and 2. Liga, Act for the Junioren, the name for the Pokal."""
-        # Only the seeded four: the practice seasons' league joins them once built.
+        # The seeded four: other tests' leagues join them, in whatever order tests run.
+        seeded = {"1-liga", "2-liga", "junioren-liga", "dsl-pokal"}
         leagues = {
             league["slug"]: league["event_term"]
             for league in (await client.get("/api/leagues")).json()
-            if league["slug"] != "practice"
+            if league["slug"] in seeded
         }
         assert leagues == {
             "1-liga": "matchday",

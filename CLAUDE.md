@@ -30,7 +30,7 @@ belong to any Series, and why a club's leadership can create an event their own 
 | `docs/gotchas/` | **Things that surprised someone** — read this before debugging anything odd |
 | `docs/components.md` | **The frontend's building blocks** — read before writing a page |
 | `docs/site-structure.md` | **The site structure** — leagues, chapter pages, depth pages, URLs and redirects (option E of #14), built in `web/src/pages/league/` |
-| `scripts/` | `dev-stack.sh` (servers for e2e), `check.sh` (everything that must be green), `gen-api-client.sh` (the frontend's API client), `deploy.py` (staging, then production) |
+| `scripts/` | `dev-stack.sh` (servers for e2e), `check.sh` (everything that must be green), `gen-api-client.sh` (the frontend's API client), `deploy.py` (staging, then production), `feedback.py` (the site's feedback, read from production — the `/feedback` skill) |
 | `docs/deploy-server.md` | **Running the site on a server** — the Compose stack's runbook: machine, first install with sops, HTTPS, updates, backups; what still makes it pre-production |
 | `compose.dev.yml` | **Backing services for development** — Postgres, SeaweedFS (S3), Mailpit; the API and web stay on the host, the header says which `SBL_*` to export |
 | `deploy/compose/` | **The whole site in Docker Compose** — Postgres, API, the SPA behind Caddy, SeaweedFS; started with `compose.sh`, secrets sops-encrypted in `secrets.sops.env` (recipients: `.sops.yaml`); `README.md` there |
@@ -73,7 +73,7 @@ scripts/check.sh                         # everything that must be green, before
   server, runs it on a copy of production), then `scripts/deploy.py prod` (tags `vX.Y.Z` on
   the same commit, staging's images, nothing rebuilt); the server's `deploy.sh` refuses
   anything staging has not passed, and a release whose journeys did not walk green on
-  staging (`deploy.py prod` walks them first, `scripts/staging-journeys.sh`). `docs/deploy-server.md` § Our server. **Staging when
+  staging (`deploy.py staging` walks them after deploying, `scripts/staging-journeys.sh`). `docs/deploy-server.md` § Our server. **Staging when
   the user asks for it** (or `/issue handover`); **production only on the user's explicit
   word**, each time — never as a follow-up of staging. Skipping `check.sh` (`--no-check`)
   is said in the report.
@@ -116,7 +116,7 @@ check is the rule** — change the code, not the list.
   magic constants. Scoring rules belong to the Series (`Series.scoring`).
 - **Points are computed, never stored** (`compute_event`/`compute_series`;
   `test_rules.py::test_no_point_or_standing_is_stored`). Ties: places sailed, then the
-  last race; a tie nothing breaks is shared; series ties by the acts in sailing order.
+  last race; a tie nothing breaks is shared; series ties by the better places, then the latest act (RRS A8).
   Missing an event costs participants + 1.
 - Four states of an event, not one machine (`event_readiness.py`): saving never requires
   validity, publication is orthogonal to status, validity is computed, **the first race
@@ -157,8 +157,9 @@ check is the rule** — change the code, not the list.
   (`tests/architecture/test_access.py`); **every signed-in route has a who-may row**, and
   everyone outside it is refused (`tests/architecture/test_authorization.py`) — a new
   route writes down who it serves.
-- A host club's `manager` (its team manager) organizes **none** of its events; its admin
-  does (review 4.1). A club's treasurer is one of its members (review 4.3).
+- **A series' event is organized by the series, whoever hosts it**; a host club's admin
+  organizes only its own events, outside a series, its `manager` (the team manager) none
+  (review 4.1; `own_club` in `MODEL`). A club's treasurer is one of its members (review 4.3).
 - A member and a sailor are one `Person`, with an account always, and **one address — the
   account's** (`tests/stories/test_one_address.py`). An active `ClubMembership` is
   "member" and "sails for"; only the membership writes the `member` tuple. Who is in a
@@ -196,10 +197,10 @@ Public endpoints show published data only and answer 404 for a draft.
 | Create clubs and enroll in Series | `admin` |
 | Create Series | `admin` |
 | Set a Series' participants, dates, publication | `admin`; the series' `manager` |
-| Create and maintain Events | `admin`, site `race_officer`; the `manager` of the event or its series; the host club's `admin` — never its `manager`, the team manager (review 4.1) |
+| Create and maintain Events | `admin`, site `race_officer`; the `manager` of the event or its series; the host club's `admin` for an event outside a series — never its `manager`, the team manager (review 4.1) |
 | Accounts | `admin` |
 | Draw the pairing list | every organizer of the event (as *Create and maintain Events*) |
-| See, write and delete tuples on an object | its `admin` — site admin everywhere, a series' admin on its events, the host club's on its events; a club's admin on the club, its treasurer only among its members |
+| See, write and delete tuples on an object | its `admin` — site admin everywhere, a series' admin on its events, the host club's on its events outside a series; a club's admin on the club, its treasurer only among its members |
 | Enter results, run races, trackers | `race_officer` of the event — held on it, its series or the site |
 | Add a person to a club, invite, accept a request, crest, the club page (V-11) | `admin`; the club's `admin` (own club only); a person already in another club is invited and accepts, or asks and the club's admin accepts (V-15); one whose account cannot sign in yet only the site's `admin` adds |
 | Register participants for Series/Event, squads, lineups | the club's `manager` or `admin` (own club), site `admin` |
@@ -237,9 +238,13 @@ Defined as dependencies in `api/app/auth.py`; roles are checked fresh from the d
 
 ## From issue to merge
 
-Committing directly to `main` is allowed. For an issue: `/issue` (branch, PR with
-`Refs #N` — never `Closes`, merge only on the user's word, hand over to the stakeholder;
-an issue is done when they accept it on staging). Details: `docs/workflow.md`.
+**Every change is committed on a feature branch** (the user, 2026-12-13) — **the smallest
+fixes may go straight to `main`** (a typo, one label; decided 2026-12-22). A branch reaches
+`main` only on the user's word, as a pull request merged with a merge commit, **never
+squashed**; only `main` is deployed. For an issue:
+`/issue` (branch, PR with `Refs #N` — never `Closes`, merge only on the user's word, hand
+over to the stakeholder; an issue is done when they accept it on staging). Details:
+`docs/workflow.md`.
 
 ## Working here
 

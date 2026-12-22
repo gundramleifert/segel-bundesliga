@@ -22,7 +22,7 @@ Sie wirkt ab dem nächsten Klick.
 | *Verwaltung* (Geschäftsstelle) | die Seite | Alles überall, Personen eingeschlossen. Serien, Konten, Pairing-Listen, Wortlaut des Haftungsausschlusses. |
 | *Redaktion* | die Seite, eine Serie oder eine Veranstaltung | News, Pressemitteilungen und Bilder — die der Seite über alles, die einer Serie oder Veranstaltung über diese Regatta. Organisiert nichts: keine Vereine, Veranstaltungen, Ergebnisse, kein Geld. |
 | *Wettfahrtleitung* (Geschäftsstelle) | die Seite | Wettfahrtleitung und Organisation jeder Veranstaltung. |
-| *Verwaltung* (*Vereinsverwaltung*) | einen Verein | Wer zum Verein gehört und wer ihn organisiert; der Stander. Alles, was die Organisation tut. Verwaltung jeder Veranstaltung, die der Verein ausrichtet. |
+| *Verwaltung* (*Vereinsverwaltung*) | einen Verein | Wer zum Verein gehört und wer ihn organisiert; der Stander. Alles, was die Organisation tut. Verwaltung der eigenen Veranstaltungen des Vereins — außerhalb einer Serie; die Veranstaltung einer Serie organisiert die Serie, egal wer sie ausrichtet. |
 | *Organisation* (*Teammanager*) | einen Verein | Wer segelt: Meldungen, Kader, Crews, Segler, Erziehungsberechtigte, Haftungsausschlüsse. Nicht das Geld des Vereins – das ist Sache des Kassenwarts. Organisiert keine Veranstaltung, die der Verein ausrichtet — das tut seine Verwaltung. |
 | *Kassenwart* | einen Verein | Zahlt die Abrechnungen des Vereins und jeder Veranstaltung, die er ausrichtet. |
 | *Mitglied* | einen Verein | Gehört durch Mitgliedschaft zum Verein — die Vereinsverwaltung nimmt auf, niemand vergibt sie als Rolle. Sieht die *Personen* des Vereins. |
@@ -39,14 +39,14 @@ Sie wirkt ab dem nächsten Klick.
 | Gast | — | Liest jede öffentliche Seite. |
 
 Zur Organisation einer Veranstaltung gehören die ihrer Serie und die Wettfahrtleitung der
-Geschäftsstelle; zu ihrer Verwaltung die ihrer Serie und ihres Ausrichters; zu ihrer
+Geschäftsstelle; zu ihrer Verwaltung die ihrer Serie oder – außerhalb einer Serie – ihres Ausrichters; zu ihrer
 Wettfahrtleitung die ihrer Serie.
 
 ### Wer was darf {#roles-matrix}
 
 ✓ alle · *eigene* Ihr Verein, Ihre Serie, Ihre Veranstaltung · *Serie* die
 Veranstaltungen Ihrer Serie · *ausgerichtet* die Veranstaltungen, die Ihr Verein
-ausrichtet · *Kader* Segler in den Kadern Ihres Vereins · *selbst* Sie selbst · — nein.
+außerhalb einer Serie ausrichtet (bei Abrechnungen: alle, die er ausrichtet) · *Kader* Segler in den Kadern Ihres Vereins · *selbst* Sie selbst · — nein.
 
 | Aktion | Verwaltung der Geschäftsstelle | Redaktion | Wettfahrtleitung der Geschäftsstelle | Serienleitung | Veranstaltungsleitung | Wettfahrtleitung | Jury, Helfer | Vereinsverwaltung | Teammanager | Kassenwart | Mitglied, Segler |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -107,7 +107,7 @@ ausrichtet · *Kader* Segler in den Kadern Ihres Vereins · *selbst* Sie selbst 
   die Verwaltung nimmt sie auf. Eine *Verwaltung* muss immer bleiben.
 - **Serie, Veranstaltung:** deren Verwaltung oder die Geschäftsstelle — unter *die Serie* ›
   *Wettfahrtleitung & Jury*, unter *die Veranstaltung* › [*Personen*](place:event.people).
-  Zur Verwaltung einer Veranstaltung gehören die ihrer Serie und ihres Ausrichters; ihre
+  Zur Verwaltung einer Veranstaltung gehören die ihrer Serie oder, außerhalb einer Serie, ihres Ausrichters; ihre
   Organisation allein kann niemanden benennen.
 - **Erziehungsberechtigte:** Der Verein des Kindes verknüpft das Konto des Elternteils
   unter [*der Verein* › *Minderjährige & Erziehungsberechtigte*](place:club.minors).

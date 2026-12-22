@@ -23,6 +23,7 @@ import { Select } from "../../components/Select";
 import { EventLinks } from "./EventLinks";
 import { WaiverName, WaiverStatus } from "../../components/WaiverStatus";
 import { Badge, Empty, ErrorMessage, StatusBadge } from "../../components/Blocks";
+import { OverAgeBadge } from "../../components/OverAgeBadge";
 import { LineupPanel } from "../../components/LineupPanel";
 import { SquadPanel } from "../../components/SquadPanel";
 import { eventDates } from "../../lib/format";
@@ -402,7 +403,7 @@ export function ClubApplications({ entry }: { entry: MyClubOut }) {
   );
 }
 
-/** Story Z-10: the events the club hosts, each opening its own context — where it is
+/** Story Z-10: the club's own events — hosted outside a series (Story Z-2) — each opening its own context — where it is
  * organized (a hosted event is not edited here) — and *+ New event*, the event wizard,
  * where a club's organizer creates one outside a series (VA-6).
  *
@@ -473,7 +474,11 @@ export function ClubWaivers({ clubId }: { clubId: number }) {
                       data-status={row.status}
                     >
                       <span>
-                        <WaiverName person={row} />
+                        <WaiverName person={row} />{" "}
+                        <OverAgeBadge
+                          show={row.over_age}
+                          testId={`my-club-waiver-over-age-${block.scope}-${block.scope_id}-${row.person_id}`}
+                        />
                       </span>
                       <WaiverStatus status={row.status} />
                     </li>

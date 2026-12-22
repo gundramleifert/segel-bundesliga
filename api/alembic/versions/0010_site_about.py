@@ -4,11 +4,11 @@ Until now texts in the frontend's code (`web/src/content/index.ts`): the associa
 founding, history, record, its service for clubs and its board; per league what it is and
 what is at stake — each in the site's two languages. They become the settings row's
 `about` and each league's `about`, written word for word where they ran: the row the
-running site has (migration `0008_site_profile` wrote it only where there are leagues), and
+running site has (migration `0009_site_profile` wrote it only where there are leagues), and
 the leagues by their slugs. Nothing that exists is rewritten — two new columns, filled.
 
-Revision ID: 0009_site_about
-Revises: 0008_site_profile
+Revision ID: 0010_site_about
+Revises: 0009_site_profile
 Create Date: 2026-12-13
 """
 
@@ -18,8 +18,8 @@ import sqlalchemy as sa
 
 from alembic import op
 
-revision: str = "0009_site_about"
-down_revision: str | None = "0008_site_profile"
+revision: str = "0010_site_about"
+down_revision: str | None = "0009_site_profile"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 
@@ -77,7 +77,7 @@ ABOUT = {
     ],
 }
 
-#: Each league's intro and facts as the code had them on 2026-12-13, by the league's slug.
+#: Each league's intro and facts as the code had them on 2026-12-22, by the league's slug.
 LEAGUE_ABOUT = {
     "1-liga": {
         "intro": {
@@ -98,8 +98,9 @@ LEAGUE_ABOUT = {
                 "der SAILING Champions League.",
             },
             {
-                "en": "The last four go down to the 2. Liga.",
-                "de": "Die letzten vier steigen in die 2. Liga ab.",
+                "en": "The last four must requalify at the DSL-Pokal.",
+                "de": "Die letzten vier müssen sich beim DSL-Pokal neu "
+                "qualifizieren.",
             },
         ],
     },
@@ -130,14 +131,17 @@ LEAGUE_ABOUT = {
     "junioren-liga": {
         "intro": {
             "en": "The talent school of German club sailing since 2016: "
-            "sailors aged AK16 to AK21 race the league's format — "
-            "J/70, fleet race — with a real path upwards. Under the "
+            "sailors from AK16 up to and including AK23 race the "
+            "league's format — J/70, fleet race — with a real path "
+            "upwards. The year of birth counts: in 2027, everyone born "
+            "in 2004 or later. Under the "
             "patronage of the Deutsche Segel-Liga e.V.; the Heinz "
             "Nixdorf Verein provides the boats.",
             "de": "Die Talentschmiede des deutschen Vereinssegelns seit "
-            "2016: Seglerinnen und Segler der AK16 bis AK21 segeln im "
-            "Format der Liga — J/70, Fleet Race — mit einem echten Weg "
-            "nach oben. Unter der Schirmherrschaft der Deutschen "
+            "2016: Seglerinnen und Segler von AK16 bis einschließlich "
+            "AK23 segeln im Format der Liga — J/70, Fleet Race — mit "
+            "einem echten Weg nach oben. Es zählt der Jahrgang: 2027 "
+            "alle Jahrgänge 2004 und jünger. Unter der Schirmherrschaft der Deutschen "
             "Segel-Liga e.V.; die Boote stellt der Heinz Nixdorf "
             "Verein.",
         },

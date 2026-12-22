@@ -70,8 +70,8 @@ Racing has started, so the setup is fixed; results stay editable:
 [after the first race](#run-event-frozen).
 
 #### How do I name the race officers and helpers?
-In *the event* › *People* — only an admin: the event's, its series', its host club's or
-the league office's: [people](#run-event-helpers).
+In *the event* › *People* — only an admin: the event's, its series', the league office's or,
+outside a series, its host club's: [people](#run-event-helpers).
 
 ### For the race committee {#faq-race-committee}
 

@@ -743,7 +743,7 @@ async def _world(client, caplog, season) -> World:
             "race_id": race_id,
             "event_team_id": season.entries[(season.live, entrant_club)],
             "announcement_id": announced.json()["id"],
-            "host_event_id": w.event,
+            "host_event_id": w.own_event,
             "confirmation_id": scan.json()["id"],
             "judge_user_id": judge_user_id,
             "application_id": applied.json()["team_id"],

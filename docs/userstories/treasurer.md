@@ -35,7 +35,7 @@ Acceptance criteria:
 - A club's admin names the club's treasurer like any other relation on the club: one
   tuple, written and deleted one at a time. The club's admin is its treasurer too.
 - **The host club's treasurer is the treasurer of every event the club hosts** — the
-  same rewrite that makes the host club's admin the admin of its events.
+  host club pays for a series' event too, though its admin organizes only its own events.
 - A treasurer can be named for **one event only** (`user:treasurer:event:<id>`): they are
   treasurer there and nowhere else, and in particular **not** of the host club.
 - **Another club's treasurer is nothing on this event.** Hosting decides, not holding the
