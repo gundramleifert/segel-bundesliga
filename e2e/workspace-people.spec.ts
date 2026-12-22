@@ -60,7 +60,8 @@ const ACT2: Ref = `event:${PRACTICE}-act-2`;
 const ACT3: Ref = `event:${PRACTICE}-act-3`;
 // ASVW hosts it, and the event cast holds its relations there (`app/seed_users.py`).
 const WARNEMUENDE: Ref = "event:dsbl-1-2027-warnemuende";
-const SERIES_ORGANIZER = ["overview", "events", "standings", "registrations", "dates", "scoring", "officials"];
+// Not *Race committee & jury*: who holds what on the series is its admin's (#37).
+const SERIES_ORGANIZER = ["overview", "events", "standings", "registrations", "dates", "scoring"];
 
 /** An adult of ASVW who sails the 2. Liga's practice season and is in its acts' crews —
  *  §5's first row. Its squad's people are made by `app/practice.py`, adults all. */
@@ -135,10 +136,11 @@ const PEOPLE: Person[] = [
       {
         ref: WARNEMUENDE,
         relations: ["manager"],
-        // Set up, Race day, Money (both) — no Editorial.
+        // Set up, Race day, Money (both) — no Editorial; not the event's People (its
+        // admin's) nor Results (the race committee's, #37).
         sections: [
-          "overview", "general", "clubs", "boats", "pairing", "scoring", "publication", "people",
-          "check-in", "race-control", "results", "notice-board", "my-claims", "decide-claims",
+          "overview", "general", "clubs", "boats", "pairing", "scoring", "publication",
+          "check-in", "race-control", "notice-board", "my-claims", "decide-claims",
         ],
       },
     ],

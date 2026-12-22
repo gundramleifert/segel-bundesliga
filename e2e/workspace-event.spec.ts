@@ -14,6 +14,7 @@ import { bearer, signIn } from "./session";
  */
 
 const ORGA = "orga@sbl.example.com";
+const RACE_OFFICER = "regatta@sbl.example.com";
 const SERIES_MANAGER = "serie@sbl.example.com";
 
 type Context = { kind: string; id: number; status?: string; relations: string[] };
@@ -28,8 +29,9 @@ async function act3(request: APIRequestContext): Promise<number> {
   return event!.id;
 }
 
-const SET_UP = ["general", "clubs", "boats", "pairing", "scoring", "publication", "people"];
-const RACE_DAY = ["check-in", "race-control", "results", "notice-board"];
+// The manager's: the event's People are its admin's, Results its race committee's (#37).
+const SET_UP = ["general", "clubs", "boats", "pairing", "scoring", "publication"];
+const RACE_DAY = ["check-in", "race-control", "notice-board"];
 
 describeStory("Z-10: the event's set-up and race day are sections of its context", () => {
   test("the event's manager opens the event from the switcher and works its sections", async ({ page, request }) => {
@@ -57,14 +59,23 @@ describeStory("Z-10: the event's set-up and race day are sections of its context
     await expect(page.getByTestId(`admin-manage-event-draw-${eventId}`)).toBeVisible();
     await openSection(page, "event", "publication");
     await expect(page.getByTestId(`admin-manage-event-publish-${eventId}`)).toBeVisible();
+    // The day's start and close are theirs; the race control screen is the race
+    // committee's, so no door to it (#37).
     await openSection(page, "event", "race-control");
+    await expect(page.getByTestId(`admin-manage-event-closing-${eventId}`)).toBeVisible();
+    await expect(page.getByTestId("me-event-race-control-screen-link")).toHaveCount(0);
+    await openSection(page, "event", "check-in");
+    await expect(page.getByTestId("workspace-content-event-check-in")).toBeVisible();
+  });
+
+  test("the event's race officer finds the door to the race control screen", async ({ page, request }) => {
+    const eventId = await act3(request);
+    await signIn(page, RACE_OFFICER);
+    await page.goto(`/me/event/${eventId}/race-control`);
     await expect(page.getByTestId("me-event-race-control-screen-link")).toHaveAttribute(
       "href",
       `/events/${eventId}/race-control`,
     );
-    await expect(page.getByTestId(`admin-manage-event-closing-${eventId}`)).toBeVisible();
-    await openSection(page, "event", "check-in");
-    await expect(page.getByTestId("workspace-content-event-check-in")).toBeVisible();
   });
 
   test("the series' manager reaches the same event from inside and sets it up", async ({ page, request }) => {

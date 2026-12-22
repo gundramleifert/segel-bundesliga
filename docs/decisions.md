@@ -475,6 +475,23 @@ also" leave other pages out; one opened by its address names its audience and sh
 content. The pages are still bundled into the public JavaScript — this is about what the
 screen offers, not a secret (`web/src/lib/helpAudiences.ts`, `web/tests/test_help_audiences.ts`).
 
+### A section shown is a section served
+
+Decided 2026-12-22 (issue #37). The sidebar (`web/src/lib/workspace.ts`) and the routes
+were each right on their own and still disagreed: a manager saw an event's *People*, a
+series' *Race committee & jury*, an event's *Results* and *Trackers* and the door to the
+race control screen, and got a 403 behind each. Where they disagree, CLAUDE.md's
+permission table decides which side moves: *See, write and delete tuples on an object —
+its admin* and *Enter results, run races, trackers — race_officer* say the backend was
+right, so the sidebar narrowed — *People* and *Race committee & jury* for `admin`,
+*Results* and *Trackers* for `admin`/`race_officer` (`RACE_COMMITTEE`). *Race control*
+stays with every organizer, who start and close the day there; only its door to the
+full-screen screen is the race committee's. The check: `test_authorization.py::
+test_a_section_shown_is_a_section_served` asks every person of the authorization world for
+their relations as the sidebar does, reads the declaration from `workspace.ts`, and holds
+each section's routes (`SECTION_ROUTES`) against their who-may rows; a section declared
+with `for` and no line there fails `test_every_section_with_a_for_names_its_routes`.
+
 ### On ice: the on-the-water part
 
 Decided 2026-12-01 by the owner: the site builds nothing more of the part that happens on

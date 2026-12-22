@@ -75,12 +75,11 @@ Die Organisation findet die Serie im Kontextwechsler, unter *Organisieren* und *
 | [*Termine & Veröffentlichung*](place:series.dates) | *Erster Tag*, *Letzter Tag*; *Veröffentlichen*, *Zurückziehen*; *Beschreibung* |
 | [*Kadergröße & Wertung*](place:series.scoring) | *Kader mindestens*, *Kader höchstens*; für die Wertung gibt es keine Seite |
 | [*Veranstaltungen*](place:series.events) | jede Veranstaltung der Serie, auch Entwürfe; jeder öffnet den Kontext der Veranstaltung, wo sie ihn organisiert. Eine neue: [*Neue Veranstaltung*](place:admin.new-event) ([eine Veranstaltung anlegen](#create-event-wizard)) |
-| *Wettfahrtleitung & Jury* | sichtbar, aber Personen benennt dort nur die *Verwaltung* der Serie |
 
 | Rolle in einer Serie | |
 |---|---|
 | *Wettfahrtleitung*, *Jury* | diese Rolle bei jeder ihrer Veranstaltungen |
-| *Verwaltung* | jede Rolle; benennt die Personen der Serie — auch unter *Wettfahrtleitung & Jury* |
+| *Verwaltung* | jede Rolle; benennt die Personen der Serie unter *Wettfahrtleitung & Jury*, einem Bereich nur der Verwaltung |
 
 ✕ *Entfernen* nimmt eine Rolle weg. Siehe [Rollen](#roles-list).
 

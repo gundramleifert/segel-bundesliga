@@ -910,17 +910,26 @@ SECTION_ROUTES: dict[tuple[str, str], tuple[str | Part, ...]] = {
     ("club", "bank-account"): ("GET /api/clubs/{club_id}/bank-account",),
     ("club", "club-page"): ("PATCH /api/admin/clubs/{club_id}/page",),
     ("series", "team"): (),
-    ("series", "registrations"): ("GET /api/admin/series", "PUT /api/admin/series/{series_id}/clubs"),
+    ("series", "registrations"): (
+        "GET /api/admin/series",
+        "PUT /api/admin/series/{series_id}/clubs",
+    ),
     ("series", "dates"): ("GET /api/admin/series", "POST /api/admin/series/{series_id}/publish"),
     ("series", "scoring"): ("GET /api/admin/series", "PATCH /api/admin/series/{series_id}"),
     ("series", "officials"): ("GET /api/auth/tuples?object=series:{series_id}",),
     ("series", "news"): ("GET /api/admin/posts",),
     ("event", "crew"): (),
-    ("event", "general"): ("GET /api/admin/events/{event_id}", "PATCH /api/admin/events/{event_id}"),
+    ("event", "general"): (
+        "GET /api/admin/events/{event_id}",
+        "PATCH /api/admin/events/{event_id}",
+    ),
     ("event", "clubs"): ("GET /api/admin/events/{event_id}", "PATCH /api/admin/events/{event_id}"),
     ("event", "boats"): ("GET /api/admin/events/{event_id}", "PATCH /api/admin/events/{event_id}"),
     ("event", "pairing"): ("POST /api/admin/events/{event_id}/pairing/from-catalog",),
-    ("event", "scoring"): ("GET /api/admin/events/{event_id}", "POST /api/events/{event_id}/sap/send"),
+    ("event", "scoring"): (
+        "GET /api/admin/events/{event_id}",
+        "POST /api/events/{event_id}/sap/send",
+    ),
     ("event", "publication"): ("GET /api/admin/events/{event_id}/readiness",),
     ("event", "people"): ("GET /api/auth/tuples?object=event:{event_id}",),
     ("event", "check-in"): ("GET /api/admin/events/{event_id}/waivers",),
@@ -983,8 +992,12 @@ def test_every_section_with_a_for_names_its_routes():
     declared sections are named."""
     sections, consts = _declaration()
     gated = {key for key, held in sections.items() if held is not None}
-    assert not gated - set(SECTION_ROUTES), f"no SECTION_ROUTES line: {sorted(gated - set(SECTION_ROUTES))}"
-    assert not set(SECTION_ROUTES) - gated, f"not a gated section: {sorted(set(SECTION_ROUTES) - gated)}"
+    assert not gated - set(SECTION_ROUTES), (
+        f"no SECTION_ROUTES line: {sorted(gated - set(SECTION_ROUTES))}"
+    )
+    assert not set(SECTION_ROUTES) - gated, (
+        f"not a gated section: {sorted(set(SECTION_ROUTES) - gated)}"
+    )
     for routes in SECTION_ROUTES.values():
         for route in routes:
             key = route.route if isinstance(route, Part) else route
@@ -1016,5 +1029,7 @@ async def test_a_section_shown_is_a_section_served(client, matrix):
                             continue
                         route = route.route
                     if who not in POLICY[route].may:
-                        wrong.append(f"  {kind} › {section} shown to {who} ({sorted(held)}): {route}")
+                        wrong.append(
+                            f"  {kind} › {section} shown to {who} ({sorted(held)}): {route}"
+                        )
     assert not wrong, "A section shown, its route refusing:\n" + "\n".join(wrong)

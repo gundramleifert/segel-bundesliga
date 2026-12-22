@@ -88,6 +88,6 @@ ausgeloste Liste. Eine gestartete Wettfahrt oder ein Ergebnis legt die Konfigura
 | | |
 |---|---|
 | *Helfer* (RIB, Steg, Boote) | haben keine Befugnis über die Veranstaltung; ihre Organisation darf ihre Dokumente sehen |
-| wer hier schreibt | die Verwaltung der Veranstaltung, ihrer Serie oder (außerhalb einer Serie) ihres Ausrichters und die Geschäftsstelle; wer nur Organisation ist, erhält einen Fehler |
+| wer diesen Bereich hat | die Verwaltung der Veranstaltung, ihrer Serie oder (außerhalb einer Serie) ihres Ausrichters und die Geschäftsstelle; wer nur Organisation ist, sieht ihn nicht |
 
 [Veranstaltung in Mein Bereich öffnen](place:event.overview)
