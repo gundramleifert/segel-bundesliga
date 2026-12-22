@@ -264,6 +264,11 @@ class Event(Base, TimestampMixin):
     results_source: Mapped[str] = mapped_column(
         String(8), default=ResultsSource.SITE, server_default=ResultsSource.SITE
     )
+    # The links of the event's chat groups, ``{ChatGroup: "https://…"}`` (Story VA-16):
+    # the groups stay on WhatsApp, the event keeps where to find them. Each is shown only
+    # to its group (`app/services/chat_groups.py`), never in the public event. JSON, like
+    # ``print_settings``: nothing queries it.
+    chat_groups: Mapped[dict[str, str] | None] = mapped_column(JSON, default=None)
 
     @property
     def races_per_flight(self) -> int:
@@ -345,6 +350,14 @@ class AnnouncementIssuer(StrEnum):
     RACE_COMMITTEE = "race_committee"
     JURY = "jury"
     ORGANIZER = "organizer"
+
+
+class ChatGroup(StrEnum):
+    """An event's chat groups (Story VA-16) — each one's link is shown to its members."""
+
+    UMPIRES = "umpires"
+    ORGANIZATION = "organization"
+    SAILORS = "sailors"
 
 
 class EventAnnouncement(Base, TimestampMixin):

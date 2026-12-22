@@ -100,6 +100,8 @@
   "iban-invalid": "This IBAN is not valid — check it for a typing error.",
   "document-title-required": "Say what this document is.",
   "documents-forbidden": "These documents are shown only to their owner and their organizers.",
+  "chat-link-invalid": "A chat group's link is an address beginning with https://.",
+  "phone-invalid": "A phone number has 6 to 15 digits; besides them only spaces and + ( ) / - are allowed.",
   "document-invalid": "This file could not be read.",
   "document-invalid-type": "A document must be a PDF, a JPEG or a PNG.",
   "document-too-large": "The document is too large (at most 10 MB).",

@@ -12,7 +12,7 @@ from uuid import uuid4
 from sqlalchemy import select
 
 from app.db import SessionLocal
-from app.models import Event, EventCrew, Person, Team
+from app.models import Event, EventCrew, Person, Series, Team, TeamMembership
 from app.models.auth import Grant, Relation, User
 from tests.stories.test_login_and_roles import _headers, _problem_code
 from tests.stories.test_reimbursements import login, person, world
@@ -28,8 +28,11 @@ def _email(role: str) -> str:
 
 
 async def _published(event_id: int) -> None:
+    """The event and its series published: the access answer is the public event's."""
     async with SessionLocal() as session:
-        (await session.get(Event, event_id)).published = True
+        event = await session.get(Event, event_id)
+        event.published = True
+        (await session.get(Series, event.series_id)).published = True
         await session.commit()
 
 
@@ -113,7 +116,9 @@ class TestChatGroups:
         manager = await login(
             client, caplog, _email("mgr"), Grant(relation=Relation.MANAGER, **on_event)
         )
-        jury = await login(client, caplog, _email("jury"), Grant(relation=Relation.JURY, **on_event))
+        jury = await login(
+            client, caplog, _email("jury"), Grant(relation=Relation.JURY, **on_event)
+        )
         series_jury = await login(
             client, caplog, _email("sjury"), Grant(relation=Relation.JURY, series_id=w.series)
         )
@@ -130,9 +135,7 @@ class TestChatGroups:
         sailor_email = _email("sailor")
         sailor = await login(client, caplog, sailor_email)
         async with SessionLocal() as session:
-            entry = Team(
-                name="Other", club_id=w.other_club, series_id=w.series, event_id=w.event
-            )
+            entry = Team(name="Other", club_id=w.other_club, series_id=w.series, event_id=w.event)
             session.add(entry)
             await session.flush()
             session.add(
@@ -173,6 +176,31 @@ class TestChatGroups:
             "organization": ORGANIZATION,
             "sailors": SAILORS,
         }
+
+    async def test_a_squad_entered_in_the_event_itself_sails_there(self, client, caplog):
+        """An event outside a series: its entry's squad is who sails (Story V-1)."""
+        w = await world()
+        async with SessionLocal() as session:
+            (await session.get(Event, w.own_event)).published = True
+            await session.commit()
+        manager = await login(
+            client, caplog, _email("own"), Grant(relation=Relation.ADMIN, club_id=w.club)
+        )
+        email = _email("squad")
+        sailor = await login(client, caplog, email)
+        async with SessionLocal() as session:
+            entry = Team(name="Other", club_id=w.other_club, event_id=w.own_event)
+            session.add(entry)
+            await session.flush()
+            session.add(
+                TeamMembership(team_id=entry.id, person_id=await _person_id(email), role="helm")
+            )
+            await session.commit()
+        put = await client.put(
+            f"/api/admin/events/{w.own_event}/chat-groups", headers=manager, json=LINKS
+        )
+        assert put.status_code == 200, put.text
+        assert await _groups(client, sailor, w.own_event) == {"sailors": SAILORS}
 
     async def test_only_the_organizers_write_them(self, client, caplog):
         w = await world()
@@ -245,7 +273,9 @@ class TestOfficialsPhoneList:
         """Not on the person's own public answers, nor in the access list of the event."""
         w = await world()
         email = _email("rib")
-        helper = await login(client, caplog, email, Grant(relation=Relation.HELPER, event_id=w.event))
+        helper = await login(
+            client, caplog, email, Grant(relation=Relation.HELPER, event_id=w.event)
+        )
         await _set_phone(client, helper, "+49 171 7654321")
         admin = await login(client, caplog, _email("a"), Grant(relation=Relation.ADMIN))
         for path in (
