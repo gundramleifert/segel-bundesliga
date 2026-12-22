@@ -57,6 +57,14 @@ describeStory("JU-1/JU-2/JU-3/JU-4/JU-5/JU-6: the jury organizer staffs an event
     await page.goto(`/office/jury?q=${encodeURIComponent(email)}&events=${event}&at_${event}=approved`);
     await expect(page.getByTestId(`office-jury-${event}-${userId}-state`)).toHaveText(/approved/i);
 
+    // JU-6: the event's whole jury written to in one step — nobody ticked.
+    await page.getByTestId("office-jury-event-jury-event").selectOption(String(event));
+    await page.getByTestId("office-jury-event-jury-subject").fill("Anreise");
+    await page.getByTestId("office-jury-event-jury-text").fill("Treffen Freitag 18 Uhr am Hafen.");
+    await page.getByTestId("office-jury-event-jury-send").click();
+    await expect(page.getByTestId("office-jury-event-jury-success")).toHaveText(/[1-9]\d* mails? sent/i);
+    await expectNoSidewaysScroll(page, testInfo);
+
     await signIn(page, email);
     await page.goto("/me/profile/jury");
     await expect(page.getByTestId(`me-jury-state-${event}`)).toHaveText(/approved/i);
