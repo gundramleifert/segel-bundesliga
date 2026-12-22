@@ -23,6 +23,7 @@ import { Select } from "../../components/Select";
 import { EventLinks } from "./EventLinks";
 import { WaiverName, WaiverStatus } from "../../components/WaiverStatus";
 import { Badge, Empty, ErrorMessage, StatusBadge } from "../../components/Blocks";
+import { OverAgeBadge } from "../../components/OverAgeBadge";
 import { LineupPanel } from "../../components/LineupPanel";
 import { SquadPanel } from "../../components/SquadPanel";
 import { eventDates } from "../../lib/format";
@@ -473,7 +474,11 @@ export function ClubWaivers({ clubId }: { clubId: number }) {
                       data-status={row.status}
                     >
                       <span>
-                        <WaiverName person={row} />
+                        <WaiverName person={row} />{" "}
+                        <OverAgeBadge
+                          show={row.over_age}
+                          testId={`my-club-waiver-over-age-${block.scope}-${block.scope_id}-${row.person_id}`}
+                        />
                       </span>
                       <WaiverStatus status={row.status} />
                     </li>

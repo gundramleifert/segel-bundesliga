@@ -87,7 +87,7 @@ const LEAGUE_ABOUT: Record<string, LeagueAbout> = {
     },
     facts: [
       { en: "18 clubs, 6 matchdays, the German championship plate and SAILING Champions League places.", de: "18 Vereine, 6 Spieltage, die Meisterschale und Startplätze in der SAILING Champions League." },
-      { en: "The last four go down to the 2. Liga.", de: "Die letzten vier steigen in die 2. Liga ab." },
+      { en: "The last four must requalify at the DSL-Pokal.", de: "Die letzten vier müssen sich beim DSL-Pokal neu qualifizieren." },
     ],
   },
   "2-liga": {
@@ -103,8 +103,8 @@ const LEAGUE_ABOUT: Record<string, LeagueAbout> = {
   },
   "junioren-liga": {
     intro: {
-      en: "The talent school of German club sailing since 2016: sailors aged AK16 to AK21 race the league's format — J/70, fleet race — with a real path upwards. Under the patronage of the Deutsche Segel-Liga e.V.; the Heinz Nixdorf Verein provides the boats.",
-      de: "Die Talentschmiede des deutschen Vereinssegelns seit 2016: Seglerinnen und Segler der AK16 bis AK21 segeln im Format der Liga — J/70, Fleet Race — mit einem echten Weg nach oben. Unter der Schirmherrschaft der Deutschen Segel-Liga e.V.; die Boote stellt der Heinz Nixdorf Verein.",
+      en: "The talent school of German club sailing since 2016: sailors from AK16 up to and including AK23 race the league's format — J/70, fleet race — with a real path upwards. The year of birth counts: in 2027, everyone born in 2004 or later. Under the patronage of the Deutsche Segel-Liga e.V.; the Heinz Nixdorf Verein provides the boats.",
+      de: "Die Talentschmiede des deutschen Vereinssegelns seit 2016: Seglerinnen und Segler von AK16 bis einschließlich AK23 segeln im Format der Liga — J/70, Fleet Race — mit einem echten Weg nach oben. Es zählt der Jahrgang: 2027 alle Jahrgänge 2004 und jünger. Unter der Schirmherrschaft der Deutschen Segel-Liga e.V.; die Boote stellt der Heinz Nixdorf Verein.",
     },
     facts: [
       { en: "Open to youth teams of every German sailing club.", de: "Offen für Jugendteams aller deutschen Segelvereine." },
@@ -138,8 +138,10 @@ export const leagueAbout = (league: string) => LEAGUE_ABOUT[league] ?? null;
 export type TableMarks = { promotion?: number; relegation?: number; requalify?: [number, number] };
 
 const TABLE_MARKS: Record<string, Record<number, TableMarks>> = {
-  // deutsche-segelliga.de/wettbewerbe: four down, four up, 13–18 of the 2. Liga requalify.
-  "1-liga": { 1: { relegation: 4 } },
+  // The 1. Liga's last four and the 2. Liga's 13–18 requalify in the DSL-Pokal — nobody
+  // goes straight down (the league office, 2026-12-22: "Relegation" was the cup's old
+  // name); the 2. Liga's first four go up.
+  "1-liga": { 1: { requalify: [15, 18] } },
   "2-liga": { 2: { promotion: 4, requalify: [13, 18] } },
 };
 

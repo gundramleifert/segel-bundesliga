@@ -60,6 +60,7 @@ from app.services import dpa, is_minor, people, pictures, sized
 from app.services.contexts import require_linked_person
 from app.services.lookup import get_or_404
 from app.services.participation import activate, end
+from app.services.waivers import over_age_of
 from app.storage import storage
 
 router = APIRouter(prefix="/api/admin", tags=["administration"])
@@ -236,6 +237,9 @@ class SquadOut(BaseModel):
     members: list[MemberOut] = Field(default_factory=list)
     #: The members' lineups at this competition's matchdays, earliest first.
     lineups: list[SquadLineupOut] = Field(default_factory=list)
+    #: Story V-18: the members older than the series allows — for whoever keeps the squad
+    #: only; empty for everyone else, who may read a squad but not this.
+    over_age: list[int] = Field(default_factory=list)
 
 
 # ------------------------------------------------------------------------ Sailors
@@ -461,13 +465,14 @@ async def disconnect_person_from_club(
 async def get_squad(
     team_id: int,
     session: AsyncSession = Depends(get_session),
+    acting: User = Depends(current_user),
 ) -> SquadOut:
     """Any signed-in account may read a squad: participation is public (the club page
     lists every squad, CLAUDE.md), so the only thing the old `_can_manage_squad` check
     here achieved was to break `/club` for a club's plain member, who is promised the
     read-only view (Story V-12). Writing still needs the club's leadership."""
     team = await _team(session, team_id)
-    return await _squad_out(session, team)
+    return await _squad_out(session, team, acting)
 
 
 @router.put("/teams/{team_id}/members", response_model=SquadOut, summary="Register squad")
@@ -554,7 +559,7 @@ async def set_squad(
         for person_id, role in desired.items()
     )
     await session.commit()
-    return await _squad_out(session, team)
+    return await _squad_out(session, team, acting)
 
 
 # ------------------------------------------------------------------- Self-service (S-2)
@@ -954,7 +959,7 @@ async def _squad_limits(session: AsyncSession, team: Team) -> tuple[int, int]:
     return int(row[0]), int(row[1])
 
 
-async def _squad_out(session: AsyncSession, team: Team) -> SquadOut:
+async def _squad_out(session: AsyncSession, team: Team, acting: User) -> SquadOut:
     squad_min, squad_max = await _squad_limits(session, team)
     rows = (
         await session.execute(
@@ -975,6 +980,9 @@ async def _squad_out(session: AsyncSession, team: Team) -> SquadOut:
         squad_max=squad_max,
         members=members,
         lineups=await _squad_lineups(session, team, {m.id for m in members}),
+        over_age=sorted(await over_age_of(session, team.series_id, [m.id for m in members]))
+        if authz.check(acting, Relation.MANAGER, on=ObjectRef(ObjectType.CLUB, team.club_id))
+        else [],
     )
 
 

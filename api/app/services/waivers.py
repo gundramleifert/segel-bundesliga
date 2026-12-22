@@ -40,6 +40,31 @@ from app.services import dpa, uploads
 MAJORITY_AGE = 18
 
 
+def over_age(birth_date: date | None, year: int | None, max_age_class: int | None) -> bool:
+    """Story V-18: older than a series allows — its year minus the year of birth above its
+    oldest age class. The birthday does not count; no limit, no year or no birth date is
+    never over age."""
+    if birth_date is None or year is None or max_age_class is None:
+        return False
+    return year - birth_date.year > max_age_class
+
+
+async def over_age_of(
+    session: AsyncSession, series_id: int | None, person_ids: list[int]
+) -> set[int]:
+    """Which of these people are over the series' age (Story V-18); none outside a series."""
+    if series_id is None or not person_ids:
+        return set()
+    series = await session.get(Series, series_id)
+    if series is None or series.max_age_class is None:
+        return set()
+    year = series.year or (series.starts_on.year if series.starts_on else None)
+    rows = await session.execute(
+        select(Person.id, Person.birth_date).where(Person.id.in_(person_ids))
+    )
+    return {pid for pid, born in rows if over_age(born, year, series.max_age_class)}
+
+
 def age_on(birth_date: date | None, on: date) -> int | None:
     """Full years old on a given date, or ``None`` if the birth date is unknown."""
     if birth_date is None:

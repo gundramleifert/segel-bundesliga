@@ -108,12 +108,14 @@ describeStory("B-1/B-14: as a fan I see the series standings", () => {
 
   test("the league's rules mark the table, and only where they apply", async ({ page }) => {
     await page.goto(STANDINGS);
-    // The 1. Liga's last four go down; it promotes nobody.
+    // The 1. Liga's last four requalify in the DSL-Pokal — nobody goes straight down (the
+    // league office, 2026-12-22); it promotes nobody.
     const table = page.getByTestId("site-standings-dsbl-1-2026");
     await expect(firstLiga(page)).toHaveCount(18);
-    await expect(table.locator('tr[data-mark="relegation"]')).toHaveCount(4);
+    await expect(table.locator('tr[data-mark="requalify"]')).toHaveCount(4);
+    await expect(table.locator('tr[data-mark="relegation"]')).toHaveCount(0);
     await expect(table.locator('tr[data-mark="promotion"]')).toHaveCount(0);
-    await expect(table.getByTestId("site-standings-legend")).toContainText("Relegation");
+    await expect(table.getByTestId("site-standings-legend")).toContainText("Requalification");
   });
 
   test("a series in no league keeps its own page", async ({ page }) => {
@@ -646,6 +648,16 @@ describeStory("B-14: a league's page in chapters", () => {
     await expect(page.getByTestId("site-live-progress")).toHaveCount(1);
     await page.goto("/");
     await expect(page.getByTestId("site-home-services").getByRole("listitem")).toHaveCount(6);
+  });
+
+  test("the member clubs' figure opens their list, by abbreviation", async ({ page }) => {
+    // Feedback #7 of the league office (2026-12-22).
+    await page.goto("/");
+    await page.getByTestId("site-home-figure-clubs").click();
+    await expect(page).toHaveURL(/\/about$/);
+    const shorts = await page.locator('[data-testid^="site-home-member-"] b').allTextContents();
+    expect(shorts.length).toBeGreaterThan(10);
+    expect(shorts).toEqual([...shorts].sort((a, b) => a.localeCompare(b, "de")));
   });
 
   test("a news article has its own page: lead, byline, text, and more news", async ({ page }) => {

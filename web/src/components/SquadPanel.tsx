@@ -13,6 +13,7 @@ import {
 import { CrewRole, Role, type PersonAdmin, type PersonRegistration } from "../api/types";
 import { useAccount, useAsync, useAsyncRows, useInvalidate } from "../api/useApi";
 import { ErrorMessage, Loading, Empty, TwoLine } from "./Blocks";
+import { OverAgeBadge } from "./OverAgeBadge";
 import { Field, Message } from "./Form";
 import { TransferList } from "./TransferList";
 import { roleText, fullName } from "../lib/format";
@@ -150,6 +151,8 @@ export function SquadPanel({
   const lineups = new Map<number, string[]>();
   for (const l of squad.data.lineups ?? []) lineups.set(l.person_id, [...(lineups.get(l.person_id) ?? []), l.title]);
   const linedUp = (person: Person) => lineups.get(person.id)?.join(" · ") || t("squad.notLinedUp");
+  /** Story V-18: sent only to whoever keeps the squad. */
+  const overAge = new Set(squad.data.over_age ?? []);
 
   /** Writes the whole squad. The endpoint takes the complete list, never a delta. */
   const save = () => setSquad.mutate({ teamId, data: { members: draft } });
@@ -206,6 +209,7 @@ export function SquadPanel({
                   detail={linedUp(member)}
                   detailTestId={`admin-squad-member-lineups-${member.id}`}
                 />
+                <OverAgeBadge show={overAge.has(member.id)} testId={`admin-squad-over-age-${member.id}`} />
                 <span data-testid={`admin-squad-member-role-${member.id}`} className="text-xs text-muted">
                   {roleText(roleOf(member.id))}
                 </span>
@@ -238,12 +242,15 @@ export function SquadPanel({
             onSelect={(p) => roster.add(p.id, "crew")}
             onDeselect={(p) => roster.remove(p.id)}
             selectedExtra={(p) => (
-              <RoleSelect
-                value={roleOf(p.id)}
-                onChange={(role) => roster.setRole(p.id, role)}
-                label={t("squad.addRoleLabel")}
-                testId={`admin-squad-role-${p.id}`}
-              />
+              <>
+                <OverAgeBadge show={overAge.has(p.id)} testId={`admin-squad-over-age-${p.id}`} />
+                <RoleSelect
+                  value={roleOf(p.id)}
+                  onChange={(role) => roster.setRole(p.id, role)}
+                  label={t("squad.addRoleLabel")}
+                  testId={`admin-squad-role-${p.id}`}
+                />
+              </>
             )}
           />
           {!mayAddPeople ? null : creating ? (

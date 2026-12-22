@@ -55,7 +55,9 @@
     "squadMaxHint": "Enforced when a club saves its squad.",
     "saveSquadLimitsButton": "Save squad size",
     "squadLimitsSavedMessage": "Squad size saved.",
-    "newButton": "New series"
+    "newButton": "New series",
+    "maxAgeClassLabel": "Oldest age class",
+    "maxAgeClassHint": "Juniors: the year minus the year of birth, e.g. 23. Empty: no limit. Older sailors are marked for their club and the organizers."
   },
   "events": {
     "title": "Events",

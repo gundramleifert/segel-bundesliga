@@ -94,6 +94,8 @@ class SeriesUpdate(BaseModel):
     description: str | None = Field(default=None, max_length=4000)
     squad_min: int | None = Field(default=None, ge=1, le=50)
     squad_max: int | None = Field(default=None, ge=1, le=50)
+    # Story V-18: the oldest age class (the year minus the year of birth); null: no limit.
+    max_age_class: int | None = Field(default=None, ge=1, le=99)
 
 
 class SetClubs(BaseModel):
@@ -117,6 +119,8 @@ class SeriesAdminOut(SeriesOut):
 
     clubs: list[SeriesParticipantOut] = Field(default_factory=list)
     event_count: int = 0
+    # Story V-18 — internal: the public series carries no age limit.
+    max_age_class: int | None = None
 
 
 @router.get("", response_model=Page[SeriesAdminOut], summary="All series")
@@ -200,6 +204,7 @@ async def _compose(session: AsyncSession, series: list[Series]) -> list[SeriesAd
             **SeriesOut.model_validate(s).model_dump(),
             clubs=by_series.get(s.id, []),
             event_count=events.get(s.id, 0),
+            max_age_class=s.max_age_class,
         )
         for s in series
     ]
