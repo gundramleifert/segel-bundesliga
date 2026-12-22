@@ -651,7 +651,7 @@ Acceptance criteria:
     event `overview crew general clubs boats pairing publication people check-in
     race-control results trackers notice-board my-claims decide-claims news`;
     league office `overview clubs series events sailors accounts news media imports`;
-    jury office `overview pool season`, an event in it `staffing messages` (#91).
+    jury office `overview events pool season` (#91).
   - **Code → section**: `waiver` → series `team` / event `crew`; `ward_waiver` → Me
     `children`; `documents_expired` → Me `documents`; `claim_rejected` → Me `claims`, or
     `my-claims` on the event or club card it sits on; `claims` → club/event
@@ -715,10 +715,11 @@ relations — the site's `admin` all of them, a site `editor` *News* and *Media*
 `race_officer` *Events* (Story A-11 has the criteria). A site relation that gives none of
 its sections — the jury organizer's alone — shows no league office (#91).
 
-**The jury office** (#91): `/me/jury/<section>` — *Overview*, *Pool*, *Season* — and each
-event in it at `/me/jury/event/<id>/<section>` — *Staffing*, *Messages*, its bare address
-*Staffing*, the breadcrumb starting at the jury office. Declared like every context
-(`jury`, `jury-event` in `lib/workspace.ts`), for the site's `admin` and
+**The jury office** (#91): `/me/jury/<section>` — *Overview*, *Events*, *Pool*, *Season*.
+An event is a row of *Events* opening in place (`?event=<id>`), its jury and writing to it
+inside — as a club's team is a row of *Squads*, not a context of its own; the former
+`/me/jury/event/<id>/<section>` lead there. Declared like every context
+(`jury` in `lib/workspace.ts`), for the site's `admin` and
 `jury_organizer` while the feature `jury` is on (Stories JU-1…JU-6). The account menu's *League office*
 reads the same answer. Its creation pages are `/office/<area>/new` (and a post's
 `/office/news/:id`); an organizer of a series or a club creates an event at
