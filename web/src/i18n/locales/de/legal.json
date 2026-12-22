@@ -1,10 +1,5 @@
 {
   "openQuestionLabel": "Offene Frage:",
-  "draft": {
-    "title": "Entwurf — vor der Veröffentlichung prüfen lassen",
-    "body": "Diese Datenschutzerklärung ist ein Arbeitsentwurf für die Anwendung, die gerade entsteht. Die Angaben zum Verantwortlichen sind verbindlich, die Beschreibung der Verarbeitungen folgt dem heutigen Stand des Programmcodes. Bevor die Seite öffentlich geht, muss der Vorstand als vertretungsberechtigtes Organ den Text prüfen und rechtlich abnehmen lassen.",
-    "openQuestions": "Eine Frage wiegt schwerer als die übrigen: Richtet ein Verein auf dieser Plattform eine eigene Veranstaltung aus, ist unbestimmt, ob der Verband allein Verantwortlicher, Auftragsverarbeiter dieses Vereins oder gemeinsam mit ihm verantwortlich ist — jede Antwort verlangt andere Vereinbarungen. Diese und die übrigen unentschiedenen Punkte — das Löschkonzept und die Einwilligung für die Positionsdaten, die Frage eines Datenschutzbeauftragten — sind unten als offene Frage gekennzeichnet und bewusst nicht geraten."
-  },
   "legalNotice": {
     "title": "Impressum",
     "lastUpdated": "Stand: 7. November 2026",
@@ -73,13 +68,13 @@
   },
   "privacy": {
     "title": "Datenschutzerklärung",
-    "lastUpdated": "Stand: 7. November 2026",
+    "lastUpdated": "Stand: 22. Dezember 2026",
     "sections": [
       {
         "heading": "Geltungsbereich",
         "paragraphs": [
           "Diese Erklärung beschreibt, welche personenbezogenen Daten diese Website und die Werkzeuge dahinter verarbeiten und auf welcher Grundlage. Betrieben wird die Website vom Deutsche Segel-Liga e.V.",
-          "Sie wird auf verschiedene Weise genutzt: Besucher lesen öffentliche Seiten ohne Konto; Seglerinnen, Segler und Vereinsverantwortliche melden sich an, um Kader, Profile, Haftungserklärungen und Abrechnungen zu pflegen; die Wettfahrtleitung erfasst Ergebnisse; die Redaktion veröffentlicht Nachrichten, Pressemitteilungen und Bilder; und ein Verein kann hier eine eigene Veranstaltung durchführen. Was wir verarbeiten, hängt davon ab, was davon auf Sie zutrifft."
+          "Sie wird auf verschiedene Weise genutzt: Besucher lesen öffentliche Seiten ohne Konto; Seglerinnen, Segler und Vereinsverantwortliche melden sich an, um Mitglieder, Kader, Profile, Haftungserklärungen, Abrechnungen und Zahlungen zu pflegen; die Wettfahrtleitung erfasst Ergebnisse; der Verband besetzt die Jury seiner Veranstaltungen aus einem Pool von Schiedsrichterinnen und Schiedsrichtern; die Redaktion veröffentlicht Nachrichten, Pressemitteilungen und Bilder; und ein Verein kann hier eine eigene Veranstaltung durchführen. Was wir verarbeiten, hängt davon ab, was davon auf Sie zutrifft."
         ]
       },
       {
@@ -91,12 +86,13 @@
         ]
       },
       {
-        "heading": "Wer verantwortlich ist, wenn ein Verein seine eigene Veranstaltung durchführt",
+        "heading": "Wer verantwortlich ist: Ihr Verein oder der Verband",
         "paragraphs": [
-          "Ein Verein kann über diese Website eine eigene Veranstaltung durchführen, die zu keiner Serie des Verbandes gehört — einen Pokal, ein Trainingswochenende. Für eine solche Veranstaltung ist der ausrichtende Verein Verantwortlicher für die Daten der Teilnehmenden: Er entscheidet, wer teilnimmt, nimmt Meldungen, Crews und Haftungserklärungen entgegen und veröffentlicht die Ergebnisse. Der Verband stellt die Website bereit und verarbeitet diese Daten im Auftrag des Vereins (Art. 28 DSGVO). Ihre Rechte zu einer solchen Veranstaltung richten Sie an den Ausrichter, der auf der Seite der Veranstaltung genannt ist.",
-          "Für die Veranstaltungen der eigenen Serien des Verbandes — auch wenn ein Verein einen Act ausrichtet — und für alles, was über einzelne Veranstaltungen hinausgeht (Konten, Personen, Profile, Tabellen), ist der Deutsche Segel-Liga e.V. Verantwortlicher."
-        ],
-        "open": "Der Auftragsverarbeitungsvertrag, den ein Ausrichter annimmt, bevor er hier eine eigene Veranstaltung durchführt, und die Nennung des Ausrichters als Verantwortlicher auf der Seite der Veranstaltung sind entschieden, aber noch nicht gebaut."
+          "Für einen Teil der Daten auf dieser Website ist nicht der Verband verantwortlich, sondern Ihr Verein. Jeder Verein, der hier mit seinen Mitgliedern arbeitet, nimmt vorher einen Auftragsverarbeitungsvertrag an (Art. 28 DSGVO): Für diese Daten ist der Verein Verantwortlicher, und der Deutsche Segel-Liga e.V. verarbeitet sie nur in seinem Auftrag.",
+          "Der Verein ist Verantwortlicher für die Verwaltung seiner Mitglieder (Mitgliedschaften, Einladungen, Beitrittsanfragen, Rollen im Verein), für Kader, Crews und Aufstellungen, für die Haftungserklärungen, für die Abrechnungen und Zahlungen des Vereins mit seiner Bankverbindung und den SEPA-Dateien sowie für seine eigenen Veranstaltungen, die zu keiner Serie des Verbandes gehören.",
+          "Der Deutsche Segel-Liga e.V. ist Verantwortlicher für Konten und Anmeldung, für seine eigenen Wettbewerbe — Meldungen, Ergebnisse, Tabellen und die öffentliche Teilnahme, auch wenn ein Verein eine Veranstaltung davon ausrichtet —, für den Schiedsrichter- und Jurypool, für Abrechnungen, über die er selbst entscheidet, und für das Feedback, das über die Website geschickt wird.",
+          "Ihre Rechte zu Daten, für die Ihr Verein verantwortlich ist, richten Sie an Ihren Verein, bei einer eigenen Veranstaltung an den ausrichtenden Verein. Erreicht uns ein solches Anliegen, leiten wir es an den Verein weiter."
+        ]
       },
       {
         "heading": "Arten der verarbeiteten Daten",
@@ -110,9 +106,11 @@
           "Mitgliedschafts- und Rollendaten: in welchen Vereinen Sie Mitglied sind und welche Rolle Sie in Vereinen, Serien und Veranstaltungen haben (etwa Organisation, Verwaltung, Wettfahrtleitung, Jury, Helfer, Kasse, Redaktion); bei Eltern die Verknüpfung als Erziehungsberechtigte eines Kindes.",
           "Sportliche Daten: Kader- und Aufstellungseinträge, Bootszuteilungen und Wettfahrtergebnisse je Team.",
           "Haftungserklärungen: welche Fassung des Textes bestätigt wurde, wann, in welcher Sprache, auf welchem Weg, von welchem Konto, die Browserkennung dieser Bestätigung und bei Minderjährigen der Name der erziehungsberechtigten Person und der Scan des unterschriebenen Formulars.",
-          "Geld: Abrechnungen von Auslagen mit Positionen und Belegen, Name und IBAN des Kontos, auf das ausgezahlt wird, die Entscheidungen darüber und die Zahlungen; Ihre gespeicherte Bankverbindung (Inhaber, IBAN, BIC).",
+          "Geld: Abrechnungen von Auslagen mit Positionen und Belegen, Name und IBAN des Kontos, auf das ausgezahlt wird, die Entscheidungen darüber und die Zahlungen; die SEPA-Dateien, mit denen ein Verein sie anweist; Ihre gespeicherte Bankverbindung (Inhaber, IBAN, BIC) und die eines Vereins.",
           "Persönliche Dokumente, die Sie selbst hochladen: Scheine und Nachweise mit Art, Titel und Ablaufdatum.",
+          "Jury: ob Sie im Schiedsrichterpool des Verbandes sind, die Lizenzen, die Sie selbst angeben, und zu jeder Veranstaltung Anfrage, Antwort und Berufung.",
           "Redaktionelle Inhalte: Beiträge mit dem Namen der Autorin oder des Autors, wie angegeben, und Bilder mit dem Namen der Fotografin oder des Fotografen.",
+          "Feedback, das Sie über die Website schicken, mit der Seite, von der es kam, Sprache, Programmversion, Fenstergröße und Browserkennung.",
           "Technische Daten: die IP-Adresse, mit der Ihr Gerät die Seite erreicht, Zeitpunkt und aufgerufene Adresse im Anfrageprotokoll des Servers."
         ]
       },
@@ -128,6 +126,8 @@
           "Dokumentation der Haftungserklärungen als Nachweis, dass sie erteilt wurden.",
           "Erstattung von Auslagen: Abrechnungen entscheiden und an das richtige Konto zahlen.",
           "Damit die Organisation eines Vereins oder einer Veranstaltung die Scheine der für sie Tätigen prüfen kann.",
+          "Die Jury der Veranstaltungen besetzen: Schiedsrichterinnen und Schiedsrichter anfragen, ihre Antworten sammeln und sie berufen.",
+          "Feedback zur Website lesen und beantworten.",
           "Sicherheit, Fehlersuche und gesetzliche Aufbewahrungspflichten, wo sie bestehen."
         ]
       },
@@ -163,13 +163,13 @@
         "heading": "Empfänger und Auftragsverarbeiter",
         "paragraphs": [
           "Wir setzen Dienstleister ein, die Daten in unserem Auftrag verarbeiten. Sie sind an unsere Weisungen gebunden und dürfen die Daten nicht für eigene Zwecke nutzen. Die hier hochgeladenen Dateien — Fotos, Scans, Belege, Dokumente — liegen auf unserem eigenen Server, nicht bei einem weiteren Anbieter.",
-          "Über diese Dienstleister hinaus sehen Daten diejenigen, die sie für ihre Aufgabe brauchen: die Verantwortlichen eines Vereins dessen Mitglieder, die Organisation eines Vereins oder einer Veranstaltung deren Teilnehmende, Aufstellungen, den Stand der Haftungserklärungen und die Scheine der dort Tätigen, eine Kasse die Abrechnungen, über die sie entscheidet, und die Wettfahrtleitung die Scans einer Veranstaltung."
+          "Über diese Dienstleister hinaus sehen Daten diejenigen, die sie für ihre Aufgabe brauchen: die Verantwortlichen eines Vereins dessen Mitglieder, die Organisation eines Vereins oder einer Veranstaltung deren Teilnehmende, Aufstellungen, den Stand der Haftungserklärungen und die Scheine der dort Tätigen, eine Kasse die Abrechnungen, über die sie entscheidet, die Kasse und die Verwaltung eines Vereins dessen Zahlungsläufe und SEPA-Dateien, die Wettfahrtleitung die Scans einer Veranstaltung, der Jury-Organisator des Verbandes den Schiedsrichterpool und die Empfänger des Feedbacks das Feedback."
         ],
         "items": [
           "Hetzner Online GmbH, Gunzenhausen — der Server, auf dem Website, Datenbank und Dateien laufen, in einem Rechenzentrum in Deutschland.",
           "STRATO AG, Berlin — Postfach und SMTP-Server für ausgehende E-Mails."
         ],
-        "open": "Ob mit jedem dieser Anbieter ein Auftragsverarbeitungsvertrag nach Art. 28 DSGVO besteht, muss vor dem Livegang geprüft und, wo er fehlt, geschlossen werden."
+        "open": "Ob mit jedem dieser Anbieter ein Auftragsverarbeitungsvertrag nach Art. 28 DSGVO besteht, ist zu bestätigen und, wo er fehlt, abzuschließen."
       },
       {
         "heading": "Internationale Datentransfers",
@@ -183,6 +183,7 @@
         "paragraphs": [
           "Wir löschen personenbezogene Daten, sobald der Zweck ihrer Erhebung entfällt, sofern keine gesetzliche Pflicht eine längere Aufbewahrung verlangt — handels- und steuerrechtliche Unterlagen wie ausgezahlte Abrechnungen sind nach deutschem Recht bis zu zehn Jahre aufzubewahren.",
           "Sie können Ihr Konto jederzeit selbst löschen. Anmeldewege, Rollen, Passwort, persönliche Dokumente und Bankverbindung gehen mit, ebenso nie eingereichte Abrechnungen. Ihr Personeneintrag bleibt, vom Konto gelöst, weil Ergebnisse, Kader und Haftungserklärungen zum sportlichen Protokoll gehören; eingereichte Abrechnungen behalten für die Buchhaltung Namen und IBAN, auf die gezahlt wurde. Ein von der Verwaltung entferntes Konto wird deaktiviert, nicht gelöscht.",
+          "Automatisch gelöscht werden heute nur die Einmalcodes, das Anfrageprotokoll und das Änderungsprotokoll. Die Fristen für Haftungserklärungen und Abrechnungen gelten ebenso; die Löschung nach ihrem Ablauf nimmt der Verband vor — eine automatische Routine dafür gibt es noch nicht. Die erste dieser Fristen läuft 2029 ab.",
           "Konkret gelten diese Fristen:"
         ],
         "items": [
@@ -190,8 +191,9 @@
           "Anfrageprotokoll des Servers (mit IP-Adresse): 14 Tage — automatisch gelöscht.",
           "Internes Änderungsprotokoll: 3 Jahre — automatisch gelöscht.",
           "Bestätigungen und Scans von Haftungserklärungen: 3 Jahre nach Ende der Saison, für die sie gelten — so lange können Ansprüche daraus geltend gemacht werden (§ 195 BGB).",
-          "Abrechnungen und ihre Belege: 10 Jahre (§ 147 AO).",
-          "Hochgeladene Fotos, Beiträge und persönliche Dokumente: bis sie gelöscht werden — von Ihnen, der Redaktion oder mit Ihrem Konto."
+          "Abrechnungen, ihre Belege, die Zahlungen und die SEPA-Dateien der Zahlungsläufe: 10 Jahre (§ 147 AO).",
+          "Hochgeladene Fotos, Beiträge und persönliche Dokumente: bis sie gelöscht werden — von Ihnen, der Redaktion oder mit Ihrem Konto.",
+          "Feedback: bis es gelöscht wird, spätestens mit dem Konto, von dem es kam."
         ]
       },
       {
@@ -247,7 +249,7 @@
       {
         "heading": "Vereinsmitgliedschaft und Rollen",
         "paragraphs": [
-          "Die Mitgliedschaft in einem Verein ist ein Eintrag, den die Vereinsverwaltung schreibt: der betroffene Verein, dass Sie Mitglied sind, und wann der Eintrag geschrieben wurde. Sie können ihn jederzeit selbst beenden. Jeder Eintrag und jede Löschung wird mit handelndem Konto und Zeitpunkt protokolliert.",
+          "Die Mitgliedschaft in einem Verein ist ein Eintrag, den die Vereinsverwaltung schreibt: der betroffene Verein, dass Sie Mitglied sind, und wann der Eintrag geschrieben wurde. Verantwortlich dafür ist Ihr Verein (siehe oben). Sie können den Eintrag jederzeit selbst beenden. Jeder Eintrag und jede Löschung wird mit handelndem Konto und Zeitpunkt protokolliert.",
           "Ihre E-Mail-Adresse sehen die Vereinsverwaltung und die Geschäftsstelle, nicht die übrigen Mitglieder. Mitglieder desselben Vereins sehen Ihren Anzeigenamen und ob Sie eine Verwaltungsrolle haben."
         ]
       },
@@ -274,7 +276,7 @@
           "Wird eine Haftungserklärung für eine Serie oder eine Veranstaltung bestätigt, bewahren wir die Bestätigung als Nachweis auf. Sie wird nachträglich nicht verändert; eine korrigierte Erklärung ist eine neue Bestätigung. Sie enthält:",
           "Minderjährige können eine Haftungserklärung nicht selbst bestätigen. Entweder unterschreibt eine erziehungsberechtigte Person das gedruckte Formular und der Scan wird hochgeladen, oder ein Elternteil, den der Verein des Kindes als erziehungsberechtigt verknüpft hat, nimmt online aus dem eigenen Konto an. Eine IP-Adresse wird mit einer Bestätigung nicht gespeichert.",
           "Einen Scan sehen nur die Seglerin oder der Segler selbst, die Organisation ihrer Vereine, Organisation und Wettfahrtleitung der Veranstaltung und die Verwaltung — und jeder einzelne Blick darauf wird protokolliert.",
-          "Bestätigungen und Scans werden 3 Jahre nach Ende der Saison, für die sie gelten, gelöscht — so lange können Ansprüche aus der Veranstaltung geltend gemacht werden."
+          "Bestätigungen und Scans werden 3 Jahre nach Ende der Saison, für die sie gelten, gelöscht — so lange können Ansprüche aus der Veranstaltung geltend gemacht werden. Die Löschung nimmt der Verband vor; automatisch geschieht sie noch nicht (siehe „Speicherdauer und Löschung“)."
         ],
         "items": [
           "welche Person und welche genaue Fassung des Textes;",
@@ -288,7 +290,8 @@
         "heading": "Abrechnungen und Bankverbindung",
         "paragraphs": [
           "Wer bei einer Veranstaltung tätig oder Mitglied eines Vereins ist, kann seine Auslagen abrechnen. Eine Abrechnung enthält ihre Positionen (Fahrt, Unterkunft, sonstige Kosten), die dazu hochgeladenen Belege und die Entscheidung mit Datum und Vermerk. Beim Einreichen werden Name und IBAN Ihrer gespeicherten Bankverbindung in die Abrechnung übernommen, damit eine spätere Änderung eine schon entschiedene Abrechnung nicht verändert.",
-          "Ihre gespeicherte Bankverbindung lesen nur Sie. Eine Abrechnung, ihre Belege und die IBAN darauf sehen Sie und diejenigen, die über sie entscheiden — Organisation oder Kasse der Veranstaltung oder die Kasse des Vereins; der Blick auf den Beleg eines anderen wird protokolliert. Die Zahlung geht als SEPA-Datei an die Bank, die die Kasse im Online-Banking des Vereins hochlädt; die Datei entsteht beim Herunterladen und wird nicht gespeichert, und wir melden uns nie bei einer Bank an."
+          "Ihre gespeicherte Bankverbindung lesen nur Sie. Eine Abrechnung, ihre Belege und die IBAN darauf sehen Sie und diejenigen, die über sie entscheiden — Organisation oder Kasse der Veranstaltung oder die Kasse des Vereins; der Blick auf den Beleg eines anderen wird protokolliert. Wir melden uns nie bei einer Bank an.",
+          "Die Zahlung geht als SEPA-Datei an die Bank, die die Kasse im Online-Banking des Vereins hochlädt. Die Datei wird mit dem Zahlungslauf gespeichert, damit ein erneutes Herunterladen genau die Datei ergibt, die die Bank erhalten hat. Sie enthält Namen, IBAN und Beträge der Zahlungsempfänger und die Bankverbindung des Vereins, ist nur für die Kasse und die Verwaltung des Vereins abrufbar und wird wie die Zahlung aufbewahrt: 10 Jahre (§ 147 AO)."
         ]
       },
       {
@@ -299,10 +302,26 @@
         ]
       },
       {
+        "heading": "Schiedsrichter- und Jurypool",
+        "paragraphs": [
+          "Der Verband besetzt die Jury seiner Veranstaltungen aus einem Pool von Schiedsrichterinnen und Schiedsrichtern. Verantwortlicher dafür ist der Deutsche Segel-Liga e.V. In den Pool nimmt Sie der Jury-Organisator des Verbandes auf, und er kann Sie wieder herausnehmen.",
+          "Verarbeitet wird, dass Sie im Pool sind; die Lizenzen, die Sie selbst angeben (Umpire, nationaler oder regionaler Schiedsrichter) — niemand prüft sie; und zu jeder Veranstaltung, für die Sie angefragt werden, wann gefragt wurde, Ihre Antwort und wann Sie geantwortet haben, und ob und wann Sie berufen wurden. Der Hinweis in einer Anfrage und Mitteilungen des Jury-Organisators gehen nur per E-Mail an Sie und werden nicht gespeichert.",
+          "Zweck ist, jede Veranstaltung mit einer Jury zu besetzen. Rechtsgrundlage ist unser berechtigtes Interesse an einem geordneten Wettbewerb (Art. 6 Abs. 1 lit. f DSGVO); sobald Sie berufen sind, Ihre Tätigkeit für die Veranstaltung (Art. 6 Abs. 1 lit. b DSGVO).",
+          "Den Pool mit Name, E-Mail-Adresse, Lizenzen und dem Stand jeder Anfrage sieht nur der Jury-Organisator des Verbandes; Sie sehen Ihre eigenen Anfragen. Mit der Berufung sind Sie Jury der Veranstaltung: Sie erscheint in Ihrem Bereich, Sie können dort Auslagen abrechnen, und die Kasse des ausrichtenden Vereins entscheidet darüber.",
+          "Nimmt der Jury-Organisator Sie aus dem Pool, werden Ihre offenen Anfragen gelöscht; eine Berufung bleibt Teil der Veranstaltung. Ihre Lizenzangaben können Sie, solange Sie im Pool sind, selbst ändern und entfernen. Im Übrigen bleiben Angaben, Antworten und Berufungen gespeichert; eine Löschfrist ist dafür noch nicht festgelegt, und eine automatische Löschung gibt es nicht. Einen Löschwunsch richten Sie an vorstand@deutsche-segelliga.de."
+        ]
+      },
+      {
         "heading": "E-Mails, die wir versenden",
         "paragraphs": [
-          "Die Website sendet genau eine Art von E-Mail: Anmelde- und Bestätigungscodes. Es gibt keinen Newsletter, keine Werbung und keine Benachrichtigungsmails. Jede E-Mail sagt, warum sie kam und an wen Sie sich wenden können.",
-          "E-Mails gehen über den SMTP-Server unseres Postfachanbieters hinaus. Die Empfängeradresse steht im Betriebsprotokoll, solange dieses aufbewahrt wird."
+          "Die Website sendet E-Mails nur, wenn etwas Sie unmittelbar betrifft. Es gibt keinen Newsletter und keine Werbung. Jede E-Mail sagt, warum sie kam und an wen Sie sich wenden können.",
+          "E-Mails gehen über den SMTP-Server unseres Postfachanbieters hinaus. Die Empfängeradresse steht im Betriebsprotokoll, solange dieses aufbewahrt wird. Wir senden:"
+        ],
+        "items": [
+          "Anmeldecodes, wenn Sie selbst einen anfordern;",
+          "die Einladung eines Vereins zu einem Konto, die die Vereinsverwaltung an die Adresse eines künftigen Mitglieds schickt;",
+          "an Schiedsrichterinnen und Schiedsrichter im Pool: Jury-Anfragen, Mitteilungen des Jury-Organisators und die Nachricht über die Berufung in die Jury einer Veranstaltung;",
+          "an die Empfänger des Feedbacks im Verband: jedes neue Feedback, mit Name und E-Mail-Adresse des Absenders, der Seite, von der es kam, Sprache, Programmversion, Fenstergröße und Browserkennung."
         ]
       },
       {
@@ -330,17 +349,9 @@
         "open": "Ein Weg, ein Foto oder einen Beitrag entfernen zu lassen, gegen den jemand Einwände hat, ist noch festzulegen. Die Übergabe von Ergebnissen an ein externes Zeitnahme- und Analysesystem ist geplant und nicht aktiv."
       },
       {
-        "heading": "Aktueller Betriebszustand",
-        "paragraphs": [
-          "Diese Website ist noch im Aufbau. Eine Testinstanz kann Vorführdaten enthalten und eine Entwicklungsanmeldung anbieten, die Zugangstokens ohne Prüfung ausstellt.",
-          "In eine Instanz, in der diese Anmeldung eingeschaltet ist, sollten keine echten personenbezogenen Daten eingegeben werden."
-        ],
-        "open": "Die Entwicklungsanmeldung muss abgeschaltet sein, bevor echte Konten, Segler oder Haftungserklärungen erfasst werden. Dieser Abschnitt soll mit dem Livegang entfallen."
-      },
-      {
         "heading": "Änderung und Aktualisierung",
         "paragraphs": [
-          "Wir passen diese Erklärung an, wenn sich die Website ändert. Solange neue Funktionen hinzukommen — insbesondere die Positionsverfolgung und die Einladung von Vereinsmitgliedern per E-Mail —, wird sie sich weiter ändern; das Datum oben zeigt, welche Fassung Sie lesen."
+          "Wir passen diese Erklärung an, wenn sich die Website ändert. Solange neue Funktionen hinzukommen — insbesondere die Positionsverfolgung —, wird sie sich weiter ändern; das Datum oben zeigt, welche Fassung Sie lesen."
         ]
       },
       {
@@ -351,8 +362,8 @@
         "items": [
           "Personenbezogene Daten — alle Angaben zu einer identifizierbaren Person: ein Name, eine E-Mail-Adresse oder eine Position auf dem Wasser gleichermaßen.",
           "Verarbeitung — alles, was mit solchen Daten geschieht: erheben, speichern, anzeigen, übermitteln, löschen.",
-          "Verantwortlicher — wer entscheidet, warum und wie Daten verarbeitet werden; hier die Deutsche Segel-Liga e.V.",
-          "Auftragsverarbeiter — ein Dienstleister, der Daten nach Weisung des Verantwortlichen verarbeitet, etwa der Hosting- oder Mailanbieter.",
+          "Verantwortlicher — wer entscheidet, warum und wie Daten verarbeitet werden; hier die Deutsche Segel-Liga e.V. oder, für die Daten seiner Mitglieder, Ihr Verein (siehe oben).",
+          "Auftragsverarbeiter — wer Daten nach Weisung des Verantwortlichen verarbeitet: der Verband für die Daten eines Vereins, der Hosting- oder Mailanbieter für den Verband.",
           "Betroffene Person — die Person, um deren Daten es geht; Sie."
         ]
       }

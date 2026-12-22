@@ -47,29 +47,6 @@ function withPendingMarkers(text: string): ReactNode[] {
   );
 }
 
-/** The banner on the privacy policy: its controller details are real, but the document
- *  as a whole is a draft with open points and has to be reviewed before it goes live.
- *  Deliberately loud — a half-finished privacy policy must not be mistaken for a
- *  finished one. */
-export function LegalDraftNotice({ testId }: { testId: string }) {
-  const { t } = useTranslation("legal");
-
-  return (
-    <div
-      role="alert"
-      data-testid={testId}
-      className="mb-8 rounded-lg border-2 border-warning/50 bg-warning-soft px-4 py-4 text-warning-soft-foreground"
-    >
-      <p className="flex items-center gap-2 text-base font-bold">
-        <span aria-hidden>⚠</span>
-        {t("draft.title")}
-      </p>
-      <p className="mt-2 text-sm">{t("draft.body")}</p>
-      <p className="mt-2 text-sm">{t("draft.openQuestions")}</p>
-    </div>
-  );
-}
-
 export function LegalLastUpdated({ text, testId }: { text: string; testId: string }) {
   return (
     <p data-testid={testId} className="mb-8 text-sm text-muted">
