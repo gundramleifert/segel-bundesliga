@@ -831,6 +831,27 @@ Acceptance criteria:
 Tests: `api/tests/stories/test_personal_space.py::TestMyDocuments`,
 `api/tests/stories/test_personal_space.py::TestOrganizersSeeDocuments`
 
+### S-10 ○ My phone number, for the events I work at
+As **someone who works at events** — on the jury, the race committee, as a helper — I want
+to **give my phone number once, in my profile**, so that **an event's organizers can add me
+to its chat group (Story VA-16) without asking me for it first**.
+
+Acceptance criteria:
+- **Optional, and mine alone**: entered, changed and removed by me on my profile
+  (`PATCH /api/people/me`, `phone`); an empty one removes it. No organizer, club or admin
+  writes it, and no other screen asks for it.
+- Digits, spaces and `+ ( ) / -`, with 6 to 15 digits; anything else is refused
+  (`phone-invalid`). Kept as typed, trimmed.
+- **Never public** — not on a person page, a roster, a crew list or an access list. Seen by
+  me, and by the organizers (`manager` by the model) of an event I hold `jury`,
+  `race_officer` or `helper` on **directly**, on that event's officials' list (Story
+  VA-16). Nobody else: not my club, not another event's organizer, not the race committee.
+- Ending my account deletes it (Story Z-7).
+- The privacy policy names it — the data, who sees it, how long it is kept — in both
+  languages.
+
+Tests: none yet
+
 ### S-6 ● Save my bank account once
 As a **signed-in person** I want to **save the account my costs are paid back to**,
 so that **I do not type an IBAN into every claim**.
