@@ -6,6 +6,8 @@ at, and a test per endpoint that checks its own shape would not notice the day o
 drifts.
 """
 
+import unicodedata
+
 import pytest
 from sqlalchemy import select
 
@@ -25,6 +27,13 @@ PAGED = [
     ("/api/clubs", None),
     ("/api/events", None),
 ]
+
+
+def reading_order(text: str) -> str:
+    """How a reader orders names: case and accents aside (``Über`` with the U's), a space
+    before any letter — the order `app.listing.text_order` asks of the database."""
+    plain = unicodedata.normalize("NFD", text.casefold())
+    return "".join(c for c in plain if not unicodedata.combining(c))
 
 
 async def headers_for(client, caplog, path: str, role: Role | None) -> dict[str, str]:
@@ -114,13 +123,41 @@ class TestSearchingAndSorting:
 
         ascending = [s["last_name"] for s in up["items"]]
         descending = [s["last_name"] for s in down["items"]]
-        assert ascending == sorted(ascending, key=str.lower)
-        assert descending == sorted(descending, key=str.lower, reverse=True)
+        assert ascending == sorted(ascending, key=reading_order)
+        assert descending == sorted(descending, key=reading_order, reverse=True)
 
         # Not the reverse of each other: with 180 people and a page of 50, these are
         # opposite *ends* of the register. Which is the point — the first page of "Z first"
         # has to hold different people from the first page of "A first".
-        assert descending[0].lower() >= ascending[-1].lower()
+        assert reading_order(descending[0]) >= reading_order(ascending[-1])
+
+    async def test_names_sort_as_a_reader_reads_them_whatever_the_database_server(
+        self, client, caplog
+    ):
+        """#47: a lowercase name, an umlaut and a space each sort where a reader looks.
+
+        Before, the order was the database server's collation: glibc's ignores spaces
+        (``Van Dyk`` after ``Vanderbilt``), musl's — the Alpine image the site runs on — is
+        byte order (``Über`` after ``zander``). Either way the same list sorted differently
+        on two machines, and the person test above failed depending on its neighbours.
+        """
+        head = await as_role(client, caplog, "page-sort-case@example.com", Role.ADMIN)
+        expected = ["anders", "Bauer", "Über", "Ulm", "Van Dyk", "Vanderbilt", "Vogel", "zander"]
+        for i, name in enumerate(reversed(expected)):
+            await unique_club(client, head, name, f"SRT{i}", "Sortierstadt")
+
+        async def names(**params) -> list[str]:
+            page = (
+                await client.get(
+                    "/api/admin/clubs", params={"q": "sortierstadt", **params}, headers=head
+                )
+            ).json()
+            return [club["name"] for club in page["items"]]
+
+        assert await names(sort="name") == expected
+        assert await names(sort="-name") == expected[::-1]
+        # The default order is the same reader's order.
+        assert await names() == expected
 
     async def test_the_whole_list_is_reachable_by_paging(self, client, caplog):
         """The old `/api/people` answered with at most 500 rows and no way to ask for 501."""
