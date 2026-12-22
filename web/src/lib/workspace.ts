@@ -183,32 +183,23 @@ const OFFICE_GROUPS = [
 const JURY_ORGANIZERS: readonly Holding[] = [Relation.admin, ContextRelation.jury_organizer];
 const JURY_WORK = { for: JURY_ORGANIZERS, feature: "jury" } as const satisfies SectionRule;
 
-/** The jury office (#91): the pool of judges and the season's staffing, by the site's
- *  relations (Stories JU-1…JU-6) — a context of its own beside the league office. */
-const JURY_GROUPS = [{ key: null, sections: { overview: JURY_WORK, pool: JURY_WORK, season: JURY_WORK } }] as const satisfies readonly GroupDecl[];
-
-/** One event in the jury office (#91): its staffing (JU-3…JU-5) and writing to its
- *  judges (JU-6). The same site relations — the event's own `jury` is no organizer. It
- *  has no overview: its address opens *Staffing* (`HOME_SECTION`). */
-const JURY_EVENT_GROUPS = [{ key: null, sections: { staffing: JURY_WORK, messages: JURY_WORK } }] as const satisfies readonly GroupDecl[];
+/** The jury office (#91): the events to staff, each opening in place with its jury, the
+ *  pool of judges and the season's staffing, by the site's relations (Stories JU-1…JU-6)
+ *  — a context of its own beside the league office. An event is a row of *Events*, as a
+ *  club's team is a row of *Squads*, not a context of its own. */
+const JURY_GROUPS = [
+  { key: null, sections: { overview: JURY_WORK, events: JURY_WORK, pool: JURY_WORK, season: JURY_WORK } },
+] as const satisfies readonly GroupDecl[];
 
 export const WORKSPACE = {
   me: ME_GROUPS,
   office: OFFICE_GROUPS,
   jury: JURY_GROUPS,
-  "jury-event": JURY_EVENT_GROUPS,
   club: CLUB_GROUPS,
   series: SERIES_GROUPS,
   event: EVENT_GROUPS,
 } as const;
 
-/** The section a context opens on where it is not its *Overview*. */
-const HOME_SECTION: Partial<Record<WorkspaceKind, string>> = { "jury-event": "staffing" };
-
-/** The section a context's bare address opens. */
-export function homeSection(kind: WorkspaceKind): string {
-  return HOME_SECTION[kind] ?? "overview";
-}
 
 export type WorkspaceKind = keyof typeof WORKSPACE;
 
@@ -277,7 +268,7 @@ export function hasSection(kind: WorkspaceKind, section: string, relations: read
 
 /** A context, named by kind and id — `{ kind: "club", id: 7 }`; *Me*, the league office
  *  and the jury office have no id. */
-export type ContextRef = { kind: "me" | "office" | "jury" } | { kind: "club" | "series" | "event" | "jury-event"; id: number };
+export type ContextRef = { kind: "me" | "office" | "jury" } | { kind: "club" | "series" | "event"; id: number };
 
 /** One line of the context switcher. */
 export type SwitcherEntry = {
@@ -370,7 +361,7 @@ function compareTuples(a: number[], b: number[]): number {
 /** Where a section of a context lives (§7): `/me` is *Me › Overview*, my own sections are
  *  under `/me/profile/`, a club's, series' or event's under `/me/<kind>/:id/`, its
  *  overview being the bare address; the league office's under `/office/`; the jury
- *  office's under `/me/jury/`, an event's there under `/me/jury/event/:id/` (#91). */
+ *  office's under `/me/jury/` (#91). */
 /** Sections that took another's place: *Members* and *Sailors* are the club's *People*
  *  since #45. Their old addresses lead there. */
 export const RENAMED_SECTIONS: Partial<Record<WorkspaceKind, Record<string, string>>> = {
@@ -391,15 +382,12 @@ export function needPath(ref: ContextRef, need: { code: string; section: string 
   return `${sectionPath(ref, need.section)}${filter ? `?${filter}` : ""}`;
 }
 
-export function sectionPath(ref: ContextRef, section = homeSection(ref.kind)): string {
+export function sectionPath(ref: ContextRef, section = "overview"): string {
   if (!("id" in ref)) {
     if (ref.kind === "office") return section === "overview" ? "/office" : `/office/${section}`;
     if (ref.kind === "jury") return section === "overview" ? "/me/jury" : `/me/jury/${section}`;
     return section === "overview" ? "/me" : `/me/profile/${section}`;
   }
-  // An event in the jury office: under the jury office, each section named — it has no
-  // overview of its own (#91).
-  if (ref.kind === "jury-event") return `/me/jury/event/${ref.id}/${section}`;
   const base = `/me/${ref.kind}/${ref.id}`;
   return section === "overview" ? base : `${base}/${section}`;
 }
@@ -525,7 +513,7 @@ function isRef(x: unknown): x is ContextRef {
   if (!x || typeof x !== "object") return false;
   const r = x as { kind?: unknown; id?: unknown };
   if (r.kind === "me" || r.kind === "office" || r.kind === "jury") return true;
-  return (r.kind === "club" || r.kind === "series" || r.kind === "event" || r.kind === "jury-event") && typeof r.id === "number";
+  return (r.kind === "club" || r.kind === "series" || r.kind === "event") && typeof r.id === "number";
 }
 
 // ---------------------------------------------------------------- to do (§4)

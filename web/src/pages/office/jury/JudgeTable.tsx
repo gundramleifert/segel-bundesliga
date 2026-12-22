@@ -22,10 +22,9 @@ import { ConfirmButton } from "../../../components/ConfirmButton";
 import { DataTable } from "../../../components/DataTable";
 import { Field, Message, Section } from "../../../components/Form";
 import { INPUT_CLASS } from "../../../lib/admin";
-import { JURY_TONE, atKey, useJuryRefresh } from "../../../lib/jury";
+import { JURY_TONE, atKey, juryEventPath, useJuryRefresh } from "../../../lib/jury";
 import { useListParams } from "../../../lib/listParams";
 import { TABLE_FEATURES } from "../../../lib/table";
-import { sectionPath } from "../../../lib/workspace";
 
 /** The filter choices of an event's column (Story JU-3): a state, or `!` and a state. */
 const EVENT_FILTERS = ["approved", "!approved", "available", "invited", "declined", "asked", "!asked"] as const;
@@ -33,12 +32,12 @@ const EVENT_FILTERS = ["approved", "!approved", "available", "invited", "decline
 const column = createColumnHelper<typeof TABLE_FEATURES, JudgeOut>();
 
 /** Stories JU-1, JU-3, JU-5: the pool of judges as the site's one table (A-13), searched,
- *  sorted, paged and filtered on the server. The jury office's *Pool*, *Season* and an
- *  event's *Staffing* are this one table with different columns (#91):
+ *  sorted, paged and filtered on the server. The jury office's *Pool* and *Season* are
+ *  this one table with different columns (#91); one event's jury is `EventJury`:
  *
  *  - `events` — each a column with the judge's state there, a filter in its header, and
  *    approving or taking off in its cell (JU-5); with `onDrop` (*Season*) its header
- *    leads to the event's *Staffing* and a × takes the column away;
+ *    opens the event's row in *Events* and a × takes the column away;
  *  - `ticking` — a tick per judge, and below the table what is done with the ticked:
  *    asked for the events shown (JU-3), or written to;
  *  - `removing` — *Remove from pool* per judge (JU-1).
@@ -163,7 +162,7 @@ export function JudgeTable({
               onDrop ? (
                 <span className="inline-flex items-center gap-1">
                   <Link
-                    to={sectionPath({ kind: "jury-event", id: event.id })}
+                    to={juryEventPath(event.id)}
                     className="underline-offset-2 hover:underline"
                     data-testid={`jury-open-${event.id}`}
                   >

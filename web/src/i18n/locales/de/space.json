@@ -290,8 +290,7 @@
       "club": "Verein",
       "series": "Serie",
       "event": "Veranstaltung",
-      "jury": "Jurybüro",
-      "jury-event": "Jurybüro"
+      "jury": "Jurybüro"
     },
     "groups": {
       "me": "Ich",
@@ -390,12 +389,9 @@
       },
       "jury": {
         "overview": "Übersicht",
+        "events": "Veranstaltungen",
         "pool": "Schiedsrichter-Pool",
         "season": "Saison"
-      },
-      "jury-event": {
-        "staffing": "Besetzung",
-        "messages": "Nachrichten"
       }
     },
     "search": {
@@ -616,17 +612,29 @@
     "todoAvailable": "{event}: {count, plural, one {# Schiedsrichter kann — bestätigen oder nicht} other {# Schiedsrichter können — bestätigen oder nicht}}",
     "todoUnanswered": "{event}: {count, plural, one {# Anfrage noch nicht beantwortet} other {# Anfragen noch nicht beantwortet}}",
     "todoNobody": "{event}: noch kein Schiedsrichter bestätigt",
-    "eventsTitle": "Zu besetzende Veranstaltungen",
     "eventsEmpty": "Keine Veranstaltung zu besetzen — alle sind vorbei.",
-    "eventsHint": "Jede Veranstaltung, die nicht vorbei ist, Entwürfe eingeschlossen, die nächste zuerst. Öffne eine, um sie zu besetzen und ihren Schiedsrichtern zu schreiben.",
+    "eventsHint": "Jede Veranstaltung, die nicht vorbei ist, Entwürfe eingeschlossen, die nächste zuerst. Öffne eine, um ihre Jury zu sehen, Schiedsrichter aus dem Pool anzufragen, sie zu bestätigen und ihnen zu schreiben.",
     "staffingLine": "{approved} bestätigt · {available} verfügbar · {invited} angefragt · {declined} abgesagt",
-    "eventLabel": "Besetzung von {event}",
-    "openEvent": "{event} besetzen",
+    "openEvent": "Öffnen",
     "poolHint": "Alle, die du für eine Veranstaltung anfragen kannst. Füge ein Konto hinzu oder nimm einen Schiedsrichter heraus: Seine offenen Anfragen gehen, eine Jury, in der er sitzt, bleibt.",
     "seasonHint": "Der Pool mit den Veranstaltungen, die du als Spalten wählst: Filtere nach dem Stand jeder Veranstaltung, kreuze Schiedsrichter an und frage sie für alle gezeigten Veranstaltungen auf einmal an oder schreibe ihnen.",
-    "staffingHint": "Der Pool mit der Spalte dieser Veranstaltung: Filtere nach dem Stand hier, kreuze Schiedsrichter an, um sie anzufragen, bestätige einen oder trage ihn aus.",
     "eventNotListed": "Diese Veranstaltung ist vorbei: Sie wird hier nicht mehr besetzt, ihren Schiedsrichtern kannst du aber noch schreiben.",
-    "messagesHint": "Schreibe den Schiedsrichtern dieser Veranstaltung nach ihrem Stand hier — eine Erinnerung, eine Änderung, den Anreiseplan."
+    "messagesHint": "Schreibe den Schiedsrichtern dieser Veranstaltung nach ihrem Stand hier — eine Erinnerung, eine Änderung, den Anreiseplan.",
+    "closeEvent": "Schließen",
+    "eventJuryTitle": "Jury von {event}",
+    "eventJuryHint": "Alle Angefragten, nach ihrer Antwort. Bestätige, wer kann — bestätigt sind sie die Jury der Veranstaltung.",
+    "eventJuryEmpty": "Noch niemand angefragt. Füge einen Schiedsrichter aus dem Pool hinzu, um ihn anzufragen.",
+    "groups": {
+      "approved": "Bestätigt ({count})",
+      "available": "Verfügbar — wartet auf deine Entscheidung ({count})",
+      "invited": "Angefragt, noch keine Antwort ({count})",
+      "declined": "Abgesagt ({count})"
+    },
+    "askTitle": "Schiedsrichter für {event} anfragen",
+    "askSearch": "Schiedsrichter aus dem Pool suchen, noch nicht angefragt",
+    "ask": "Anfragen",
+    "askNobody": "Jeder passende Schiedsrichter ist für diese Veranstaltung schon angefragt.",
+    "messagesTitle": "Der Jury schreiben"
   },
   "confidentiality": {
     "title": "Verpflichtung zur Vertraulichkeit",

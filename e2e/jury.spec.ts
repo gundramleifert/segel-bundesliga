@@ -18,16 +18,17 @@ describeStory("JU-1/JU-2/JU-3/JU-4/JU-5/JU-6: the jury organizer staffs an event
     const event = events.items[0].id;
     const q = encodeURIComponent(email);
 
-    // The jury office (#91): its own context, reached from the switcher's list of offices;
-    // its overview lists the events to staff with their counts, each leading inside.
+    // The jury office (#91): its own context, reached from the switcher's list of offices.
     await signIn(page, ADMIN);
     await page.goto("/me/jury");
     await expect(page.getByTestId("workspace-jury")).toBeVisible();
-    await expect(page.getByTestId(`jury-event-${event}-staffing`)).toHaveText(/\d+ approved · \d+ available · \d+ asked · \d+ declined/);
     await expectNoSidewaysScroll(page, testInfo);
     // *Office › Jury* is gone; its address leads to the Season.
     await page.goto(`/office/jury?events=${event}`);
     await expect(page).toHaveURL(new RegExp(`/me/jury/season\\?events=${event}$`));
+    // An event's own pages before it opened in place lead to its row in *Events*.
+    await page.goto(`/me/jury/event/${event}/messages`);
+    await expect(page).toHaveURL(new RegExp(`/me/jury/events\\?event=${event}$`));
 
     // JU-1: the organizer finds the account and puts it in the pool.
     await page.goto(`/me/jury/pool?q=${q}`);
@@ -40,17 +41,33 @@ describeStory("JU-1/JU-2/JU-3/JU-4/JU-5/JU-6: the jury organizer staffs an event
     await expect(page.getByTestId(`jury-pool-row-${userId}`)).toBeVisible();
     await expectNoSidewaysScroll(page, testInfo);
 
-    // JU-3: in the Season, the event a column, the judge ticked and asked.
-    await openSection(page, "jury", "season");
-    await page.goto(`/me/jury/season?q=${q}`);
-    await page.getByTestId("jury-pick").selectOption(String(event));
-    await expect(page.getByTestId(`jury-${event}-${userId}-state`)).toHaveText("—");
-    await page.getByTestId(`jury-tick-${userId}`).check();
-    await page.getByTestId("jury-note").fill("Bitte bis Freitag.");
-    await page.getByTestId("jury-invite").click();
-    await expect(page.getByTestId("jury-invite-success")).toBeVisible();
+    // JU-3: *Events* lists every event to staff with its counts, one row each; a click
+    // opens it in place (`?event=`), a second closes it — as a club's teams.
+    await openSection(page, "jury", "events");
+    await expect(page.getByTestId(`jury-event-${event}-staffing`)).toHaveText(/\d+ approved · \d+ available · \d+ asked · \d+ declined/);
+    await page.getByTestId(`jury-event-${event}-toggle`).click();
+    await expect(page).toHaveURL(new RegExp(`/me/jury/events\\?event=${event}$`));
+    await expect(page.getByTestId(`jury-event-${event}-jury`)).toBeVisible();
+    // The pool's judge is not asked yet: *＋ Judge* finds them, and asking is adding.
+    await expect(page.getByTestId(`jury-member-${userId}`)).toHaveCount(0);
+    await page.getByTestId("jury-ask-open").click();
+    await page.getByTestId("jury-ask-search").fill(email);
+    await page.getByTestId("jury-ask-note").fill("Bitte bis Freitag.");
+    await page.getByTestId(`jury-ask-${userId}`).click();
+    await expect(page.getByTestId(`jury-ask-${userId}`)).toHaveCount(0);
+    await page.getByTestId("jury-ask-search").press("Escape");
+    await expect(page.getByTestId("jury-ask-search")).toHaveCount(0);
     await expect(page.getByTestId(`jury-${event}-${userId}-state`)).toHaveText(/asked/i);
+    await expect(page.getByTestId("jury-group-invited")).toContainText("Jule Richter");
     await expectNoSidewaysScroll(page, testInfo);
+
+    // The Season still shows the pool with the event as a column, its header leading to
+    // the event's row.
+    await page.goto(`/me/jury/season?q=${q}&events=${event}`);
+    await expect(page.getByTestId(`jury-${event}-${userId}-state`)).toHaveText(/asked/i);
+    await page.getByTestId(`jury-open-${event}`).click();
+    await expect(page).toHaveURL(new RegExp(`/me/jury/events\\?event=${event}$`));
+    await expect(page.getByTestId(`jury-event-${event}-jury`)).toBeVisible();
 
     // JU-2, JU-4: the judge says their licences and answers — a to-do until then.
     await signIn(page, email);
@@ -65,23 +82,21 @@ describeStory("JU-1/JU-2/JU-3/JU-4/JU-5/JU-6: the jury organizer staffs an event
     await page.goto("/me/jury");
     await expect(page.getByTestId("jury-not-found")).toBeVisible();
 
-    // JU-5: the overview's to-do leads to the event's Staffing, filtered to those who can;
-    // the organizer approves, and the judge sees it.
+    // JU-5: the overview's to-do leads to the event's row, open; the judge stands among
+    // those available, and the organizer approves.
     await signIn(page, ADMIN);
     await page.goto("/me/jury");
     await page.getByTestId(`jury-todo-available-${event}`).click();
-    await expect(page).toHaveURL(new RegExp(`/me/jury/event/${event}/staffing\\?at_${event}=available$`));
-    await page.goto(`/me/jury/event/${event}/staffing?q=${q}&at_${event}=available&licence=umpire`);
+    await expect(page).toHaveURL(new RegExp(`/me/jury/events\\?event=${event}$`));
+    await expect(page.getByTestId("jury-group-available")).toContainText("Jule Richter");
     await page.getByTestId(`jury-${event}-${userId}-approve`).click();
-    // Approved, they no longer match "available" — the filter that found them.
-    await expect(page.getByTestId(`jury-staffing-row-${userId}`)).toHaveCount(0);
-    await page.goto(`/me/jury/event/${event}/staffing?q=${q}&at_${event}=approved`);
     await expect(page.getByTestId(`jury-${event}-${userId}-state`)).toHaveText(/approved/i);
+    await expect(page.getByTestId("jury-group-approved")).toContainText("Jule Richter");
+    await expect(page.getByTestId(`jury-${event}-${userId}-off`)).toBeVisible();
     await expectNoSidewaysScroll(page, testInfo);
 
-    // JU-6: the event's judges written to by their state, from its Messages — approved by
-    // default, the count shown before sending.
-    await openSection(page, "jury-event", "messages");
+    // JU-6: below the event's jury, writing to it by state — approved by default, the
+    // count shown before sending.
     await expect(page.getByTestId("jury-messages-state-approved")).toBeChecked();
     await expect(page.getByTestId("jury-messages-count")).toHaveText(/reaches [1-9]\d* judges?/i);
     await page.getByTestId("jury-messages-state-approved").uncheck();
@@ -92,6 +107,10 @@ describeStory("JU-1/JU-2/JU-3/JU-4/JU-5/JU-6: the jury organizer staffs an event
     await page.getByTestId("jury-messages-text").fill("Treffen Freitag 18 Uhr am Hafen.");
     await page.getByTestId("jury-messages-send").click();
     await expect(page.getByTestId("jury-messages-success")).toHaveText(/[1-9]\d* mails? sent/i);
+    // A second click on the row closes it.
+    await page.getByTestId(`jury-event-${event}-toggle`).click();
+    await expect(page.getByTestId(`jury-event-${event}-jury`)).toHaveCount(0);
+    await expect(page).toHaveURL(/\/me\/jury\/events$/);
     await expectNoSidewaysScroll(page, testInfo);
 
     await signIn(page, email);

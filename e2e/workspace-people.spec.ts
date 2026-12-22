@@ -215,7 +215,7 @@ const PEOPLE: Person[] = [
     // Complete, but for Imports, which has no screen (run from the command line).
     office: ["overview", "clubs", "series", "events", "people", "accounts", "news", "media", "feedback"],
     // A jury organizer by the model: the jury office of its own (#91).
-    jury: ["overview", "pool", "season"],
+    jury: ["overview", "events", "pool", "season"],
     contexts: [],
   },
   {
