@@ -30,10 +30,10 @@ def _png() -> bytes:
     return out.getvalue()
 
 
-async def person(email: str, *grants: Grant) -> int:
+async def person(email: str, *grants: Grant, **fields) -> int:
     """An account holding exactly these tuples (an old one of that address goes first); a
     club's ``member`` among them is its person's membership (`tests/accounts.py`)."""
-    return await account(email, *grants)
+    return await account(email, *grants, **fields)
 
 
 @dataclass
@@ -81,8 +81,8 @@ async def _title_tag(event_id: int) -> str:
         return (await session.get(Event, event_id)).title.removeprefix("Orphan ")
 
 
-async def login(client, caplog, email: str, *grants: Grant) -> dict[str, str]:
-    await person(email, *grants)
+async def login(client, caplog, email: str, *grants: Grant, **fields) -> dict[str, str]:
+    await person(email, *grants, **fields)
     return await _headers(client, caplog, email)
 
 

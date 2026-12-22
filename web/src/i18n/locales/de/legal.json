@@ -420,5 +420,18 @@
         ]
       }
     ]
+  },
+  "confidentiality": {
+    "sections": [
+      {
+        "heading": "Verpflichtung zur Vertraulichkeit",
+        "paragraphs": [
+          "Ich verpflichte mich, alle personenbezogenen Daten, die ich durch meine Rolle auf dieser Website kennenlerne, vertraulich zu behandeln.",
+          "Ich nutze sie nur für die Aufgaben dieser Rolle und gebe sie nicht an andere weiter.",
+          "Diese Pflicht gilt auch nach dem Ende der Rolle fort.",
+          "Grundlage sind Art. 28 Abs. 3 lit. b und Art. 29 DSGVO: Wer für die Deutsche Segel-Liga e.V. Zugang zu den Daten der Vereine hat, ist zur Vertraulichkeit verpflichtet und verarbeitet sie nur auf Weisung."
+        ]
+      }
+    ]
   }
 }

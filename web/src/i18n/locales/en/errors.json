@@ -265,5 +265,8 @@
   "event-final": "This event is over and scored. Reopen it before cancelling it.",
   "crew-missing": "Name the crew before checking the team in.",
   "crew-waiver-missing": "Everyone in the crew must have cleared the liability waiver before the team checks in.",
-  "feedback-message-empty": "Feedback needs a message."
+  "feedback-message-empty": "Feedback needs a message.",
+  "confidentiality-required": "Your role as the site's admin takes effect once you have accepted the confidentiality undertaking — under My space, Account.",
+  "confidentiality-forbidden": "Only the site's admin accepts the confidentiality undertaking.",
+  "confidentiality-version-outdated": "A newer version of the undertaking is in force. Please read and accept it."
 }

@@ -64,6 +64,8 @@ import type {
   ClubPageUpdate,
   ClubUpdate,
   ClubWaiverList,
+  ConfidentialityIn,
+  ConfidentialityOut,
   ConfirmWaiver,
   CourseIn,
   CourseOut,
@@ -14505,6 +14507,199 @@ export function useReachedContext<TData = Awaited<ReturnType<typeof reachedConte
 
 
 
+
+export const getGetMyConfidentialityUrl = () => {
+
+
+
+
+  return `/api/me/confidentiality`
+}
+
+/**
+ * Story A-17: the version in force and my acceptance — anyone signed in asks about
+ * themselves.
+ * @summary My confidentiality undertaking
+ */
+export const getMyConfidentiality = async ( options?: RequestInit): Promise<ConfidentialityOut> => {
+
+  return http<ConfidentialityOut>(getGetMyConfidentialityUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetMyConfidentialityQueryKey = () => {
+    return [
+    `/api/me/confidentiality`
+    ] as const;
+    }
+
+
+export const getGetMyConfidentialityQueryOptions = <TData = Awaited<ReturnType<typeof getMyConfidentiality>>, TError = ErrorType<ProblemDetails>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMyConfidentiality>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetMyConfidentialityQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getMyConfidentiality>>> = ({ signal }) => getMyConfidentiality({ signal });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getMyConfidentiality>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetMyConfidentialityQueryResult = NonNullable<Awaited<ReturnType<typeof getMyConfidentiality>>>
+export type GetMyConfidentialityQueryError = ErrorType<ProblemDetails>
+
+
+export function useGetMyConfidentiality<TData = Awaited<ReturnType<typeof getMyConfidentiality>>, TError = ErrorType<ProblemDetails>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMyConfidentiality>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getMyConfidentiality>>,
+          TError,
+          Awaited<ReturnType<typeof getMyConfidentiality>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetMyConfidentiality<TData = Awaited<ReturnType<typeof getMyConfidentiality>>, TError = ErrorType<ProblemDetails>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMyConfidentiality>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getMyConfidentiality>>,
+          TError,
+          Awaited<ReturnType<typeof getMyConfidentiality>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetMyConfidentiality<TData = Awaited<ReturnType<typeof getMyConfidentiality>>, TError = ErrorType<ProblemDetails>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMyConfidentiality>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary My confidentiality undertaking
+ */
+
+export function useGetMyConfidentiality<TData = Awaited<ReturnType<typeof getMyConfidentiality>>, TError = ErrorType<ProblemDetails>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMyConfidentiality>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetMyConfidentialityQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getAcceptMyConfidentialityUrl = () => {
+
+
+
+
+  return `/api/me/confidentiality`
+}
+
+/**
+ * Story A-17: the holder of the site's admin tuple accepts the version in force — the
+ * role takes effect from then on. Accepting it a second time changes nothing.
+ * @summary Accept the confidentiality undertaking
+ */
+export const acceptMyConfidentiality = async (confidentialityIn: ConfidentialityIn, options?: RequestInit): Promise<ConfidentialityOut> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return http<ConfidentialityOut>(getAcceptMyConfidentialityUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(confidentialityIn)
+  }
+);}
+
+
+
+
+
+export const getAcceptMyConfidentialityMutationKey = () => ['acceptMyConfidentiality'] as const;
+
+export const getAcceptMyConfidentialityMutationOptions = <TError = ErrorType<ProblemDetails>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof acceptMyConfidentiality>>, TError,AcceptMyConfidentialityMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof acceptMyConfidentiality>>, TError,AcceptMyConfidentialityMutationVariables, TContext> => {
+
+const mutationKey = getAcceptMyConfidentialityMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof acceptMyConfidentiality>>, AcceptMyConfidentialityMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  acceptMyConfidentiality(data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AcceptMyConfidentialityMutationResult = NonNullable<Awaited<ReturnType<typeof acceptMyConfidentiality>>>
+    export type AcceptMyConfidentialityMutationBody = BodyType<ConfidentialityIn>
+    export type AcceptMyConfidentialityMutationError = ErrorType<ProblemDetails>
+    export type AcceptMyConfidentialityMutationVariables = {data: BodyType<ConfidentialityIn>}
+
+    /**
+ * @summary Accept the confidentiality undertaking
+ */
+export const useAcceptMyConfidentiality = <TError = ErrorType<ProblemDetails>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof acceptMyConfidentiality>>, TError,AcceptMyConfidentialityMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof acceptMyConfidentiality>>,
+        TError,
+        AcceptMyConfidentialityMutationVariables,
+        TContext
+      > => {
+      return useMutation(getAcceptMyConfidentialityMutationOptions(options), queryClient);
+    }
 
 export const getListJudgesUrl = (params?: ListJudgesParams,) => {
   const normalizedParams = new URLSearchParams();

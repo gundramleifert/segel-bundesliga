@@ -420,5 +420,18 @@
         ]
       }
     ]
+  },
+  "confidentiality": {
+    "sections": [
+      {
+        "heading": "Confidentiality undertaking",
+        "paragraphs": [
+          "I undertake to keep confidential all personal data I get to know through my role on this site.",
+          "I use it only for the tasks of that role and do not pass it on.",
+          "This duty continues after the role ends.",
+          "It rests on Art. 28(3)(b) and Art. 29 GDPR: whoever has access to the clubs' data for the Deutsche Segel-Liga e.V. is bound to confidentiality and processes it only on instruction."
+        ]
+      }
+    ]
   }
 }
