@@ -289,7 +289,9 @@
       "office": "League office",
       "club": "Club",
       "series": "Series",
-      "event": "Event"
+      "event": "Event",
+      "jury": "Jury office",
+      "jury-event": "Jury office"
     },
     "groups": {
       "me": "Me",
@@ -340,7 +342,6 @@
         "news": "News",
         "media": "Media",
         "imports": "Imports",
-        "jury": "Jury",
         "feedback": "Feedback"
       },
       "club": {
@@ -386,6 +387,15 @@
         "my-claims": "My claims",
         "decide-claims": "Decide claims",
         "news": "News & pictures"
+      },
+      "jury": {
+        "overview": "Overview",
+        "pool": "Pool of judges",
+        "season": "Season"
+      },
+      "jury-event": {
+        "staffing": "Staffing",
+        "messages": "Messages"
       }
     },
     "search": {
@@ -596,13 +606,27 @@
     "text": "Message",
     "send": "Write to them",
     "sent": "{mailed, plural, one {# mail sent} other {# mails sent}}.",
-    "eventJuryTitle": "Write to an event's judges",
-    "eventJuryEvent": "Event",
     "eventJuryStates": "To the judges in any of these states",
     "eventJuryNoState": "Pick at least one state.",
     "eventJuryReaches": "{recipients, plural, =0 {Reaches nobody yet.} one {Reaches # judge.} other {Reaches # judges.}}",
     "eventJurySend": "Write to them",
-    "eventJurySent": "{mailed, plural, =0 {Nobody in these states; no mail sent.} one {# mail sent.} other {# mails sent.}}"
+    "eventJurySent": "{mailed, plural, =0 {Nobody in these states; no mail sent.} one {# mail sent.} other {# mails sent.}}",
+    "todoTitle": "To do",
+    "todoNothing": "Nothing waits: every event has a judge approved and every answer is decided.",
+    "todoAvailable": "{event}: {count, plural, one {# judge can — approve or not} other {# judges can — approve or not}}",
+    "todoUnanswered": "{event}: {count, plural, one {# request not answered yet} other {# requests not answered yet}}",
+    "todoNobody": "{event}: no judge approved yet",
+    "eventsTitle": "Events to staff",
+    "eventsEmpty": "No event to staff — every one is over.",
+    "eventsHint": "Every event not over, drafts included, the next first. Open one to staff it and to write to its judges.",
+    "staffingLine": "{approved} approved · {available} available · {invited} asked · {declined} declined",
+    "eventLabel": "Staffing of {event}",
+    "openEvent": "Staff {event}",
+    "poolHint": "Everyone you may ask for an event. Add an account, or remove a judge: their open requests go, a jury they are on stays.",
+    "seasonHint": "The pool with the events you pick as columns: filter by each event's state, tick judges and ask them for every event shown at once, or write to them.",
+    "staffingHint": "The pool with this event's column: filter by the state here, tick judges to ask them, approve a judge or take them off.",
+    "eventNotListed": "This event is over: it is no longer staffed here, but its judges can still be written to.",
+    "messagesHint": "Write to this event's judges by their state here — a reminder, a change, the arrival plan."
   },
   "confidentiality": {
     "title": "Confidentiality undertaking",

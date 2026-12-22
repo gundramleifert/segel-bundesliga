@@ -486,9 +486,9 @@ describeStory("A-11/Z-10: the league office, a section per area", () => {
       "accounts",
       "news",
       "media",
-      "jury",
       "feedback",
     ]);
+    // The jury tools have an office of their own (#91), not a section here.
 
     // An unknown section opens the office's overview instead of erroring.
     await page.goto("/office/nonsense");

@@ -3,7 +3,7 @@ import { Navigate, useLocation, useParams } from "react-router-dom";
 
 import { useAccount } from "../../api/useApi";
 import { ErrorMessage, Loading, PageHeader } from "../../components/Blocks";
-import { mayCreateIn, officeAddress } from "../../lib/workspace";
+import { mayCreateIn, officeAddress, sectionPath, sectionsFor } from "../../lib/workspace";
 import { AccountsAdmin } from "../AdminAccounts";
 import { Clubs, SeriesList } from "../Admin";
 import { SailorsAdmin } from "../AdminSailors";
@@ -11,7 +11,6 @@ import { EventsAdmin } from "../admin/events/EventList";
 import { MediaAdmin } from "../admin/media/MediaAdmin";
 import { PostsAdmin } from "../admin/posts/PostList";
 import { FeedbackAdmin } from "./Feedback";
-import { JuryOffice } from "./Jury";
 import { TodoList } from "../me/Todos";
 import { useMySpace } from "../me/shared";
 import { WorkspaceFrame, type WorkspaceSection } from "../me/Workspace";
@@ -38,6 +37,11 @@ export function OfficePage({ section: fixed }: { section?: string } = {}) {
   if (loading || (account && !space.data && !space.error)) return <Loading testId="office-loading" />;
   if (!account) return <Navigate to="/account" replace />;
   const office = space.data?.office;
+  // A jury organizer has no work in the league office since #91: they land in the jury
+  // office.
+  if (office && !sectionsFor("office", office.relations).some((s) => s !== "overview") && sectionsFor("jury", office.relations).length) {
+    return <Navigate to={sectionPath({ kind: "jury" })} replace />;
+  }
   if (!office) {
     return (
       <>
@@ -66,7 +70,6 @@ export function OfficePage({ section: fixed }: { section?: string } = {}) {
     { key: "accounts", render: () => <AccountsAdmin /> },
     { key: "news", render: () => <PostsAdmin /> },
     { key: "media", render: () => <MediaAdmin /> },
-    { key: "jury", render: () => <JuryOffice /> },
     { key: "feedback", render: () => <FeedbackAdmin /> },
   ];
   return (

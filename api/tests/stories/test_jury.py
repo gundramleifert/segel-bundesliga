@@ -281,6 +281,47 @@ class TestAsking:
         assert ids.event(KIEL) in listed
         assert ids.event(OVER) not in listed
 
+    async def test_each_event_offered_carries_its_staffing(self, client, caplog, ids):
+        """JU-3: every event offered says how many judges stand in each state there —
+        the jury office's overview reads it (#91)."""
+        organizer = await _organizer(client, caplog)
+        kiel = ids.event(KIEL)
+
+        async def staffing() -> dict[str, int]:
+            response = await client.get(
+                "/api/jury/events", headers=organizer, params={"limit": 100}
+            )
+            assert response.status_code == 200, response.text
+            return next(e for e in response.json()["items"] if e["id"] == kiel)["staffing"]
+
+        before = await staffing()
+        assert set(before) == {"invited", "available", "declined", "approved"}
+        a, _, judge_a = await _judge(client, caplog, organizer)
+        b, _, judge_b = await _judge(client, caplog, organizer)
+        c, _, _ = await _judge(client, caplog, organizer)
+        d, _, _ = await _judge(client, caplog, organizer)
+        await client.post(
+            "/api/jury/invitations",
+            headers=organizer,
+            json={"event_ids": [kiel], "user_ids": [a, b, c]},
+        )
+        await client.put(f"/api/me/jury/requests/{kiel}", headers=judge_a, json={"available": True})
+        await client.put(
+            f"/api/me/jury/requests/{kiel}", headers=judge_b, json={"available": False}
+        )
+        # Put on the jury without being asked: approved, too.
+        assert (
+            await client.put(f"/api/jury/events/{kiel}/judges/{d}", headers=organizer)
+        ).status_code == 200
+
+        after = await staffing()
+        assert {k: after[k] - before[k] for k in after} == {
+            "invited": 1,
+            "available": 1,
+            "declined": 1,
+            "approved": 1,
+        }
+
     async def test_the_organizer_writes_to_judges(self, client, caplog):
         """JU-3: a message to the judges ticked, one mail each — only to the pool."""
         organizer = await _organizer(client, caplog)

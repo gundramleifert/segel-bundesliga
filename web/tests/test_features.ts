@@ -30,7 +30,8 @@ describe("switched off: payments and the jury", () => {
     // The jury, off too: no Jury in the office or my space, no jury role to grant.
     expect(features.featureOn("jury")).toBe(false);
     expect(features.offeredRelations(["admin", "jury_organizer", "judge", "jury"])).toEqual(["admin"]);
-    expect(workspace.sectionsFor("office", ["admin"])).not.toContain("jury");
+    expect(workspace.sectionsFor("jury", ["admin", "jury_organizer"])).toEqual([]);
+    expect(workspace.sectionsFor("jury-event", ["admin", "jury_organizer"])).toEqual([]);
     expect(workspace.sectionsFor("me", ["judge"])).not.toContain("jury");
   });
 

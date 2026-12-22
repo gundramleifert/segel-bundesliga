@@ -150,6 +150,7 @@ export * from './juryEventOut';
 export * from './juryFilterState';
 export * from './juryMessageIn';
 export * from './juryRequestOut';
+export * from './juryStaffingOut';
 export * from './juryState';
 export * from './keptPicture';
 export * from './laylineOut';

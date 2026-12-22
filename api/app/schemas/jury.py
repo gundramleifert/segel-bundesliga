@@ -34,6 +34,16 @@ class CandidateOut(BaseModel):
     email: str
 
 
+class JuryStaffingOut(BaseModel):
+    """How many judges stand in each state at one event (JU-3) — the jury office's
+    overview reads it (#91)."""
+
+    invited: int = 0
+    available: int = 0
+    declined: int = 0
+    approved: int = 0
+
+
 class JuryEventOut(BaseModel):
     id: int
     title: str
@@ -42,6 +52,9 @@ class JuryEventOut(BaseModel):
     status: EventStatus
     published: bool
     series: str | None = Field(default=None, description="The series' short name")
+    staffing: JuryStaffingOut | None = Field(
+        default=None, description="The jury organizer's list only (`GET /api/jury/events`)"
+    )
 
 
 class InvitationsIn(BaseModel):

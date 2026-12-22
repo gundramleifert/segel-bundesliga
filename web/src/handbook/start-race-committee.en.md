@@ -21,6 +21,8 @@ now* on [*Me* › *Overview*](place:space) leads straight to its results.
 - **Jury** — decides protests; a race officer enters the decisions, as the jury has no
   entry screen.
 - **Helper** — works the day, has no race screen.
+- **Jury organizer** — staffs every event's jury from the pool of judges, in the
+  [jury office](#jury-office).
 
 ### On the day {#start-race-committee-day}
 

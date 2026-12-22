@@ -503,7 +503,7 @@ the treasurer's help; the API is unchanged. Switching it on: `SBL_FEATURES=payme
 installation's `.env`, then `compose.sh up -d web`.
 
 The jury likewise (same day): the league's pool of judges, the requests and every event's
-jury (JU-1…JU-5) — the office's and my space's *Jury*, and `jury_organizer`, `judge` and
+jury (JU-1…JU-6) — the jury office (#91) and my space's *Jury*, and `jury_organizer`, `judge` and
 `jury` among the roles to grant. `SBL_FEATURES=payments,jury` switches both on.
 
 ### A fake SAP Sailing for staging and the browser walks

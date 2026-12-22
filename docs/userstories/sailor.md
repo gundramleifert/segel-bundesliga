@@ -591,8 +591,8 @@ Acceptance criteria:
   shows — no sidebar on a public page, signed in or not; *My space* in its header, and
   *Work on this* on the public page of an object I work on.
 - **Two levels, never a tree.** The **context switcher** in the header names the one
-  context I am working in — *Me*, the *League office* (only with a site relation), a club,
-  a series or an event — and lists mine: those `GET /api/me/contexts` returns, each with my
+  context I am working in — *Me*, the *League office* (only with work there), the *Jury
+  office* (the jury organizer's, JU-1), a club, a series or an event — and lists mine: those `GET /api/me/contexts` returns, each with my
   relations as chips and its waiting count; events upcoming first, past folded; drafts
   after the current year. Objects I reach only through another (a series manager's events)
   are opened from inside it and then kept under **Recent**. The **section sidebar** lists
@@ -650,7 +650,8 @@ Acceptance criteria:
     series `overview team events standings registrations dates scoring officials news`;
     event `overview crew general clubs boats pairing publication people check-in
     race-control results trackers notice-board my-claims decide-claims news`;
-    league office `overview clubs series events sailors accounts news media imports`.
+    league office `overview clubs series events sailors accounts news media imports`;
+    jury office `overview pool season`, an event in it `staffing messages` (#91).
   - **Code → section**: `waiver` → series `team` / event `crew`; `ward_waiver` → Me
     `children`; `documents_expired` → Me `documents`; `claim_rejected` → Me `claims`, or
     `my-claims` on the event or club card it sits on; `claims` → club/event
@@ -711,7 +712,14 @@ list.
 **The league office** (#32): `/office/<section>` is a context of the workspace, there
 only with a site relation (`office` on `GET /api/me/contexts`), its sections by those
 relations — the site's `admin` all of them, a site `editor` *News* and *Media*, the site's
-`race_officer` *Events* (Story A-11 has the criteria). The account menu's *League office*
+`race_officer` *Events* (Story A-11 has the criteria). A site relation that gives none of
+its sections — the jury organizer's alone — shows no league office (#91).
+
+**The jury office** (#91): `/me/jury/<section>` — *Overview*, *Pool*, *Season* — and each
+event in it at `/me/jury/event/<id>/<section>` — *Staffing*, *Messages*, its bare address
+*Staffing*, the breadcrumb starting at the jury office. Declared like every context
+(`jury`, `jury-event` in `lib/workspace.ts`), for the site's `admin` and
+`jury_organizer` while the feature `jury` is on (Stories JU-1…JU-6). The account menu's *League office*
 reads the same answer. Its creation pages are `/office/<area>/new` (and a post's
 `/office/news/:id`); an organizer of a series or a club creates an event at
 `/me/event/new` (VA-6, A-6), a series' or an event's editor writes a post at
