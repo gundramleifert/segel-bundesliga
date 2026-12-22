@@ -166,10 +166,10 @@
           "Über diese Dienstleister hinaus sehen Daten diejenigen, die sie für ihre Aufgabe brauchen: die Verantwortlichen eines Vereins dessen Mitglieder, die Organisation eines Vereins oder einer Veranstaltung deren Teilnehmende, Aufstellungen, den Stand der Haftungserklärungen und die Scheine der dort Tätigen, eine Kasse die Abrechnungen, über die sie entscheidet, die Kasse und die Verwaltung eines Vereins dessen Zahlungsläufe und SEPA-Dateien, die Wettfahrtleitung die Scans einer Veranstaltung, der Jury-Organisator des Verbandes den Schiedsrichterpool und die Empfänger des Feedbacks das Feedback."
         ],
         "items": [
-          "Hetzner Online GmbH, Gunzenhausen — der Server, auf dem Website, Datenbank und Dateien laufen, in einem Rechenzentrum in Deutschland.",
+          "Hetzner Online GmbH, Gunzenhausen — der Server, auf dem Website, Datenbank und Dateien laufen, in einem Rechenzentrum in Deutschland; Vertrag zur Auftragsverarbeitung nach Art. 28 DSGVO geschlossen am 22. Dezember 2026.",
           "STRATO AG, Berlin — Postfach und SMTP-Server für ausgehende E-Mails."
         ],
-        "open": "Ob mit jedem dieser Anbieter ein Auftragsverarbeitungsvertrag nach Art. 28 DSGVO besteht, ist zu bestätigen und, wo er fehlt, abzuschließen."
+        "open": "Mit Hetzner ist der Auftragsverarbeitungsvertrag geschlossen (22. Dezember 2026); ob er mit STRATO besteht, ist zu bestätigen und, wo er fehlt, abzuschließen."
       },
       {
         "heading": "Internationale Datentransfers",
@@ -413,7 +413,7 @@
           "Mit jedem Unterauftragsverarbeiter besteht ein Vertrag nach Art. 28 Abs. 4 DSGVO; für dessen Pflichtverletzungen haftet die Deutsche Segel-Liga dem Verein wie für eigene. Die Unterauftragsverarbeiter sind:"
         ],
         "items": [
-          "Hetzner Online GmbH, Gunzenhausen – Server und Speicher in einem Rechenzentrum in Deutschland; auf Grundlage des Standard-Auftragsverarbeitungsvertrags von Hetzner, geschlossen über dessen Kundenportal;",
+          "Hetzner Online GmbH, Gunzenhausen – Server und Speicher in einem Rechenzentrum in Deutschland; auf Grundlage des Standard-Auftragsverarbeitungsvertrags von Hetzner, geschlossen über dessen Kundenportal am 22. Dezember 2026;",
           "STRATO AG, Berlin – Versand von E-Mails; auf Grundlage des Standard-Auftragsverarbeitungsvertrags von STRATO, geschlossen über dessen Kundenportal."
         ]
       },
