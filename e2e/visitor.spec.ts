@@ -655,7 +655,9 @@ describeStory("B-14: a league's page in chapters", () => {
     await page.goto("/");
     await page.getByTestId("site-home-figure-clubs").click();
     await expect(page).toHaveURL(/\/about$/);
-    const shorts = await page.locator('[data-testid^="site-home-member-"] b').allTextContents();
+    const members = page.locator('[data-testid^="site-home-member-"] b');
+    await expect(members.first()).toBeVisible();
+    const shorts = await members.allTextContents();
     expect(shorts.length).toBeGreaterThan(10);
     expect(shorts).toEqual([...shorts].sort((a, b) => a.localeCompare(b, "de")));
   });
