@@ -22,7 +22,7 @@ import { Club } from "./pages/Club";
 import { Clubs } from "./pages/Clubs";
 import { ClubPage } from "./pages/me/ClubPage";
 import { AdminRedirect, OfficePage } from "./pages/office/Office";
-import { JuryEventPage, JuryOfficePage, JuryRedirect } from "./pages/office/jury/JuryOffice";
+import { JuryEventRedirect, JuryOfficePage, JuryRedirect } from "./pages/office/jury/JuryOffice";
 import { OFFICE_SECTIONS } from "./lib/workspace";
 import { EventPage as MyEventPage } from "./pages/me/EventPage";
 import { ProfilePage } from "./pages/me/Me";
@@ -120,9 +120,9 @@ export default function App() {
         <Route path="me/club/:id/:section?" element={<ClubPage />} />
         <Route path="me/series/:id/:section?" element={<MySeriesPage />} />
         <Route path="me/event/:id/:section?" element={<MyEventPage />} />
-        {/* Stories JU-1…JU-6, #91: the jury office, and each event in it. */}
+        {/* Stories JU-1…JU-6, #91: the jury office; an event's former pages lead to its row in *Events*. */}
         <Route path="me/jury/:section?" element={<JuryOfficePage />} />
-        <Route path="me/jury/event/:id/:section?" element={<JuryEventPage />} />
+        <Route path="me/jury/event/:id/:section?" element={<JuryEventRedirect />} />
         {/* Creating without an office (Story A-11): an organizer of a series or a club an
             event (VA-6, A-6), a series' or an event's editor a post (R-1) — the office's
             pages, leading back to My space. */}

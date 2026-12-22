@@ -18,11 +18,26 @@ nur der Jury-Obmann und der Admin der Seite haben es.
 
 ### Was wartet {#jury-office-overview}
 
-[*Jurybüro* › *Übersicht*](place:jury) zeigt, jeweils zur *Besetzung* der Veranstaltung
-führend und schon gefiltert: Schiedsrichter, die können und auf deine Entscheidung
-warten, unbeantwortete Anfragen, Veranstaltungen ohne bestätigten Schiedsrichter.
-Darunter jede Veranstaltung, die nicht vorbei ist — Entwürfe auch — mit *bestätigt ·
-verfügbar · angefragt · abgesagt*.
+[*Jurybüro* › *Übersicht*](place:jury) zeigt, jeweils die Zeile der Veranstaltung unter
+*Veranstaltungen* öffnend: Schiedsrichter, die können und auf deine Entscheidung warten,
+unbeantwortete Anfragen, Veranstaltungen ohne bestätigten Schiedsrichter.
+
+### Die Veranstaltungen {#jury-office-event}
+
+[*Jurybüro* › *Veranstaltungen*](place:jury.events): jede Veranstaltung, die nicht
+vorbei ist — Entwürfe auch —, eine Zeile je Veranstaltung mit *bestätigt · verfügbar ·
+angefragt · abgesagt*. *Öffnen* zeigt ihre Jury gleich dort, wie die Mannschaft eines
+Vereins ihren Kader zeigt; *Schließen* klappt sie wieder zu.
+
+- **Die Jury, nach Stand** — *bestätigt*, *verfügbar* (hat zugesagt, wartet auf dich),
+  *angefragt* (noch keine Antwort), *abgesagt*. *Bestätigen* setzt einen Schiedsrichter
+  sofort in ihre Jury, ob er geantwortet hat oder ihr euch am Telefon einig wart, und
+  schickt ihm eine Mail; *Austragen* nimmt ihn heraus, seine Antwort bleibt.
+- **＋ Schiedsrichter** — die Schiedsrichter des Pools, die für diese Veranstaltung
+  noch nicht angefragt sind. *Anfragen* schickt ihnen die Anfrage mit deiner Notiz; sie
+  stehen unter *angefragt*, bis sie unter *Ich › Jury* antworten, dann bestätigst du.
+- **Der Jury schreiben** — den Schiedsrichtern der Veranstaltung nach ihrem Stand:
+  *bestätigt* vorausgewählt. Vor dem Senden siehst du, wie viele es erreicht.
 
 ### Der Pool {#jury-office-pool}
 
@@ -37,16 +52,8 @@ der Spalte nach einer.
 als Spalten wählst, jede mit dem Stand jedes Schiedsrichters dort und einem Filter
 danach (*nicht angefragt*, *verfügbar*, …). Kreuze Schiedsrichter an, dann *Für die
 gezeigten Veranstaltungen anfragen* — eine Mail je Schiedsrichter, mit deiner Notiz;
-schon Angefragtes bleibt, wie es war. Oder schreibe den Angekreuzten.
-
-### Eine Veranstaltung: Besetzung und Nachrichten {#jury-office-event}
-
-- **Besetzung** — der Pool mit der Spalte dieser Veranstaltung. *Bestätigen* setzt
-  einen Schiedsrichter sofort in ihre Jury, ob er geantwortet hat oder ihr euch am
-  Telefon einig wart, und schickt ihm eine Mail; *Austragen* nimmt ihn heraus, seine
-  Antwort bleibt.
-- **Nachrichten** — schreibe den Schiedsrichtern der Veranstaltung nach ihrem Stand:
-  *bestätigt* vorausgewählt. Vor dem Senden siehst du, wie viele es erreicht.
+schon Angefragtes bleibt, wie es war. Oder schreibe den Angekreuzten. Der Kopf einer
+Spalte öffnet die Zeile der Veranstaltung unter *Veranstaltungen*.
 
 Ein bestätigter Schiedsrichter ist die Jury der Veranstaltung: Sie steht in seinem
 Bereich, er veröffentlicht an ihrer Bekanntmachungstafel und darf seine Kosten

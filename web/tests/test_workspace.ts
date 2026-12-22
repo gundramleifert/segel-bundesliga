@@ -2,6 +2,7 @@ import { describe, expect, test } from "vitest";
 
 import { Relation, Role, type MyContext, type Todo } from "../src/api/types";
 import { PLACES, resolvePlace } from "../src/handbook/places";
+import { juryEventPath } from "../src/lib/jury";
 import de from "../src/i18n/locales/de/space.json";
 import en from "../src/i18n/locales/en/space.json";
 import {
@@ -141,12 +142,12 @@ describe("Story Z-10: the sections each person of §5 has", () => {
   });
 
   test("Story JU-1: the jury organizer has the jury office, a judge Me › Jury (#91)", () => {
-    expect(sectionsFor("jury", [Relation.jury_organizer])).toEqual(["overview", "pool", "season"]);
-    expect(sectionsFor("jury-event", [Relation.jury_organizer])).toEqual(["staffing", "messages"]);
+    // Each event opens in place inside *Events*, as a club's teams do — no context of its own.
+    expect(sectionsFor("jury", [Relation.jury_organizer])).toEqual(["overview", "events", "pool", "season"]);
+    expect(Object.keys(WORKSPACE)).not.toContain("jury-event");
     // The site's admin is a jury organizer by the model; nobody else is.
-    expect(sectionsFor("jury", [Relation.admin])).toEqual(["overview", "pool", "season"]);
-    expect(sectionsFor("jury", [Relation.editor, Relation.race_officer, Relation.feedback_receiver])).toEqual([]);
-    expect(sectionsFor("jury-event", [Relation.jury])).toEqual([]);
+    expect(sectionsFor("jury", [Relation.admin])).toEqual(["overview", "events", "pool", "season"]);
+    expect(sectionsFor("jury", [Relation.editor, Relation.race_officer, Relation.feedback_receiver, Relation.jury])).toEqual([]);
     // The league office has no Jury any more: a jury organizer alone has nothing there.
     expect(sectionsFor("office", [Relation.jury_organizer])).toEqual(["overview"]);
     expect(hasSection("me", "jury", [Relation.judge])).toBe(true);
@@ -276,11 +277,10 @@ describe("Story Z-10: addresses and the sections a screen has", () => {
     expect(sectionPath({ kind: "club", id: 7 }, "minors")).toBe("/me/club/7/minors");
     expect(sectionPath({ kind: "office" }, "clubs")).toBe("/office/clubs");
     expect(sectionPath({ kind: "office" })).toBe("/office");
-    // The jury office (#91): its own sections under /me/jury, each event's under it.
+    // The jury office (#91): its own sections under /me/jury, an event open in *Events*.
     expect(sectionPath({ kind: "jury" })).toBe("/me/jury");
     expect(sectionPath({ kind: "jury" }, "season")).toBe("/me/jury/season");
-    expect(sectionPath({ kind: "jury-event", id: 5 })).toBe("/me/jury/event/5/staffing");
-    expect(sectionPath({ kind: "jury-event", id: 5 }, "messages")).toBe("/me/jury/event/5/messages");
+    expect(juryEventPath(5)).toBe("/me/jury/events?event=5");
   });
 
   test("a declared section without a panel is not listed, and a group left with one loses its heading", () => {
@@ -468,6 +468,7 @@ describe("Story A-11: the league office (#32)", () => {
     // The jury office's places (#91): for its organizers, nobody else.
     expect(resolvePlace(PLACES["jury.season"], none, [], [Relation.jury_organizer])).toEqual([{ key: "/me/jury", to: "/me/jury/season" }]);
     expect(resolvePlace(PLACES["jury"], none, [], [Relation.admin])).toEqual([{ key: "/me/jury", to: "/me/jury" }]);
+    expect(resolvePlace(PLACES["jury.events"], none, [], [Relation.jury_organizer])).toEqual([{ key: "/me/jury", to: "/me/jury/events" }]);
     expect(resolvePlace(PLACES["jury.pool"], none, [], [Relation.editor])).toEqual([]);
     expect(resolvePlace(PLACES["admin.news"], none, [], [Relation.editor])).toEqual([{ key: "/office", to: "/office/news" }]);
     // A summary role is no site relation: without `office`, no office.
