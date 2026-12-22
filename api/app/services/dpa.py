@@ -17,6 +17,8 @@ from app.problems import Problem
 # shortcut: the text lives in the `legal` locale (dpa.*) beside this version, not frozen in
 # a table like the waiver's; bump this with every change of that text, and move it into a
 # table once the lawyer's text needs a history.
+# Not bumped for the draft of 2026-12-22 (Art. 28 complete, TOM annex): bump only after the
+# association's lawyer has released the text — a new version makes every club accept again.
 DPA_VERSION = "2026-11-07"
 
 

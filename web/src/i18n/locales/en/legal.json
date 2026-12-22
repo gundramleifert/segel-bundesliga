@@ -375,48 +375,81 @@
         "heading": "1. Parties and subject",
         "paragraphs": [
           "The controller is the club accepting this agreement. The processor is the Deutsche Segel-Liga e.V. (see the legal notice).",
-          "The subject is running this website, on which the club manages its members, registers squads and crews, collects liability waivers, reimburses expenses and runs its own events. The agreement applies for as long as the club uses the website."
+          "The subject is running this website, on which the club manages its members, registers squads and crews, collects liability waivers, reimburses expenses and runs its own events. The agreement applies for as long as the club uses the website.",
+          "This agreement covers the data the club, or those acting for it, process on the website about its members and those working for it: member administration, squads, crews and lineups, liability waivers, the club's expenses and payments, and the club's own events. For user accounts and sign-in, running and publishing the Deutsche Segel-Liga's own competitions (entries, results, tables, public participation), the pool of judges and the juries, and expense claims it decides itself, the Deutsche Segel-Liga is the controller itself; that data is not affected by the end of this agreement."
         ]
       },
       {
         "heading": "2. Kinds of data and data subjects",
         "paragraphs": [
-          "Concerned are the club's members, their guardians and those working for the club."
+          "Concerned are the club's members including minors, their guardians, those working for the club, and people who claim expenses from the club or take part in its events.",
+          "Special categories under Art. 9 GDPR (health data, for instance) are not part of the processing; the club does not upload such data. Part of it are:"
         ],
         "items": [
           "name, email address, date of birth, association number, profile photo;",
-          "membership, roles, squads and lineups;",
-          "liability waivers and their scans;",
-          "expense claims, receipts and bank accounts;",
-          "personal documents such as boating licences."
+          "membership, invitations and requests to join, roles, squads, crews and lineups;",
+          "liability waivers: version, time, method, acting account, browser identifier; for minors the guardian's name, the link to them and the scan of the signed form;",
+          "expense claims with their items and receipts, payees' names and IBANs, decisions, payments, the club's bank account and the SEPA payment files generated;",
+          "personal documents (licences, certificates, evidence) with their kind and expiry date;",
+          "log entries on who changed or viewed this data."
         ]
       },
       {
         "heading": "3. The Deutsche Segel-Liga's obligations",
+        "paragraphs": [],
         "items": [
-          "It processes the data only on the club's documented instructions – the instruction is using the website – and never for its own purposes.",
-          "Everyone with access to the data is bound to confidentiality.",
-          "It takes the technical and organisational measures of Art. 32 GDPR described in the privacy policy.",
-          "It helps the club answer data subjects' requests and reports a personal data breach to it without undue delay.",
-          "When the agreement ends it deletes or returns the club's data, unless a retention duty prevents it.",
-          "It gives the club the evidence it needs to check all this."
-        ],
-        "paragraphs": []
+          "It processes the data only on the club's documented instructions and never for its own purposes. Instructions are this agreement and what the club's authorised people enter and set on the website; the club gives further instructions in text form to vorstand@deutsche-segelliga.de. Processing outside the instructions takes place only where Union or German law requires it; it informs the club beforehand unless that law prohibits it. If it considers an instruction unlawful, it tells the club without undue delay and may suspend carrying it out until it is resolved.",
+          "The data is processed only in Germany or within the EU/EEA; it is not transferred to a third country.",
+          "Everyone with access to the data has committed to confidentiality or is under a statutory obligation of confidentiality; the obligation continues after their work ends.",
+          "It takes the measures under Art. 32 GDPR described in the annex “Technical and organisational measures”. It may develop them further as long as the level of protection does not fall; it tells the club of material changes.",
+          "It reports a breach of the security of the club's data to the club's admins without undue delay after becoming aware of it – with the nature of the breach, the kinds of data and approximate number of people concerned, the likely consequences and the measures taken, as far as known; it supplies missing details later. It assists the club with its obligations under Art. 32 to 36 GDPR (security, notification of the supervisory authority and the data subjects, data protection impact assessment, prior consultation) with the information available to it.",
+          "If a data subject turns to the Deutsche Segel-Liga about the club's data, it forwards the request to the club without undue delay and does not answer it itself. It assists the club with the website's means (access, correction, deletion, ending the membership) and, on request, with a statement of the data held on a person, which it compiles by hand."
+        ]
       },
       {
         "heading": "4. Sub-processors",
         "paragraphs": [
-          "The club agrees to these sub-processors; it is told of a new one in advance and may object:"
+          "The club gives general authorisation to the use of sub-processors and agrees to those below. The Deutsche Segel-Liga tells the club's admins of a new or replaced sub-processor in text form before the change, early enough for the club to object. The club may object in text form; if the objection cannot be resolved, either side may terminate the agreement as of the change.",
+          "With every sub-processor there is a contract under Art. 28(4) GDPR; the Deutsche Segel-Liga is liable to the club for a sub-processor's breaches as for its own. The sub-processors are:"
         ],
         "items": [
-          "Hetzner Online GmbH, Gunzenhausen – servers and storage in Germany;",
-          "STRATO AG, Berlin – sending email."
+          "Hetzner Online GmbH, Gunzenhausen – servers and storage in a data centre in Germany; under Hetzner's standard data processing agreement, concluded through its customer portal;",
+          "STRATO AG, Berlin – sending email; under STRATO's standard data processing agreement, concluded through its customer portal."
         ]
       },
       {
         "heading": "5. The club's obligations",
         "paragraphs": [
-          "The club makes sure it brings its members' data onto the website on a legal basis, and informs them. For the Deutsche Segel-Liga's own competitions – entries, results, tables – the association is controller itself."
+          "The club makes sure it brings its members' data onto the website on a legal basis, and informs them."
+        ]
+      },
+      {
+        "heading": "6. End of the agreement",
+        "paragraphs": [
+          "The agreement ends when the club ends its use in text form or the Deutsche Segel-Liga closes the club's access. On request it then hands the club its data in a common format and deletes it afterwards. Backup copies keep the data until they are deleted. Excepted is data it must keep under a statutory duty (in particular paid claims and receipts, § 147 AO) and data it is the controller of itself (section 1)."
+        ]
+      },
+      {
+        "heading": "7. Evidence and audits",
+        "paragraphs": [
+          "It makes available to the club all information needed to demonstrate the obligations of Art. 28 GDPR – in particular this agreement with its annex, the operating documentation and the website's publicly readable source code – and allows audits by the club or an auditor it appoints who is bound to confidentiality: after notice with a reasonable period, by written information and inspection of the documentation."
+        ]
+      },
+      {
+        "heading": "Annex: Technical and organisational measures",
+        "paragraphs": [
+          "These measures apply to the whole website, not only to the club's data:"
+        ],
+        "items": [
+          "Sign-in: through Google or Microsoft, with a one-time code sent by email, or with a password one has set. Passwords and one-time codes are stored only as Argon2 hashes.",
+          "After every fifth failed attempt, signing in with a password is locked for a growing time. A one-time code is valid for ten minutes, allows five attempts and one sign-in only. The access token in the browser has a limited lifetime.",
+          "Permissions are stored per object as relations and checked against the database on every single request; revoking takes effect immediately. Lists are narrowed on the server, not in the browser. For every interface it is laid down who may call it; automated tests check that everyone else is refused.",
+          "Transfer: the website is reachable over HTTPS (TLS) only; mail is handed to the mail server encrypted (TLS).",
+          "Files (scans, receipts, documents, photos) are stored under random names, never at a public address, and served only through endpoints that check who asks. An upload's type is checked by its content. Originals of uploaded pictures are never served; minors' photos are never shown publicly.",
+          "An audit log records who changed what and when, including every look at someone else's scan, receipt or document; its entries are deleted automatically after 3 years. The server's request log with IP addresses is deleted after 14 days.",
+          "Production and staging run separately, each with its own database, files and secrets. Staging works on a copy of the production data and sends no email. A test sign-in is switched off in both.",
+          "Operation: one server at Hetzner in Germany. From outside only ports 22, 80 and 443 can be reached. Server access only by SSH keys of named people. Secrets (passwords, keys) exist only encrypted (sops).",
+          "Backups: before every new version of the website, the database and the uploaded files are copied. Backup copies are currently kept on the same server."
         ]
       }
     ]
