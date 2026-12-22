@@ -146,6 +146,7 @@ export * from './judgeLicence';
 export * from './judgeOut';
 export * from './judgeOutStates';
 export * from './juryEventOut';
+export * from './juryMessageIn';
 export * from './juryRequestOut';
 export * from './juryState';
 export * from './keptPicture';

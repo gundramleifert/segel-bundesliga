@@ -595,7 +595,11 @@
     "subject": "Subject",
     "text": "Message",
     "send": "Write to them",
-    "sent": "{mailed, plural, one {# mail sent} other {# mails sent}}."
+    "sent": "{mailed, plural, one {# mail sent} other {# mails sent}}.",
+    "eventJuryTitle": "Write to an event's jury",
+    "eventJuryEvent": "Event",
+    "eventJurySend": "Write to its jury",
+    "eventJurySent": "{mailed, plural, =0 {Nobody is on this jury yet; no mail sent.} one {# mail sent.} other {# mails sent.}}"
   },
   "confidentiality": {
     "title": "Confidentiality undertaking",

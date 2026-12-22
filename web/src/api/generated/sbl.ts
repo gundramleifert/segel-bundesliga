@@ -121,6 +121,7 @@ import type {
   ItemCreate,
   JudgeIn,
   JudgeOut,
+  JuryMessageIn,
   JuryRequestOut,
   LeagueOut,
   LeagueSeason,
@@ -15369,6 +15370,96 @@ export const useMessageJudges = <TError = ErrorType<ProblemDetails>,
         TContext
       > => {
       return useMutation(getMessageJudgesMutationOptions(options), queryClient);
+    }
+
+export const getMessageEventJuryUrl = (eventId: number,) => {
+
+
+
+
+  return `/api/jury/events/${eventId}/messages`
+}
+
+/**
+ * Story JU-6: one mail to each judge approved for the event, found when sent.
+ * @summary Write to an event's jury
+ */
+export const messageEventJury = async (eventId: number,
+    juryMessageIn: JuryMessageIn, options?: RequestInit): Promise<MessageOut> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return http<MessageOut>(getMessageEventJuryUrl(eventId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(juryMessageIn)
+  }
+);}
+
+
+
+
+
+export const getMessageEventJuryMutationKey = () => ['messageEventJury'] as const;
+
+export const getMessageEventJuryMutationOptions = <TError = ErrorType<ProblemDetails>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof messageEventJury>>, TError,MessageEventJuryMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof messageEventJury>>, TError,MessageEventJuryMutationVariables, TContext> => {
+
+const mutationKey = getMessageEventJuryMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof messageEventJury>>, MessageEventJuryMutationVariables> = (props) => {
+          const {eventId,data} = props ?? {};
+
+          return  messageEventJury(eventId,data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type MessageEventJuryMutationResult = NonNullable<Awaited<ReturnType<typeof messageEventJury>>>
+    export type MessageEventJuryMutationBody = BodyType<JuryMessageIn>
+    export type MessageEventJuryMutationError = ErrorType<ProblemDetails>
+    export type MessageEventJuryMutationVariables = {eventId: number;data: BodyType<JuryMessageIn>}
+
+    /**
+ * @summary Write to an event's jury
+ */
+export const useMessageEventJury = <TError = ErrorType<ProblemDetails>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof messageEventJury>>, TError,MessageEventJuryMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof messageEventJury>>,
+        TError,
+        MessageEventJuryMutationVariables,
+        TContext
+      > => {
+      return useMutation(getMessageEventJuryMutationOptions(options), queryClient);
     }
 
 export const getApproveJudgeUrl = (eventId: number,

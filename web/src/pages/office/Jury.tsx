@@ -11,6 +11,7 @@ import {
   useListJudges,
   useListJuryCandidates,
   useListJuryEvents,
+  useMessageEventJury,
   useMessageJudges,
   useRemoveJudge,
   useTakeJudgeOff,
@@ -38,10 +39,11 @@ const atKey = (eventId: number) => `at_${eventId}`;
 
 const column = createColumnHelper<typeof TABLE_FEATURES, JudgeOut>();
 
-/** Stories JU-1, JU-3, JU-5: the league office's *Jury* — the pool of judges as the
+/** Stories JU-1, JU-3, JU-5, JU-6: the league office's *Jury* — the pool of judges as the
  *  site's one table, each event picked a column of its own with the judge's state there
  *  and a filter in its header; judges ticked are asked for the events picked or written
- *  to, and a judge is approved for an event, or taken off, in its cell. */
+ *  to, and a judge is approved for an event, or taken off, in its cell; an event's whole
+ *  jury is written to in one step. */
 export function JuryOffice() {
   const { t } = useTranslation("space");
   const list = useListParams();
@@ -253,6 +255,7 @@ export function JuryOffice() {
         />
         {failed && <ErrorMessage text={errorText(failed)} testId="office-jury-action-error" />}
       </Section>
+      {pickedEvents.length > 0 && <EventJury events={pickedEvents} />}
       {ticked.size > 0 && (
         <Ticked
           userIds={[...ticked]}
@@ -342,6 +345,59 @@ function Ticked({ userIds, events, onDone }: { userIds: number[]; events: JuryEv
         success={message.data ? t("jury.sent", { ...message.data }) : null}
         error={message.error ? errorText(message.error) : null}
         testId="office-jury-message"
+      />
+    </Section>
+  );
+}
+
+/** Writing to one event's whole jury (JU-6): the judges approved for it, found by the
+ *  server when sent — no filtering and ticking first. */
+function EventJury({ events }: { events: JuryEventOut[] }) {
+  const { t } = useTranslation("space");
+  const [chosen, setChosen] = useState<number | null>(null);
+  const [subject, setSubject] = useState("");
+  const [text, setText] = useState("");
+  const eventId = chosen !== null && events.some((e) => e.id === chosen) ? chosen : events[0].id;
+  const message = useMessageEventJury({
+    mutation: {
+      onSuccess: () => {
+        setSubject("");
+        setText("");
+      },
+    },
+  });
+  return (
+    <Section title={t("jury.eventJuryTitle")} testId="office-jury-event-jury">
+      <Field label={t("jury.eventJuryEvent")}>
+        <Select value={String(eventId)} onChange={(e) => setChosen(Number(e.target.value))} testId="office-jury-event-jury-event">
+          {events.map((e) => (
+            <option key={e.id} value={e.id}>
+              {e.title}
+            </option>
+          ))}
+        </Select>
+      </Field>
+      <Field label={t("jury.subject")}>
+        <input className={INPUT_CLASS} value={subject} onChange={(e) => setSubject(e.target.value)} data-testid="office-jury-event-jury-subject" />
+      </Field>
+      <Field label={t("jury.text")}>
+        <textarea className={INPUT_CLASS} rows={4} value={text} onChange={(e) => setText(e.target.value)} data-testid="office-jury-event-jury-text" />
+      </Field>
+      <div>
+        <Button
+          size="sm"
+          variant="secondary"
+          isDisabled={!subject.trim() || !text.trim() || message.isPending}
+          onPress={() => message.mutate({ eventId, data: { subject, text } })}
+          data-testid="office-jury-event-jury-send"
+        >
+          {t("jury.eventJurySend")}
+        </Button>
+      </div>
+      <Message
+        success={message.data ? t("jury.eventJurySent", { ...message.data }) : null}
+        error={message.error ? errorText(message.error) : null}
+        testId="office-jury-event-jury"
       />
     </Section>
   );

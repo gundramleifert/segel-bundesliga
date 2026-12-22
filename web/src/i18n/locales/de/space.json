@@ -595,7 +595,11 @@
     "subject": "Betreff",
     "text": "Nachricht",
     "send": "An sie schreiben",
-    "sent": "{mailed, plural, one {# Mail gesendet} other {# Mails gesendet}}."
+    "sent": "{mailed, plural, one {# Mail gesendet} other {# Mails gesendet}}.",
+    "eventJuryTitle": "An die Jury einer Veranstaltung schreiben",
+    "eventJuryEvent": "Veranstaltung",
+    "eventJurySend": "An ihre Jury schreiben",
+    "eventJurySent": "{mailed, plural, =0 {Noch niemand in dieser Jury; keine Mail gesendet.} one {# Mail gesendet.} other {# Mails gesendet.}}"
   },
   "confidentiality": {
     "title": "Verpflichtung zur Vertraulichkeit",
