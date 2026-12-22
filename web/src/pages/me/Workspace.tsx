@@ -12,6 +12,7 @@ import { INPUT_CLASS } from "../../lib/admin";
 import { useDisclosure } from "../../lib/useDisclosure";
 import { useMediaQuery } from "../../lib/useMediaQuery";
 import {
+  homeSection,
   readRecent,
   refKey,
   rememberRecent,
@@ -69,6 +70,7 @@ export function WorkspaceFrame({
   sections,
   active,
   started,
+  parent,
 }: {
   current: ContextRef;
   name: string;
@@ -82,13 +84,17 @@ export function WorkspaceFrame({
   active?: string;
   /** An event that has started puts *Race day* first (VA-8). */
   started?: boolean;
+  /** The context this one is opened inside — the jury office for one of its events
+   *  (#91): the breadcrumb starts there. */
+  parent?: Crumb;
 }) {
   const { t } = useTranslation("space");
   const wide = useMediaQuery(WIDE);
   const kind = current.kind;
   const panels = sections.filter((s) => !s.notice);
   const groups = sidebar(kind, relations, { only: panels.map((s) => s.key), started });
-  const key = active ?? "overview";
+  const home = homeSection(kind);
+  const key = active ?? home;
   const section = groups.some((g) => g.sections.includes(key)) ? panels.find((s) => s.key === key) : undefined;
   const group = groups.find((g) => g.sections.includes(key));
   const notices = sections.filter((s) => s.notice && needs.some((n) => s.needs?.includes(n.code)));
@@ -96,8 +102,8 @@ export function WorkspaceFrame({
   const count = (k: string) => needs.filter((n) => n.section === k).reduce((sum, n) => sum + n.count, 0);
 
   const label = (k: string) => t(`workspace.sectionLabels.${kind}.${k}`);
-  const crumbs: Crumb[] = [{ label: shortName || name, to: sectionPath(current) }];
-  if (key !== "overview") {
+  const crumbs: Crumb[] = [...(parent ? [parent] : []), { label: shortName || name, to: sectionPath(current) }];
+  if (key !== home) {
     if (group?.heading && group.key) crumbs.push({ label: t(`workspace.groups.${group.key}`) });
     crumbs.push({ label: label(key) });
   }
@@ -118,7 +124,7 @@ export function WorkspaceFrame({
   const visitName = shortName || name;
   useEffect(() => {
     if (!visitLabel) return;
-    const ref: ContextRef = id === null ? { kind: kind as "me" | "office" } : { kind: kind as "club" | "series" | "event", id };
+    const ref = (id === null ? { kind } : { kind, id }) as ContextRef;
     rememberVisit({ ref, section: key, name: visitName, label: visitLabel });
   }, [kind, id, key, visitLabel, visitName]);
 

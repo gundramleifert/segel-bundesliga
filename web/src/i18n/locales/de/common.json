@@ -74,7 +74,8 @@
     "privacy": "Datenschutz",
     "signIn": "Anmelden",
     "office": "Ligabüro",
-    "needs": "{count, plural, one {# Sache wartet auf Sie} other {# Sachen warten auf Sie}}"
+    "needs": "{count, plural, one {# Sache wartet auf Sie} other {# Sachen warten auf Sie}}",
+    "jury": "Jurybüro"
   },
   "pager": {
     "range": "{first}–{last} von {total}",
