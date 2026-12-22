@@ -605,6 +605,38 @@ describeStory("A-13: every long list pages, sorts and searches — in the URL", 
   });
 });
 
+describeStory("A-6: the club picker searches every club, not the first hundred", () => {
+  test("a club past the hundredth is found by typing and picked", async ({ page, request }) => {
+    // #87: the picker loaded one page of clubs (the server's cap, 100) and filtered it in
+    // the browser, so a club after the hundredth could not be picked. 101 clubs whose
+    // names sort after every other: the last one is past the hundredth however many the
+    // stack already holds.
+    const admin = await bearer(request, ADMIN);
+    const stamp = `${Date.now()}`.slice(-7);
+    let last = 0;
+    for (let n = 1; n <= 101; n++) {
+      const created = await request.post("/api/admin/clubs", {
+        headers: admin,
+        data: { name: `Zz Picker ${String(n).padStart(3, "0")} ${stamp}`, short_name: `ZP${n}x${stamp}`, city: "Pickstadt" },
+      });
+      expect(created.status(), await created.text()).toBe(201);
+      last = ((await created.json()) as { id: number }).id;
+    }
+
+    await signIn(page, ADMIN);
+    await page.goto("/office/series/new");
+    const picker = "admin-series-clubs-select";
+    await page.getByTestId(`${picker}-filter-input`).fill(`Zz Picker 101 ${stamp}`);
+    await page.getByTestId(`${picker}-available-${last}`).click();
+    await expect(page.getByTestId(`${picker}-selected-${last}`)).toBeVisible();
+
+    // The chosen club keeps its row when the search moves on to something else.
+    await page.getByTestId(`${picker}-filter-input`).fill("nothing matches this");
+    await expect(page.getByTestId(`${picker}-available-empty`)).toBeVisible();
+    await expect(page.getByTestId(`${picker}-selected-${last}`)).toContainText(`Zz Picker 101 ${stamp}`);
+  });
+});
+
 describeStory("Z-2: access is a relation tuple, written and deleted one at a time", () => {
   test("a race officer for one event is granted from the Accounts tab and revoked again", async ({
     page,

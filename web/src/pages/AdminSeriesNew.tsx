@@ -5,10 +5,8 @@ import { useTranslation } from "react-i18next";
 import {
   getListAllSeriesQueryKey,
   useCreateSeries,
-  useListAllClubs,
 } from "../api/generated/sbl";
-import { WHOLE_LIST, useAsyncRows, useInvalidate } from "../api/useApi";
-import { Loading } from "../components/Blocks";
+import { useInvalidate } from "../api/useApi";
 import { ClubSelector } from "../components/ClubSelector";
 import { Field, Message } from "../components/Form";
 import { INPUT_CLASS, errorText, toggleSet } from "../lib/admin";
@@ -18,8 +16,6 @@ import { AfterCreate, CancelButton, NewEntryPage } from "./AdminNewPage";
  *  only, like the rest of series management. */
 export function AdminSeriesNew() {
   const { t } = useTranslation("admin");
-  // A club selector has to offer every club, so it asks for the whole list (Story A-13).
-  const clubs = useAsyncRows(useListAllClubs({ limit: WHOLE_LIST }));
   const invalidate = useInvalidate();
 
   const [name, setName] = useState("");
@@ -114,15 +110,7 @@ export function AdminSeriesNew() {
           </div>
 
           <Field label={t("series.clubsLabel")} hint={t("series.clubsHint", { count: selectedClubs.size })}>
-            {clubs.loading && <Loading text={t("clubs.loadingText")} testId="admin-series-clubs-loading" />}
-            {clubs.data && (
-              <ClubSelector
-                clubs={clubs.data}
-                selectedIds={selectedClubs}
-                toggle={toggle}
-                testId="admin-series-clubs-select"
-              />
-            )}
+            <ClubSelector selectedIds={selectedClubs} toggle={toggle} testId="admin-series-clubs-select" />
           </Field>
 
           <div className="flex flex-wrap items-center gap-3">

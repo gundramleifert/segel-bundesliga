@@ -329,6 +329,25 @@ class TestSearchingTheClubList:
         assert "DTYC" in {club["short_name"] for club in page["items"]}
         assert all("tutzing" in club["city"].lower() for club in page["items"])
 
+    async def test_a_club_past_the_hundredth_is_found_by_searching(self, client, caplog):
+        """#87: a page holds at most a hundred clubs, so a picker that filters one page in
+        the browser cannot offer the rest; the search is the server's and reaches every
+        club. Named to sort after every other club, so the last is past the hundredth."""
+        head = await as_role(client, caplog, "page-club-picker@example.com", Role.ADMIN)
+        ids = [
+            await unique_club(client, head, f"Zz Hundred {n:03}", f"ZH{n}", "Hundertstadt")
+            for n in range(1, 102)
+        ]
+
+        first = (await client.get("/api/admin/clubs", params={"limit": 100}, headers=head)).json()
+        assert first["total"] > 100
+        assert ids[-1] not in {club["id"] for club in first["items"]}
+
+        found = (
+            await client.get("/api/admin/clubs", params={"q": "zz hundred 101"}, headers=head)
+        ).json()
+        assert [club["id"] for club in found["items"]] == [ids[-1]]
+
     async def test_a_club_that_is_not_public_cannot_be_found_by_searching(self, client, caplog):
         """Searching narrows what a visitor may see; it never widens it (Story VA-8).
 

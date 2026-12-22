@@ -95,8 +95,6 @@ function ClubRow({ club, onChanged }: { club: ClubAdmin; onChanged: () => void }
 export function SeriesList({ mayCreate }: { mayCreate: boolean }) {
   const { t } = useTranslation("admin");
   const seriesList = useAsyncRows(useListAllSeries({ limit: WHOLE_LIST }));
-  // The rows' club selectors have to offer every club, so this asks for the whole list.
-  const clubs = useAsyncRows(useListAllClubs({ limit: WHOLE_LIST }));
   const invalidate = useInvalidate();
 
   return (
@@ -116,7 +114,6 @@ export function SeriesList({ mayCreate }: { mayCreate: boolean }) {
               <SeriesRow
                 key={series.id}
                 series={series}
-                clubs={clubs.data ?? []}
                 onChanged={() => invalidate(getListAllSeriesQueryKey(), "/api/series", "/api/clubs")}
               />
             ))}
@@ -129,15 +126,7 @@ export function SeriesList({ mayCreate }: { mayCreate: boolean }) {
   );
 }
 
-function SeriesRow({
-  series,
-  clubs,
-  onChanged,
-}: {
-  series: SeriesAdmin;
-  clubs: ClubAdmin[];
-  onChanged: () => void;
-}) {
+function SeriesRow({ series, onChanged }: { series: SeriesAdmin; onChanged: () => void }) {
   const { t } = useTranslation("admin");
   const [open, setOpen] = useState(false);
   const [selectedClubs, setSelectedClubs] = useState<Set<number>>(
@@ -230,7 +219,7 @@ function SeriesRow({
           <AccessPanel object={`series:${series.id}`} testId={`admin-series-access-${series.id}`} />
           <Stack gap={3}>
             <ClubSelector
-              clubs={clubs}
+              chosen={series.clubs}
               selectedIds={selectedClubs}
               toggle={toggleSet(setSelectedClubs)}
               testId={`admin-series-edit-clubs-${series.id}`}
