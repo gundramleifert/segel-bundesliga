@@ -73,13 +73,13 @@
   },
   "privacy": {
     "title": "Privacy policy",
-    "lastUpdated": "Last updated: 7 November 2026",
+    "lastUpdated": "Last updated: 22 December 2026",
     "sections": [
       {
         "heading": "Scope of this policy",
         "paragraphs": [
           "This policy explains what personal data this website and the tools behind it process, and on what basis. The website is operated by Deutsche Segel-Liga e.V.",
-          "It is used in several ways: visitors read public pages without an account; sailors and club officials sign in to maintain squads, profiles, waivers and expense claims; the race committee enters results; the editorial team publishes news, press releases and pictures; and a club can organise an event of its own here. What we process depends on which of these applies to you."
+          "It is used in several ways: visitors read public pages without an account; sailors and club officials sign in to maintain members, squads, profiles, waivers, expense claims and payments; the race committee enters results; the association staffs the juries of its events from a pool of judges; the editorial team publishes news, press releases and pictures; and a club can organise an event of its own here. What we process depends on which of these applies to you."
         ]
       },
       {
@@ -91,12 +91,13 @@
         ]
       },
       {
-        "heading": "Who is responsible when a club runs its own event",
+        "heading": "Who is responsible: your club or the association",
         "paragraphs": [
-          "A club can use this website to organise an event of its own that belongs to none of the association's series — a cup, a training weekend. For such an event, the host club is the controller of the participants' data: it decides who takes part, collects the entries, crews and waivers, and publishes the results. The association provides the website and processes that data on the club's behalf (Art. 28 GDPR). Address your rights concerning such an event to the host club named on the event's page.",
-          "For the events of the association's own series — even where a club hosts an act — and for everything across events (accounts, people, profiles, standings), Deutsche Segel-Liga e.V. is the controller."
-        ],
-        "open": "The data processing agreement a host club accepts before running its own event here, and naming the host club as controller on the event's page, are decided but not built yet."
+          "For part of the data on this website the controller is not the association but your club. Every club that works with its members here first accepts a data processing agreement (Art. 28 GDPR): for that data the club is the controller, and Deutsche Segel-Liga e.V. processes it only on the club's behalf.",
+          "The club is the controller of its member administration (memberships, invitations, requests to join, roles in the club), of squads, crews and lineups, of the liability waivers, of the club's expense claims and payments with its bank account and the SEPA files, and of its own events that belong to none of the association's series.",
+          "Deutsche Segel-Liga e.V. is the controller of accounts and sign-in, of its own competitions — entries, results, standings and public participation, even where a club hosts one of their events —, of the pool of judges and the juries, of expense claims it decides itself, and of the feedback sent through the website.",
+          "Address your rights concerning data your club is responsible for to your club, and for a club's own event to the host club. If such a request reaches us, we pass it on to the club."
+        ]
       },
       {
         "heading": "Categories of data we process",
@@ -110,9 +111,11 @@
           "Membership and role data: which clubs you are a member of, and what you are to each club, series and event (for example manager, admin, race officer, jury, helper, treasurer, editor); for a parent, the link as guardian of a child.",
           "Sporting data: squad and lineup entries, boat assignments, and race results per team.",
           "Waiver records: which version of the waiver text was confirmed, when, in which language, by which method, from which account, the browser identifier of that confirmation, and for minors the guardian's name and the scan of their signed form.",
-          "Money: expense claims with their items and receipts, the name and IBAN of the account they are paid to, decisions on them, and payments; your saved bank account (holder, IBAN, BIC).",
+          "Money: expense claims with their items and receipts, the name and IBAN of the account they are paid to, the decisions on them and the payments; the SEPA files with which a club orders them; your saved bank account (holder, IBAN, BIC) and a club's.",
           "Personal documents you upload yourself: licences and certificates, with their kind, title and expiry date.",
+          "Jury: whether you are in the association's pool of judges, the licences you state yourself, and for each event the request, your answer and your appointment.",
           "Editorial content: posts with the author's name as written, and pictures with the photographer's credit.",
+          "Feedback you send through the website, with the page it came from, language, app version, window size and browser identifier.",
           "Technical data: the IP address your device uses to reach the site, the time and the address requested, in the server's request log."
         ]
       },
@@ -128,6 +131,8 @@
           "Documenting liability waivers as evidence that they were given.",
           "Reimbursing expenses: deciding claims and paying them to the right account.",
           "Letting a club's or an event's organisers check the licences of the people working for them.",
+          "Staffing the juries of events: asking judges, collecting their answers and appointing them.",
+          "Reading and answering feedback about the website.",
           "Security, troubleshooting, and meeting statutory retention duties where they apply."
         ]
       },
@@ -163,13 +168,13 @@
         "heading": "Recipients and processors",
         "paragraphs": [
           "We use service providers who process data on our behalf. They are bound by our instructions and may not use the data for their own purposes. The files uploaded here — photos, scans, receipts, documents — are stored on our own server, not with a further provider.",
-          "Beyond those providers, data is seen by those who need it for their task: a club's officials see their members, a club's or an event's organisers its participants, lineups, waiver status and the licences of those working there, a treasurer the claims they decide, and the race committee the waiver scans of an event."
+          "Beyond those providers, data is seen by those who need it for their task: a club's officials see their members, a club's or an event's organisers its participants, lineups, waiver status and the licences of those working there, a treasurer the claims they decide, a club's treasurer and admin its payment runs and SEPA files, the race committee the waiver scans of an event, the association's jury organizer the pool of judges, and the feedback receivers the feedback."
         ],
         "items": [
           "Hetzner Online GmbH, Gunzenhausen — the server that runs the website, its database and its files, in a data centre in Germany.",
           "STRATO AG, Berlin — the mailbox and SMTP server used for outgoing mail."
         ],
-        "open": "Whether a data processing agreement under Art. 28 GDPR exists with each of these providers has to be confirmed, and concluded where it is missing, before go-live."
+        "open": "Whether a data processing agreement under Art. 28 GDPR exists with each of these providers has to be confirmed, and concluded where it is missing."
       },
       {
         "heading": "Transfers to third countries",
@@ -183,6 +188,7 @@
         "paragraphs": [
           "We delete personal data once the purpose it was collected for no longer applies, unless a statutory duty requires us to keep it longer — commercial and tax records, such as paid expense claims, have to be retained for up to ten years under German law.",
           "You can delete your own account at any time. Its sign-in identities, roles, password, personal documents and bank account go with it, as do claims you never submitted. Your person record stays, unlinked from the account, because results, squads and waivers are part of the sporting record; submitted claims keep the name and IBAN they were paid to, for the books. An account removed by the administration is deactivated rather than erased.",
+          "Only the sign-in codes, the request log and the audit log are deleted automatically today. The periods for waivers and expense claims apply just the same; deleting the data once they have passed is done by the association — there is no automatic routine for it yet. The first of these periods ends in 2029.",
           "Specifically:"
         ],
         "items": [
@@ -190,8 +196,9 @@
           "The server's request log (with IP addresses): 14 days — deleted automatically.",
           "The internal audit log: 3 years — deleted automatically.",
           "Waiver confirmations and scans: 3 years after the end of the season they cover — the period in which claims arising from it can be brought (§ 195 BGB).",
-          "Expense claims and their receipts: 10 years (§ 147 AO).",
-          "Uploaded photos, posts and personal documents: until they are deleted — by you, by editorial, or with your account."
+          "Expense claims, their receipts, the payments and the SEPA files of the payment runs: 10 years (§ 147 AO).",
+          "Uploaded photos, posts and personal documents: until they are deleted — by you, by editorial, or with your account.",
+          "Feedback: until it is deleted, at the latest with the account it came from."
         ]
       },
       {
@@ -247,7 +254,7 @@
       {
         "heading": "Club membership and roles",
         "paragraphs": [
-          "Membership of a club is a record the club's admin writes: which club it concerns, that you are a member, and when it was written. You can end it yourself at any time. Every such record, and its deletion, is logged with the acting account and the time.",
+          "Membership of a club is a record the club's admin writes: which club it concerns, that you are a member, and when it was written. Your club is the controller of it (see above). You can end it yourself at any time. Every such record, and its deletion, is logged with the acting account and the time.",
           "Your email address is visible to your club's leadership and to the administration, not to other members. Fellow members see your display name and whether you are an organiser."
         ]
       },
@@ -274,7 +281,7 @@
           "When a waiver is confirmed for a series or an event, we keep a record of that confirmation as evidence. The record is not altered afterwards; a corrected waiver is a new confirmation. It holds:",
           "People under 18 cannot confirm a waiver for themselves. Either a guardian signs the printed form and its scan is uploaded, or a parent whom the child's club linked to the child as guardian accepts online from their own account. No IP address is stored with a confirmation.",
           "A scan is seen only by the sailor, the managers of their clubs, the event's organisers and race committee, and the administration — and every single look at it is logged.",
-          "Confirmations and scans are deleted 3 years after the end of the season they cover — the period in which claims arising from the event can be brought."
+          "Confirmations and scans are deleted 3 years after the end of the season they cover — the period in which claims arising from the event can be brought. The association deletes them; this does not happen automatically yet (see “How long we keep data”)."
         ],
         "items": [
           "which sailor, and which exact version of the waiver text;",
@@ -288,7 +295,8 @@
         "heading": "Expense claims and bank details",
         "paragraphs": [
           "Whoever works at an event or is a member of a club can claim expenses. A claim holds its items (travel, accommodation, other costs), the receipts uploaded with it, and the decision on it with its date and note. When it is submitted, the name and IBAN of your saved bank account are copied onto it, so that a later change does not alter a claim already decided.",
-          "Your saved bank account is read by you alone. A claim, its receipts and the IBAN on it are seen by you and by those who decide it — the event's manager or treasurer, or the club's treasurer; looking at someone else's receipt is logged. The payment goes to the bank as a SEPA file the treasurer uploads to the club's online banking; the file is generated when downloaded and not stored, and we never log in to a bank."
+          "Your saved bank account is read by you alone. A claim, its receipts and the IBAN on it are seen by you and by those who decide it — the event's manager or treasurer, or the club's treasurer; looking at someone else's receipt is logged. We never log in to a bank.",
+          "The payment goes to the bank as a SEPA file the treasurer uploads to the club's online banking. The file is stored with the payment run, so that downloading it again gives exactly the file the bank received. It holds the payees' names, IBANs and amounts and the club's bank account, can be retrieved only by the club's treasurer and admin, and is kept like the payment: 10 years (§ 147 AO)."
         ]
       },
       {
@@ -299,10 +307,26 @@
         ]
       },
       {
+        "heading": "The pool of judges and the juries",
+        "paragraphs": [
+          "The association staffs the juries of its events from a pool of judges. Deutsche Segel-Liga e.V. is the controller. The association's jury organizer puts you in the pool and can take you out again.",
+          "We process that you are in the pool; the licences you state yourself (umpire, national or regional judge) — nobody checks them; and for each event you are asked for, when you were asked, your answer and when you gave it, and whether and when you were appointed. The note in a request and the jury organizer's messages only go to you by email and are not stored.",
+          "The purpose is to give every event a jury. The legal basis is our legitimate interest in an orderly competition (Art. 6(1)(f) GDPR); once you are appointed, your work for the event (Art. 6(1)(b) GDPR).",
+          "The pool with names, email addresses, licences and the state of every request is seen only by the association's jury organizer; you see your own requests. Once appointed you are the event's jury: it appears in your space, you can claim expenses on it there, and the host club's treasurer decides them.",
+          "If the jury organizer takes you out of the pool, your open requests are deleted; an appointment stays part of the event. While you are in the pool you can change and remove your licences yourself. Otherwise your details, answers and appointments are kept until the association deletes them — at your request at any time; there is no automatic deletion period for them."
+        ]
+      },
+      {
         "heading": "Emails we send",
         "paragraphs": [
-          "The website sends exactly one kind of email: sign-in and confirmation codes. There is no newsletter, no marketing and no notification mail. Every mail says why it was sent and whom to write to.",
-          "Mail goes out through our mailbox provider's SMTP server. The recipient address appears in the operating log for as long as that log is kept."
+          "The website sends email only when something concerns you directly. There is no newsletter and no marketing. Every mail says why it was sent and whom to write to.",
+          "Mail goes out through our mailbox provider's SMTP server. The recipient address appears in the operating log for as long as that log is kept. We send:"
+        ],
+        "items": [
+          "sign-in codes, when you ask for one yourself;",
+          "a club's invitation to an account, which the club's admin sends to a future member's address;",
+          "to judges in the pool: jury requests, the jury organizer's messages, and the notice of an appointment to an event's jury;",
+          "to the association's feedback receivers: each new piece of feedback, with the sender's name and email address, the page it came from, language, app version, window size and browser identifier."
         ]
       },
       {
@@ -330,17 +354,9 @@
         "open": "A takedown route for a photo or a post someone objects to has to be settled. Sending results to an external timing and analysis system is planned and not active."
       },
       {
-        "heading": "Current state of operation",
-        "paragraphs": [
-          "This website is still being built. A test instance may hold demonstration data, and offer a development sign-in that issues access tokens without verification.",
-          "Real personal data should not be entered into an instance where that sign-in is switched on."
-        ],
-        "open": "The development sign-in has to be switched off before real accounts, sailors or waivers are entered. This section is expected to disappear at go-live."
-      },
-      {
         "heading": "Changes to this policy",
         "paragraphs": [
-          "We adapt this policy when the website changes. While new features are still being added — position tracking and the invitation of club members by mail in particular — it will keep changing; the date at the top tells you which version you are reading."
+          "We adapt this policy when the website changes. While new features are still being added — position tracking in particular — it will keep changing; the date at the top tells you which version you are reading."
         ]
       },
       {
@@ -351,8 +367,8 @@
         "items": [
           "Personal data — any information relating to an identifiable person: a name, an email address, or a position on the water alike.",
           "Processing — anything done with such data: collecting, storing, showing, transmitting, deleting.",
-          "Controller — whoever decides why and how data is processed; here, Deutsche Segel-Liga e.V.",
-          "Processor — a service provider that processes data on the controller's instructions, such as the hosting or mail provider.",
+          "Controller — whoever decides why and how data is processed; here Deutsche Segel-Liga e.V. or, for its members' data, your club (see above).",
+          "Processor — whoever processes data on the controller's instructions: the association for a club's data, the hosting or mail provider for the association.",
           "Data subject — the person the data is about; you."
         ]
       }
