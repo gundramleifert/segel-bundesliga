@@ -1,4 +1,4 @@
-"""The jury pool's requests and answers (Stories JU-1–JU-5)."""
+"""The jury pool's requests and answers (Stories JU-1–JU-6)."""
 
 from __future__ import annotations
 
@@ -6,7 +6,7 @@ from datetime import date, datetime
 
 from pydantic import BaseModel, Field
 
-from app.models import EventStatus, JudgeLicence, JuryState
+from app.models import EventStatus, JudgeLicence, JuryFilterState, JuryState
 
 
 class JudgeIn(BaseModel):
@@ -60,6 +60,22 @@ class MessageIn(BaseModel):
     user_ids: list[int] = Field(min_length=1)
     subject: str = Field(min_length=1, max_length=200)
     text: str = Field(min_length=1, max_length=5000)
+
+
+class JuryMessageIn(BaseModel):
+    """To an event's judges by their state there (JU-6): the server finds them."""
+
+    states: list[JuryFilterState] = Field(
+        default=[JuryFilterState.APPROVED],
+        min_length=1,
+        description="Whom: the judges in any of these states at the event",
+    )
+    subject: str = Field(min_length=1, max_length=200)
+    text: str = Field(min_length=1, max_length=5000)
+
+
+class RecipientsOut(BaseModel):
+    recipients: int = Field(description="Judges a message to these states would reach")
 
 
 class MessageOut(BaseModel):

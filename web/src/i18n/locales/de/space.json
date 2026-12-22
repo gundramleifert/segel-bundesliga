@@ -595,7 +595,14 @@
     "subject": "Betreff",
     "text": "Nachricht",
     "send": "An sie schreiben",
-    "sent": "{mailed, plural, one {# Mail gesendet} other {# Mails gesendet}}."
+    "sent": "{mailed, plural, one {# Mail gesendet} other {# Mails gesendet}}.",
+    "eventJuryTitle": "An die Schiedsrichter einer Veranstaltung schreiben",
+    "eventJuryEvent": "Veranstaltung",
+    "eventJuryStates": "An die Schiedsrichter mit einem dieser Stände",
+    "eventJuryNoState": "Mindestens einen Stand wählen.",
+    "eventJuryReaches": "{recipients, plural, =0 {Erreicht noch niemanden.} one {Erreicht # Schiedsrichter.} other {Erreicht # Schiedsrichter.}}",
+    "eventJurySend": "An sie schreiben",
+    "eventJurySent": "{mailed, plural, =0 {Niemand in diesen Ständen; keine Mail gesendet.} one {# Mail gesendet.} other {# Mails gesendet.}}"
   },
   "confidentiality": {
     "title": "Verpflichtung zur Vertraulichkeit",

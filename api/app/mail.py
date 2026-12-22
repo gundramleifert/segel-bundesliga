@@ -135,11 +135,19 @@ async def send_jury_message(
     organizer: str,
     subject: str,
     text: str,
+    event: str | None = None,
     locale: Locale = MAIL_LOCALE,
 ) -> None:
-    """Story JU-3: the jury organizer writes to a judge."""
+    """Stories JU-3, JU-6: the jury organizer writes to a judge — as one of the pool, or,
+    naming ``event``, as one of that event's jury."""
     mail = render_mail(
-        "jury_message", locale, name=name, organizer=organizer, subject=subject, text=text
+        "jury_message",
+        locale,
+        name=name,
+        organizer=organizer,
+        subject=subject,
+        text=text,
+        event=event,
     )
     await _deliver(email, mail, what="jury message", secret=subject)
 

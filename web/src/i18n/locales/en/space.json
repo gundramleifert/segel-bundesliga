@@ -595,7 +595,14 @@
     "subject": "Subject",
     "text": "Message",
     "send": "Write to them",
-    "sent": "{mailed, plural, one {# mail sent} other {# mails sent}}."
+    "sent": "{mailed, plural, one {# mail sent} other {# mails sent}}.",
+    "eventJuryTitle": "Write to an event's judges",
+    "eventJuryEvent": "Event",
+    "eventJuryStates": "To the judges in any of these states",
+    "eventJuryNoState": "Pick at least one state.",
+    "eventJuryReaches": "{recipients, plural, =0 {Reaches nobody yet.} one {Reaches # judge.} other {Reaches # judges.}}",
+    "eventJurySend": "Write to them",
+    "eventJurySent": "{mailed, plural, =0 {Nobody in these states; no mail sent.} one {# mail sent.} other {# mails sent.}}"
   },
   "confidentiality": {
     "title": "Confidentiality undertaking",

@@ -1,4 +1,4 @@
-"""The league's pool of judges and who sits on which jury (Stories JU-1–JU-5).
+"""The league's pool of judges and who sits on which jury (Stories JU-1–JU-6).
 
 Being in the pool is a tuple (``user:judge:site``) and being an event's jury is one too
 (``user:jury:event``) — the model's, written by `app/services/jury.py`. What is here is
@@ -11,7 +11,7 @@ from __future__ import annotations
 from datetime import datetime
 from enum import StrEnum
 
-from sqlalchemy import Boolean, DateTime, ForeignKey, String, UniqueConstraint
+from sqlalchemy import Boolean, DateTime, ForeignKey, Select, String, UniqueConstraint, select
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.models.base import Base, TimestampMixin
@@ -84,3 +84,31 @@ class JuryRequest(Base, TimestampMixin):
         if self.available is None:
             return JuryState.INVITED
         return JuryState.AVAILABLE if self.available else JuryState.DECLINED
+
+
+class JuryFilterState(StrEnum):
+    """The states an event's column in the pool shows and filters by (JU-3), and whom the
+    organizer writes to at an event (JU-6): a request's :class:`JuryState`, plus
+    ``asked`` — any request, whatever its answer."""
+
+    APPROVED = "approved"
+    AVAILABLE = "available"
+    INVITED = "invited"
+    DECLINED = "declined"
+    ASKED = "asked"
+
+
+def jury_holders(event_id: int, state: JuryFilterState) -> Select:
+    """The ids of the judges in ``state`` at the event — one set for the filter and the
+    message alike."""
+    asked = select(JuryRequest.user_id).where(JuryRequest.event_id == event_id)
+    match state:
+        case JuryFilterState.APPROVED:
+            return asked.where(JuryRequest.approved.is_(True))
+        case JuryFilterState.AVAILABLE:
+            return asked.where(JuryRequest.approved.is_(False), JuryRequest.available.is_(True))
+        case JuryFilterState.DECLINED:
+            return asked.where(JuryRequest.approved.is_(False), JuryRequest.available.is_(False))
+        case JuryFilterState.INVITED:
+            return asked.where(JuryRequest.approved.is_(False), JuryRequest.available.is_(None))
+    return asked

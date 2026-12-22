@@ -1504,6 +1504,14 @@
   "file": "docs/userstories/race-committee.md",
   "anchor": "ju-5--the-jury-organizer-approves-or-assigns--and-the-judge-is-the-events-jury"
  },
+ "JU-6": {
+  "title": "The jury organizer writes to an event's judges in one step, by their state",
+  "status": "●",
+  "role": "Race Committee",
+  "phase": "Before the season: the jury",
+  "file": "docs/userstories/race-committee.md",
+  "anchor": "ju-6--the-jury-organizer-writes-to-an-events-judges-in-one-step-by-their-state"
+ },
  "L-1": {
   "title": "See the boats move",
   "status": "◐",

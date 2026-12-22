@@ -40,7 +40,7 @@ Endpoints: `GET/POST /api/jury/judges`, `DELETE /api/jury/judges/{user_id}`,
 
 Tests: `api/tests/stories/test_jury.py::TestThePool`,
 `web/tests/test_workspace.ts`,
-`e2e/jury.spec.ts::JU-1/JU-2/JU-3/JU-4/JU-5: the jury organizer staffs an event from the pool of judges`
+`e2e/jury.spec.ts::JU-1/JU-2/JU-3/JU-4/JU-5/JU-6: the jury organizer staffs an event from the pool of judges`
 
 ### JU-2 ● A judge says which licences they hold
 As a **judge** I want to **say which licences I hold**, so that **the jury organizer
@@ -58,7 +58,7 @@ Acceptance criteria:
 Endpoints: `GET /api/me/jury`, `PUT /api/me/jury/licences`
 
 Tests: `api/tests/stories/test_jury.py::TestLicences`,
-`e2e/jury.spec.ts::JU-1/JU-2/JU-3/JU-4/JU-5: the jury organizer staffs an event from the pool of judges`
+`e2e/jury.spec.ts::JU-1/JU-2/JU-3/JU-4/JU-5/JU-6: the jury organizer staffs an event from the pool of judges`
 
 ### JU-3 ● The jury organizer asks judges for events, many at once
 As the **jury organizer** I want to **ask judges whether they can do an event — several
@@ -88,7 +88,7 @@ Endpoints: `GET /api/jury/judges`, `GET /api/jury/events`, `POST /api/jury/invit
 `POST /api/jury/messages`
 
 Tests: `api/tests/stories/test_jury.py::TestAsking`,
-`e2e/jury.spec.ts::JU-1/JU-2/JU-3/JU-4/JU-5: the jury organizer staffs an event from the pool of judges`
+`e2e/jury.spec.ts::JU-1/JU-2/JU-3/JU-4/JU-5/JU-6: the jury organizer staffs an event from the pool of judges`
 
 ### JU-4 ● A judge answers: I can, or I cannot
 As a **judge** I want to **answer each request — I can do this event, or I cannot —**
@@ -106,7 +106,7 @@ Acceptance criteria:
 Endpoints: `GET /api/me/jury`, `PUT /api/me/jury/requests/{event_id}`
 
 Tests: `api/tests/stories/test_jury.py::TestAnswering`,
-`e2e/jury.spec.ts::JU-1/JU-2/JU-3/JU-4/JU-5: the jury organizer staffs an event from the pool of judges`
+`e2e/jury.spec.ts::JU-1/JU-2/JU-3/JU-4/JU-5/JU-6: the jury organizer staffs an event from the pool of judges`
 
 ### JU-5 ● The jury organizer approves or assigns — and the judge is the event's jury
 As the **jury organizer** I want to **approve a judge who is available, or put a judge
@@ -130,7 +130,40 @@ Endpoints: `PUT /api/jury/events/{event_id}/judges/{user_id}`,
 `DELETE /api/jury/events/{event_id}/judges/{user_id}`
 
 Tests: `api/tests/stories/test_jury.py::TestApproving`,
-`e2e/jury.spec.ts::JU-1/JU-2/JU-3/JU-4/JU-5: the jury organizer staffs an event from the pool of judges`
+`e2e/jury.spec.ts::JU-1/JU-2/JU-3/JU-4/JU-5/JU-6: the jury organizer staffs an event from the pool of judges`
+
+### JU-6 ● The jury organizer writes to an event's judges in one step, by their state
+As the **jury organizer** I want to **write to the judges of one event at once — its jury,
+or those who can, who were asked and have not answered, who declined, or everyone asked —**
+a reminder, a change, the arrival plan, so that **I need not filter the pool, tick
+everyone and write** (#65).
+
+Acceptance criteria:
+- **I pick the event and one or more of the states its column in the pool shows (JU-3)**:
+  *approved*, *available*, *invited* (asked, no answer yet), *declined*, and *asked*
+  (everyone asked, whatever the answer). *Approved* is preselected. The recipients are
+  the judges in any of the states picked, **found by the server when I send**
+  (`POST /api/jury/events/{event_id}/messages`, `states`, a closed set): a subject and a
+  text, one mail each, also to a judge in several of the states picked.
+- **The same sets as the column's filter**: a judge I took out of the pool but left on
+  the event's jury is *approved* and written to — they are still its jury; their other
+  requests went with them (JU-1), so they are in no other state. Nobody else: a `jury`
+  given on the event some other way (Z-2) is not mine to write to.
+- **Before I send I see how many it reaches** (`GET /api/jury/events/{event_id}/recipients`,
+  the same `states`); after sending, how many were written to, none included.
+- *Office › Jury* offers it for each event picked as a column.
+- An event over may still be written to (a thank-you, the claims); an event that does
+  not exist answers 404.
+- **Only when I send** — nothing is mailed automatically (decided 2026-12-22: automatic
+  mails as few as possible).
+- Anyone but the jury organizer (and the site's admin) is refused (403), as for every
+  route of the jury's office; the pool stays theirs alone.
+
+Endpoints: `POST /api/jury/events/{event_id}/messages`,
+`GET /api/jury/events/{event_id}/recipients`
+
+Tests: `api/tests/stories/test_jury.py::TestWritingToAJury`,
+`e2e/jury.spec.ts::JU-1/JU-2/JU-3/JU-4/JU-5/JU-6: the jury organizer staffs an event from the pool of judges`
 
 ## On the water
 

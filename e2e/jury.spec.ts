@@ -4,7 +4,7 @@ import { bearer, signIn } from "./session";
 
 const ADMIN = "admin@sbl.example.com"; // the site's admin is jury organizer too (JU-1)
 
-describeStory("JU-1/JU-2/JU-3/JU-4/JU-5: the jury organizer staffs an event from the pool of judges", () => {
+describeStory("JU-1/JU-2/JU-3/JU-4/JU-5/JU-6: the jury organizer staffs an event from the pool of judges", () => {
   test("added to the pool, asked, answering and approved", async ({ page, request }, testInfo) => {
     const admin = await bearer(request, ADMIN);
     // A fresh account each run, so the pool and its requests start empty for them.
@@ -56,6 +56,21 @@ describeStory("JU-1/JU-2/JU-3/JU-4/JU-5: the jury organizer staffs an event from
     await expect(page.getByTestId(`office-jury-row-${userId}`)).toHaveCount(0);
     await page.goto(`/office/jury?q=${encodeURIComponent(email)}&events=${event}&at_${event}=approved`);
     await expect(page.getByTestId(`office-jury-${event}-${userId}-state`)).toHaveText(/approved/i);
+
+    // JU-6: the event's judges written to by their state, nobody ticked — approved by
+    // default, the count shown before sending.
+    await page.getByTestId("office-jury-event-jury-event").selectOption(String(event));
+    await expect(page.getByTestId("office-jury-event-jury-state-approved")).toBeChecked();
+    await expect(page.getByTestId("office-jury-event-jury-count")).toHaveText(/reaches [1-9]\d* judges?/i);
+    await page.getByTestId("office-jury-event-jury-state-approved").uncheck();
+    await expect(page.getByTestId("office-jury-event-jury-send")).toBeDisabled();
+    await page.getByTestId("office-jury-event-jury-state-approved").check();
+    await page.getByTestId("office-jury-event-jury-state-available").check();
+    await page.getByTestId("office-jury-event-jury-subject").fill("Anreise");
+    await page.getByTestId("office-jury-event-jury-text").fill("Treffen Freitag 18 Uhr am Hafen.");
+    await page.getByTestId("office-jury-event-jury-send").click();
+    await expect(page.getByTestId("office-jury-event-jury-success")).toHaveText(/[1-9]\d* mails? sent/i);
+    await expectNoSidewaysScroll(page, testInfo);
 
     await signIn(page, email);
     await page.goto("/me/profile/jury");

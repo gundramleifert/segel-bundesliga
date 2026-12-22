@@ -12,7 +12,7 @@ browser groups (`describeStory` / `describeJourney` in `e2e/`); the help pages
 journey names, a journey's walk with one Allure step per journey step. Results are not
 here — this page says what *exists*, the report what *passed*.
 
-**114 stories** — ● 93 implemented and tested · ◐ 15 partial · ○ 6 open. With backend tests: 101 · with browser tests: 84 · walked by a journey: 60 · **with no test at all: 5**.
+**115 stories** — ● 94 implemented and tested · ◐ 15 partial · ○ 6 open. With backend tests: 102 · with browser tests: 85 · walked by a journey: 60 · **with no test at all: 5**.
 
 ## Journeys
 

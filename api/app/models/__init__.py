@@ -30,7 +30,14 @@ from app.models.finance import (
     PaymentState,
     PaymentStatus,
 )
-from app.models.jury import JudgeLicence, JudgeLicenceHolding, JuryRequest, JuryState
+from app.models.jury import (
+    JudgeLicence,
+    JudgeLicenceHolding,
+    JuryFilterState,
+    JuryRequest,
+    JuryState,
+    jury_holders,
+)
 from app.models.org import (
     Club,
     ClubDpa,
@@ -70,7 +77,9 @@ __all__ = [
     "JudgeLicence",
     "JudgeLicenceHolding",
     "JuryRequest",
+    "JuryFilterState",
     "JuryState",
+    "jury_holders",
     "MembershipStatus",
     "ImportKey",
     "MediaItem",

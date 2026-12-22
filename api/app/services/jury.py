@@ -1,4 +1,4 @@
-"""The league's pool of judges, and who sits on which jury (Stories JU-1–JU-5).
+"""The league's pool of judges, and who sits on which jury (Stories JU-1–JU-6).
 
 Two tuples carry the facts the rest of the site reads: ``user:judge:site`` — in the pool —
 and ``user:jury:event`` — on that event's jury, which is what opens the event in the
@@ -15,12 +15,20 @@ from __future__ import annotations
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field
 
-from sqlalchemy import delete, select
+from sqlalchemy import delete, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from app import authz
-from app.models import Event, EventStatus, JudgeLicence, JudgeLicenceHolding, JuryRequest
+from app.models import (
+    Event,
+    EventStatus,
+    JudgeLicence,
+    JudgeLicenceHolding,
+    JuryFilterState,
+    JuryRequest,
+    jury_holders,
+)
 from app.models.auth import ObjectRef, ObjectType, Relation, User
 from app.models.base import utcnow
 from app.problems import Problem
@@ -179,6 +187,23 @@ async def invite(
             asked.setdefault(user.id, Asked(user)).events.append(event)
     created = sum(len(a.events) for a in asked.values())
     return Invited(created=created, existing=len(existing), asked=list(asked.values()))
+
+
+async def judges_at(
+    session: AsyncSession, event_id: int, states: Iterable[JuryFilterState]
+) -> tuple[Event, list[User]]:
+    """The event and its judges in any of ``states`` (JU-6) — the pool column's sets
+    (:func:`~app.models.jury.jury_holders`): an approved judge since taken out of the pool
+    included, a ``jury`` given another way (Z-2) not."""
+    event = await session.get(Event, event_id)
+    if event is None:
+        raise Problem(404, "event-not-found", "No such event.", event_ids=[event_id])
+    rows = await session.execute(
+        select(User)
+        .where(or_(*(User.id.in_(jury_holders(event_id, s)) for s in set(states))))
+        .order_by(User.id)
+    )
+    return event, list(rows.scalars())
 
 
 # ---------------------------------------------------------------- answering (JU-4)

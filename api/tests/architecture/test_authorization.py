@@ -398,7 +398,7 @@ POLICY: dict[str, Row] = {
     ),
     "GET /api/admin/events/{event_id}/waivers": Row(EVENT_ORGS | RACE_COMMITTEE),
     "GET /api/clubs/{club_id}/waivers": Row(ORGANIZERS),
-    # ---------------------------------------------------------------------------- jury (JU-1…JU-5)
+    # ---------------------------------------------------------------------------- jury (JU-1…JU-6)
     "GET /api/jury/judges": Row(JURY_OFFICE),
     "GET /api/jury/candidates": Row(JURY_OFFICE),
     "POST /api/jury/judges": Row(JURY_OFFICE, json={"user_id": "{user_id}"}),
@@ -409,6 +409,10 @@ POLICY: dict[str, Row] = {
     ),
     "POST /api/jury/messages": Row(
         JURY_OFFICE, json={"user_ids": ["{judge_user_id}"], "subject": "x", "text": "x"}
+    ),
+    "GET /api/jury/events/{event_id}/recipients": Row(JURY_OFFICE),
+    "POST /api/jury/events/{event_id}/messages": Row(
+        JURY_OFFICE, json={"subject": "x", "text": "x"}
     ),
     "PUT /api/jury/events/{event_id}/judges/{user_id}": Row(
         JURY_OFFICE, ids=(("user_id", "judge_user_id"),)

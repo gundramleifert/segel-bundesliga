@@ -1,7 +1,7 @@
-{#- Story JU-3: the jury organizer writes to judges. -#}
+{#- Stories JU-3, JU-6: the jury organizer writes to judges, or to an event's jury. -#}
 {% extends "de/_base.txt" %}
 {% block subject %}{{ subject }}{% endblock %}
-{% block reason %}Sie im Schiedsrichter-Pool der Deutschen Segel-Liga sind{% endblock %}
+{% block reason %}{% if event %}Sie in der Jury von „{{ event }}“ sind{% else %}Sie im Schiedsrichter-Pool der Deutschen Segel-Liga sind{% endif %}{% endblock %}
 {% block body %}
 Hallo {{ name }},
 
