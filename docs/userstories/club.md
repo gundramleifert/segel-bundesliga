@@ -66,8 +66,7 @@ Endpoints: `GET /api/clubs/{club_id}/dpa`, `POST /api/clubs/{club_id}/dpa`
 Tests: `api/tests/stories/test_dpa.py`
 
 Open: the agreement's text still needs the association's lawyer's release; the
-sub-processors it names (Hetzner, STRATO) may change — and Presentec joins them if the site
-is hosted through Presentec at Hetzner.
+sub-processors it names (Hetzner, STRATO) may change.
 A rewritten text (Art. 28(3) in full, an annex of technical and organisational measures)
 waits for that release as a draft in the pull request `dpa-draft`; `DPA_VERSION` is bumped
 only when it is released.
