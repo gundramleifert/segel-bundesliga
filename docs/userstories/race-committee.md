@@ -23,8 +23,16 @@ ask for an event, and only they are asked**.
 
 Acceptance criteria:
 - **Jury organizer** is a relation on the site, `jury_organizer` (Z-2): given by the
-  site's `admin` like every site relation, and the admin is one too. It opens the league
-  office's **Jury** section (`/office/jury`, A-11) and nothing else of the office.
+  site's `admin` like every site relation, and the admin is one too. It opens the
+  **jury office** (#91, decided 2026-12-22) — a context of the workspace of its own
+  (Z-10), beside the league office, at `/me/jury`: *Overview* (what waits — judges
+  available and waiting for a decision, requests not answered, events with nobody
+  approved — and every event to staff with its staffing), *Pool* (JU-1, JU-2), *Season*
+  (the table of JU-3), and per event `/me/jury/event/<id>/` its *Staffing* (JU-3…JU-5)
+  and *Messages* (JU-6). Only the jury organizer and the site's admin have it — no chief
+  umpire, nothing per event; a jury organizer has nothing of the league office and lands
+  in the jury office. *Office › Jury* (`/office/jury`) is gone; its address leads to the
+  *Season*, its filters kept.
 - **Being a judge is a tuple too** — `user:judge:site`, written by the jury organizer
   (`POST /api/jury/judges`, any account the organizer finds, `GET /api/jury/candidates`)
   and deleted by them (`DELETE /api/jury/judges/{user_id}`). Being a judge grants nothing
@@ -39,7 +47,8 @@ Endpoints: `GET/POST /api/jury/judges`, `DELETE /api/jury/judges/{user_id}`,
 `GET /api/jury/candidates`
 
 Tests: `api/tests/stories/test_jury.py::TestThePool`,
-`web/tests/test_workspace.ts`,
+`web/tests/test_workspace.ts`, `web/tests/test_features.ts`,
+`e2e/workspace-people.spec.ts::Z-10: what real people see — the plan's §5, per seeded account`,
 `e2e/jury.spec.ts::JU-1/JU-2/JU-3/JU-4/JU-5/JU-6: the jury organizer staffs an event from the pool of judges`
 
 ### JU-2 ● A judge says which licences they hold
@@ -74,7 +83,9 @@ Acceptance criteria:
   (`event=<id>:<state>`, `!` excluding; several events combine). So "available for
   Kiel, not yet approved anywhere else that weekend" or "not asked for Hamburg" is one
   filter each. The events offered are those not over (`GET /api/jury/events`), drafts
-  included — a season is staffed before it is published.
+  included — a season is staffed before it is published — each with its **staffing**:
+  how many judges are *invited*, *available*, *declined* and *approved* there (#91,
+  the jury office's overview).
 - **Asking is one step for many** (`POST /api/jury/invitations`): the events picked ×
   the judges ticked, with an optional note. A pair already asked is left as it is; an
   event already over is refused (`jury-event-closed`), and so is anyone not in the pool
@@ -151,7 +162,7 @@ Acceptance criteria:
   given on the event some other way (Z-2) is not mine to write to.
 - **Before I send I see how many it reaches** (`GET /api/jury/events/{event_id}/recipients`,
   the same `states`); after sending, how many were written to, none included.
-- *Office › Jury* offers it for each event picked as a column.
+- Each event's *Messages* in the jury office offers it (#91).
 - An event over may still be written to (a thank-you, the claims); an event that does
   not exist answers 404.
 - **Only when I send** — nothing is mailed automatically (decided 2026-12-22: automatic

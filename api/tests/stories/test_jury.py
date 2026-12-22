@@ -288,7 +288,9 @@ class TestAsking:
         kiel = ids.event(KIEL)
 
         async def staffing() -> dict[str, int]:
-            response = await client.get("/api/jury/events", headers=organizer, params={"limit": 100})
+            response = await client.get(
+                "/api/jury/events", headers=organizer, params={"limit": 100}
+            )
             assert response.status_code == 200, response.text
             return next(e for e in response.json()["items"] if e["id"] == kiel)["staffing"]
 
@@ -304,7 +306,9 @@ class TestAsking:
             json={"event_ids": [kiel], "user_ids": [a, b, c]},
         )
         await client.put(f"/api/me/jury/requests/{kiel}", headers=judge_a, json={"available": True})
-        await client.put(f"/api/me/jury/requests/{kiel}", headers=judge_b, json={"available": False})
+        await client.put(
+            f"/api/me/jury/requests/{kiel}", headers=judge_b, json={"available": False}
+        )
         # Put on the jury without being asked: approved, too.
         assert (
             await client.put(f"/api/jury/events/{kiel}/judges/{d}", headers=organizer)

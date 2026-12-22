@@ -456,6 +456,10 @@ describe("Story A-11: the league office (#32)", () => {
   test("the help's places of the office lead only to a section the reader has", () => {
     expect(resolvePlace(PLACES["admin.clubs"], none, [], [Relation.admin])).toEqual([{ key: "/office", to: "/office/clubs" }]);
     expect(resolvePlace(PLACES["admin.clubs"], none, [], [Relation.editor])).toEqual([]);
+    // The jury office's places (#91): for its organizers, nobody else.
+    expect(resolvePlace(PLACES["jury.season"], none, [], [Relation.jury_organizer])).toEqual([{ key: "/me/jury", to: "/me/jury/season" }]);
+    expect(resolvePlace(PLACES["jury"], none, [], [Relation.admin])).toEqual([{ key: "/me/jury", to: "/me/jury" }]);
+    expect(resolvePlace(PLACES["jury.pool"], none, [], [Relation.editor])).toEqual([]);
     expect(resolvePlace(PLACES["admin.news"], none, [], [Relation.editor])).toEqual([{ key: "/office", to: "/office/news" }]);
     // A summary role is no site relation: without `office`, no office.
     expect(resolvePlace(PLACES["admin"], roles(Role.admin), [], [])).toEqual([]);

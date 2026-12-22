@@ -208,7 +208,9 @@ async def judges_at(
     return event, list(rows.scalars())
 
 
-async def staffing(session: AsyncSession, event_ids: Iterable[int]) -> dict[int, Counter[JuryState]]:
+async def staffing(
+    session: AsyncSession, event_ids: Iterable[int]
+) -> dict[int, Counter[JuryState]]:
     """Per event, how many judges stand in each :class:`JuryState` there (JU-3, #91)."""
     wanted = set(event_ids)
     out: dict[int, Counter[JuryState]] = {e: Counter() for e in wanted}

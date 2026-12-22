@@ -10,7 +10,7 @@
  *  the backend is unchanged, only the screens and the offers to grant the role go.
  *
  *  `jury` — the league's pool of judges, the requests to them and every event's jury
- *  (Stories JU-1…JU-5): the office's and my space's *Jury*, and the roles `jury_organizer`,
+ *  (Stories JU-1…JU-6): the jury office (#91) and my space's *Jury*, and the roles `jury_organizer`,
  *  `judge` and `jury` to grant. Off since 2026-12-01, likewise. */
 export type Feature = "payments" | "jury";
 

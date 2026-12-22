@@ -1,7 +1,7 @@
 """The league's pool of judges and who sits on which jury — Stories JU-1–JU-6,
 `app/services/jury.py`.
 
-``router`` is the jury organizer's (`/office/jury`), ``me_router`` the judge's
+``router`` is the jury organizer's (the jury office, `/me/jury`, #91), ``me_router`` the judge's
 (*Me › Jury*). Each write commits first and mails after: a mail about a row that did not
 land would be a mail about nothing.
 """
