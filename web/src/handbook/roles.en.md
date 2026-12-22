@@ -3,7 +3,7 @@ id: roles
 type: doc
 order: 20
 audience: [sailor, club, event-organizer, race-committee, treasurer, administration]
-stories: [Z-2, Z-5, V-15, A-8, F-1, F-3, VA-12]
+stories: [Z-2, Z-5, V-15, A-8, A-17, F-1, F-3, VA-12]
 journey: null
 route: /help/roles
 tags: [roles, permissions, access, rollen, rechte, zugriff, geschäftsstelle, redaktion, wettfahrtleitung, teammanager, kassenwart, vereinsverwaltung, veranstaltungsleitung, serienleitung]
@@ -19,7 +19,7 @@ the next click.
 
 | Role | Held on | In short |
 |---|---|---|
-| *Admin* (league office) | the site | Everything everywhere, people included. Series, accounts, pairing lists, waiver wording. |
+| *Admin* (league office) | the site | Everything everywhere, people included. Series, accounts, pairing lists, waiver wording. Takes effect once its holder has accepted the confidentiality undertaking — the to-do *Confirm confidentiality* in my space, under *Account*. |
 | *Editor* | the site, a series or an event | News, press releases and pictures — the site's about everything, a series' or event's about that regatta. Organizes nothing: no clubs, events, results or money. |
 | *Race officer* (league) | the site | Race officer and organizer of every event. |
 | *Admin* (*Club admin*) | a club | Who is in the club and who organizes it; the crest. Everything an organizer does. Admin of the club's own events — outside a series; a series' event is organized by the series, whoever hosts it. |
