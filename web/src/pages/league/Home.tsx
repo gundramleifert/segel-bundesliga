@@ -1,8 +1,8 @@
 import { useQueries } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { Link } from "react-router-dom";
 
 import { getGetLeagueSeasonQueryOptions } from "../../api/generated/sbl";
+import { ClubLink } from "../../components/ClubLink";
 import { ChapterScroller, type ChapterSpec } from "../../components/site/Chapters";
 import { Card, CardRow, Columns, MediaCard, TextCard, tone } from "../../components/site/Cards";
 import { Block, DepthPage, useLeagues } from "../../components/site/Frame";
@@ -171,10 +171,10 @@ export function AssociationAboutPage() {
             <ul className={`grid grid-cols-[minmax(0,1fr)] gap-x-8 gap-y-1 text-sm md:grid-cols-2 ${tone.muted}`}>
               {clubs.map((c) => (
                 <li key={c.id}>
-                  <Link data-testid={`site-home-member-${c.id}`} to={href.club(c.id)} className="hover:text-foreground hover:underline">
+                  <ClubLink club={c} tip={null} testId={`site-home-member-${c.id}`} className="hover:text-foreground hover:underline">
                     <b className={`inline-block w-24 ${tone.text}`}>{c.short_name}</b>
                     {c.name}
-                  </Link>
+                  </ClubLink>
                 </li>
               ))}
             </ul>

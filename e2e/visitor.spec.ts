@@ -532,6 +532,14 @@ describeStory("B-14: a league's page in chapters", () => {
     await expect(page).toHaveURL(/\/practice\/standings$/);
   });
 
+  test("an abbreviation in the first five opens the club's page", async ({ page, season }) => {
+    // Feedback #5 of the league office (2026-12-22): as in the full table.
+    await page.goto("/practice");
+    const first = page.getByTestId(`site-top-five-${season.label}`).getByRole("link").first();
+    await first.click();
+    await expect(page).toHaveURL(/\/clubs\/\d+$/);
+  });
+
   test("Results is the running act", async ({ page, season }) => {
     await page.goto("/practice");
     await page.getByTestId("site-chapter-results-more").click();
@@ -745,6 +753,15 @@ describeStory("B-15: the matchday page", () => {
     }
     // A guest does not get the race committee's tab.
     await expect(page.getByTestId("site-act-tab-entry")).toHaveCount(0);
+  });
+
+  test("a club in the act's results opens the club's page", async ({ page }) => {
+    // Every club name shown to read is a link (feedback of the league office, 2026-12-22).
+    await page.goto(`${FINISHED_ACT}/results`);
+    const club = page.getByTestId(/^matchday-standings-club-link-/).first();
+    await expect(club).toBeVisible();
+    await club.click();
+    await expect(page).toHaveURL(/\/clubs\/\d+$/);
   });
 
   test("the pairing list's club picker is legible on the glass, open or closed", async ({ page }) => {

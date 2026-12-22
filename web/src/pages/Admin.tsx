@@ -1,4 +1,5 @@
 import { Button } from "@heroui/react";
+import { ClubLink } from "../components/ClubLink";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -75,13 +76,9 @@ function ClubRow({ club, onChanged }: { club: ClubAdmin; onChanged: () => void }
     <li data-testid={`admin-club-row-${club.id}`} className="flex flex-wrap items-center gap-3 px-4 py-3">
       <CrestEditor club={club} onChanged={onChanged} testIdPrefix="admin-club-crest">
         <div className="min-w-0 flex-1">
-          <Link
-            to={`/clubs/${club.id}`}
-            data-testid={`admin-club-link-${club.id}`}
-            className="font-medium underline-offset-2 hover:underline"
-          >
+          <ClubLink club={club} tip={null} testId={`admin-club-link-${club.id}`} className="font-medium underline-offset-2 hover:underline">
             {club.name}
-          </Link>
+          </ClubLink>
           <p className="text-sm text-muted">
             {[club.short_name, club.city].filter(Boolean).join(" · ")}
           </p>

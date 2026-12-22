@@ -1,12 +1,14 @@
 import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { Navigate, useParams, useSearchParams } from "react-router-dom";
+import { Link, Navigate, useParams, useSearchParams } from "react-router-dom";
 
 import { getGetEventQueryKey, useGetEvent, useListLeagues } from "../../api/generated/sbl";
 import { EventStatus, type EventSummary, type League } from "../../api/types";
 import { useAsync, useEventAccess } from "../../api/useApi";
 import { useLive } from "../../api/useLive";
 import { Async } from "../../components/Async";
+import { Crest } from "../../components/Crest";
+import { Tip } from "../../components/Tip";
 import { SapAttribution } from "../../components/SapAttribution";
 import { ErrorMessage, LiveBadge, Loading, StatusBadge } from "../../components/Blocks";
 import { Card, Panel, PillSwitch, TextCard, tone } from "../../components/site/Cards";
@@ -19,7 +21,7 @@ import { PairingList } from "./act/PairingList";
 import { ResultsEntry } from "./act/Results";
 import { DailyStandings } from "./act/Standings";
 import { MediaContent } from "./Depth";
-import { LeagueGate, StateBadge, actDates, divisionName, useActTitle } from "./shared";
+import { Dotted, HostedBy, LeagueGate, StateBadge, actDates, divisionName, useActTitle } from "./shared";
 
 // The matchday page (Story B-15): one act, its tabs in the URL, a division switch inside
 // the tab when the act sails several. An event in no league has the same page at
@@ -127,9 +129,10 @@ function MatchdayView({
       <div className="panel-scroll min-h-[calc(100dvh-7.5rem)]" data-testid={`site-act-${tab}`} data-flow>
         <TextCard className="mb-6 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
           <span data-testid="site-act-meta">
-            {[locationText(act.first), act.first.host_club ? t("hostedBy", { host: act.first.host_club.name }) : null].filter(Boolean).join(" · ")}
+            <Dotted parts={[locationText(act.first), act.first.host_club && <HostedBy key="host" club={act.first.host_club} />]} />
           </span>
           <StateBadge state={act.state} />
+          <HostCrests act={act} />
         </TextCard>
         {act.events.length > 1 && tab !== "media" && (
           <PillSwitch
@@ -298,5 +301,25 @@ export function ResultsRedirect() {
         return <Navigate to={last && year ? href.act(league.slug, year, last.slug, "results") : href.standings(league.slug)} replace />;
       }}
     </LeagueGate>
+  );
+}
+
+/** The crests of the clubs hosting the act — one per club, its divisions may share a host —
+ *  each opening its club's page (feedback #8 of the league office, 2026-12-22). */
+function HostCrests({ act }: { act: Act }) {
+  const hosts = [
+    ...new Map(act.events.flatMap((e) => (e.host_club ? [[e.host_club.id, e.host_club] as const] : []))).values(),
+  ];
+  if (!hosts.length) return null;
+  return (
+    <span className="ml-auto flex flex-wrap gap-2" data-testid="site-act-hosts">
+      {hosts.map((club) => (
+        <Tip key={club.id} text={club.name}>
+          <Link to={href.club(club.id)} aria-label={club.name} data-testid={`site-act-host-${club.id}`}>
+            <Crest src={club.logo_url} short={club.short_name} size="md" />
+          </Link>
+        </Tip>
+      ))}
+    </span>
   );
 }

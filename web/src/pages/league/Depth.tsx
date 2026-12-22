@@ -34,7 +34,7 @@ import { currentAct, href } from "../../lib/site";
 import { RichText } from "../../components/RichText";
 import { ArticleView } from "./ArticleView";
 import { Documents } from "./act/NoticeBoard";
-import { LeagueGate, StateBadge, actDates, divisionName, useActTitle, type LeagueYear } from "./shared";
+import { Dotted, HostedBy, LeagueGate, StateBadge, actDates, divisionName, useActTitle, type LeagueYear } from "./shared";
 
 // The depth pages behind a league's chapters (Story B-14), each a `DepthPage`.
 
@@ -144,13 +144,13 @@ export function SeasonPage() {
                   }
                 >
                   <p>
-                    {[
-                      locationText(act.first),
-                      act.first.host_club ? t("hostedBy", { host: act.first.host_club.name }) : null,
-                      act.events.map(divisionName).join(" · "),
-                    ]
-                      .filter(Boolean)
-                      .join(" · ")}
+                    <Dotted
+                      parts={[
+                        locationText(act.first),
+                        act.first.host_club && <HostedBy key="host" club={act.first.host_club} />,
+                        act.events.map(divisionName).join(" · "),
+                      ]}
+                    />
                   </p>
                   {year && (
                     <div className="mt-3 flex flex-wrap gap-2">
