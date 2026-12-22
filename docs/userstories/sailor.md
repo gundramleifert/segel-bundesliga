@@ -831,7 +831,7 @@ Acceptance criteria:
 Tests: `api/tests/stories/test_personal_space.py::TestMyDocuments`,
 `api/tests/stories/test_personal_space.py::TestOrganizersSeeDocuments`
 
-### S-10 ○ My phone number, for the events I work at
+### S-10 ● My phone number, for the events I work at
 As **someone who works at events** — on the jury, the race committee, as a helper — I want
 to **give my phone number once, in my profile**, so that **an event's organizers can add me
 to its chat group (Story VA-16) without asking me for it first**.
@@ -850,7 +850,11 @@ Acceptance criteria:
 - The privacy policy names it — the data, who sees it, how long it is kept — in both
   languages.
 
-Tests: none yet
+Frontend: `web/src/pages/me/Profile.tsx`
+
+Tests: `api/tests/stories/test_event_chat_groups.py::TestMyPhone`,
+`api/tests/stories/test_event_chat_groups.py::TestOfficialsPhoneList`,
+`e2e/chat-groups.spec.ts::VA-16: the event's chat groups and its officials' phone list`
 
 ### S-6 ● Save my bank account once
 As a **signed-in person** I want to **save the account my costs are paid back to**,

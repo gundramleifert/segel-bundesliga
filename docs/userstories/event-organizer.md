@@ -539,7 +539,7 @@ Acceptance criteria:
 
 Tests: none yet
 
-### VA-16 ○ The event's chat groups, and its officials' phone list
+### VA-16 ● The event's chat groups, and its officials' phone list
 As the **organizer of an event** I want to **put the links of the event's chat groups —
 umpires, organization, sailors — on the event, and see the phone numbers of the people who
 work it**, so that **I can set the groups up, and everyone finds theirs without asking
@@ -575,7 +575,11 @@ Acceptance criteria:
   list — not the race committee, not the jury.
 - Not a chat on the site (issue #72).
 
-Tests: none yet
+Frontend: `web/src/pages/me/event/EventChatGroups.tsx`
+
+Tests: `api/tests/stories/test_event_chat_groups.py::TestChatGroups`,
+`api/tests/stories/test_event_chat_groups.py::TestOfficialsPhoneList`,
+`e2e/chat-groups.spec.ts::VA-16: the event's chat groups and its officials' phone list`
 
 ### VA-10 ● Close an event, or call it off
 
