@@ -716,15 +716,32 @@ class TestRegattaGallery:
 
 
 class TestSeededPictures:
-    """R-2: the pictures the site starts with, in the library — only Sven Jürgensen's."""
+    """R-2: the pictures a fresh installation starts with, in the library — test pictures
+    the seed draws, never a photograph from this repository."""
 
-    def test_no_picture_of_another_photographer_is_seeded(self):
-        """R-2: every seeded picture credits Sven Jürgensen, and none comes from a gallery
-        of the league's former company (docs/PLAN_SEEDING.md)."""
-        from app.seed_media import CREDIT, PICTURES
+    def test_the_seed_draws_its_pictures_and_the_repository_holds_no_photograph(self):
+        """R-2: every seeded picture is a drawn test picture, credited as one, in the size
+        it stands for; no photograph lies in the repository's seed data (README, *Status
+        and license*: photographs are their photographers')."""
+        import io
+        from pathlib import Path
 
-        assert CREDIT == "Foto: © SvenJJJ"
-        assert not any("DSBL" in picture.url for picture in PICTURES)
+        from PIL import Image
+
+        from app import seed_media
+        from app.seed_media import CREDIT, PICTURES, drawn
+
+        assert CREDIT == "Testbild"
+        assert all(picture.alt.startswith("Testbild") for picture in PICTURES)
+        assert len({drawn(picture) for picture in PICTURES[:3]}) == 3
+        assert Image.open(io.BytesIO(drawn(PICTURES[0]))).size == PICTURES[0].size
+        seed_data = Path(seed_media.__file__).parent / "seed_data"
+        photographs = [
+            path
+            for pattern in ("*.jpg", "*.jpeg", "*.png", "*.webp", "*.heic")
+            for path in seed_data.rglob(pattern)
+        ]
+        assert photographs == []
 
     async def test_a_seeded_picture_is_on_its_league_s_media_page(self, client):
         """R-2: stored like an upload, credited to the photographer, under its series; a
@@ -742,9 +759,9 @@ class TestSeededPictures:
             Image.new("RGB", (64, 48), colour).save(buffer, "JPEG")
             return buffer.getvalue()
 
-        first_league = SeedPicture("dsbl-1-2026", "one", "https://example.com/1.jpg", "Kiel")
-        second_league = SeedPicture("dsbl-2-2026", "two", "https://example.com/2.jpg", "Berlin")
-        gone = SeedPicture("dsbl-1-2026", "gone", "https://example.com/3.jpg", "Gone")
+        first_league = SeedPicture("dsbl-1-2026", "one", "Kiel")
+        second_league = SeedPicture("dsbl-2-2026", "two", "Berlin")
+        gone = SeedPicture("dsbl-1-2026", "gone", "Gone")
         pictures = {first_league.name: made("navy"), second_league.name: made("teal")}
 
         def fetch(picture):
@@ -755,7 +772,7 @@ class TestSeededPictures:
 
         first = (await client.get("/api/media", params={"league": "1-liga"})).json()["items"]
         picture = next(p for p in first if p["alt"] == "Kiel")
-        assert picture["credit"] == "Foto: © SvenJJJ"
+        assert picture["credit"] == "Testbild"
         second = (await client.get("/api/media", params={"league": "2-liga"})).json()["items"]
         assert any(p["alt"] == "Berlin" for p in second)
 
@@ -784,10 +801,7 @@ class TestSeededPictures:
             for name, colour in (("red", "red"), ("green", "green"), ("blue", "blue"))
         }
         await seed_media(
-            [
-                SeedPicture("dsbl-1-2026", name, f"https://example.com/{name}.jpg", name)
-                for name in pictures
-            ],
+            [SeedPicture("dsbl-1-2026", name, name) for name in pictures],
             lambda picture: pictures.get(picture.name),
         )
         async with SessionLocal() as session:
