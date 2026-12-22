@@ -5,11 +5,17 @@
  * Backend for the Deutsche Segel-Liga website: master data, standings, pairing lists. Points are never stored, only computed from raw results.
  * OpenAPI spec version: 0.1.0
  */
+import type { JuryFilterState } from './juryFilterState';
 
 /**
- * To an event's whole jury (JU-6): the recipients are the server's to find.
+ * To an event's judges by their state there (JU-6): the server finds them.
  */
 export interface JuryMessageIn {
+  /**
+     * Whom: the judges in any of these states at the event
+     * @minItems 1
+     */
+  states?: JuryFilterState[];
   /**
      * @minLength 1
      * @maxLength 200

@@ -67,6 +67,7 @@ import type {
   ConfidentialityIn,
   ConfidentialityOut,
   ConfirmWaiver,
+  CountEventRecipientsParams,
   CourseIn,
   CourseOut,
   CrewOut,
@@ -210,6 +211,7 @@ import type {
   RaceSignalIn,
   RaceStartIn,
   ReadTuplesParams,
+  RecipientsOut,
   RegisterAccount202,
   Registration,
   RunCreate,
@@ -15372,6 +15374,129 @@ export const useMessageJudges = <TError = ErrorType<ProblemDetails>,
       return useMutation(getMessageJudgesMutationOptions(options), queryClient);
     }
 
+export const getCountEventRecipientsUrl = (eventId: number,
+    params?: CountEventRecipientsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    const explodeParameters = ["states"];
+
+    if (Array.isArray(value) && explodeParameters.includes(key)) {
+      value.forEach((v) => {
+        normalizedParams.append(key, v === null ? 'null' : String(v));
+      });
+      return;
+    }
+
+
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/jury/events/${eventId}/recipients?${stringifiedParams}` : `/api/jury/events/${eventId}/recipients`
+}
+
+/**
+ * Story JU-6: the number of judges in any of these states, before writing.
+ * @summary Count whom a message to an event would reach
+ */
+export const countEventRecipients = async (eventId: number,
+    params?: CountEventRecipientsParams, options?: RequestInit): Promise<RecipientsOut> => {
+
+  return http<RecipientsOut>(getCountEventRecipientsUrl(eventId,params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getCountEventRecipientsQueryKey = (eventId: number,
+    params?: CountEventRecipientsParams,) => {
+    return [
+    `/api/jury/events/${eventId}/recipients`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getCountEventRecipientsQueryOptions = <TData = Awaited<ReturnType<typeof countEventRecipients>>, TError = ErrorType<ProblemDetails>>(eventId: number,
+    params?: CountEventRecipientsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof countEventRecipients>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getCountEventRecipientsQueryKey(eventId,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof countEventRecipients>>> = ({ signal }) => countEventRecipients(eventId,params, { signal });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: eventId !== null && eventId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof countEventRecipients>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type CountEventRecipientsQueryResult = NonNullable<Awaited<ReturnType<typeof countEventRecipients>>>
+export type CountEventRecipientsQueryError = ErrorType<ProblemDetails>
+
+
+export function useCountEventRecipients<TData = Awaited<ReturnType<typeof countEventRecipients>>, TError = ErrorType<ProblemDetails>>(
+ eventId: number,
+    params: undefined |  CountEventRecipientsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof countEventRecipients>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof countEventRecipients>>,
+          TError,
+          Awaited<ReturnType<typeof countEventRecipients>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useCountEventRecipients<TData = Awaited<ReturnType<typeof countEventRecipients>>, TError = ErrorType<ProblemDetails>>(
+ eventId: number,
+    params?: CountEventRecipientsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof countEventRecipients>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof countEventRecipients>>,
+          TError,
+          Awaited<ReturnType<typeof countEventRecipients>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useCountEventRecipients<TData = Awaited<ReturnType<typeof countEventRecipients>>, TError = ErrorType<ProblemDetails>>(
+ eventId: number,
+    params?: CountEventRecipientsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof countEventRecipients>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Count whom a message to an event would reach
+ */
+
+export function useCountEventRecipients<TData = Awaited<ReturnType<typeof countEventRecipients>>, TError = ErrorType<ProblemDetails>>(
+ eventId: number,
+    params?: CountEventRecipientsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof countEventRecipients>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getCountEventRecipientsQueryOptions(eventId,params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
 export const getMessageEventJuryUrl = (eventId: number,) => {
 
 
@@ -15381,8 +15506,8 @@ export const getMessageEventJuryUrl = (eventId: number,) => {
 }
 
 /**
- * Story JU-6: one mail to each judge approved for the event, found when sent.
- * @summary Write to an event's jury
+ * Story JU-6: one mail to each judge in any of the states picked, found when sent.
+ * @summary Write to an event's judges
  */
 export const messageEventJury = async (eventId: number,
     juryMessageIn: JuryMessageIn, options?: RequestInit): Promise<MessageOut> => {
@@ -15449,7 +15574,7 @@ const {mutation: mutationOptions} = options ?
     export type MessageEventJuryMutationVariables = {eventId: number;data: BodyType<JuryMessageIn>}
 
     /**
- * @summary Write to an event's jury
+ * @summary Write to an event's judges
  */
 export const useMessageEventJury = <TError = ErrorType<ProblemDetails>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof messageEventJury>>, TError,MessageEventJuryMutationVariables, TContext>, }

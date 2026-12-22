@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 
 import {
   useAddJudge,
+  useCountEventRecipients,
   useApproveJudge,
   useInviteJudges,
   useListJudges,
@@ -16,7 +17,7 @@ import {
   useRemoveJudge,
   useTakeJudgeOff,
 } from "../../api/generated/sbl";
-import { JudgeLicence, JuryState, type JudgeOut, type JuryEventOut } from "../../api/generated/model";
+import { JudgeLicence, JuryFilterState, JuryState, type JudgeOut, type JuryEventOut } from "../../api/generated/model";
 import { WHOLE_LIST, errorText, useAsyncRows, useInvalidate } from "../../api/useApi";
 import { AddDialog } from "../../components/AddDialog";
 import { Badge, ErrorMessage } from "../../components/Blocks";
@@ -350,14 +351,18 @@ function Ticked({ userIds, events, onDone }: { userIds: number[]; events: JuryEv
   );
 }
 
-/** Writing to one event's whole jury (JU-6): the judges approved for it, found by the
- *  server when sent — no filtering and ticking first. */
+/** Writing to one event's judges by their state there (JU-6) — the states its column
+ *  shows, approved by default; the server finds them when sent, and counts them before. */
 function EventJury({ events }: { events: JuryEventOut[] }) {
   const { t } = useTranslation("space");
   const [chosen, setChosen] = useState<number | null>(null);
+  const [states, setStates] = useState<JuryFilterState[]>([JuryFilterState.approved]);
   const [subject, setSubject] = useState("");
   const [text, setText] = useState("");
   const eventId = chosen !== null && events.some((e) => e.id === chosen) ? chosen : events[0].id;
+  const count = useCountEventRecipients(eventId, { states }, { query: { enabled: states.length > 0 } });
+  const toggle = (state: JuryFilterState) =>
+    setStates((now) => (now.includes(state) ? now.filter((s) => s !== state) : [...now, state]));
   const message = useMessageEventJury({
     mutation: {
       onSuccess: () => {
@@ -377,6 +382,23 @@ function EventJury({ events }: { events: JuryEventOut[] }) {
           ))}
         </Select>
       </Field>
+      <fieldset className="flex flex-wrap gap-x-4 gap-y-2 text-sm" data-testid="office-jury-event-jury-states">
+        <legend className="mb-1 font-medium">{t("jury.eventJuryStates")}</legend>
+        {Object.values(JuryFilterState).map((state) => (
+          <label key={state} className="inline-flex items-center gap-2">
+            <input
+              type="checkbox"
+              checked={states.includes(state)}
+              onChange={() => toggle(state)}
+              data-testid={`office-jury-event-jury-state-${state}`}
+            />
+            {t(`jury.filters.${state}`)}
+          </label>
+        ))}
+      </fieldset>
+      <p className="text-sm text-muted" data-testid="office-jury-event-jury-count">
+        {states.length === 0 ? t("jury.eventJuryNoState") : count.data ? t("jury.eventJuryReaches", { ...count.data }) : "…"}
+      </p>
       <Field label={t("jury.subject")}>
         <input className={INPUT_CLASS} value={subject} onChange={(e) => setSubject(e.target.value)} data-testid="office-jury-event-jury-subject" />
       </Field>
@@ -387,8 +409,8 @@ function EventJury({ events }: { events: JuryEventOut[] }) {
         <Button
           size="sm"
           variant="secondary"
-          isDisabled={!subject.trim() || !text.trim() || message.isPending}
-          onPress={() => message.mutate({ eventId, data: { subject, text } })}
+          isDisabled={!states.length || !subject.trim() || !text.trim() || message.isPending}
+          onPress={() => message.mutate({ eventId, data: { states, subject, text } })}
           data-testid="office-jury-event-jury-send"
         >
           {t("jury.eventJurySend")}

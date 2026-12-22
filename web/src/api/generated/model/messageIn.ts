@@ -7,6 +7,8 @@
  */
 
 export interface MessageIn {
+  /** @minItems 1 */
+  user_ids: number[];
   /**
      * @minLength 1
      * @maxLength 200
@@ -17,6 +19,4 @@ export interface MessageIn {
      * @maxLength 5000
      */
   text: string;
-  /** @minItems 1 */
-  user_ids: number[];
 }
