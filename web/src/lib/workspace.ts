@@ -49,6 +49,16 @@ export type GroupDecl = {
  *  they arrive here already as `manager`). */
 export const ORGANIZERS = [Relation.admin, Relation.manager] as const satisfies readonly Holding[];
 
+/** Who may see, write and delete the tuples on an object — its `admin` (CLAUDE.md, the
+ *  permission table; `grants.may_administer`), never its `manager` (#37). */
+const ITS_ADMIN: readonly Holding[] = [Relation.admin];
+
+/** An event's race committee: enters results, runs races, keeps the trackers — its
+ *  `race_officer`, held on it, its series or the site, and its `admin` (CLAUDE.md, the
+ *  permission table) — never an organizer as such (#37). Also the door to the full-screen
+ *  race control inside *Race control*, whose day's start and close the organizers share. */
+export const RACE_COMMITTEE = [Relation.admin, Relation.race_officer] as const satisfies readonly Holding[];
+
 const ME_GROUPS = [
   { key: null, sections: { overview: {} } },
   {
@@ -102,7 +112,7 @@ const SERIES_GROUPS = [
   { key: "sailing", sections: { team: { for: [SAILOR] } } },
   { key: "series", sections: { events: {}, standings: {} } },
   { key: "organize", sections: { registrations: { for: ORGANIZERS }, dates: { for: ORGANIZERS }, scoring: { for: ORGANIZERS } } },
-  { key: "officials", sections: { officials: { for: ORGANIZERS } } },
+  { key: "officials", sections: { officials: { for: ITS_ADMIN } } },
   { key: "editorial", sections: { news: { for: [Relation.editor] } } },
 ] as const satisfies readonly GroupDecl[];
 
@@ -119,16 +129,18 @@ const EVENT_GROUPS = [
       pairing: { for: ORGANIZERS },
       scoring: { for: ORGANIZERS },
       publication: { for: ORGANIZERS },
-      people: { for: ORGANIZERS },
+      people: { for: ITS_ADMIN },
     },
   },
   {
     key: "raceday",
     sections: {
       "check-in": { for: RACE_DAY },
+      // The day's start and close are every organizer's too; the door to the race control
+      // screen inside is the race committee's (`RACE_COMMITTEE`).
       "race-control": { for: RACE_DAY },
-      results: { for: RACE_DAY },
-      trackers: { for: RACE_DAY },
+      results: { for: RACE_COMMITTEE },
+      trackers: { for: RACE_COMMITTEE },
       "notice-board": { for: [...RACE_DAY, Relation.jury] },
     },
   },

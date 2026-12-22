@@ -88,6 +88,13 @@ describe("Story Z-10: the sections each person of §5 has", () => {
     expect(groups.map((g) => g.key)).toEqual([null, "setup", "raceday", "money"]);
     expect(sectionsFor("event", [Relation.manager])).not.toContain("news");
     expect(groups.find((g) => g.key === "money")?.sections).toEqual(["my-claims", "decide-claims"]);
+    // Issue #37: the event's tuples are its admin's, results and trackers its race
+    // committee's — a manager starts and closes the day, nothing the server refuses.
+    expect(groups.find((g) => g.key === "setup")?.sections).toEqual([
+      "general", "clubs", "boats", "pairing", "scoring", "publication",
+    ]);
+    expect(groups.find((g) => g.key === "raceday")?.sections).toEqual(["check-in", "race-control", "notice-board"]);
+    expect(sectionsFor("event", [Relation.admin])).toEqual(expect.arrayContaining(["people", "results", "trackers"]));
   });
 
   test("race officer at act 2, jury at act 3", () => {
@@ -102,8 +109,10 @@ describe("Story Z-10: the sections each person of §5 has", () => {
 
   test("the series manager of the Junioren-Liga: organizing, and the series in the switcher by year", () => {
     expect(sectionsFor("series", [Relation.manager])).toEqual([
-      "overview", "events", "standings", "registrations", "dates", "scoring", "officials",
+      "overview", "events", "standings", "registrations", "dates", "scoring",
     ]);
+    // Who holds what on the series is its admin's (#37).
+    expect(sectionsFor("series", [Relation.admin])).toContain("officials");
     const s = switcherEntries({
       contexts: [
         context("series", 12, "Junioren-Segelliga 2027", { relations: [Relation.manager], year: 2027, published: false }),
