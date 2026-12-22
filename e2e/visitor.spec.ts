@@ -755,6 +755,15 @@ describeStory("B-15: the matchday page", () => {
     await expect(page.getByTestId("site-act-tab-entry")).toHaveCount(0);
   });
 
+  test("a club in the act's results opens the club's page", async ({ page }) => {
+    // Every club name shown to read is a link (feedback of the league office, 2026-12-22).
+    await page.goto(`${FINISHED_ACT}/results`);
+    const club = page.getByTestId(/^matchday-standings-club-link-/).first();
+    await expect(club).toBeVisible();
+    await club.click();
+    await expect(page).toHaveURL(/\/clubs\/\d+$/);
+  });
+
   test("the pairing list's club picker is legible on the glass, open or closed", async ({ page }) => {
     await page.goto("/1-liga/2026/act-2/pairing");
     const picker = page.getByTestId("matchday-pairing-pdf-club");

@@ -1,10 +1,10 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { ClubLink } from "../../../components/ClubLink";
 import { Tip } from "../../../components/Tip";
 import { EventStatus, type EventSummary, type StandingRow } from "../../../api/types";
 import { Empty, TableFrame } from "../../../components/Blocks";
-import { formatPoints, noticeTime, teamLabel } from "../../../lib/format";
+import { formatPoints, noticeTime } from "../../../lib/format";
 import { SapAttribution } from "../../../components/SapAttribution";
 
 /** A team's points in one flight, or `null` when it has no result in that flight yet. The
@@ -234,15 +234,7 @@ function EventStandingsTable({
                       names set the width of this column on their own, and the people
                       reading a standings table know their abbreviations — that is what
                       abbreviations are for, and every pairing list already uses them. */}
-                  <Tip text={row.team.club.name}>
-                    <Link
-                      to={`/clubs/${row.team.club.id}`}
-                      data-testid={`matchday-standings-club-link-${row.team.id}`}
-                      className="font-medium underline-offset-2 hover:underline"
-                    >
-                      {teamLabel(row.team)}
-                    </Link>
-                  </Tip>
+                  <ClubLink club={row.team.club} team={row.team} testId={`matchday-standings-club-link-${row.team.id}`} className="font-medium underline-offset-2 hover:underline" />
                 </td>
                 {mode === "extrapolate" ? (
                   <Tip text={t("projectedTooltip")}>

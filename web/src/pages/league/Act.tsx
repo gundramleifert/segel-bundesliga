@@ -21,7 +21,7 @@ import { PairingList } from "./act/PairingList";
 import { ResultsEntry } from "./act/Results";
 import { DailyStandings } from "./act/Standings";
 import { MediaContent } from "./Depth";
-import { LeagueGate, StateBadge, actDates, divisionName, useActTitle } from "./shared";
+import { Dotted, HostedBy, LeagueGate, StateBadge, actDates, divisionName, useActTitle } from "./shared";
 
 // The matchday page (Story B-15): one act, its tabs in the URL, a division switch inside
 // the tab when the act sails several. An event in no league has the same page at
@@ -129,7 +129,7 @@ function MatchdayView({
       <div className="panel-scroll min-h-[calc(100dvh-7.5rem)]" data-testid={`site-act-${tab}`} data-flow>
         <TextCard className="mb-6 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
           <span data-testid="site-act-meta">
-            {[locationText(act.first), act.first.host_club ? t("hostedBy", { host: act.first.host_club.name }) : null].filter(Boolean).join(" · ")}
+            <Dotted parts={[locationText(act.first), act.first.host_club && <HostedBy key="host" club={act.first.host_club} />]} />
           </span>
           <StateBadge state={act.state} />
           <HostCrests act={act} />

@@ -625,6 +625,10 @@ Acceptance criteria:
   opening its club's page (feedback of the league office, 2026-12-22). What a host adds
   beyond that — news, pictures, notices — comes through the event's `editor` and the notice
   board, which the series' organization grants.
+- **Club names on the public pages link to the club's page** — results, pairing list,
+  crews, standings, the host in the act's line, the first five, the member clubs —
+  abbreviation shown, full name as tooltip (`ClubLink`; feedback of the league office,
+  2026-12-22).
 - An event that belongs to no league — a club's own regatta — keeps its page at
   `/events/:id`, in the same frame and with the same tabs.
 - **The page follows the stream** (Story B-5): when the race committee starts or finishes
