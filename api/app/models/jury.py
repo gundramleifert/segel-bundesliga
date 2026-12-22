@@ -41,6 +41,15 @@ class JuryState(StrEnum):
     DECLINED = "declined"
     APPROVED = "approved"
 
+    @classmethod
+    def of(cls, approved: bool, available: bool | None) -> JuryState:
+        """A request's state from its two columns — for a row and a grouped count alike."""
+        if approved:
+            return cls.APPROVED
+        if available is None:
+            return cls.INVITED
+        return cls.AVAILABLE if available else cls.DECLINED
+
 
 class JudgeLicenceHolding(Base):
     """One licence a judge says they hold (Story JU-2)."""
@@ -79,11 +88,7 @@ class JuryRequest(Base, TimestampMixin):
 
     @property
     def state(self) -> JuryState:
-        if self.approved:
-            return JuryState.APPROVED
-        if self.available is None:
-            return JuryState.INVITED
-        return JuryState.AVAILABLE if self.available else JuryState.DECLINED
+        return JuryState.of(self.approved, self.available)
 
 
 class JuryFilterState(StrEnum):
@@ -96,6 +101,11 @@ class JuryFilterState(StrEnum):
     INVITED = "invited"
     DECLINED = "declined"
     ASKED = "asked"
+
+
+#: Whom a message to an event's jury reaches unless told otherwise (JU-6) — the count shown
+#: before sending and the send itself share it.
+DEFAULT_RECIPIENTS = [JuryFilterState.APPROVED]
 
 
 def jury_holders(event_id: int, state: JuryFilterState) -> Select:

@@ -396,9 +396,6 @@ class MediaFilter(ListFilter):
 
 # ---------------------------------------------------------------- the jury (JU-1–JU-6)
 
-#: The states the pool filters an event by (JU-3) — the request's, plus ``asked``: any.
-JURY_FILTER_STATES = tuple(JuryFilterState)
-
 
 class JudgeFilter(ListFilter):
     """The jury organizer's pool (Story JU-3): every judge, narrowed by licence and by
@@ -414,7 +411,7 @@ class JudgeFilter(ListFilter):
         default=None,
         description=(
             "Per event, `<event id>:<state>` — state one of "
-            + ", ".join(JURY_FILTER_STATES)
+            + ", ".join(JuryFilterState)
             + "; `!` before it excludes. Several, comma-separated, combine."
         ),
     )
@@ -438,13 +435,13 @@ class JudgeFilter(ListFilter):
             event, _, state = condition.partition(":")
             negated = state.startswith("!")
             state = state.removeprefix("!")
-            if not event.strip().isdigit() or state not in JURY_FILTER_STATES:
+            if not event.strip().isdigit() or state not in JuryFilterState:
                 raise Problem(
                     422,
                     "jury-filter-invalid",
                     "A jury filter is `<event id>:<state>`.",
                     condition=condition,
-                    states=list(JURY_FILTER_STATES),
+                    states=list(JuryFilterState),
                 )
             holders = jury_holders(int(event), JuryFilterState(state))
             clauses.append(User.id.not_in(holders) if negated else User.id.in_(holders))

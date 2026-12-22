@@ -524,7 +524,7 @@ class TestWritingToAJury:
             response = await client.post(
                 f"/api/jury/events/{hamburg}/messages",
                 headers=organizer,
-                json={**body, **({"states": states} if states else {})},
+                json={**body, **query},
             )
         assert response.status_code == 200, response.text
         mailed = _mailed(caplog)

@@ -31,6 +31,7 @@ from app.models.finance import (
     PaymentStatus,
 )
 from app.models.jury import (
+    DEFAULT_RECIPIENTS,
     JudgeLicence,
     JudgeLicenceHolding,
     JuryFilterState,
@@ -77,6 +78,7 @@ __all__ = [
     "JudgeLicence",
     "JudgeLicenceHolding",
     "JuryRequest",
+    "DEFAULT_RECIPIENTS",
     "JuryFilterState",
     "JuryState",
     "jury_holders",

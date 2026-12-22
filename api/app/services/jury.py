@@ -12,11 +12,11 @@ did not land would be a mail about nothing.
 
 from __future__ import annotations
 
-from collections import Counter
+from collections import Counter, defaultdict
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field
 
-from sqlalchemy import delete, or_, select
+from sqlalchemy import ColumnElement, delete, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
@@ -35,6 +35,7 @@ from app.models.auth import ObjectRef, ObjectType, Relation, User
 from app.models.base import utcnow
 from app.problems import Problem
 from app.services import grants
+from app.services.lookup import get_or_404
 
 #: An event in one of these states takes no more asking or approving.
 CLOSED = frozenset({EventStatus.FINAL, EventStatus.CANCELLED})
@@ -191,32 +192,46 @@ async def invite(
     return Invited(created=created, existing=len(existing), asked=list(asked.values()))
 
 
+def _holding(event_id: int, states: Iterable[JuryFilterState]) -> ColumnElement[bool]:
+    """A judge in any of ``states`` at the event — the pool column's sets
+    (:func:`~app.models.jury.jury_holders`): an approved judge since taken out of the pool
+    included, a ``jury`` given another way (Z-2) not."""
+    return or_(*(User.id.in_(jury_holders(event_id, s)) for s in set(states)))
+
+
 async def judges_at(
     session: AsyncSession, event_id: int, states: Iterable[JuryFilterState]
 ) -> tuple[Event, list[User]]:
-    """The event and its judges in any of ``states`` (JU-6) — the pool column's sets
-    (:func:`~app.models.jury.jury_holders`): an approved judge since taken out of the pool
-    included, a ``jury`` given another way (Z-2) not."""
-    event = await session.get(Event, event_id)
-    if event is None:
-        raise Problem(404, "event-not-found", "No such event.", event_ids=[event_id])
-    rows = await session.execute(
-        select(User)
-        .where(or_(*(User.id.in_(jury_holders(event_id, s)) for s in set(states))))
-        .order_by(User.id)
-    )
+    """The event and its judges in any of ``states`` (JU-6)."""
+    event = await get_or_404(session, Event, event_id)
+    rows = await session.execute(select(User).where(_holding(event_id, states)).order_by(User.id))
     return event, list(rows.scalars())
+
+
+async def count_at(session: AsyncSession, event_id: int, states: Iterable[JuryFilterState]) -> int:
+    """How many judges :func:`judges_at` would find — counted, not loaded."""
+    await get_or_404(session, Event, event_id)
+    return (
+        await session.scalar(
+            select(func.count()).select_from(User).where(_holding(event_id, states))
+        )
+        or 0
+    )
 
 
 async def staffing(
     session: AsyncSession, event_ids: Iterable[int]
-) -> dict[int, Counter[JuryState]]:
-    """Per event, how many judges stand in each :class:`JuryState` there (JU-3, #91)."""
-    wanted = set(event_ids)
-    out: dict[int, Counter[JuryState]] = {e: Counter() for e in wanted}
-    rows = await session.execute(select(JuryRequest).where(JuryRequest.event_id.in_(wanted)))
-    for request in rows.scalars():
-        out[request.event_id][request.state] += 1
+) -> defaultdict[int, Counter[JuryState]]:
+    """Per event, how many judges stand in each :class:`JuryState` there (JU-3, #91) —
+    counted in the database, an event nobody was asked for an empty count."""
+    out: defaultdict[int, Counter[JuryState]] = defaultdict(Counter)
+    rows = await session.execute(
+        select(JuryRequest.event_id, JuryRequest.approved, JuryRequest.available, func.count())
+        .where(JuryRequest.event_id.in_(set(event_ids)))
+        .group_by(JuryRequest.event_id, JuryRequest.approved, JuryRequest.available)
+    )
+    for event_id, approved, available, n in rows:
+        out[event_id][JuryState.of(approved, available)] += n
     return out
 
 

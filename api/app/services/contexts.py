@@ -83,7 +83,7 @@ class ContextRelation(StrEnum):
     RACE_OFFICER = "race_officer"
     JURY = "jury"
     HELPER = "helper"
-    # Site only: opens the league office's Jury section (Story JU-1).
+    # Site only: opens the jury office (Story JU-1, #91).
     JURY_ORGANIZER = "jury_organizer"
     # Site only: opens the league office's Feedback section (Story A-15).
     FEEDBACK_RECEIVER = "feedback_receiver"

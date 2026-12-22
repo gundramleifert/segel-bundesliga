@@ -8,6 +8,8 @@ land would be a mail about nothing.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
+
 from fastapi import APIRouter, Depends, Query, Response, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -19,7 +21,7 @@ from app.db import get_session
 from app.filters import JudgeFilter
 from app.listing import ListDepends
 from app.mail import send_jury_approval, send_jury_invitation, send_jury_message
-from app.models import Event, JuryFilterState, JuryRequest
+from app.models import DEFAULT_RECIPIENTS, Event, JuryFilterState, JuryRequest
 from app.models.auth import ObjectType, Relation, User
 from app.pagination import Page, PageInput, PageParams, apply_search, page_of, paginate
 from app.problems import Problem
@@ -52,7 +54,7 @@ me_router = APIRouter(prefix="/api/me/jury", tags=["jury"])
 MY_JURY = "/me/profile/jury"
 
 
-def _event_out(event: Event) -> JuryEventOut:
+def _event_out(event: Event, *, staffing: JuryStaffingOut | None = None) -> JuryEventOut:
     return JuryEventOut(
         id=event.id,
         title=event.title,
@@ -61,6 +63,7 @@ def _event_out(event: Event) -> JuryEventOut:
         status=event.status,
         published=event.published,
         series=event.series.short_name if event.series else None,
+        staffing=staffing,
     )
 
 
@@ -203,14 +206,7 @@ async def list_jury_events(
     events, total = await paginate(session, stmt, params)
     counts = await jury.staffing(session, [e.id for e in events])
     return page_of(
-        [
-            _event_out(e).model_copy(
-                update={"staffing": JuryStaffingOut(**{str(k): v for k, v in counts[e.id].items()})}
-            )
-            for e in events
-        ],
-        total,
-        params,
+        [_event_out(e, staffing=JuryStaffingOut(**counts[e.id])) for e in events], total, params
     )
 
 
@@ -246,15 +242,25 @@ async def message_judges(
 ) -> MessageOut:
     """Story JU-3: one mail to each judge ticked — only the pool."""
     users = await jury.judges(session, body.user_ids)
-    for user in users.values():
+    return await _write(users.values(), acting, body.subject, body.text)
+
+
+async def _write(
+    users: Iterable[User], acting: User, subject: str, text: str, *, event: str | None = None
+) -> MessageOut:
+    """One mail to each judge, the organizer named as its sender (JU-3, JU-6)."""
+    mailed = 0
+    for user in users:
         await send_jury_message(
             user.email,
             name=user.display_name,
             organizer=acting.display_name,
-            subject=body.subject,
-            text=body.text,
+            subject=subject,
+            text=text,
+            event=event,
         )
-    return MessageOut(mailed=len(users))
+        mailed += 1
+    return MessageOut(mailed=mailed)
 
 
 @router.get(
@@ -264,12 +270,11 @@ async def message_judges(
 )
 async def count_event_recipients(
     event_id: int,
-    states: list[JuryFilterState] = Query(default=[JuryFilterState.APPROVED], min_length=1),
+    states: list[JuryFilterState] = Query(default=DEFAULT_RECIPIENTS, min_length=1),
     session: AsyncSession = Depends(get_session),
 ) -> RecipientsOut:
     """Story JU-6: the number of judges in any of these states, before writing."""
-    _, users = await jury.judges_at(session, event_id, states)
-    return RecipientsOut(recipients=len(users))
+    return RecipientsOut(recipients=await jury.count_at(session, event_id, states))
 
 
 @router.post(
@@ -283,16 +288,7 @@ async def message_event_jury(
 ) -> MessageOut:
     """Story JU-6: one mail to each judge in any of the states picked, found when sent."""
     event, users = await jury.judges_at(session, event_id, body.states)
-    for user in users:
-        await send_jury_message(
-            user.email,
-            name=user.display_name,
-            organizer=acting.display_name,
-            subject=body.subject,
-            text=body.text,
-            event=event.title,
-        )
-    return MessageOut(mailed=len(users))
+    return await _write(users, acting, body.subject, body.text, event=event.title)
 
 
 # ---------------------------------------------------------------- approving (JU-5)
