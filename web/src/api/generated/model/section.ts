@@ -58,6 +58,4 @@ export const Section = {
   feedback: 'feedback',
   pool: 'pool',
   season: 'season',
-  staffing: 'staffing',
-  messages: 'messages',
 } as const;

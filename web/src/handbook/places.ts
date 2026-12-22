@@ -100,6 +100,7 @@ export const PLACES = {
   "admin.new-event": { path: "/office/events/new" },
   // The jury office (#91) — its organizers' (the site's jury organizer and admin).
   "jury": { path: "/me/jury" },
+  "jury.events": { path: "/me/jury", section: "events" },
   "jury.pool": { path: "/me/jury", section: "pool" },
   "jury.season": { path: "/me/jury", section: "season" },
 } as const satisfies Record<string, PlaceDef>;

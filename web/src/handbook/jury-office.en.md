@@ -18,10 +18,25 @@ office — only the jury organizer and the site's admin have it.
 
 ### What waits {#jury-office-overview}
 
-[*Jury office* › *Overview*](place:jury) lists, each leading to the event's *Staffing*
-already filtered: judges who can and wait for your decision, requests not answered,
-events with no judge approved. Below, every event not over — drafts too — with
-*approved · available · asked · declined*.
+[*Jury office* › *Overview*](place:jury) lists, each opening that event's row in
+*Events*: judges who can and wait for your decision, requests not answered, events with
+no judge approved.
+
+### The events {#jury-office-event}
+
+[*Jury office* › *Events*](place:jury.events): every event not over — drafts too — one
+row each with *approved · available · asked · declined*. *Open* shows the event's jury
+right there, as a club's team shows its squad; *Close* folds it again.
+
+- **The jury, by state** — *approved*, *available* (said yes, waiting for you), *asked*
+  (no answer yet), *declined*. *Approve* puts a judge on the event's jury at once,
+  answered or agreed on the phone, and mails them; *Take off* removes them, their answer
+  stays.
+- **＋ Judge** — the judges of the pool not asked for this event yet. *Ask* sends them
+  the request, with your note; they stand under *asked* until they answer in *Me ›
+  Jury*, then you approve.
+- **Write to the jury** — to the event's judges by their state: *approved* by default.
+  Before sending you see how many it reaches.
 
 ### The pool {#jury-office-pool}
 
@@ -34,15 +49,8 @@ own licences in *Me › Jury*; filter by one in the column's header.
 [*Jury office* › *Season*](place:jury.season): the pool with the events you pick as
 columns, each showing every judge's state there and filtering by it (*not asked*,
 *available*, …). Tick judges, then *Ask for the events shown* — one mail each, with
-your note; a pair asked before stays as it was. Or write to the ticked judges.
-
-### One event: staffing and messages {#jury-office-event}
-
-- **Staffing** — the pool with this event's column. *Approve* puts a judge on the
-  event's jury at once, answered or agreed on the phone, and mails them; *Take off*
-  removes them, their answer stays.
-- **Messages** — write to the event's judges by their state: *approved* by default.
-  Before sending you see how many it reaches.
+your note; a pair asked before stays as it was. Or write to the ticked judges. A
+column's heading opens the event's row in *Events*.
 
 An approved judge is the event's jury: the event is in their space, they publish on its
 notice board and may claim their costs. Judges answer in *Me › Jury*; they have no jury
