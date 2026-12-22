@@ -70,6 +70,10 @@ the association's database too; its installation is separate all the same.
    short excerpt as the feed gives it, the source and the link — the text stays on the
    club's site (its rights are theirs). Items are a cache, refreshed on a schedule, never
    edited here.
+6. **The club's site looks like the association's** (the owner, 2026-12-22): the glass
+   cards and chapter pages of `docs/site-structure.md`, with the club's logo and accent
+   from the settings row — no separate design per club. A designer's mock-up for the RRV
+   (a static page outside the repository) was set aside for it.
 
 ## 3. What is to be built
 
