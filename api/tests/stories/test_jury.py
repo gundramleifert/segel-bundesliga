@@ -428,7 +428,9 @@ class TestWritingToAJury:
         other_email = _address("other-jury")
         await account(other_email, Grant(relation=Relation.JURY, event_id=kiel))
         for judge in (approved, left_pool, taken_off):
-            response = await client.put(f"/api/jury/events/{kiel}/judges/{judge}", headers=organizer)
+            response = await client.put(
+                f"/api/jury/events/{kiel}/judges/{judge}", headers=organizer
+            )
             assert response.status_code == 200, response.text
         await client.post(
             "/api/jury/invitations",
