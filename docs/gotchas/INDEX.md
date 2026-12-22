@@ -50,6 +50,7 @@ Open the note whose rule matches what you are about to do, or what just surprise
 - [A public endpoint answers 404 for a draft — including in tests you just set up](public-endpoints-answer-404-for-unpublished-things.md)
 - [SAP keeps a race's log by leaderboard name after its event is deleted — a new event of the same name takes the old teams and results back](sap-keeps-a-race-s-log-by-leaderboard-name-after-its-event-is-deleted-a-new-even.md)
 - [SAP's leaderboard names a team's own boat in a race nobody tracked — the draw sent to its race log is not what a cell's boat says](sap-s-leaderboard-names-a-team-s-own-boat-in-a-race-nobody-tracked-the-draw-sent.md)
+- [Scroll anchoring does not hold a chapter jumped to while the chapters above it load — one shift is made up for, the next is not](scroll-anchoring-does-not-hold-a-chapter-jumped-to-while-the-chapters-above-it-l.md)
 - [SeaweedFS keeps answering NoSuchBucket for a bucket it was asked about before it existed](seaweedfs-keeps-answering-nosuchbucket-for-a-bucket-it-was-asked-about-before-it.md)
 - [sepaxml writes the message id in its constructor, so setting msg_id afterwards leaves a random one in the file](sepaxml-writes-the-message-id-in-its-constructor-so-setting-msg-id-afterwards-le.md)
 - [State inside the race-control card is lost on every change of the race, because the card is keyed by the race's version](state-inside-the-race-control-card-is-lost-on-every-change-of-the-race-because-t.md)

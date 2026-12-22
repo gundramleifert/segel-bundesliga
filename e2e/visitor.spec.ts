@@ -25,9 +25,8 @@ const PLANNED_ACT = "/practice/2026/act-3"; // practice-1-2026-act-3, season.pla
 const LIVE_ACT_RESULTS = "/practice/2026/act-2/results"; // practice-1-2026-act-2, season.live
 const STANDINGS = "/1-liga/standings";
 
-// The pictures behind a page are the library's (Story R-3): Sven Jürgensen's, which every
-// stack's seed brings from the versioned cache (`api/app/seed_data/pictures/`) — four of
-// them the 1. Liga's. Never the board's portraits: they are no regatta's pictures.
+// The pictures behind a page are the library's (Story R-3): the test pictures every
+// stack's seed draws (`api/app/seed_media.py`) — four of them the 1. Liga's. Never the board's portraits: they are no regatta's pictures.
 const UNLEAGUED_SERIES = "/series/4"; // scl-2026, in no league
 
 /** Every public page, with the testid that means "this page has its data".
@@ -583,9 +582,13 @@ describeStory("B-14: a league's page in chapters", () => {
     expect((await dots.boundingBox())!.width).toBeLessThan(64);
   });
 
-  test("a tap on a dot scrolls there, and leaves the address and the history alone", async ({ page }) => {
-    await page.goto("/1-liga");
-    await expect(page.getByTestId("site-chapter-standings")).toBeVisible();
+  test("a tap on a dot scrolls there, and leaves the address and the history alone", async ({ page, season }) => {
+    // The practice league, whose act 2 is live: its Results chapter and the first five
+    // above News get their data after the tap — the case that landed 12 px short on a
+    // phone (2026-12-22, when another spec had left a 1. Liga act live).
+    await practiceLists(page, true);
+    await page.goto("/practice");
+    await expect(page.getByTestId("site-chapter-results")).toBeVisible();
     const before = await page.evaluate(() => history.length);
     await page.locator('[data-dot="news"]').click();
     await expect(page.locator('[data-dot="news"]')).toHaveAttribute("aria-current", "true");

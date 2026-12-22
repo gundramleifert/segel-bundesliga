@@ -196,8 +196,9 @@ their changes available under the EUPL (or a licence it names as compatible).
 **Not licensed — content, not code** (all rights stay with their holders):
 
 - the name *Deutsche Segel-Liga*, its logo and crests (`web/public/brand/`, clubs' crests);
-- photographs, in particular those under `api/app/seed_data/pictures/` (Sven Jürgensen,
-  used by the association with credit) and `web/public/media/`;
+- photographs (`web/public/media/`, the board's portraits). The repository holds no
+  other photograph: a fresh installation's seed draws test pictures; the association's
+  pictures live in its own installation's library only;
 - the association's texts, news, results and other data the seed loads
   (`api/app/seed_data/`, `api/app/seed_posts.py`, `web/src/content/`).
 
