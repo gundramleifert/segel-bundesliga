@@ -16,4 +16,5 @@ export interface PersonMeUpdate {
   last_name?: string | null;
   birth_date?: string | null;
   profile_public?: boolean | null;
+  phone?: string | null;
 }

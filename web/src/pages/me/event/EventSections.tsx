@@ -22,6 +22,7 @@ import {
   EventSquadLimits,
 } from "../../admin/events/EventPanel";
 import { ReadinessReasons } from "../../admin/events/ReadinessReasons";
+import { EventChatGroupsSetup } from "./EventChatGroups";
 import { EventBoatsForm, EventGeneralForm } from "./EventSetupForms";
 import { EventScoring } from "./EventScoring";
 import { WaiverChecklist } from "../../admin/events/WaiverChecklist";
@@ -151,6 +152,7 @@ export function setupSections(t: T, c: MyContext): WorkspaceSection[] {
         <Panel title={t("eventSections.people")} testId="me-event-people">
           <p className="text-sm text-muted">{t("eventSections.peopleHint")}</p>
           <AccessPanel object={`event:${id}`} testId={`me-event-access-${id}`} />
+          <EventChatGroupsSetup eventId={id} />
         </Panel>
       ),
     },

@@ -49,6 +49,8 @@ import type {
   BodyUploadMyPhoto,
   BodyUploadSeriesWaiverScan,
   CatalogEntryOut,
+  ChatGroupLink,
+  ChatGroupsIn,
   CheckInOut,
   ClaimCreate,
   ClaimOut,
@@ -164,6 +166,7 @@ import type {
   NetworkProbeOut,
   NetworkProbeParams,
   NoteBody,
+  OfficialOut,
   OidcLogin,
   PageCandidateOut,
   PageClubAdminOut,
@@ -7190,6 +7193,200 @@ export function useListCandidateClubs<TData = Awaited<ReturnType<typeof listCand
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getListCandidateClubsQueryOptions(eventId,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getSetChatGroupsUrl = (eventId: number,) => {
+
+
+
+
+  return `/api/admin/events/${eventId}/chat-groups`
+}
+
+/**
+ * Story VA-16: the organizers keep the links; each is shown only to its group, in the
+ * event's access answer. No configuration: changeable before, during and after racing.
+ * @summary Set the links of the event's chat groups
+ */
+export const setChatGroups = async (eventId: number,
+    chatGroupsIn: ChatGroupsIn, options?: RequestInit): Promise<ChatGroupLink[]> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return http<ChatGroupLink[]>(getSetChatGroupsUrl(eventId),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(chatGroupsIn)
+  }
+);}
+
+
+
+
+
+export const getSetChatGroupsMutationKey = () => ['setChatGroups'] as const;
+
+export const getSetChatGroupsMutationOptions = <TError = ErrorType<ProblemDetails>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setChatGroups>>, TError,SetChatGroupsMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof setChatGroups>>, TError,SetChatGroupsMutationVariables, TContext> => {
+
+const mutationKey = getSetChatGroupsMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof setChatGroups>>, SetChatGroupsMutationVariables> = (props) => {
+          const {eventId,data} = props ?? {};
+
+          return  setChatGroups(eventId,data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SetChatGroupsMutationResult = NonNullable<Awaited<ReturnType<typeof setChatGroups>>>
+    export type SetChatGroupsMutationBody = BodyType<ChatGroupsIn>
+    export type SetChatGroupsMutationError = ErrorType<ProblemDetails>
+    export type SetChatGroupsMutationVariables = {eventId: number;data: BodyType<ChatGroupsIn>}
+
+    /**
+ * @summary Set the links of the event's chat groups
+ */
+export const useSetChatGroups = <TError = ErrorType<ProblemDetails>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setChatGroups>>, TError,SetChatGroupsMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof setChatGroups>>,
+        TError,
+        SetChatGroupsMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSetChatGroupsMutationOptions(options), queryClient);
+    }
+
+export const getListOfficialsUrl = (eventId: number,) => {
+
+
+
+
+  return `/api/admin/events/${eventId}/officials`
+}
+
+/**
+ * Story VA-16 with S-10: the jury, race officers and helpers named on the event itself,
+ * for its organizers to set up the chat groups — nobody else sees the numbers.
+ * @summary The event's officials and their phone numbers
+ */
+export const listOfficials = async (eventId: number, options?: RequestInit): Promise<OfficialOut[]> => {
+
+  return http<OfficialOut[]>(getListOfficialsUrl(eventId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListOfficialsQueryKey = (eventId: number,) => {
+    return [
+    `/api/admin/events/${eventId}/officials`
+    ] as const;
+    }
+
+
+export const getListOfficialsQueryOptions = <TData = Awaited<ReturnType<typeof listOfficials>>, TError = ErrorType<ProblemDetails>>(eventId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listOfficials>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListOfficialsQueryKey(eventId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listOfficials>>> = ({ signal }) => listOfficials(eventId, { signal });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: eventId !== null && eventId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listOfficials>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListOfficialsQueryResult = NonNullable<Awaited<ReturnType<typeof listOfficials>>>
+export type ListOfficialsQueryError = ErrorType<ProblemDetails>
+
+
+export function useListOfficials<TData = Awaited<ReturnType<typeof listOfficials>>, TError = ErrorType<ProblemDetails>>(
+ eventId: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listOfficials>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listOfficials>>,
+          TError,
+          Awaited<ReturnType<typeof listOfficials>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListOfficials<TData = Awaited<ReturnType<typeof listOfficials>>, TError = ErrorType<ProblemDetails>>(
+ eventId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listOfficials>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listOfficials>>,
+          TError,
+          Awaited<ReturnType<typeof listOfficials>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListOfficials<TData = Awaited<ReturnType<typeof listOfficials>>, TError = ErrorType<ProblemDetails>>(
+ eventId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listOfficials>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary The event's officials and their phone numbers
+ */
+
+export function useListOfficials<TData = Awaited<ReturnType<typeof listOfficials>>, TError = ErrorType<ProblemDetails>>(
+ eventId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listOfficials>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getListOfficialsQueryOptions(eventId,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

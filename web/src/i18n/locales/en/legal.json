@@ -102,7 +102,7 @@
         "items": [
           "Account data: email address, display name, whether that address has been verified, and the time of your last sign-in.",
           "Sign-in data: which method you use (Google, Microsoft, a code by email, or a password) and the provider's identifier for you; one-time codes and passwords, stored only as hashes.",
-          "Person data: first and last name, date of birth, optionally an email address and a federation (DSV) number, whether the profile page is public, and a profile photo. A club may record a person who has no account — a child, a crew member who never signs in.",
+          "Person data: first and last name, date of birth, optionally an email address and a federation (DSV) number, whether the profile page is public, a profile photo, and optionally a phone number you enter yourself. A club may record a person who has no account — a child, a crew member who never signs in.",
           "Membership and role data: which clubs you are a member of, and what you are to each club, series and event (for example manager, admin, race officer, jury, helper, treasurer, editor); for a parent, the link as guardian of a child.",
           "Sporting data: squad and lineup entries, boat assignments, and race results per team.",
           "Waiver records: which version of the waiver text was confirmed, when, in which language, by which method, from which account, the browser identifier of that confirmation, and for minors the guardian's name and the scan of their signed form.",
@@ -126,6 +126,7 @@
           "Documenting liability waivers as evidence that they were given.",
           "Reimbursing expenses: deciding claims and paying them to the right account.",
           "Letting a club's or an event's organisers check the licences of the people working for them.",
+          "Letting an event's organisers reach the people working at it and set up the event's chat groups.",
           "Staffing the juries of events: asking judges, collecting their answers and appointing them.",
           "Reading and answering feedback about the website.",
           "Security, troubleshooting, and meeting statutory retention duties where they apply."
@@ -163,7 +164,7 @@
         "heading": "Recipients and processors",
         "paragraphs": [
           "We use service providers who process data on our behalf. They are bound by our instructions and may not use the data for their own purposes. The files uploaded here — photos, scans, receipts, documents — are stored on our own server, not with a further provider.",
-          "Beyond those providers, data is seen by those who need it for their task: a club's officials see their members, a club's or an event's organisers its participants, lineups, waiver status and the licences of those working there, a treasurer the claims they decide, a club's treasurer and admin its payment runs and SEPA files, the race committee the waiver scans of an event, the association's jury organizer the pool of judges, and the feedback receivers the feedback."
+          "Beyond those providers, data is seen by those who need it for their task: a club's officials see their members, a club's or an event's organisers its participants, lineups, waiver status and the licences of those working there, an event's organisers the phone numbers its jury, race officers and helpers gave, a treasurer the claims they decide, a club's treasurer and admin its payment runs and SEPA files, the race committee the waiver scans of an event, the association's jury organizer the pool of judges, and the feedback receivers the feedback."
         ],
         "items": [
           "Hetzner Online GmbH, Gunzenhausen — the server that runs the website, its database and its files, in a data centre in Germany; data processing agreement under Art. 28 GDPR concluded on 22 December 2026.",
@@ -181,7 +182,7 @@
         "heading": "How long we keep data",
         "paragraphs": [
           "We delete personal data once the purpose it was collected for no longer applies, unless a statutory duty requires us to keep it longer — commercial and tax records, such as paid expense claims, have to be retained for up to ten years under German law.",
-          "You can delete your own account at any time. Its sign-in identities, roles, password, personal documents and bank account go with it, as do claims you never submitted. Your person record stays, unlinked from the account, because results, squads and waivers are part of the sporting record; submitted claims keep the name and IBAN they were paid to, for the books. An account removed by the administration is deactivated rather than erased.",
+          "You can delete your own account at any time. Its sign-in identities, roles, password, phone number, personal documents and bank account go with it, as do claims you never submitted. Your person record stays, unlinked from the account, because results, squads and waivers are part of the sporting record; submitted claims keep the name and IBAN they were paid to, for the books. An account removed by the administration is deactivated rather than erased.",
           "Only the sign-in codes, the request log and the audit log are deleted automatically today. The periods for waivers and expense claims apply just the same; deleting the data once they have passed is done by the association — there is no automatic routine for it yet. The first of these periods ends in 2029.",
           "Specifically:"
         ],
@@ -192,6 +193,7 @@
           "Waiver confirmations and scans: 3 years after the end of the season they cover — the period in which claims arising from it can be brought (§ 195 BGB).",
           "Expense claims, their receipts, the payments and the SEPA files of the payment runs: 10 years (§ 147 AO).",
           "Uploaded photos, posts and personal documents: until they are deleted — by you, by editorial, or with your account.",
+          "Your phone number: until you remove it, at the latest when you delete your account.",
           "Feedback: until it is deleted, at the latest with the account it came from."
         ]
       },
@@ -256,7 +258,7 @@
         "heading": "Sailor profiles, publication and results",
         "paragraphs": [
           "A sailor record holds first and last name, date of birth, optionally an email address that links the profile to an account, and a federation number where one is on file.",
-          "Publicly — that is, without any sign-in — only name and role are shown, together with the club, the squads and the acts a person took part in. Email address, date of birth and federation number are never published.",
+          "Publicly — that is, without any sign-in — only name and role are shown, together with the club, the squads and the acts a person took part in. Email address, date of birth, federation number and phone number are never published.",
           "Standings and results are recorded per team, not per person. Names become part of the public record through squad and lineup lists.",
           "The legal basis is our legitimate interest (Art. 6(1)(f) GDPR), for participants under 18 as well: the results and lineups of a public competition name who sailed. You can object under Art. 21 GDPR — an email to vorstand@deutsche-segelliga.de is enough; we then decide case by case whether your name appears only as plain text without a profile page, or not at all."
         ]
@@ -298,6 +300,14 @@
         "paragraphs": [
           "You can upload your licences and certificates — boat licences, radio certificate, first aid, jury or race officer licence — with an expiry date, so that you need not send them again for every event.",
           "They are seen by you, by the managers of the clubs you are a member of, and by the managers of the events you work at. Every look by someone other than you is logged. An expired document is marked, not deleted."
+        ]
+      },
+      {
+        "heading": "Phone number and an event's chat groups",
+        "paragraphs": [
+          "You can enter a phone number in your profile. It is voluntary, only you enter, change or remove it, and it is never published.",
+          "It is seen by you and by the organisers of each event at which you are named as jury, race officer or helper — on that event's list of its officials, so that they can reach you and add you to the event's chat group. Your club does not see it, and neither do other participants. The legal basis is your consent (Art. 6(1)(a) GDPR), which you withdraw by removing the number. It is kept until you remove it, at the latest until you delete your account.",
+          "An event can carry links to its chat groups — for the umpires, the organisation and the sailors —, each shown only to the members of that group: the umpires' to its jury, the organisation's to its organisers, race committee and helpers, the sailors' to those who sail there. The groups themselves are run by their provider, for example WhatsApp, under its own privacy policy, not by this website: the site stores only the link and sends nothing there. Whether you join is up to you."
         ]
       },
       {

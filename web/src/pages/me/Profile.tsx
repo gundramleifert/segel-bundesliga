@@ -204,6 +204,7 @@ export function SailorProfile() {
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [birthDate, setBirthDate] = useState("");
+  const [phone, setPhone] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -222,6 +223,7 @@ export function SailorProfile() {
         setFirstName(data.first_name);
         setLastName(data.last_name);
         setBirthDate(data.birth_date ?? "");
+        setPhone(data.phone ?? "");
         setNoRecord(false);
         setLoadError(null);
       })
@@ -277,6 +279,7 @@ export function SailorProfile() {
         first_name: firstName.trim(),
         last_name: lastName.trim(),
         birth_date: birthDate || null,
+        phone: phone.trim() || null,
       });
       setSailor(updated);
     } catch (err) {
@@ -466,6 +469,25 @@ export function SailorProfile() {
                   className={INPUT_CLASS}
                   data-testid="account-profile-birth-date-input"
                 />
+              </div>
+              {/* Story S-10: optional, mine alone, seen only by the organizers of the
+                  events I work at as jury, race officer or helper. */}
+              <div>
+                <label htmlFor="profile-phone" className="mb-1 block text-sm font-medium text-foreground">
+                  {t("profile.phoneLabel")}
+                </label>
+                <input
+                  id="profile-phone"
+                  type="tel"
+                  autoComplete="tel"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  className={INPUT_CLASS}
+                  data-testid="account-profile-phone-input"
+                />
+                <p className="mt-1 text-xs text-muted" data-testid="account-profile-phone-hint">
+                  {t("profile.phoneHint")}
+                </p>
               </div>
               {error && <ErrorMessage text={error} testId="account-profile-error" />}
               <Button type="submit" isDisabled={saving} data-testid="account-profile-save-button">

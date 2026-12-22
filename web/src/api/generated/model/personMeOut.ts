@@ -17,4 +17,5 @@ export interface PersonMeOut {
   birth_date?: string | null;
   has_photo?: boolean;
   profile_public?: boolean;
+  phone?: string | null;
 }
