@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { SapAttribution } from "../../components/SapAttribution";
+import { Tip } from "../../components/Tip";
 import { Link } from "react-router-dom";
 
 import { useGetEvent, useGetSeriesTable } from "../../api/generated/sbl";
@@ -321,7 +322,18 @@ function TopFive({ series, label }: { series: Series; label?: string }) {
       {rows.map((row) => (
         <li key={row.team.id} className="flex items-center gap-3 py-2">
           <span className="w-6 text-faint">{row.rank}</span>
-          <span className="flex-1 font-semibold">{teamLabel(row.team)}</span>
+          {/* The abbreviation opens the club's page, as in the full table (feedback #5). */}
+          <span className="flex-1">
+            <Tip text={row.team.club.name}>
+              <Link
+                to={href.club(row.team.club.id)}
+                data-testid={`site-top-five-${series.slug}-club-${row.team.id}`}
+                className="font-semibold text-foreground underline-offset-2 hover:underline"
+              >
+                {teamLabel(row.team)}
+              </Link>
+            </Tip>
+          </span>
           <span className="tabular-nums">{row.points}</span>
         </li>
       ))}

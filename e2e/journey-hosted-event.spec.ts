@@ -363,6 +363,9 @@ describeJourney("J-8: a club hosts its own event", () => {
       await visitor.goto(`/events/${eventId}/results`);
       await expect(visitor.getByTestId("matchday-races-count")).toContainText(String(TOTAL_RACES));
       await expect(visitor.getByTestId("site-act-meta")).toContainText(host.name);
+      // The host's crest stands beside it and opens its club's page (feedback #8, 2026-12-22).
+      await expect(visitor.getByTestId("site-act-hosts").getByRole("link")).toHaveCount(1);
+      await expect(visitor.getByTestId("site-act-hosts").getByRole("link")).toHaveAttribute("href", /\/clubs\/\d+$/);
       const table = visitor.getByTestId("matchday-standings-table");
       await expect(table.locator('[data-testid^="matchday-standings-row-"]')).toHaveCount(TEAMS);
       for (const name of [host.short, `${host.short} 2`, applicant.short]) await expect(table).toContainText(name);

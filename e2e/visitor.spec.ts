@@ -532,6 +532,14 @@ describeStory("B-14: a league's page in chapters", () => {
     await expect(page).toHaveURL(/\/practice\/standings$/);
   });
 
+  test("an abbreviation in the first five opens the club's page", async ({ page, season }) => {
+    // Feedback #5 of the league office (2026-12-22): as in the full table.
+    await page.goto("/practice");
+    const first = page.getByTestId(`site-top-five-${season.label}`).getByRole("link").first();
+    await first.click();
+    await expect(page).toHaveURL(/\/clubs\/\d+$/);
+  });
+
   test("Results is the running act", async ({ page, season }) => {
     await page.goto("/practice");
     await page.getByTestId("site-chapter-results-more").click();
