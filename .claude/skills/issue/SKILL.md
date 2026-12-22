@@ -24,7 +24,7 @@ which phase you are in before acting.
 |---|---|---|
 | `start <N>` | read the issue, story first, branch | the user's go, then the work on the branch |
 | `pr [N]` | issue found or created, rebase, checks, push, PR | the PR's URL — **stop** |
-| `merge [PR]` | checks, squash-merge, `main` pulled | then `handover` |
+| `merge [PR]` | checks, merge commit (never squash), `main` pulled | then `handover` |
 | `handover <N>` | staging checked, label, comment | the stakeholder's turn |
 | `accepted <N>` / `rejected <N>` | close, or the next round | — |
 | `new <title>` | an issue for something found on the way | its number |
@@ -175,7 +175,7 @@ branch's.
 
 ```bash
 gh pr checks <PR>                          # anything red: report, do not merge
-gh pr merge <PR> --squash --delete-branch  # main stays one commit per PR
+gh pr merge <PR> --merge --delete-branch   # a merge commit, never squashed (2026-12-22)
 git switch main && git pull                # worktree route if the phantom blocks it
 git branch -D <branch>
 ```

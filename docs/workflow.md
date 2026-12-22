@@ -5,11 +5,13 @@ Moved out of `CLAUDE.md` on 2026-11-12 (review 8.1), word for word — the issue
 ### From issue to merge
 
 Work is tracked as **GitHub issues** on `gundramleifert/segel-bundesliga`. **Every change
-is committed on a feature branch, never on `main`** (the user's decision, 2026-12-13; from
-2026-10-12 until then direct commits to `main` were allowed). A branch with or without an
-issue: English, kebab-case, saying what it is (`club-site`, `42-waiver-reminder-mail`). It
-reaches `main` only when the user says so — as a pull request, squashed — and only `main`
-is deployed (`scripts/deploy.py` refuses anything else). The steps below are that
+is committed on a feature branch** (the user's decision, 2026-12-13; from 2026-10-12 until
+then direct commits to `main` were allowed) — **except the smallest fixes** (a typo, one
+label, one line nobody needs to read first), which may go straight to `main` (decided
+2026-12-22). A branch with or without an issue: English, kebab-case, saying what it is
+(`club-site`, `42-waiver-reminder-mail`). It reaches `main` only when the user says so — as
+a pull request merged with a merge commit, **never squashed** (decided 2026-12-22: the
+branch's commits stay readable in `main`'s history) — and only `main` is deployed (`scripts/deploy.py` refuses anything else). The steps below are that
 branch-and-PR path for an issue; **`/issue`** (`.claude/skills/issue/`) walks it — `start <N>`,
 `pr`, `merge` (only on the user's word), `handover`, `accepted` / `rejected`, plus `new`
 and `status`. The tool is the `gh` CLI (`gh auth login` once; in the sandbox it needs
@@ -39,8 +41,8 @@ accepted yet — staging is built from it — but only changes the user has merg
    changed and a body that starts with **`Refs #<N>`** — never `Closes`/`Fixes`/`Resolves`,
    which would close the issue on merge, before anyone has seen it — followed by what
    changed, why, and how it was tested.
-5. **Merge only when the user says so** — `gh pr merge <PR> --squash --delete-branch`.
-   Squash keeps `main` one commit per PR; its message is the PR title. Then
+5. **Merge only when the user says so** — `gh pr merge <PR> --merge --delete-branch`.
+   A merge commit, never a squash: the branch's commits stay in `main`'s history. Then
    `git switch main && git pull` and delete the local branch.
 6. **Hand over to the stakeholder once staging runs the change** — a release candidate
    deployed (`docs/deploy-server.md` § Deploying), a few minutes; check the change is visible there first. Then

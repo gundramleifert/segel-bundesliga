@@ -225,8 +225,10 @@ Defined as dependencies in `api/app/auth.py`; roles are checked fresh from the d
 
 ## From issue to merge
 
-**Every change is committed on a feature branch, never on `main`** (the user, 2026-12-13);
-it reaches `main` only on the user's word, and only `main` is deployed. For an issue:
+**Every change is committed on a feature branch** (the user, 2026-12-13) — **the smallest
+fixes may go straight to `main`** (a typo, one label; decided 2026-12-22). A branch reaches
+`main` only on the user's word, as a pull request merged with a merge commit, **never
+squashed**; only `main` is deployed. For an issue:
 `/issue` (branch, PR with `Refs #N` — never `Closes`, merge only on the user's word, hand
 over to the stakeholder; an issue is done when they accept it on staging). Details:
 `docs/workflow.md`.
