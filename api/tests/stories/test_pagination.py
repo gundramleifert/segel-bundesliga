@@ -6,6 +6,9 @@ at, and a test per endpoint that checks its own shape would not notice the day o
 drifts.
 """
 
+import re
+import unicodedata
+
 import pytest
 from sqlalchemy import select
 
@@ -25,6 +28,17 @@ PAGED = [
     ("/api/clubs", None),
     ("/api/events", None),
 ]
+
+
+#: A name of letters, digits and single spaces — where `reading_order` and ICU agree.
+WORDS = re.compile(r"[^\W_]+(?: [^\W_]+)*")
+
+
+def reading_order(text: str) -> str:
+    """How a reader orders names: case and accents aside (``Über`` with the U's), a space
+    before any letter — the order `app.listing.text_order` asks of the database."""
+    plain = unicodedata.normalize("NFD", text.casefold())
+    return "".join(c for c in plain if not unicodedata.combining(c))
 
 
 async def headers_for(client, caplog, path: str, role: Role | None) -> dict[str, str]:
@@ -114,13 +128,45 @@ class TestSearchingAndSorting:
 
         ascending = [s["last_name"] for s in up["items"]]
         descending = [s["last_name"] for s in down["items"]]
-        assert ascending == sorted(ascending, key=str.lower)
-        assert descending == sorted(descending, key=str.lower, reverse=True)
+        # Words only: where punctuation goes (ICU puts `_` before `-`) is the collation's
+        # and not what `reading_order` copies; the names other tests leave carry both.
+        up_words = [n for n in ascending if WORDS.fullmatch(n)]
+        down_words = [n for n in descending if WORDS.fullmatch(n)]
+        assert up_words == sorted(up_words, key=reading_order)
+        assert down_words == sorted(down_words, key=reading_order, reverse=True)
 
         # Not the reverse of each other: with 180 people and a page of 50, these are
         # opposite *ends* of the register. Which is the point — the first page of "Z first"
         # has to hold different people from the first page of "A first".
-        assert descending[0].lower() >= ascending[-1].lower()
+        assert reading_order(descending[0]) >= reading_order(ascending[-1])
+
+    async def test_names_sort_as_a_reader_reads_them_whatever_the_database_server(
+        self, client, caplog
+    ):
+        """#47: a lowercase name, an umlaut and a space each sort where a reader looks.
+
+        Before, the order was the database server's collation: glibc's ignores spaces
+        (``Van Dyk`` after ``Vanderbilt``), musl's — the Alpine image the site runs on — is
+        byte order (``Über`` after ``zander``). Either way the same list sorted differently
+        on two machines, and the person test above failed depending on its neighbours.
+        """
+        head = await as_role(client, caplog, "page-sort-case@example.com", Role.ADMIN)
+        expected = ["anders", "Bauer", "Über", "Ulm", "Van Dyk", "Vanderbilt", "Vogel", "zander"]
+        for i, name in enumerate(reversed(expected)):
+            await unique_club(client, head, name, f"SRT{i}", "Sortierstadt")
+
+        async def names(**params) -> list[str]:
+            page = (
+                await client.get(
+                    "/api/admin/clubs", params={"q": "sortierstadt", **params}, headers=head
+                )
+            ).json()
+            return [club["name"] for club in page["items"]]
+
+        assert await names(sort="name") == expected
+        assert await names(sort="-name") == expected[::-1]
+        # The default order is the same reader's order.
+        assert await names() == expected
 
     async def test_the_whole_list_is_reachable_by_paging(self, client, caplog):
         """The old `/api/people` answered with at most 500 rows and no way to ask for 501."""
@@ -291,6 +337,25 @@ class TestSearchingTheClubList:
 
         assert "DTYC" in {club["short_name"] for club in page["items"]}
         assert all("tutzing" in club["city"].lower() for club in page["items"])
+
+    async def test_a_club_past_the_hundredth_is_found_by_searching(self, client, caplog):
+        """#87: a page holds at most a hundred clubs, so a picker that filters one page in
+        the browser cannot offer the rest; the search is the server's and reaches every
+        club. Named to sort after every other club, so the last is past the hundredth."""
+        head = await as_role(client, caplog, "page-club-picker@example.com", Role.ADMIN)
+        ids = [
+            await unique_club(client, head, f"Zz Hundred {n:03}", f"ZH{n}", "Hundertstadt")
+            for n in range(1, 102)
+        ]
+
+        first = (await client.get("/api/admin/clubs", params={"limit": 100}, headers=head)).json()
+        assert first["total"] > 100
+        assert ids[-1] not in {club["id"] for club in first["items"]}
+
+        found = (
+            await client.get("/api/admin/clubs", params={"q": "zz hundred 101"}, headers=head)
+        ).json()
+        assert [club["id"] for club in found["items"]] == [ids[-1]]
 
     async def test_a_club_that_is_not_public_cannot_be_found_by_searching(self, client, caplog):
         """Searching narrows what a visitor may see; it never widens it (Story VA-8).

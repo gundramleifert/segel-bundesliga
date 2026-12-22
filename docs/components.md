@@ -23,7 +23,7 @@ Everything shared lives in `web/src/components/`. A component never imports from
 | `Tip.tsx` | `Tip` — the tooltip, in place of `title` |
 | `Form.tsx` | `Section`, `Field`, `Message` |
 | `TransferList.tsx` | `TransferList` — the two-pane "move it across" picker |
-| `ClubSelector.tsx` | `ClubSelector` — `TransferList` for clubs |
+| `ClubSelector.tsx` | `ClubSelector` — `TransferList` for clubs: a given list filtered as typed, or (no `clubs`) every club searched on the server (#87) |
 | `LineupPanel.tsx` | `LineupPanel` — a matchday's crew from the squad, with roles (Story V-2) |
 | `Tabs.tsx` | `TabbedView` |
 | `Steps.tsx` | `Steps` — where you are in a short, ordered sequence (Story VA-6) |

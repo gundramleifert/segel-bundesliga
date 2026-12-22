@@ -193,7 +193,8 @@ club to multiple series, here a series to multiple clubs. Both write the same `T
 Endpoints: `POST /api/admin/series`, `PATCH /api/admin/series/{id}`,
 `PUT /api/admin/series/{id}/clubs`, `GET /api/admin/series`
 
-Tests: `api/tests/stories/test_create_series.py`, `e2e/lifecycle.spec.ts`
+Tests: `api/tests/stories/test_create_series.py`, `e2e/lifecycle.spec.ts`,
+`e2e/lifecycle.spec.ts::A-6: the club picker searches every club, not the first hundred`
 
 Open: The interface for this is missing — only via API so far. Only `admin` creates a
 series. Until 2026-10-24 editorial could also create clubs and this note left open whether
@@ -725,11 +726,20 @@ Two shapes, and the difference is the part worth remembering:
   warns about for endpoints.
 
 The club and event lists now search on the **server**, so a search finds what it should
-rather than what happened to be downloaded. What still asks for the whole list at once
-(`WHOLE_LIST`, the server's cap of 100, read through `useAsyncRows`) are the **selectors** —
-a dropdown must offer every club — and the two screens that *count* acts per series out of
-the event list. Those are honest ceilings rather than hidden ones: past a hundred, a
-selector needs a search of its own and the counts need the server to count them.
+rather than what happened to be downloaded. So does the **club picker** of the league
+office's series (`ClubSelector` without a `clubs` list, #87): it asks
+`GET /api/admin/clubs?q=` as one types, and a club past the hundredth is found like the
+first. What still asks for the whole list at once (`WHOLE_LIST`, the server's cap of 100,
+read through `useAsyncRows`) are the other **selectors** and the two screens that *count*
+acts per series out of the event list. Those are honest ceilings rather than hidden ones:
+past a hundred, a selector needs a search of its own and the counts need the server to
+count them.
+
+**Text sorts as a reader reads it** (#47): a name column sorts by `lower()` under the ICU
+root collation (`listing.text_order`), requested sorts and the default order alike —
+`anders`, `Bauer`, `Über`, `Ulm`, `Van Dyk`, `Vanderbilt`. Left to the server's own
+collation, the order differed by machine: glibc's ignores spaces, musl's (the Alpine image
+the site runs on) is byte order and put `Über` after `zander`.
 
 **Filtering and sorting are one declaration per list** (decided 2026-10-25, on
 [`fastapi-filter`](https://github.com/arthurio/fastapi-filter), MIT). Each paged list has
@@ -753,7 +763,10 @@ Tests: `api/tests/stories/test_pagination.py::TestEveryFilterableListFiltersTheS
 search in `api/tests/stories/test_pagination.py::TestEverySearchableListSearchesTheSameWay`
 (one parametrized case per searchable list: nothing matched is an empty page, `total`
 counts the matches and not the page, case is ignored, whitespace is not a search) plus
-`api/tests/stories/test_pagination.py::TestSearchingTheClubList`,
+`api/tests/stories/test_pagination.py::TestSearchingTheClubList` (a club past the
+hundredth found by `q`, #87),
+`api/tests/stories/test_pagination.py::TestSearchingAndSorting` (names in a reader's order
+on any database server, #47),
 `api/tests/stories/test_pagination.py::TestSearchingTheEventCalendar` and
 `api/tests/stories/test_pagination.py::TestSearchingTheSeriesList` for the fields each one
 reaches and for what a visitor must **not** find. The frontend is covered by
