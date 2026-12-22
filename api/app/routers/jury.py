@@ -19,7 +19,7 @@ from app.db import get_session
 from app.filters import JudgeFilter
 from app.listing import ListDepends
 from app.mail import send_jury_approval, send_jury_invitation, send_jury_message
-from app.models import Event, JuryRequest
+from app.models import Event, JuryFilterState, JuryRequest
 from app.models.auth import ObjectType, Relation, User
 from app.pagination import Page, PageInput, PageParams, apply_search, page_of, paginate
 from app.problems import Problem
@@ -37,6 +37,7 @@ from app.schemas.jury import (
     MessageIn,
     MessageOut,
     MyJuryOut,
+    RecipientsOut,
 )
 from app.services import grants, jury
 
@@ -244,8 +245,23 @@ async def message_judges(
     return MessageOut(mailed=len(users))
 
 
+@router.get(
+    "/events/{event_id}/recipients",
+    response_model=RecipientsOut,
+    summary="Count whom a message to an event would reach",
+)
+async def count_event_recipients(
+    event_id: int,
+    states: list[JuryFilterState] = Query(default=[JuryFilterState.APPROVED], min_length=1),
+    session: AsyncSession = Depends(get_session),
+) -> RecipientsOut:
+    """Story JU-6: the number of judges in any of these states, before writing."""
+    _, users = await jury.judges_at(session, event_id, states)
+    return RecipientsOut(recipients=len(users))
+
+
 @router.post(
-    "/events/{event_id}/messages", response_model=MessageOut, summary="Write to an event's jury"
+    "/events/{event_id}/messages", response_model=MessageOut, summary="Write to an event's judges"
 )
 async def message_event_jury(
     event_id: int,
@@ -253,8 +269,8 @@ async def message_event_jury(
     session: AsyncSession = Depends(get_session),
     acting: User = Depends(current_user),
 ) -> MessageOut:
-    """Story JU-6: one mail to each judge approved for the event, found when sent."""
-    event, users = await jury.jury_of(session, event_id)
+    """Story JU-6: one mail to each judge in any of the states picked, found when sent."""
+    event, users = await jury.judges_at(session, event_id, body.states)
     for user in users:
         await send_jury_message(
             user.email,

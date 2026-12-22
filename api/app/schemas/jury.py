@@ -6,7 +6,7 @@ from datetime import date, datetime
 
 from pydantic import BaseModel, Field
 
-from app.models import EventStatus, JudgeLicence, JuryState
+from app.models import EventStatus, JudgeLicence, JuryFilterState, JuryState
 
 
 class JudgeIn(BaseModel):
@@ -56,15 +56,26 @@ class InvitationsOut(BaseModel):
     mailed: int = Field(description="Judges written to — one mail each")
 
 
-class JuryMessageIn(BaseModel):
-    """To an event's whole jury (JU-6): the recipients are the server's to find."""
-
+class MessageIn(BaseModel):
+    user_ids: list[int] = Field(min_length=1)
     subject: str = Field(min_length=1, max_length=200)
     text: str = Field(min_length=1, max_length=5000)
 
 
-class MessageIn(JuryMessageIn):
-    user_ids: list[int] = Field(min_length=1)
+class JuryMessageIn(BaseModel):
+    """To an event's judges by their state there (JU-6): the server finds them."""
+
+    states: list[JuryFilterState] = Field(
+        default=[JuryFilterState.APPROVED],
+        min_length=1,
+        description="Whom: the judges in any of these states at the event",
+    )
+    subject: str = Field(min_length=1, max_length=200)
+    text: str = Field(min_length=1, max_length=5000)
+
+
+class RecipientsOut(BaseModel):
+    recipients: int = Field(description="Judges a message to these states would reach")
 
 
 class MessageOut(BaseModel):

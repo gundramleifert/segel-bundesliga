@@ -15,12 +15,20 @@ from __future__ import annotations
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field
 
-from sqlalchemy import delete, select
+from sqlalchemy import delete, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from app import authz
-from app.models import Event, EventStatus, JudgeLicence, JudgeLicenceHolding, JuryRequest
+from app.models import (
+    Event,
+    EventStatus,
+    JudgeLicence,
+    JudgeLicenceHolding,
+    JuryFilterState,
+    JuryRequest,
+    jury_holders,
+)
 from app.models.auth import ObjectRef, ObjectType, Relation, User
 from app.models.base import utcnow
 from app.problems import Problem
@@ -181,16 +189,18 @@ async def invite(
     return Invited(created=created, existing=len(existing), asked=list(asked.values()))
 
 
-async def jury_of(session: AsyncSession, event_id: int) -> tuple[Event, list[User]]:
-    """The event and the judges approved for it (JU-6) — whom the jury organizer put on
-    it, also one since taken out of the pool; not a ``jury`` given another way (Z-2)."""
+async def judges_at(
+    session: AsyncSession, event_id: int, states: Iterable[JuryFilterState]
+) -> tuple[Event, list[User]]:
+    """The event and its judges in any of ``states`` (JU-6) — the pool column's sets
+    (:func:`~app.models.jury.jury_holders`): an approved judge since taken out of the pool
+    included, a ``jury`` given another way (Z-2) not."""
     event = await session.get(Event, event_id)
     if event is None:
         raise Problem(404, "event-not-found", "No such event.", event_ids=[event_id])
     rows = await session.execute(
         select(User)
-        .join(JuryRequest, JuryRequest.user_id == User.id)
-        .where(JuryRequest.event_id == event_id, JuryRequest.approved.is_(True))
+        .where(or_(*(User.id.in_(jury_holders(event_id, s)) for s in set(states))))
         .order_by(User.id)
     )
     return event, list(rows.scalars())

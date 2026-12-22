@@ -31,7 +31,7 @@ from app.models import (
     InvitationState,
     JudgeLicence,
     JudgeLicenceHolding,
-    JuryRequest,
+    JuryFilterState,
     League,
     MediaItem,
     MembershipStatus,
@@ -42,6 +42,7 @@ from app.models import (
     Team,
     TeamMembership,
     Venue,
+    jury_holders,
 )
 from app.models.auth import Grant, Relation, User  # noqa: TID251 — REVIEW 4.5
 from app.models.base import utcnow
@@ -393,24 +394,10 @@ class MediaFilter(ListFilter):
         return MediaItem.alt_confirmed.is_(False) if missing else None
 
 
-# ---------------------------------------------------------------- the jury (JU-1–JU-5)
+# ---------------------------------------------------------------- the jury (JU-1–JU-6)
 
 #: The states the pool filters an event by (JU-3) — the request's, plus ``asked``: any.
-JURY_FILTER_STATES = ("approved", "available", "invited", "declined", "asked")
-
-
-def _jury_clause(event_id: int, state: str):
-    asked = select(JuryRequest.user_id).where(JuryRequest.event_id == event_id)
-    match state:
-        case "approved":
-            return asked.where(JuryRequest.approved.is_(True))
-        case "available":
-            return asked.where(JuryRequest.approved.is_(False), JuryRequest.available.is_(True))
-        case "declined":
-            return asked.where(JuryRequest.approved.is_(False), JuryRequest.available.is_(False))
-        case "invited":
-            return asked.where(JuryRequest.approved.is_(False), JuryRequest.available.is_(None))
-    return asked
+JURY_FILTER_STATES = tuple(JuryFilterState)
 
 
 class JudgeFilter(ListFilter):
@@ -459,6 +446,6 @@ class JudgeFilter(ListFilter):
                     condition=condition,
                     states=list(JURY_FILTER_STATES),
                 )
-            holders = _jury_clause(int(event), state)
+            holders = jury_holders(int(event), JuryFilterState(state))
             clauses.append(User.id.not_in(holders) if negated else User.id.in_(holders))
         return and_(*clauses) if clauses else None
