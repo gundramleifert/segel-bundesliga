@@ -1,4 +1,4 @@
-"""The league's pool of judges and who sits on which jury — Stories JU-1–JU-5,
+"""The league's pool of judges and who sits on which jury — Stories JU-1–JU-6,
 `app/services/jury.py`.
 
 ``router`` is the jury organizer's (`/office/jury`), ``me_router`` the judge's
@@ -31,6 +31,7 @@ from app.schemas.jury import (
     JudgeIn,
     JudgeOut,
     JuryEventOut,
+    JuryMessageIn,
     JuryRequestOut,
     LicencesIn,
     MessageIn,
@@ -239,6 +240,29 @@ async def message_judges(
             organizer=acting.display_name,
             subject=body.subject,
             text=body.text,
+        )
+    return MessageOut(mailed=len(users))
+
+
+@router.post(
+    "/events/{event_id}/messages", response_model=MessageOut, summary="Write to an event's jury"
+)
+async def message_event_jury(
+    event_id: int,
+    body: JuryMessageIn,
+    session: AsyncSession = Depends(get_session),
+    acting: User = Depends(current_user),
+) -> MessageOut:
+    """Story JU-6: one mail to each judge approved for the event, found when sent."""
+    event, users = await jury.jury_of(session, event_id)
+    for user in users:
+        await send_jury_message(
+            user.email,
+            name=user.display_name,
+            organizer=acting.display_name,
+            subject=body.subject,
+            text=body.text,
+            event=event.title,
         )
     return MessageOut(mailed=len(users))
 

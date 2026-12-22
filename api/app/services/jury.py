@@ -1,4 +1,4 @@
-"""The league's pool of judges, and who sits on which jury (Stories JU-1–JU-5).
+"""The league's pool of judges, and who sits on which jury (Stories JU-1–JU-6).
 
 Two tuples carry the facts the rest of the site reads: ``user:judge:site`` — in the pool —
 and ``user:jury:event`` — on that event's jury, which is what opens the event in the
@@ -179,6 +179,21 @@ async def invite(
             asked.setdefault(user.id, Asked(user)).events.append(event)
     created = sum(len(a.events) for a in asked.values())
     return Invited(created=created, existing=len(existing), asked=list(asked.values()))
+
+
+async def jury_of(session: AsyncSession, event_id: int) -> tuple[Event, list[User]]:
+    """The event and the judges approved for it (JU-6) — whom the jury organizer put on
+    it, also one since taken out of the pool; not a ``jury`` given another way (Z-2)."""
+    event = await session.get(Event, event_id)
+    if event is None:
+        raise Problem(404, "event-not-found", "No such event.", event_ids=[event_id])
+    rows = await session.execute(
+        select(User)
+        .join(JuryRequest, JuryRequest.user_id == User.id)
+        .where(JuryRequest.event_id == event_id, JuryRequest.approved.is_(True))
+        .order_by(User.id)
+    )
+    return event, list(rows.scalars())
 
 
 # ---------------------------------------------------------------- answering (JU-4)

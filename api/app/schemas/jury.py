@@ -1,4 +1,4 @@
-"""The jury pool's requests and answers (Stories JU-1–JU-5)."""
+"""The jury pool's requests and answers (Stories JU-1–JU-6)."""
 
 from __future__ import annotations
 
@@ -56,10 +56,15 @@ class InvitationsOut(BaseModel):
     mailed: int = Field(description="Judges written to — one mail each")
 
 
-class MessageIn(BaseModel):
-    user_ids: list[int] = Field(min_length=1)
+class JuryMessageIn(BaseModel):
+    """To an event's whole jury (JU-6): the recipients are the server's to find."""
+
     subject: str = Field(min_length=1, max_length=200)
     text: str = Field(min_length=1, max_length=5000)
+
+
+class MessageIn(JuryMessageIn):
+    user_ids: list[int] = Field(min_length=1)
 
 
 class MessageOut(BaseModel):
