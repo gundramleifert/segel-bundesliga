@@ -1,10 +1,5 @@
 {
   "openQuestionLabel": "Open question:",
-  "draft": {
-    "title": "Draft — must be reviewed before publication",
-    "body": "This privacy policy is a working draft for the application currently being built. The controller details are binding; the description of the processing follows the current state of the code. Before this site goes public, the board, as the association's legal representative, has to review this text and have it signed off legally.",
-    "openQuestions": "One question outweighs the others: when a club runs its own event on this platform, it is undetermined whether the association is sole controller, processor for that club or joint controller with it — each answer requires different agreements. This and the other undecided points — the deletion concept and the consent for position data, whether a data protection officer is needed — are marked below as open questions and deliberately not guessed."
-  },
   "legalNotice": {
     "title": "Legal notice",
     "lastUpdated": "Last updated: 7 November 2026",

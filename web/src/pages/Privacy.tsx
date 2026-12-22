@@ -2,7 +2,7 @@ import { useTranslation } from "react-i18next";
 
 import { PageHeader } from "../components/Blocks";
 import type { LegalSection } from "../components/LegalText";
-import { LegalDraftNotice, LegalLastUpdated, LegalSections } from "../components/LegalText";
+import { LegalLastUpdated, LegalSections } from "../components/LegalText";
 
 /** Privacy policy ("Datenschutzerklärung") — the Art. 13 DSGVO information, written
  *  against what this system actually stores: accounts without passwords (Google and
@@ -28,7 +28,6 @@ export function Privacy() {
         title={t("privacy.title")}
         testId="privacy-header"
       />
-      <LegalDraftNotice testId="privacy-draft-notice" />
       <LegalLastUpdated text={t("privacy.lastUpdated")} testId="privacy-last-updated" />
       <LegalSections sections={sections} testIdPrefix="privacy" />
     </>

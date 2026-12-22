@@ -1,10 +1,5 @@
 {
   "openQuestionLabel": "Offene Frage:",
-  "draft": {
-    "title": "Entwurf — vor der Veröffentlichung prüfen lassen",
-    "body": "Diese Datenschutzerklärung ist ein Arbeitsentwurf für die Anwendung, die gerade entsteht. Die Angaben zum Verantwortlichen sind verbindlich, die Beschreibung der Verarbeitungen folgt dem heutigen Stand des Programmcodes. Bevor die Seite öffentlich geht, muss der Vorstand als vertretungsberechtigtes Organ den Text prüfen und rechtlich abnehmen lassen.",
-    "openQuestions": "Eine Frage wiegt schwerer als die übrigen: Richtet ein Verein auf dieser Plattform eine eigene Veranstaltung aus, ist unbestimmt, ob der Verband allein Verantwortlicher, Auftragsverarbeiter dieses Vereins oder gemeinsam mit ihm verantwortlich ist — jede Antwort verlangt andere Vereinbarungen. Diese und die übrigen unentschiedenen Punkte — das Löschkonzept und die Einwilligung für die Positionsdaten, die Frage eines Datenschutzbeauftragten — sind unten als offene Frage gekennzeichnet und bewusst nicht geraten."
-  },
   "legalNotice": {
     "title": "Impressum",
     "lastUpdated": "Stand: 7. November 2026",
