@@ -1,6 +1,7 @@
 # Other clubs on this code
 
-Status: **a plan for discussion** (2026-12-22). Nothing here is built yet beyond what
+Status: **a plan for discussion** (2026-12-22); the model is decided: **hosted and
+self-run, both** (§1). Nothing here is built yet beyond what
 `PLAN_CLUB_SITE.md` and `club-site-architecture.md` (PR #55) describe. Written after the
 owner asked how other clubs could use the repository, not only the ASVW and the RRV.
 
@@ -22,10 +23,12 @@ start, the updates, the support.
 | Effort for the club | a domain and its content | a server, Docker, updates, backups | none |
 | Effort here | §3.1–3.6 and §4 | §3.1–3.6 and §5 | a tenant column on every table — **rejected** in `PLAN_CLUB_SITE.md` §2.1 |
 
-**Recommendation: A first, B possible from the same artefacts.** A is what the ASVW and
-the RRV get; the work it needs (no hard-wired host, images built once, a first-start
-command, a settings screen) is the same work B needs. B then costs documentation and a
-licence, not code. C stays rejected: it would undo the rule that makes A and B cheap.
+**Decided by the owner (2026-12-22): A and B, both.** A is what the ASVW and the RRV get;
+a club that wants to run the site itself is to be able to (B). The work A needs (no
+hard-wired host, images built once, a first-start command, a settings screen) is the work B
+needs; B adds the licence, the instructions and the published images — so §3 is built so
+that a stranger can follow it, not only the association. C stays rejected: it would undo
+the rule that makes A and B cheap.
 
 ## 2. What a club gets
 
@@ -139,12 +142,12 @@ self-hosting club's. (Proposal 4 of the release-speed review, 2026-12-22.)
 | P3 | Images on GHCR, pulled by every installation (§3.4) | one to two days |
 | P4 | `app.setup` and the settings screen (§3.5) | two to three days |
 | P5 | ASVW and RRV as the first two hosted installations (§4) | a day each, plus their content |
-| P6 | Instructions and `CONTRIBUTING.md` for self-hosting (§5) | a day |
+| P6 | Instructions and `CONTRIBUTING.md` for self-hosting (§5); one stranger's install walked from them on a fresh server, as its test | one to two days |
 
 ## 7. Questions for the owner and the board
 
 1. Which licence — EUPL-1.2, AGPL-3.0 or MIT? And does the board agree to publish under it?
-2. Model A only, or A and B?
+2. ~~Model A only, or A and B?~~ **Both** (the owner, 2026-12-22).
 3. Which clubs besides the ASVW and the RRV, and are they member clubs?
 4. Hosting free, for a fee, or as a membership benefit — and how many clubs at most?
 5. Is the DPA needed on a club's own installation when the association hosts it — yes, as
