@@ -23,7 +23,7 @@ CLUB = ObjectRef(ObjectType.CLUB, 3)
 
 
 def person(*tuples: Grant, bound: bool = True) -> User:
-    """Bound to confidentiality (Story A-17) unless ``bound=False``."""
+    """Bound to confidentiality (Story A-18) unless ``bound=False``."""
     undertakings = [ConfidentialityUndertaking(version=CONFIDENTIALITY_VERSION)] if bound else []
     return User(
         email="p@example.com", display_name="P", grants=list(tuples), undertakings=undertakings
@@ -63,7 +63,7 @@ def test_the_sites_admin_reaches_everything_but_lists_nothing():
 
 
 def test_the_sites_admin_waits_for_the_undertaking():
-    """Story A-17: unbound, the site's admin reaches nothing through the tuple — nor does
+    """Story A-18: unbound, the site's admin reaches nothing through the tuple — nor does
     an undertaking of an older version bind."""
     unbound = person(Grant(relation=Relation.ADMIN), bound=False)
     assert not authz.check(unbound, Relation.ADMIN)

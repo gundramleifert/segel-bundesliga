@@ -14517,7 +14517,7 @@ export const getGetMyConfidentialityUrl = () => {
 }
 
 /**
- * Story A-17: the version in force and my acceptance — anyone signed in asks about
+ * Story A-18: the version in force and my acceptance — anyone signed in asks about
  * themselves.
  * @summary My confidentiality undertaking
  */
@@ -14620,7 +14620,7 @@ export const getAcceptMyConfidentialityUrl = () => {
 }
 
 /**
- * Story A-17: the holder of the site's admin tuple accepts the version in force — the
+ * Story A-18: the holder of the site's admin tuple accepts the version in force — the
  * role takes effect from then on. Accepting it a second time changes nothing.
  * @summary Accept the confidentiality undertaking
  */

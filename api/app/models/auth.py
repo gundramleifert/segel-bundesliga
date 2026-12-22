@@ -269,7 +269,7 @@ SCHEMA = _parse_model(MODEL)
 MEMBERSHIP: frozenset[tuple[ObjectType, Relation]] = frozenset({(ObjectType.CLUB, Relation.MEMBER)})
 
 #: The association's own relations that reach the clubs' data, and so take effect only
-#: once their holder accepted the confidentiality undertaking in force (Story A-17,
+#: once their holder accepted the confidentiality undertaking in force (Story A-18,
 #: issue #84). A later site-wide relation reaching clubs' data joins by one line.
 CONFIDENTIAL: frozenset[tuple[ObjectType, Relation]] = frozenset(
     {(ObjectType.SITE, Relation.ADMIN)}
@@ -378,7 +378,7 @@ class User(Base, TimestampMixin):
     # memberships make it a club's ``member`` (`app/authz.py`). Loaded with the account,
     # like its tuples — every permission check may ask.
     person: Mapped[Person | None] = relationship(back_populates="user", lazy="selectin")
-    # The confidentiality undertakings accepted (Story A-17): loaded with the account like
+    # The confidentiality undertakings accepted (Story A-18): loaded with the account like
     # its tuples, because the model asks on every check through the site's admin.
     undertakings: Mapped[list[ConfidentialityUndertaking]] = relationship(
         cascade="all, delete-orphan", lazy="selectin"
@@ -386,7 +386,7 @@ class User(Base, TimestampMixin):
 
     @property
     def bound_to_confidentiality(self) -> bool:
-        """Has this account accepted the confidentiality undertaking in force (A-17)?"""
+        """Has this account accepted the confidentiality undertaking in force (A-18)?"""
         return any(u.version == CONFIDENTIALITY_VERSION for u in self.undertakings)
 
     def can(self, *relations: Relation | str, on: object = ObjectType.SITE) -> bool:
@@ -412,7 +412,7 @@ class User(Base, TimestampMixin):
             if g.relation in (Relation.MEMBER, Relation.GUARDIAN):
                 continue
             if (g.object_type, g.relation) in CONFIDENTIAL and not self.bound_to_confidentiality:
-                continue  # not in effect yet (Story A-17)
+                continue  # not in effect yet (Story A-18)
             if g.object_type is ObjectType.SITE:
                 out.add(g.relation)
             elif g.relation in (Relation.MANAGER, Relation.ADMIN):
@@ -518,7 +518,7 @@ def grant_names() -> tuple:
 
 
 class ConfidentialityUndertaking(Base):
-    """An account accepted one version of the confidentiality undertaking (Story A-17).
+    """An account accepted one version of the confidentiality undertaking (Story A-18).
 
     Append-only evidence like ``ClubDpa``: a new version is a new row."""
 

@@ -16,7 +16,7 @@ would not notice:
 * :func:`list_objects` — FGA ``ListObjects``, for "everything I organize" listings.
 * :func:`ensure` — :func:`check`, or the typed 403.
 * :func:`in_effect` — the one gate on a written tuple: the site's ``admin`` takes effect
-  once its holder accepted the confidentiality undertaking (Story A-17); a request
+  once its holder accepted the confidentiality undertaking (Story A-18); a request
   refused for want of it answers ``confidentiality-required`` (``begin_request``,
   :func:`refused_for_confidentiality`).
 * Writing and deleting tuples — FGA ``Write``/``Delete`` — is `app/services/grants.py`,
@@ -128,7 +128,7 @@ def check(user: User, *relations: Relation | str, on: On = SITE) -> bool:
 
 #: Per request (``begin_request``): whether a check failed only because a tuple waits for
 #: the confidentiality undertaking — a 403 of that request then answers
-#: ``confidentiality-required`` (`app/problems.py::problem_handler`, Story A-17). A list,
+#: ``confidentiality-required`` (`app/problems.py::problem_handler`, Story A-18). A list,
 #: so a check run in the thread pool (a copied context) still marks the request's.
 _waiting: ContextVar[list[bool] | None] = ContextVar("confidentiality_waiting", default=None)
 
@@ -146,14 +146,14 @@ def _note_waiting() -> None:
 
 
 def refused_for_confidentiality() -> bool:
-    """Did a check of this request fail only for want of the undertaking (Story A-17)?"""
+    """Did a check of this request fail only for want of the undertaking (Story A-18)?"""
     return bool(_waiting.get())
 
 
 def in_effect(user: User, relation: Relation | str, on: On = SITE) -> bool:
     """Does a written tuple take effect? One bound to confidentiality (``CONFIDENTIAL``,
     the site's ``admin``) only once its holder accepted the undertaking in force (Story
-    A-17) — **the** gate: every check resolves a written tuple here, so what comes *from*
+    A-18) — **the** gate: every check resolves a written tuple here, so what comes *from*
     the site's admin on a club, a series, an event or a person follows."""
     if (ref(on).type, Relation(relation)) not in CONFIDENTIAL:
         return True

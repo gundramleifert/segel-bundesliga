@@ -12,7 +12,7 @@ import { ErrorMessage } from "../../components/Blocks";
 import { formatDate } from "../../lib/format";
 import { LegalSections, type LegalSection } from "../../components/LegalText";
 
-/** Story A-17: whoever holds the site's `admin` reads and accepts the confidentiality
+/** Story A-18: whoever holds the site's `admin` reads and accepts the confidentiality
  * undertaking in force — until then the role is not in effect (`confidentiality-required`).
  * Once accepted, one line says when, and the text stays readable. Nothing for anyone
  * else. */

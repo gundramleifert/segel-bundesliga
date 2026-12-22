@@ -53,7 +53,7 @@ CLUB_ADMIN = "club_admin"
 TREASURER = "treasurer"
 OTHER_TREASURER = "other_treasurer"  # another club's treasurer
 SITE_ADMIN = "site_admin"
-#: Holds the site's admin, has not accepted the confidentiality undertaking (A-17): the
+#: Holds the site's admin, has not accepted the confidentiality undertaking (A-18): the
 #: role is not in effect, so every row only the site's admin is in refuses them.
 UNBOUND_ADMIN = "unbound_admin"
 # Around one live event of the practice season (``season.live``) and its series.
@@ -216,7 +216,7 @@ POLICY: dict[str, Row] = {
     # Whether it is in force: for everyone holding an office there (it gates their work).
     "GET /api/clubs/{club_id}/dpa": Row(ORGANIZERS | {TREASURER}),
     "POST /api/clubs/{club_id}/dpa": Row(CLUB_DOOR, json={"version": "x", "authorized": True}),
-    # The confidentiality undertaking (A-17): anyone asks about themselves; who holds the
+    # The confidentiality undertaking (A-18): anyone asks about themselves; who holds the
     # site's admin tuple accepts — in effect or not yet.
     "GET /api/me/confidentiality": Row(SIGNED_IN),
     "POST /api/me/confidentiality": Row(

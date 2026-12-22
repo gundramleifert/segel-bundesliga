@@ -106,7 +106,7 @@ async def problem_handler(request: Request, exc: Problem) -> JSONResponse:
     from app import authz
 
     if exc.status == 403 and authz.refused_for_confidentiality():
-        # Story A-17: what refused was the site's admin, not yet in effect — say so,
+        # Story A-18: what refused was the site's admin, not yet in effect — say so,
         # whatever the route words its own refusal as.
         exc = Problem(
             403,

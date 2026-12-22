@@ -62,7 +62,7 @@ async def account(
     A club it organizes has accepted the data processing agreement (Story V-17) unless
     ``dpa_accepted=False`` — the one story about that agreement says so; every other one
     is about what the club does once it has. Likewise a site admin has accepted the
-    confidentiality undertaking (Story A-17) unless ``confidentiality_accepted=False``."""
+    confidentiality undertaking (Story A-18) unless ``confidentiality_accepted=False``."""
     await forget(email)
     clubs = [g.club_id for g in grants if g.relation == Relation.MEMBER]
     if dpa_accepted:

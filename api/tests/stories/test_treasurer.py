@@ -34,7 +34,7 @@ HOST, OTHER_CLUB, SERIES = 11, 12, 21
 
 
 def _person(*grants: Grant) -> User:
-    # Bound to confidentiality, so a site admin's tuple is in effect (Story A-17).
+    # Bound to confidentiality, so a site admin's tuple is in effect (Story A-18).
     return User(
         email="t@example.org",
         display_name="t",

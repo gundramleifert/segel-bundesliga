@@ -3,7 +3,7 @@ id: roles
 type: doc
 order: 20
 audience: [sailor, club, event-organizer, race-committee, treasurer, administration]
-stories: [Z-2, Z-5, V-15, A-8, A-17, F-1, F-3, VA-12]
+stories: [Z-2, Z-5, V-15, A-8, A-18, F-1, F-3, VA-12]
 journey: null
 route: /help/roles
 tags: [roles, permissions, access, rollen, rechte, zugriff, geschäftsstelle, redaktion, wettfahrtleitung, teammanager, kassenwart, vereinsverwaltung, veranstaltungsleitung, serienleitung]

@@ -44,9 +44,9 @@ describeStory("A-8: the league office makes an account with its role", () => {
   });
 });
 
-/** Story A-17: a new site admin's role waits for the confidentiality undertaking — the
+/** Story A-18: a new site admin's role waits for the confidentiality undertaking — the
  * to-do on *Me* leads to *Account*, where it is read and accepted; then the office opens. */
-describeStory("A-17: the site's admin is bound to confidentiality before the role takes effect", () => {
+describeStory("A-18: the site's admin is bound to confidentiality before the role takes effect", () => {
   test("A new site admin: the to-do, the undertaking, then the league office", async ({ page, request }) => {
     const email = freshAddress("a17-admin");
     const made = await request.post("/api/auth/users", {

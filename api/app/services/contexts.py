@@ -443,7 +443,7 @@ async def my_space(session: AsyncSession, user: User) -> MySpace:
     unbound = 0
     for relation, obj in authz.tuples(user):
         if not authz.in_effect(user, relation, obj):
-            unbound += 1  # Story A-17: not in effect until the undertaking is accepted
+            unbound += 1  # Story A-18: not in effect until the undertaking is accepted
             continue
         if obj.type is ObjectType.SITE and relation == ContextRelation.JUDGE:
             me_relations.append(ContextRelation.JUDGE)

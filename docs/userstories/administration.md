@@ -472,7 +472,7 @@ Endpoints: `DELETE /api/auth/users/{id}`
 
 Tests: `api/tests/stories/test_login_and_roles.py::TestRemoveAccount`
 
-### A-17 ● The site's admin is bound to confidentiality before the role takes effect
+### A-18 ● The site's admin is bound to confidentiality before the role takes effect
 As **the association** I want **everyone who holds the site's `admin` to have accepted a
 confidentiality undertaking before that role reaches any club's data**, so that **the
 promise of the data processing agreement (Story
@@ -516,7 +516,7 @@ Frontend: `web/src/pages/me/Confidentiality.tsx` (on *Account*)
 Tests: `api/tests/stories/test_confidentiality.py`,
 `api/tests/architecture/test_authorization.py` (the unbound admin, refused on every route
 only the site's admin serves),
-`e2e/access.spec.ts::A-17: the site's admin is bound to confidentiality before the role takes effect`
+`e2e/access.spec.ts::A-18: the site's admin is bound to confidentiality before the role takes effect`
 
 ## The admin screens
 

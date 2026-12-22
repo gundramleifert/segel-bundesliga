@@ -247,7 +247,7 @@ class TestAdminWhitelist:
         await login_as(client, "chef@example.org", caplog)
         token = await login_as(client, "chef@example.org", caplog)
         chef = {"Authorization": f"Bearer {token}"}
-        # The role takes effect once the confidentiality undertaking is accepted (A-17).
+        # The role takes effect once the confidentiality undertaking is accepted (A-18).
         assert (await client.get("/api/auth/me", headers=chef)).json()["roles"] == []
         accepted = await client.post(
             "/api/me/confidentiality", headers=chef, json={"version": CONFIDENTIALITY_VERSION}

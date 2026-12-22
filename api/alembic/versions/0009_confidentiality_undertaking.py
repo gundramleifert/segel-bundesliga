@@ -1,5 +1,5 @@
 """The confidentiality undertaking an account accepts before the site's admin takes
-effect (Story A-17, issue #84).
+effect (Story A-18, issue #84).
 
 Revision ID: 0009_confidentiality_undertaking
 Revises: 0008_series_max_age_class

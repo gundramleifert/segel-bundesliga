@@ -137,7 +137,7 @@ async def seed_users() -> None:
             for relation in relations:
                 await _tuple(session, user, relation, authz.SITE)
                 # The site's admin has accepted the confidentiality undertaking (Story
-                # A-17), so the cast works with the clubs' data from the start.
+                # A-18), so the cast works with the clubs' data from the start.
                 if (ObjectType.SITE, relation) in CONFIDENTIAL and not (
                     user.bound_to_confidentiality
                 ):

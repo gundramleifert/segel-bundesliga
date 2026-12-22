@@ -1,4 +1,4 @@
-"""The confidentiality undertaking of the site's admin — Story A-17, `app/authz.py::in_effect`."""
+"""The confidentiality undertaking of the site's admin — Story A-18, `app/authz.py::in_effect`."""
 
 from __future__ import annotations
 
@@ -55,7 +55,7 @@ def _out(user: User) -> ConfidentialityOut:
 
 @router.get("", response_model=ConfidentialityOut, summary="My confidentiality undertaking")
 async def get_my_confidentiality(acting: User = Depends(current_user)) -> ConfidentialityOut:
-    """Story A-17: the version in force and my acceptance — anyone signed in asks about
+    """Story A-18: the version in force and my acceptance — anyone signed in asks about
     themselves."""
     return _out(acting)
 
@@ -71,7 +71,7 @@ async def accept_my_confidentiality(
     session: AsyncSession = Depends(get_session),
     acting: User = Depends(current_user),
 ) -> ConfidentialityOut:
-    """Story A-17: the holder of the site's admin tuple accepts the version in force — the
+    """Story A-18: the holder of the site's admin tuple accepts the version in force — the
     role takes effect from then on. Accepting it a second time changes nothing."""
     if not _bound_relation_held(acting):
         raise Problem(

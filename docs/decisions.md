@@ -228,7 +228,7 @@ These points were deliberately decided this way; bypassing them costs a lot late
   `dpa-required` — every new club-side write calls `dpa.ensure`. The league office (site
   `admin`) acts for the association and is never held up.
 - **The site's `admin` takes effect only once its holder accepted the confidentiality
-  undertaking** (Story A-17, issue #84, decided 2026-12-22): the DPA promises that everyone
+  undertaking** (Story A-18, issue #84, decided 2026-12-22): the DPA promises that everyone
   with access to the clubs' data is bound to confidentiality (Art. 28(3)(b) GDPR), and the
   site's admin reaches every club's people, waivers, claims and documents. The gate is one
   place, `authz.in_effect`, where a written tuple is resolved — so every right *from* the

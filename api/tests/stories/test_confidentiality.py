@@ -1,4 +1,4 @@
-"""User story A-17: the site's admin takes effect only once its holder accepted the
+"""User story A-18: the site's admin takes effect only once its holder accepted the
 confidentiality undertaking in force (issue #84).
 
 Every test makes its site admin with ``confidentiality_accepted=False``; `tests/accounts.py`
@@ -46,7 +46,7 @@ def _club_routes(club: int) -> list[str]:
 
 class TestTheRoleWaits:
     async def test_an_unbound_admin_is_refused_until_accepting(self, client, caplog):
-        """A-17: without the undertaking, the site's admin reaches no club's members,
+        """A-18: without the undertaking, the site's admin reaches no club's members,
         waivers, claims or tuples — `confidentiality-required` where the route asks the
         model; after accepting, every one answers."""
         w = await world()
@@ -64,7 +64,7 @@ class TestTheRoleWaits:
             assert allowed.status_code == 200, f"{path}: {allowed.status_code} {allowed.text}"
 
     async def test_without_the_role_the_account_works_as_before(self, client, caplog):
-        """A-17: the account signs in, and its own data and other relations stay its own."""
+        """A-18: the account signs in, and its own data and other relations stay its own."""
         w = await world()
         email = f"a17-own-{_tag()}@example.com"
         await account(
@@ -83,7 +83,7 @@ class TestTheRoleWaits:
         assert other.status_code == 403
 
     async def test_a_new_version_asks_again(self, client, caplog):
-        """A-17: an acceptance of an older version binds to nothing."""
+        """A-18: an acceptance of an older version binds to nothing."""
         w = await world()
         user_id, admin = await _unbound(client, caplog)
         async with SessionLocal() as session:
@@ -102,7 +102,7 @@ class TestTheRoleWaits:
 
 class TestAccepting:
     async def test_the_status_and_accepting(self, client, caplog):
-        """A-17: the version in force, whether and when it was accepted; accepting twice
+        """A-18: the version in force, whether and when it was accepted; accepting twice
         changes nothing; an older version is `confidentiality-version-outdated`."""
         _, admin = await _unbound(client, caplog)
         status = (await client.get(URL, headers=admin)).json()
@@ -123,7 +123,7 @@ class TestAccepting:
         assert status["accepted"] is True and status["accepted_at"]
 
     async def test_only_the_holder_of_the_tuple_accepts(self, client, caplog):
-        """A-17: someone without the site's admin has nothing to accept."""
+        """A-18: someone without the site's admin has nothing to accept."""
         email = f"a17-plain-{_tag()}@example.com"
         await account(email)
         plain = await _headers(client, caplog, email)
@@ -136,7 +136,7 @@ class TestAccepting:
 
 class TestTheToDo:
     async def test_the_to_do_appears_and_disappears(self, client, caplog):
-        """A-17: *Me* carries `confidentiality_missing`, leading to *Account*; the league
+        """A-18: *Me* carries `confidentiality_missing`, leading to *Account*; the league
         office and the summary role `admin` wait for the acceptance too."""
         _, admin = await _unbound(client, caplog)
 
@@ -156,7 +156,7 @@ class TestTheToDo:
         assert "admin" in (await client.get("/api/auth/me", headers=admin)).json()["roles"]
 
     async def test_a_bootstrap_admin_is_asked_too(self, client, caplog, monkeypatch):
-        """A-17: an address in `SBL_ADMIN_EMAILS` gets the tuple on sign-in and the to-do
+        """A-18: an address in `SBL_ADMIN_EMAILS` gets the tuple on sign-in and the to-do
         with it — the bootstrap grants the role, not the undertaking."""
         email = f"a17-boot-{_tag()}@example.org"
         monkeypatch.setattr(settings, "admin_emails", [email])
