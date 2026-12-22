@@ -566,7 +566,9 @@ Acceptance criteria:
   focus when the page opens, and Space, Page Down and the arrows move it.
 - The depth pages: `/:league/standings` (each division's full table, a column per act; promotion,
   relegation and requalification marked on the row's edge and named in a legend, where
-  the league's rules say so; the archive by year at `/:league/:year/standings`), `/:league/season`
+  the league's rules say so — the 1. Liga's 15–18 and the 2. Liga's 13–18 *requalify* in
+  the DSL-Pokal, nobody goes straight down (corrected 2026-12-22 by the league office: the
+  1. Liga's last four were marked *relegation*, the DSL-Pokal's name in the league's first years); the archive by year at `/:league/:year/standings`), `/:league/season`
   (every act, expanding to its venue, host and links into its tabs), `/:league/clubs`,
   `/:league/notice-board`, `/:league/news`, `/:league/media`, `/:league/press`,
   `/:league/about`, and `/about` for the association.

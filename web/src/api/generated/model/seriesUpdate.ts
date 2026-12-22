@@ -20,4 +20,5 @@ export interface SeriesUpdate {
   description?: string | null;
   squad_min?: number | null;
   squad_max?: number | null;
+  max_age_class?: number | null;
 }

@@ -242,10 +242,12 @@ function SquadLimits({ series }: { series: SeriesAdmin }) {
   const refresh = useSeriesRefresh();
   const [squadMin, setSquadMin] = useState(String(series.squad_min));
   const [squadMax, setSquadMax] = useState(String(series.squad_max));
+  // Story V-18: empty is no limit — sent as null, never 0.
+  const [maxAgeClass, setMaxAgeClass] = useState(series.max_age_class == null ? "" : String(series.max_age_class));
   const save = useUpdateSeries({ mutation: { onSuccess: refresh } });
   return (
     <Section title={t("seriesSections.squadTitle")} testId={`me-series-scoring-${series.id}`}>
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-[auto_auto_auto] sm:items-end">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-[auto_auto_auto_auto] sm:items-end">
         <Field label={ta("series.squadMinLabel")} hint={ta("series.squadMinHint")}>
           <input
             type="number"
@@ -268,10 +270,30 @@ function SquadLimits({ series }: { series: SeriesAdmin }) {
             data-testid={`admin-series-squad-max-${series.id}`}
           />
         </Field>
+        <Field label={ta("series.maxAgeClassLabel")} hint={ta("series.maxAgeClassHint")}>
+          <input
+            type="number"
+            min={1}
+            max={99}
+            className={INPUT_CLASS}
+            value={maxAgeClass}
+            onChange={(e) => setMaxAgeClass(e.target.value)}
+            data-testid={`admin-series-max-age-class-${series.id}`}
+          />
+        </Field>
         <Button
           size="sm"
           isDisabled={save.isPending || !squadMin || !squadMax}
-          onPress={() => save.mutate({ seriesId: series.id, data: { squad_min: Number(squadMin), squad_max: Number(squadMax) } })}
+          onPress={() =>
+            save.mutate({
+              seriesId: series.id,
+              data: {
+                squad_min: Number(squadMin),
+                squad_max: Number(squadMax),
+                max_age_class: maxAgeClass.trim() ? Number(maxAgeClass) : null,
+              },
+            })
+          }
           data-testid={`admin-series-save-squad-limits-${series.id}`}
         >
           {save.isPending ? ta("series.savingButton") : ta("series.saveSquadLimitsButton")}

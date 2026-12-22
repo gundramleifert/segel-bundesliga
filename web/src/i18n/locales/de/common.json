@@ -123,5 +123,9 @@
     "send": "Senden",
     "thanks": "Danke — Ihr Feedback ist beim Ligabüro angekommen.",
     "tooLong": "{count, plural, one {# Zeichen zu viel} other {# Zeichen zu viel}}"
+  },
+  "overAge": {
+    "label": "Zu alt",
+    "hint": "Älter als die Serie erlaubt (ältester zugelassener Jahrgang). Sehen nur der eigene Verein und die Organisation; entscheiden tut die Jury."
   }
 }

@@ -1696,6 +1696,14 @@
   "file": "docs/userstories/club.md",
   "anchor": "v-17--accept-the-data-processing-agreement-first"
  },
+ "V-18": {
+  "title": "See who is too old for a junior series",
+  "status": "●",
+  "role": "Club: its admin and its team manager",
+  "phase": "The club's page",
+  "file": "docs/userstories/club.md",
+  "anchor": "v-18--see-who-is-too-old-for-a-junior-series"
+ },
  "V-2": {
   "title": "Select sailors for matchday",
   "status": "●",

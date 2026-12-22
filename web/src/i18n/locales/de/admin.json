@@ -55,7 +55,9 @@
     "squadMaxHint": "Wird beim Speichern des Kaders durchgesetzt.",
     "saveSquadLimitsButton": "Kadergröße speichern",
     "squadLimitsSavedMessage": "Kadergröße gespeichert.",
-    "newButton": "Neue Serie"
+    "newButton": "Neue Serie",
+    "maxAgeClassLabel": "Ältester Jahrgang (AK)",
+    "maxAgeClassHint": "Junioren: Jahr minus Geburtsjahr, z. B. 23. Leer: keine Grenze. Ältere werden für ihren Verein und die Organisation markiert."
   },
   "events": {
     "title": "Veranstaltungen",

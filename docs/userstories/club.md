@@ -756,6 +756,34 @@ Endpoint: `GET /api/clubs/{club_id}/waivers`
 Tests: `api/tests/stories/test_waiver.py::TestClubOverview`,
 `e2e/my-space.spec.ts` ("S-1/Z-8/V-14: an unsigned waiver is a notice with its button, a badge, and a line in the club's list")
 
+### V-18 ● See who is too old for a junior series
+As a **team manager** I want to **see which of our squad's sailors are older than the
+series allows**, so that **I do not line up someone the jury would rule out**.
+
+Asked for by the league office (2026-12-22): the juniors sail by **year of birth**, not by
+age on the day — in 2027 sailors up to and including **age class 23** (AK23), i.e. born in
+2004 or later, the 2004s for the last time. Until 2026 it was AK21.
+
+Acceptance criteria:
+- A series may name its **oldest age class** (`Series.max_age_class`, empty: no limit);
+  the series' admin or manager sets it with the squad size. It is configuration, never a
+  league's constant in code.
+- A sailor's age class is the series' **year minus their year of birth** — their birthday
+  does not matter. Older than the oldest age class: **over age**. No birth date on file:
+  not marked (the waiver already says the date is missing).
+- The mark is **internal**: the club's squad (V-1) and waiver list (V-14) show it to the
+  team manager, the check-in list (VA-5) to the event's organizers — those of the event or
+  its series, so the host club too once someone of it is named on the event (Z-2). **No
+  public page or response carries it.**
+- It refuses nothing: entering, lining up and racing stay open — whether someone may sail
+  is the jury's call, the site only says so early.
+
+Endpoints: `PATCH /api/admin/series/{id}` (`max_age_class`), `GET /api/clubs/{club_id}/series/{series_id}/squad`
+(`over_age`), `GET /api/clubs/{club_id}/waivers` and `GET /api/admin/events/{id}/waivers`
+(`over_age` per row)
+
+Tests: `api/tests/stories/test_age_class.py`
+
 ### V-11 ● Manage our own club page
 As a **club admin** I want to **edit our club page where it is shown**,
 so that I **do not have to ask administration to fix our description or our crest**.
