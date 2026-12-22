@@ -120,6 +120,7 @@ class NeedCode(StrEnum):
     MEMBERSHIP_REQUESTED = "membership_requested"
     INVITATION_EXPIRED = "invitation_expired"
     DPA_MISSING = "dpa_missing"
+    CONFIDENTIALITY_MISSING = "confidentiality_missing"
     JURY_INVITED = "jury_invited"
 
 
@@ -214,6 +215,7 @@ SECTION_OF: dict[tuple[str, NeedCode], Section] = {
     ("club", NeedCode.MEMBERSHIP_REQUESTED): Section.PEOPLE,
     ("club", NeedCode.INVITATION_EXPIRED): Section.PEOPLE,
     ("club", NeedCode.DPA_MISSING): Section.PEOPLE,
+    ("me", NeedCode.CONFIDENTIALITY_MISSING): Section.ACCOUNT,
     ("me", NeedCode.JURY_INVITED): Section.JURY,
 }
 
@@ -235,6 +237,7 @@ WAITED_ON = {
     NeedCode.MEMBERSHIP_REQUESTED,
     NeedCode.INVITATION_EXPIRED,
     NeedCode.DPA_MISSING,
+    NeedCode.CONFIDENTIALITY_MISSING,
     NeedCode.JURY_INVITED,
 }
 #: A race day this close makes what it needs *now*; this close, *soon*.
@@ -437,7 +440,11 @@ async def my_space(session: AsyncSession, user: User) -> MySpace:
 
     site_relations: set[ContextRelation] = set()
     me_relations: list[ContextRelation] = []
+    unbound = 0
     for relation, obj in authz.tuples(user):
+        if not authz.in_effect(user, relation, obj):
+            unbound += 1  # Story A-17: not in effect until the undertaking is accepted
+            continue
         if obj.type is ObjectType.SITE and relation == ContextRelation.JUDGE:
             me_relations.append(ContextRelation.JUDGE)
         elif obj.type is ObjectType.SITE and relation in ContextRelation.__members__.values():
@@ -468,6 +475,7 @@ async def my_space(session: AsyncSession, user: User) -> MySpace:
     await _series(session, user, contexts, loaded)
 
     me = Needs("me")
+    me.add(NeedCode.CONFIDENTIALITY_MISSING, min(unbound, 1))
     me.add(NeedCode.CLAIM_REJECTED, rejected)
     me.add(NeedCode.DOCUMENTS_EXPIRED, await _expired_documents(session, user))
     me.add(NeedCode.WARD_WAIVER, await _ward_waivers(session, user, required))

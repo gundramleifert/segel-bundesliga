@@ -34,7 +34,14 @@ from app.auth import create_access_token
 from app.authz import ObjectRef
 from app.db import SessionLocal
 from app.models import Club, ClubDpa, Event, Person, Series, Team, TeamMembership
-from app.models.auth import ObjectType, Relation, User
+from app.models.auth import (
+    CONFIDENTIAL,
+    CONFIDENTIALITY_VERSION,
+    ConfidentialityUndertaking,
+    ObjectType,
+    Relation,
+    User,
+)
 from app.models.base import utcnow
 from app.problems import Problem
 from app.services import dpa, grants, people
@@ -99,6 +106,7 @@ async def _account(session: AsyncSession, email: str, name: str) -> User:
         # Empty, not unloaded: writing a tuple reads the collection, and a lazy load fails
         # in the async session.
         user.grants = []
+        user.undertakings = []
         session.add(user)
         await session.flush()
     else:
@@ -128,6 +136,16 @@ async def seed_users() -> None:
             user = await _account(session, email, name)
             for relation in relations:
                 await _tuple(session, user, relation, authz.SITE)
+                # The site's admin has accepted the confidentiality undertaking (Story
+                # A-17), so the cast works with the clubs' data from the start.
+                if (ObjectType.SITE, relation) in CONFIDENTIAL and not (
+                    user.bound_to_confidentiality
+                ):
+                    user.undertakings.append(
+                        ConfidentialityUndertaking(
+                            version=CONFIDENTIALITY_VERSION, accepted_at=utcnow()
+                        )
+                    )
 
         # The test series and next year's, being prepared (`app.seed`).
         for each in (

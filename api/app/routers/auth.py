@@ -474,6 +474,7 @@ async def create_user(
     # only on first sign-in. Explicitly empty, otherwise the response tries to load them.
     user.grants = []
     user.identities = []
+    user.undertakings = []
     session.add(user)
     await session.flush()
     # Their person (#40) — the one a club already has under this address, or a new one.

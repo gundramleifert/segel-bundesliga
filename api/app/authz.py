@@ -15,6 +15,10 @@ would not notice:
   everyone the model lets act there — Stories F-2, F-3).
 * :func:`list_objects` — FGA ``ListObjects``, for "everything I organize" listings.
 * :func:`ensure` — :func:`check`, or the typed 403.
+* :func:`in_effect` — the one gate on a written tuple: the site's ``admin`` takes effect
+  once its holder accepted the confidentiality undertaking (Story A-17); a request
+  refused for want of it answers ``confidentiality-required`` (``begin_request``,
+  :func:`refused_for_confidentiality`).
 * Writing and deleting tuples — FGA ``Write``/``Delete`` — is `app/services/grants.py`,
   which also owns the schema check, the audit log and the last-organizer rule.
 
@@ -31,9 +35,10 @@ account); only the membership writes it (`app/services/participation.py`).
 
 from __future__ import annotations
 
+from contextvars import ContextVar
 from typing import TYPE_CHECKING, NamedTuple
 
-from app.models.auth import SCHEMA, SITE, ObjectRef, ObjectType, Relation
+from app.models.auth import CONFIDENTIAL, SCHEMA, SITE, ObjectRef, ObjectType, Relation
 from app.problems import Problem
 
 if TYPE_CHECKING:
@@ -112,21 +117,63 @@ def check(user: User, *relations: Relation | str, on: On = SITE) -> bool:
     rules (an admin is a manager, a series' manager manages its events, the site's admin
     is admin of everything)?"""
     target, edges = ref(on), _edges(on)
-    return any(_check(user, Relation(r), target, edges) for r in relations)
+    if any(_check(user, Relation(r), target, edges) for r in relations):
+        return True
+    if not user.bound_to_confidentiality and any(
+        _check(user, Relation(r), target, edges, gated=False) for r in relations
+    ):
+        _note_waiting()
+    return False
 
 
-def _check(user: User, relation: Relation, target: ObjectRef, edges: Edges) -> bool:
+#: Per request (``begin_request``): whether a check failed only because a tuple waits for
+#: the confidentiality undertaking — a 403 of that request then answers
+#: ``confidentiality-required`` (`app/problems.py::problem_handler`, Story A-17). A list,
+#: so a check run in the thread pool (a copied context) still marks the request's.
+_waiting: ContextVar[list[bool] | None] = ContextVar("confidentiality_waiting", default=None)
+
+
+def begin_request() -> None:
+    """Starts a request's record of refusals for want of the undertaking — called where
+    the account is loaded (`app/auth.py`)."""
+    _waiting.set([])
+
+
+def _note_waiting() -> None:
+    box = _waiting.get()
+    if box is not None:
+        box.append(True)
+
+
+def refused_for_confidentiality() -> bool:
+    """Did a check of this request fail only for want of the undertaking (Story A-17)?"""
+    return bool(_waiting.get())
+
+
+def in_effect(user: User, relation: Relation | str, on: On = SITE) -> bool:
+    """Does a written tuple take effect? One bound to confidentiality (``CONFIDENTIAL``,
+    the site's ``admin``) only once its holder accepted the undertaking in force (Story
+    A-17) — **the** gate: every check resolves a written tuple here, so what comes *from*
+    the site's admin on a club, a series, an event or a person follows."""
+    if (ref(on).type, Relation(relation)) not in CONFIDENTIAL:
+        return True
+    return user.bound_to_confidentiality
+
+
+def _check(
+    user: User, relation: Relation, target: ObjectRef, edges: Edges, *, gated: bool = True
+) -> bool:
     for term, edge in SCHEMA[target.type].get(relation, ()):
         if term == "direct":
-            if read(user, relation, target):
+            if read(user, relation, target) and (not gated or in_effect(user, relation, target)):
                 return True
         elif edge is None:
-            if _check(user, Relation(term), target, edges):
+            if _check(user, Relation(term), target, edges, gated=gated):
                 return True
         else:
             # A container has only the site above it.
             for container in edges.get(edge, ()):
-                if _check(user, Relation(term), container, {"site": (SITE,)}):
+                if _check(user, Relation(term), container, {"site": (SITE,)}, gated=gated):
                     return True
     return False
 
