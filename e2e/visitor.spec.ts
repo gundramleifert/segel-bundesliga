@@ -25,9 +25,8 @@ const PLANNED_ACT = "/practice/2026/act-3"; // practice-1-2026-act-3, season.pla
 const LIVE_ACT_RESULTS = "/practice/2026/act-2/results"; // practice-1-2026-act-2, season.live
 const STANDINGS = "/1-liga/standings";
 
-// The pictures behind a page are the library's (Story R-3): Sven Jürgensen's, which every
-// stack's seed brings from the versioned cache (`api/app/seed_data/pictures/`) — four of
-// them the 1. Liga's. Never the board's portraits: they are no regatta's pictures.
+// The pictures behind a page are the library's (Story R-3): the test pictures every
+// stack's seed draws (`api/app/seed_media.py`) — four of them the 1. Liga's. Never the board's portraits: they are no regatta's pictures.
 const UNLEAGUED_SERIES = "/series/4"; // scl-2026, in no league
 
 /** Every public page, with the testid that means "this page has its data".

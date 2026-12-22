@@ -178,10 +178,10 @@ snapping into place and the depth frames A band, B sheet, C split were removed.
   the pages' backgrounds and slideshows are the league's library pictures
   (`useBackdrops`), and with none the page has a plain background — pictures may be
   deleted at any time without breaking a page. No picture is linked from another site.
-- **Seeded pictures are Sven Jürgensen's only**, credited "Foto: Sven Jürgensen" — never
-  DSBL GmbH's press pictures — and copied **into the library, never into this
-  repository**, which is public: `app/seed_media.py` lists them (none yet), the seed
-  downloads them into `api/.seed-cache/` (git-ignored).
+- **No photograph in this repository** (decided 2026-12-22, EUPL): a fresh installation's
+  seed draws test pictures (`app/seed_media.py`, credited "Testbild"). The association's
+  own pictures — Sven Jürgensen's, never DSBL GmbH's press pictures — are in production's
+  library only, stored there once; staging copies them.
 - **The league's other website is not pointed to** (decided 2026-10-23): no link, no
   credit line, no "rewritten from". Its news were rewritten in our own words; its YouTube
   videos were embedded, and taken off the site on 2026-11-18.
