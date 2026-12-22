@@ -205,15 +205,11 @@ catch-all `*` route is `PathFallback` too. `PathFallback`: a single segment → 
 | Architecture | `api/tests/architecture/test_rules.py` | `test_the_code_names_no_site` (the rule, ratchet); `test_reserved_paths_are_the_routes`; no router gains a query; every Problem code worded |
 | | `test_access.py`, `test_authorization.py` | the four open routes with reasons; the five signed-in routes' who-may rows (a draft page is part of the world) |
 | Story | `api/tests/stories/test_site.py` | A-16: the association's row and legal pages; only the admin changes it; the legal pages are never a draft (seen failing with the guard off); the migration writes the row only where leagues exist. R-4: draft → published → top row, children, cleaning; reserved and taken paths; a changed path leads on; no parent loop. A-17: a permalink leads to the post |
-| Unit | `api/tests/unit/test_migrations.py` | the models and `0008` agree |
+| Unit | `api/tests/unit/test_migrations.py` | the models and the migrations' head agree |
 | E2E, association profile | `e2e/site-profile.spec.ts` (first group), `e2e/visitor.spec.ts` | logo alt and tab title from the row; `/legal-notice` → `/impressum`; footer links; nothing else changed (the existing visitor/home specs) |
 | E2E, club profile | `e2e/site-profile.spec.ts` (group with `{ profile: "club" }`) | the same frame and footer reading a club's row; its pages at their paths; no sideways scroll |
-<<<<<<< HEAD
-| WordPress (A-17) | `api/tests/fixtures/wordpress/<host>/` recorded answers of `/wp-json/wp/v2/{posts,pages,media}` (and the root `/wp-json/`) — a sample of the RRV's and the ASVW's sites, paged three at a time (`scripts/record-wordpress.py`) — served by an `httpx.MockTransport`; `media._transport` for the pictures. `tests/unit/test_wordpress_mapping.py` (the text: shortcodes, galleries, thumbnails, links), `tests/stories/test_wordpress_import.py` (counts, member lists, a second run, a changed post, old permalinks, clashes, the dry run, `--profile`) | never a live call (CLAUDE.md: outside APIs only through recordings) |
-=======
 | Feeds (R-5, B-25) | `api/tests/unit/test_feed_parsing.py`, `api/tests/stories/test_feeds.py`, `e2e/gathered.spec.ts` (both profiles) | recordings of the RRV's and its member clubs' feeds in `api/tests/fixtures/feeds/`, served by an `httpx.MockTransport` (`feeds._transport`, `feeds._public`); the e2e stacks' practice feeds are stored, never fetched, and the feed an editor adds there is refused by the guard before any request |
-| WordPress (next) | `api/tests/fixtures/wordpress/<host>/` recorded answers of `/wp-json/wp/v2/{posts,pages,media}` (and the root `/wp-json/`), served by an `httpx.MockTransport`; `media._transport` for the pictures | never a live call (CLAUDE.md: outside APIs only through recordings) |
->>>>>>> worktree-agent-abcf517736e5a6e8c
+| WordPress (A-17) | `api/tests/fixtures/wordpress/<host>/` recorded answers of `/wp-json/wp/v2/{posts,pages,media}` (and the root `/wp-json/`) — a sample of the RRV's and the ASVW's sites, paged three at a time (`scripts/record-wordpress.py`) — served by an `httpx.MockTransport`; `media._transport` for the pictures. `tests/unit/test_wordpress_mapping.py` (the text: shortcodes, galleries, thumbnails, links), `tests/stories/test_wordpress_import.py` (counts, member lists, a second run, a changed post, old permalinks, clashes, the dry run, `--profile`) | never a live call (CLAUDE.md: outside APIs only through recordings) |
 
 **Running both profiles.**
 
