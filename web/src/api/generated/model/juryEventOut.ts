@@ -6,6 +6,7 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { EventStatus } from './eventStatus';
+import type { JuryStaffingOut } from './juryStaffingOut';
 
 export interface JuryEventOut {
   id: number;
@@ -16,4 +17,6 @@ export interface JuryEventOut {
   published: boolean;
   /** The series' short name */
   series?: string | null;
+  /** The jury organizer's list only (`GET /api/jury/events`) */
+  staffing?: JuryStaffingOut | null;
 }

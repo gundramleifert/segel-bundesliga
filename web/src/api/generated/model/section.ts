@@ -56,4 +56,8 @@ export const Section = {
   media: 'media',
   imports: 'imports',
   feedback: 'feedback',
+  pool: 'pool',
+  season: 'season',
+  staffing: 'staffing',
+  messages: 'messages',
 } as const;

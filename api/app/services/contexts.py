@@ -175,6 +175,11 @@ class Section(StrEnum):
     MEDIA = "media"
     IMPORTS = "imports"
     FEEDBACK = "feedback"
+    # The jury office (#91), and each event in it
+    POOL = "pool"
+    SEASON = "season"
+    STAFFING = "staffing"
+    MESSAGES = "messages"
 
 
 class Severity(StrEnum):

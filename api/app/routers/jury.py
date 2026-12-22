@@ -33,6 +33,7 @@ from app.schemas.jury import (
     JuryEventOut,
     JuryMessageIn,
     JuryRequestOut,
+    JuryStaffingOut,
     LicencesIn,
     MessageIn,
     MessageOut,
@@ -191,7 +192,8 @@ async def list_jury_events(
     params: PageParams = PageInput,
     session: AsyncSession = Depends(get_session),
 ) -> Page[JuryEventOut]:
-    """Story JU-3: every event not over, drafts included, the next first."""
+    """Story JU-3: every event not over, drafts included, the next first — each with its
+    staffing, how many judges stand in each state there (#91)."""
     stmt = (
         select(Event)
         .options(selectinload(Event.series))
@@ -199,7 +201,17 @@ async def list_jury_events(
         .order_by(Event.starts_on.is_(None), Event.starts_on, Event.id)
     )
     events, total = await paginate(session, stmt, params)
-    return page_of([_event_out(e) for e in events], total, params)
+    counts = await jury.staffing(session, [e.id for e in events])
+    return page_of(
+        [
+            _event_out(e).model_copy(
+                update={"staffing": JuryStaffingOut(**{str(k): v for k, v in counts[e.id].items()})}
+            )
+            for e in events
+        ],
+        total,
+        params,
+    )
 
 
 @router.post("/invitations", response_model=InvitationsOut, summary="Ask judges for events")

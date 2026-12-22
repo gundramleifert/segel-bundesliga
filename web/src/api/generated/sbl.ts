@@ -15102,7 +15102,8 @@ export const getListJuryEventsUrl = (params?: ListJuryEventsParams,) => {
 }
 
 /**
- * Story JU-3: every event not over, drafts included, the next first.
+ * Story JU-3: every event not over, drafts included, the next first — each with its
+ * staffing, how many judges stand in each state there (#91).
  * @summary Events to staff
  */
 export const listJuryEvents = async (params?: ListJuryEventsParams, options?: RequestInit): Promise<PageJuryEventOut> => {

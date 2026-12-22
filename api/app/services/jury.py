@@ -12,6 +12,7 @@ did not land would be a mail about nothing.
 
 from __future__ import annotations
 
+from collections import Counter
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field
 
@@ -27,6 +28,7 @@ from app.models import (
     JudgeLicenceHolding,
     JuryFilterState,
     JuryRequest,
+    JuryState,
     jury_holders,
 )
 from app.models.auth import ObjectRef, ObjectType, Relation, User
@@ -204,6 +206,16 @@ async def judges_at(
         .order_by(User.id)
     )
     return event, list(rows.scalars())
+
+
+async def staffing(session: AsyncSession, event_ids: Iterable[int]) -> dict[int, Counter[JuryState]]:
+    """Per event, how many judges stand in each :class:`JuryState` there (JU-3, #91)."""
+    wanted = set(event_ids)
+    out: dict[int, Counter[JuryState]] = {e: Counter() for e in wanted}
+    rows = await session.execute(select(JuryRequest).where(JuryRequest.event_id.in_(wanted)))
+    for request in rows.scalars():
+        out[request.event_id][request.state] += 1
+    return out
 
 
 # ---------------------------------------------------------------- answering (JU-4)
