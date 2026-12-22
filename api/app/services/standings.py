@@ -248,12 +248,16 @@ async def compute_series(
 
 def rank_series(rows: list[SeriesRow], sailed: list[int]) -> list[SeriesRow]:
     """Sorts and ranks a series table. ``sailed`` is the acts' ids in sailing order
-    (matchday, then date). Ties: the better result in the most recent act decides, then
-    the one before — never the act's id (review 2.5); what nothing breaks is shared."""
+    (matchday, then date). Ties, as racing's rules break a series tie (RRS A8, since
+    2026-12-22 — feedback of the league office): each one's places listed best first, the
+    first difference decides (A8.1); equal all through, the better result in the most
+    recent act, then the one before — never the act's id (A8.2, review 2.5). What nothing
+    breaks is shared."""
     latest_first = list(reversed(sailed))
 
     def key(row: SeriesRow) -> tuple:
-        return (row.points, tuple(row.event_ranks.get(event_id, 999) for event_id in latest_first))
+        places = [row.event_ranks.get(event_id, 999) for event_id in latest_first]
+        return (row.points, tuple(sorted(places)), tuple(places))
 
     rows.sort(key=key)
     for row, rank in zip(rows, shared_ranks([key(row) for row in rows]), strict=True):

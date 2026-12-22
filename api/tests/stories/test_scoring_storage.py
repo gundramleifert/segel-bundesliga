@@ -73,8 +73,8 @@ class TestComputedPoints:
 
 
 class TestTies:
-    """Review 2.5: a tie nothing breaks is shared; the series breaks ties by the acts in
-    their sailing order."""
+    """Review 2.5: a tie nothing breaks is shared. The series breaks ties by the better
+    places first, then by the acts from the latest back (RRS A8, since 2026-12-22)."""
 
     def test_equal_keys_share_a_rank_and_the_next_one_skips(self):
         assert shared_ranks([1, 2, 2, 3]) == [1, 2, 2, 4]
@@ -94,6 +94,32 @@ class TestTies:
         ranked = rank_series([a, b, c], sailed=[20, 10])
 
         assert [(row.team_id, row.rank) for row in ranked] == [(2, 1), (3, 1), (1, 3)]
+
+    def test_the_series_tie_break_counts_the_better_places_first(self):
+        """The foot of the 2. Liga 2026 (feedback of the league office, 2026-12-22): SCR,
+        DTYC and BUC all have 71 points. As racing's rules break a series tie (RRS A8.1),
+        each club's places are listed best first and the first difference decides — BUC
+        has a 10th, the best place of the three; SCR's third best (14th) beats DTYC's
+        (16th). Only places equal all through leave it to the latest act (A8.2). Read by
+        the latest act alone, it had been SCR, DTYC, BUC."""
+        from app.services.standings import SeriesRow, rank_series
+
+        acts = [1, 2, 3, 5, 6]
+        places = {
+            "SCR": [17, 11, 12, 17, 14],
+            "DTYC": [16, 12, 16, 11, 16],
+            "BUC": [13, 10, 13, 18, 17],
+        }
+        rows = [
+            SeriesRow(team_id=i, points=71.0, event_ranks=dict(zip(acts, p, strict=True)))
+            for i, p in enumerate(places.values())
+        ]
+        names = list(places)
+
+        ranked = rank_series(rows, sailed=acts)
+
+        assert [names[row.team_id] for row in ranked] == ["BUC", "SCR", "DTYC"]
+        assert [row.rank for row in ranked] == [1, 2, 3]
 
 
 class TestSeriesStanding:

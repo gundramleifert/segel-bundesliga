@@ -105,7 +105,7 @@ check is the rule** — change the code, not the list.
   magic constants. Scoring rules belong to the Series (`Series.scoring`).
 - **Points are computed, never stored** (`compute_event`/`compute_series`;
   `test_rules.py::test_no_point_or_standing_is_stored`). Ties: places sailed, then the
-  last race; a tie nothing breaks is shared; series ties by the acts in sailing order.
+  last race; a tie nothing breaks is shared; series ties by the better places, then the latest act (RRS A8).
   Missing an event costs participants + 1.
 - Four states of an event, not one machine (`event_readiness.py`): saving never requires
   validity, publication is orthogonal to status, validity is computed, **the first race
