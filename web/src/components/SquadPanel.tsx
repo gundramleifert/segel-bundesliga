@@ -1,4 +1,5 @@
 import { Button } from "@heroui/react";
+import { keepPreviousData } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -18,6 +19,7 @@ import { Field, Message } from "./Form";
 import { TransferList } from "./TransferList";
 import { roleText, fullName } from "../lib/format";
 import { INPUT_CLASS, errorText } from "../lib/admin";
+import { useDebounced } from "../lib/useDebounced";
 import { useRosterDraft } from "../lib/useRosterDraft";
 import { RoleSelect } from "./RoleSelect";
 
@@ -80,8 +82,9 @@ export function SquadPanel({
   const invalidate = useInvalidate();
   const [search, setSearch] = useState("");
   // A page of matches is what a search wants; the left pane shows them as they come.
+  const q = useDebounced(search.trim()) || undefined;
   const results = useAsyncRows(
-    useListPeople({ q: search.trim() || undefined }, { query: { enabled: !readOnly } }),
+    useListPeople({ q }, { query: { enabled: !readOnly, placeholderData: keepPreviousData } }),
   );
 
   const { hasRole } = useAccount();

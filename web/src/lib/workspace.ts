@@ -273,6 +273,18 @@ export function hasSection(kind: WorkspaceKind, section: string, relations: read
   return sectionsFor(kind, relations).includes(section);
 }
 
+/** Whether the site's relations open the league office: work beyond its overview — a jury
+ *  organizer alone has none since #91. The switcher, the user menu, `/office` and the
+ *  handbook ask this one question. */
+export function hasLeagueOffice(site: readonly string[]): boolean {
+  return sectionsFor("office", site).some((s) => s !== "overview");
+}
+
+/** Whether the site's relations open the jury office (#91). */
+export function hasJuryOffice(site: readonly string[]): boolean {
+  return sectionsFor("jury", site).length > 0;
+}
+
 // ---------------------------------------------------------------- the switcher
 
 /** A context, named by kind and id — `{ kind: "club", id: 7 }`; *Me*, the league office
@@ -332,8 +344,8 @@ export function switcherEntries(input: SwitcherInput): Switcher {
   // The league office with work there — a jury organizer alone has none since #91 — and
   // the jury office for its organizers: each by its own declaration.
   const site = input.site ?? [];
-  if (sectionsFor("office", site).some((s) => s !== "overview")) head.push({ ref: { kind: "office" }, relations: site, waiting: 0, past: false });
-  if (sectionsFor("jury", site).length > 0) {
+  if (hasLeagueOffice(site)) head.push({ ref: { kind: "office" }, relations: site, waiting: 0, past: false });
+  if (hasJuryOffice(site)) {
     head.push({ ref: { kind: "jury" }, relations: site.filter((r) => JURY_ORGANIZERS.includes(r as Holding)), waiting: 0, past: false });
   }
 

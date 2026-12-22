@@ -6,6 +6,7 @@ import { describeStory, expect, test } from "./fixtures";
 
 import { expectNoSidewaysScroll, listedSections, openSection, openSwitcher, openUserMenu } from "./layout";
 import { bearer, managedClub, signIn } from "./session";
+import { newClub } from "./staging-people";
 
 /** Story VA-9: running an event, in a real browser.
  *
@@ -615,12 +616,7 @@ describeStory("A-6: the club picker searches every club, not the first hundred",
     const stamp = `${Date.now()}`.slice(-7);
     let last = 0;
     for (let n = 1; n <= 101; n++) {
-      const created = await request.post("/api/admin/clubs", {
-        headers: admin,
-        data: { name: `Zz Picker ${String(n).padStart(3, "0")} ${stamp}`, short_name: `ZP${n}x${stamp}`, city: "Pickstadt" },
-      });
-      expect(created.status(), await created.text()).toBe(201);
-      last = ((await created.json()) as { id: number }).id;
+      last = (await newClub(request, admin, `Zz Picker ${String(n).padStart(3, "0")} ${stamp}`, `ZP${n}x${stamp}`)).id;
     }
 
     await signIn(page, ADMIN);

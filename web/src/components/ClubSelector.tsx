@@ -1,5 +1,7 @@
+import { keepPreviousData } from "@tanstack/react-query";
 import { useState } from "react";
 import { useListAllClubs } from "../api/generated/sbl";
+import { useDebounced } from "../lib/useDebounced";
 import { WHOLE_LIST, useAsyncRows } from "../api/useApi";
 import { TransferList } from "./TransferList";
 
@@ -69,7 +71,8 @@ function GivenClubs({ clubs, selectedIds, toggle, id, testId }: Common & { clubs
 function SearchedClubs({ chosen, selectedIds, toggle, id, testId }: Common & { chosen: ClubChoice[] }) {
   const [search, setSearch] = useState("");
   // The first page of matches, in name order: a search narrows it to the club one means.
-  const found = useAsyncRows(useListAllClubs({ q: search.trim() || undefined, limit: WHOLE_LIST }));
+  const q = useDebounced(search.trim()) || undefined;
+  const found = useAsyncRows(useListAllClubs({ q, limit: WHOLE_LIST }, { query: { placeholderData: keepPreviousData } }));
   const [picked, setPicked] = useState<ClubChoice[]>([]);
 
   const known = new Map<number, ClubChoice>();
