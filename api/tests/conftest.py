@@ -53,6 +53,10 @@ async def _fresh_database(name: str) -> str:
 
 os.environ["SBL_DATABASE_URL"] = asyncio.run(_fresh_database(f"sbl_test_{_WORKER}"))
 os.environ.setdefault("SBL_JWT_SECRET", "testgeheimnis-nur-fuer-die-testsuite")
+# The development routes are part of what the suite checks (test_access.py lists /api/dev):
+# assigned, not left to the shell, so a run in CI — where nobody exports it — checks the same
+# routes as a run at a desk (2026-12-22; CI had been red on this alone since 2026-12-03).
+os.environ["SBL_DEV_LOGIN"] = "true"
 # Uploads (sailor photos, Story S-2) also get their own throwaway directory — otherwise
 # a test run would leave files behind under the real api/uploads/, and a fresh database's
 # ids (see test_login_and_roles.py::make_user) could make one run's leftover photo look

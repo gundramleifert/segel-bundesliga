@@ -64,18 +64,21 @@ scripts/deploy.py logs staging api  # the last lines of a service's log
 
 `staging` wants `main` checked out and pushed (a tag names what origin has), runs
 `scripts/check.sh --reuse` unless `--no-check` — which skips the run, and says so, when
-check.sh already passed on exactly this commit and working tree (its stamp in `.git/`) —, picks the next `rc.N`, and pushes the tag. On the
+check.sh already passed on exactly this tree (its stamp in `.git/`; since 2026-12-22 the tree,
+not the commit, so GitHub's merge commit of an up-to-date branch is not checked twice) —, picks the next `rc.N`, and pushes the tag. On the
 server it runs `deploy.sh` **as that tag has it** (`git show <tag>:…` into a temporary
 file — never the copy in a clone it is about to check out). `deploy.sh staging` takes
 production's database (`pg_dump`) and uploads, empties staging, restores them, builds the
 rc **on the server** — the images carry their commit as the label
 `org.opencontainers.image.revision` — starts it (`db-setup` migrates) and records in
-`~/staging-passed` the rc, its commit and the Alembic revision it reached.
+`~/staging-passed` the rc, its commit and the Alembic revision it reached. Then it
+**walks the journeys on staging** (`scripts/staging-journeys.sh`, three at a time,
+`STAGING_WORKERS` sets fewer, with the specs of the staged commit — it refuses from a
+checkout whose `e2e/` differs) and, green, records the rc in `~/staging-journeys-passed`
+(since 2026-12-03; at staging rather than at prod since 2026-12-22, so they are walked once).
 
-`prod` reads `~/staging-passed`, asks, then **walks the journeys on staging**
-(`scripts/staging-journeys.sh`, three at a time, with the specs of the staged commit —
-it refuses from a checkout whose `e2e/` differs) and, green, records the rc in
-`~/staging-journeys-passed` (since 2026-12-03); then it tags the release on that commit and
+`prod` reads `~/staging-passed`, asks, walks the journeys only if that rc's are not
+recorded (an rc staged earlier, or a walk that was red or cut short); then it tags the release on that commit and
 runs `deploy.sh prod`: it refuses unless the journeys passed for that rc, the release is
 that commit and staging still runs it at that revision, from images built from it; then it backs production up into
 `~/backup/<date-time>/` (database and uploads), checks the commit out, **re-tags staging's
