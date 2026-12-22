@@ -59,6 +59,7 @@ export function ChapterScroller({ chapters: all, photo, league }: { chapters: Ch
           // (docs/gotchas).
           className="scrollbar-none absolute inset-0 overflow-y-auto outline-none"
           data-testid="site-chapters"
+          data-chapter-scroller
           data-league={league?.slug}
         >
           <ChapterDots chapters={chapters.map((c) => [c.id, c.label] as const)} active={current} hidden={footerInView} />
@@ -128,6 +129,34 @@ function useInView(ref: React.RefObject<HTMLElement | null>) {
   return inView;
 }
 
+/** How long a tapped chapter is held at the top while the chapters above it load. */
+const HOLD_MS = 3000;
+let releaseHeld: (() => void) | null = null;
+
+/** Keeps a chapter just jumped to at the top of the scrolling box while the page is still
+ *  loading. A chapter above it that gets its data afterwards grows and pushes it down, and
+ *  the browser's scroll anchoring makes up for some of that, not all: on a phone with a
+ *  live act the tap landed 12 px short (2026-12-22). Held until the reader scrolls or
+ *  taps themselves, or a few seconds pass. */
+function holdAtTop(target: HTMLElement) {
+  releaseHeld?.();
+  const box = target.closest<HTMLElement>("[data-chapter-scroller]");
+  const content = target.parentElement;
+  if (!box || !content) return;
+  const observer = new ResizeObserver(() => target.scrollIntoView({ block: "start" }));
+  observer.observe(content);
+  const inputs = ["wheel", "touchstart", "pointerdown", "keydown"] as const;
+  const release = () => {
+    observer.disconnect();
+    window.clearTimeout(timer);
+    inputs.forEach((type) => box.removeEventListener(type, release));
+    if (releaseHeld === release) releaseHeld = null;
+  };
+  const timer = window.setTimeout(release, HOLD_MS);
+  inputs.forEach((type) => box.addEventListener(type, release, { passive: true }));
+  releaseHeld = release;
+}
+
 /** The column of dots on the right. A tap jumps; a thumb sliding along the column shows
  *  every chapter's name and the page follows.
  *
@@ -165,7 +194,12 @@ function ChapterDots({
     return best;
   };
 
-  const jump = (id: string) => document.getElementById(id)?.scrollIntoView({ block: "start" });
+  const jump = (id: string) => {
+    const target = document.getElementById(id);
+    if (!target) return;
+    target.scrollIntoView({ block: "start" });
+    holdAtTop(target);
+  };
 
   const follow = (event: PointerEvent) => {
     const id = chapterAt(event.clientY);
