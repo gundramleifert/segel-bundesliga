@@ -92,6 +92,7 @@ class TestOwnProfile:
             "birth_date": _ADULT_BIRTH,
             "has_photo": False,
             "profile_public": True,
+            "phone": None,
         }
 
         edited = await client.patch(
