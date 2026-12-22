@@ -3,6 +3,7 @@ from app.models.base import Base, TimestampMixin
 from app.models.common import AuditLog, ExternalId, ImportRun, Source
 from app.models.competition import (
     AnnouncementIssuer,
+    ChatGroup,
     Event,
     EventAnnouncement,
     EventDocument,
@@ -100,6 +101,7 @@ __all__ = [
     "Mark",
     "Tracker",
     "AnnouncementIssuer",
+    "ChatGroup",
     "Base",
     "Boat",
     "Club",

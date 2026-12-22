@@ -342,6 +342,10 @@ POLICY: dict[str, Row] = {
     "DELETE /api/admin/events/{event_id}/announcements/{announcement_id}": Row(
         EVENT_ORGS | RACE_COMMITTEE | {JURY}
     ),
+    # The chat groups' links and the officials' numbers: the organizers' (VA-16, S-10) —
+    # not the race committee's, not the jury's.
+    "PUT /api/admin/events/{event_id}/chat-groups": Row(EVENT_ORGS, json={"umpires": None}),
+    "GET /api/admin/events/{event_id}/officials": Row(EVENT_ORGS),
     # A crew is the club's to name (V-2) — and the event's organizers' and race
     # committee's, who change it at check-in.
     "PUT /api/admin/events/{event_id}/crew": Row(

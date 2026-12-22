@@ -1568,6 +1568,14 @@
   "file": "docs/userstories/sailor.md",
   "anchor": "s-1--submit-the-liability-waiver-for-each-competition-i-am-entered-in"
  },
+ "S-10": {
+  "title": "My phone number, for the events I work at",
+  "status": "●",
+  "role": "Sailor",
+  "phase": "My profile",
+  "file": "docs/userstories/sailor.md",
+  "anchor": "s-10--my-phone-number-for-the-events-i-work-at"
+ },
  "S-2": {
   "title": "Upload own photo, edit own name and birthdate",
   "status": "◐",
@@ -1823,6 +1831,14 @@
   "phase": "Setting the event up",
   "file": "docs/userstories/event-organizer.md",
   "anchor": "va-15--send-the-event-and-its-pairing-list-to-sap-sailing"
+ },
+ "VA-16": {
+  "title": "The event's chat groups, and its officials' phone list",
+  "status": "●",
+  "role": "Event Organizer",
+  "phase": "The matchday and after it",
+  "file": "docs/userstories/event-organizer.md",
+  "anchor": "va-16--the-events-chat-groups-and-its-officials-phone-list"
  },
  "VA-2": {
   "title": "Self check-in with liability waiver",

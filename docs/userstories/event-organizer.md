@@ -539,6 +539,48 @@ Acceptance criteria:
 
 Tests: none yet
 
+### VA-16 ● The event's chat groups, and its officials' phone list
+As the **organizer of an event** I want to **put the links of the event's chat groups —
+umpires, organization, sailors — on the event, and see the phone numbers of the people who
+work it**, so that **I can set the groups up, and everyone finds theirs without asking
+around**.
+
+Acceptance criteria:
+- An event carries **three optional links**, one per group (`ChatGroup`: `umpires`,
+  `organization`, `sailors`). The groups stay where they are — WhatsApp, Signal —; the
+  site keeps only the link: an `https://` address of at most 500 characters, anything
+  else is refused (`chat-link-invalid`). An empty one removes the link. A link is no
+  configuration: it changes before, during and after the racing.
+- Written by the event's **organizers** — `manager` on the event by the model (its own,
+  its series', the league's race committee, its admins) — with
+  `PUT /api/admin/events/{id}/chat-groups`. Not by the event's race officers or its jury.
+- **Each link is shown only to its group**, answered per person with the event's access
+  (`GET /api/events/{id}/access`, `chat_groups`):
+  - *umpires*: `jury` on the event, by the model (its own jury, its series', its admins);
+  - *organization*: `race_officer` or `helper` on the event, by the model;
+  - *sailors*: whoever sails there — named in a crew of the event (`EventCrew`), or in
+    the squad of a team entered in the event itself (an event outside a series); the
+    event context's `sailor` (Story Z-8);
+  - all three: the event's organizers, who keep them.
+
+  Nobody else: not a guest, not a visitor of the public page, not the team manager of an
+  entered club. A link not set is not listed.
+- The links stand on the event's overview in my space (`/me/event/<id>`), one per group,
+  each opening its group.
+- **The officials' phone list**: in *Set up › People* the organizers see everyone holding
+  `jury`, `race_officer` or `helper` **directly on the event**, with what they are there
+  and the phone number they gave themselves (Story S-10) — or that they gave none
+  (`GET /api/admin/events/{id}/officials`). Not those holding a relation through the
+  series or the site: they are not this event's people. Nobody but the organizers sees the
+  list — not the race committee, not the jury.
+- Not a chat on the site (issue #72).
+
+Frontend: `web/src/pages/me/event/EventChatGroups.tsx`
+
+Tests: `api/tests/stories/test_event_chat_groups.py::TestChatGroups`,
+`api/tests/stories/test_event_chat_groups.py::TestOfficialsPhoneList`,
+`e2e/chat-groups.spec.ts::VA-16: the event's chat groups and its officials' phone list`
+
 ### VA-10 ● Close an event, or call it off
 
 As an **event organizer** I want to **declare that racing is over, or that it never

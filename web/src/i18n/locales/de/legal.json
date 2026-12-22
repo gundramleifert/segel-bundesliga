@@ -102,7 +102,7 @@
         "items": [
           "Kontodaten: E-Mail-Adresse, Anzeigename, ob die Adresse bestätigt ist, und der Zeitpunkt Ihrer letzten Anmeldung.",
           "Anmeldedaten: welches Verfahren Sie nutzen (Google, Microsoft, Code per E-Mail oder Passwort) und die Kennung des Anbieters für Sie; Einmalcodes und Passwörter nur als Hash.",
-          "Personendaten: Vor- und Nachname, Geburtsdatum, optional E-Mail-Adresse und DSV-Nummer, ob die Profilseite öffentlich ist, und ein Profilfoto. Ein Verein kann eine Person ohne Konto erfassen — ein Kind, ein Crewmitglied, das sich nie anmeldet.",
+          "Personendaten: Vor- und Nachname, Geburtsdatum, optional E-Mail-Adresse und DSV-Nummer, ob die Profilseite öffentlich ist, ein Profilfoto und optional eine Telefonnummer, die Sie selbst eintragen. Ein Verein kann eine Person ohne Konto erfassen — ein Kind, ein Crewmitglied, das sich nie anmeldet.",
           "Mitgliedschafts- und Rollendaten: in welchen Vereinen Sie Mitglied sind und welche Rolle Sie in Vereinen, Serien und Veranstaltungen haben (etwa Organisation, Verwaltung, Wettfahrtleitung, Jury, Helfer, Kasse, Redaktion); bei Eltern die Verknüpfung als Erziehungsberechtigte eines Kindes.",
           "Sportliche Daten: Kader- und Aufstellungseinträge, Bootszuteilungen und Wettfahrtergebnisse je Team.",
           "Haftungserklärungen: welche Fassung des Textes bestätigt wurde, wann, in welcher Sprache, auf welchem Weg, von welchem Konto, die Browserkennung dieser Bestätigung und bei Minderjährigen der Name der erziehungsberechtigten Person und der Scan des unterschriebenen Formulars.",
@@ -126,6 +126,7 @@
           "Dokumentation der Haftungserklärungen als Nachweis, dass sie erteilt wurden.",
           "Erstattung von Auslagen: Abrechnungen entscheiden und an das richtige Konto zahlen.",
           "Damit die Organisation eines Vereins oder einer Veranstaltung die Scheine der für sie Tätigen prüfen kann.",
+          "Damit die Organisation einer Veranstaltung die dort Tätigen erreichen und die Chatgruppen der Veranstaltung einrichten kann.",
           "Die Jury der Veranstaltungen besetzen: Schiedsrichterinnen und Schiedsrichter anfragen, ihre Antworten sammeln und sie berufen.",
           "Feedback zur Website lesen und beantworten.",
           "Sicherheit, Fehlersuche und gesetzliche Aufbewahrungspflichten, wo sie bestehen."
@@ -163,7 +164,7 @@
         "heading": "Empfänger und Auftragsverarbeiter",
         "paragraphs": [
           "Wir setzen Dienstleister ein, die Daten in unserem Auftrag verarbeiten. Sie sind an unsere Weisungen gebunden und dürfen die Daten nicht für eigene Zwecke nutzen. Die hier hochgeladenen Dateien — Fotos, Scans, Belege, Dokumente — liegen auf unserem eigenen Server, nicht bei einem weiteren Anbieter.",
-          "Über diese Dienstleister hinaus sehen Daten diejenigen, die sie für ihre Aufgabe brauchen: die Verantwortlichen eines Vereins dessen Mitglieder, die Organisation eines Vereins oder einer Veranstaltung deren Teilnehmende, Aufstellungen, den Stand der Haftungserklärungen und die Scheine der dort Tätigen, eine Kasse die Abrechnungen, über die sie entscheidet, die Kasse und die Verwaltung eines Vereins dessen Zahlungsläufe und SEPA-Dateien, die Wettfahrtleitung die Scans einer Veranstaltung, der Jury-Organisator des Verbandes den Schiedsrichterpool und die Empfänger des Feedbacks das Feedback."
+          "Über diese Dienstleister hinaus sehen Daten diejenigen, die sie für ihre Aufgabe brauchen: die Verantwortlichen eines Vereins dessen Mitglieder, die Organisation eines Vereins oder einer Veranstaltung deren Teilnehmende, Aufstellungen, den Stand der Haftungserklärungen und die Scheine der dort Tätigen, die Organisation einer Veranstaltung die Telefonnummern, die ihre Jury, Wettfahrtleitung und Helfer angegeben haben, eine Kasse die Abrechnungen, über die sie entscheidet, die Kasse und die Verwaltung eines Vereins dessen Zahlungsläufe und SEPA-Dateien, die Wettfahrtleitung die Scans einer Veranstaltung, der Jury-Organisator des Verbandes den Schiedsrichterpool und die Empfänger des Feedbacks das Feedback."
         ],
         "items": [
           "Hetzner Online GmbH, Gunzenhausen — der Server, auf dem Website, Datenbank und Dateien laufen, in einem Rechenzentrum in Deutschland; Vertrag zur Auftragsverarbeitung nach Art. 28 DSGVO geschlossen am 22. Dezember 2026.",
@@ -181,7 +182,7 @@
         "heading": "Speicherdauer und Löschung",
         "paragraphs": [
           "Wir löschen personenbezogene Daten, sobald der Zweck ihrer Erhebung entfällt, sofern keine gesetzliche Pflicht eine längere Aufbewahrung verlangt — handels- und steuerrechtliche Unterlagen wie ausgezahlte Abrechnungen sind nach deutschem Recht bis zu zehn Jahre aufzubewahren.",
-          "Sie können Ihr Konto jederzeit selbst löschen. Anmeldewege, Rollen, Passwort, persönliche Dokumente und Bankverbindung gehen mit, ebenso nie eingereichte Abrechnungen. Ihr Personeneintrag bleibt, vom Konto gelöst, weil Ergebnisse, Kader und Haftungserklärungen zum sportlichen Protokoll gehören; eingereichte Abrechnungen behalten für die Buchhaltung Namen und IBAN, auf die gezahlt wurde. Ein von der Verwaltung entferntes Konto wird deaktiviert, nicht gelöscht.",
+          "Sie können Ihr Konto jederzeit selbst löschen. Anmeldewege, Rollen, Passwort, Telefonnummer, persönliche Dokumente und Bankverbindung gehen mit, ebenso nie eingereichte Abrechnungen. Ihr Personeneintrag bleibt, vom Konto gelöst, weil Ergebnisse, Kader und Haftungserklärungen zum sportlichen Protokoll gehören; eingereichte Abrechnungen behalten für die Buchhaltung Namen und IBAN, auf die gezahlt wurde. Ein von der Verwaltung entferntes Konto wird deaktiviert, nicht gelöscht.",
           "Automatisch gelöscht werden heute nur die Einmalcodes, das Anfrageprotokoll und das Änderungsprotokoll. Die Fristen für Haftungserklärungen und Abrechnungen gelten ebenso; die Löschung nach ihrem Ablauf nimmt der Verband vor — eine automatische Routine dafür gibt es noch nicht. Die erste dieser Fristen läuft 2029 ab.",
           "Konkret gelten diese Fristen:"
         ],
@@ -192,6 +193,7 @@
           "Bestätigungen und Scans von Haftungserklärungen: 3 Jahre nach Ende der Saison, für die sie gelten — so lange können Ansprüche daraus geltend gemacht werden (§ 195 BGB).",
           "Abrechnungen, ihre Belege, die Zahlungen und die SEPA-Dateien der Zahlungsläufe: 10 Jahre (§ 147 AO).",
           "Hochgeladene Fotos, Beiträge und persönliche Dokumente: bis sie gelöscht werden — von Ihnen, der Redaktion oder mit Ihrem Konto.",
+          "Ihre Telefonnummer: bis Sie sie entfernen, spätestens bis Sie Ihr Konto löschen.",
           "Feedback: bis es gelöscht wird, spätestens mit dem Konto, von dem es kam."
         ]
       },
@@ -256,7 +258,7 @@
         "heading": "Seglerprofile, Veröffentlichung und Ergebnisse",
         "paragraphs": [
           "Ein Seglerdatensatz enthält Vor- und Nachnamen, das Geburtsdatum, optional eine E-Mail-Adresse, die das Profil mit einem Konto verbindet, und eine Verbandsnummer, sofern erfasst.",
-          "Öffentlich — also ohne jede Anmeldung — werden nur Name und Rolle gezeigt, dazu der Verein, die Kader und die Acts, an denen eine Person teilgenommen hat. E-Mail-Adresse, Geburtsdatum und Verbandsnummer werden nie veröffentlicht.",
+          "Öffentlich — also ohne jede Anmeldung — werden nur Name und Rolle gezeigt, dazu der Verein, die Kader und die Acts, an denen eine Person teilgenommen hat. E-Mail-Adresse, Geburtsdatum, Verbandsnummer und Telefonnummer werden nie veröffentlicht.",
           "Tabellen und Ergebnisse werden je Team erfasst, nicht je Person. Namen werden über Kader- und Aufstellungslisten Teil des öffentlichen Bestands.",
           "Rechtsgrundlage ist unser berechtigtes Interesse (Art. 6 Abs. 1 lit. f DSGVO), auch für Teilnehmende unter 18: Ergebnisse und Aufstellungen eines öffentlichen Wettbewerbs nennen, wer gesegelt ist. Sie können dem nach Art. 21 DSGVO widersprechen — eine E-Mail an vorstand@deutsche-segelliga.de genügt; wir prüfen dann im Einzelfall, ob Ihr Name nur noch als Text ohne Profilseite oder gar nicht mehr erscheint."
         ]
@@ -298,6 +300,14 @@
         "paragraphs": [
           "Sie können Ihre Scheine und Nachweise hochladen — Sportbootführerscheine, Funkzeugnis, Erste Hilfe, Schiedsrichter- oder Wettfahrtleiterlizenz — mit Ablaufdatum, damit Sie sie nicht für jede Veranstaltung neu schicken müssen.",
           "Sie sehen Sie selbst, die Organisation der Vereine, in denen Sie Mitglied sind, und die Organisation der Veranstaltungen, bei denen Sie tätig sind. Jeder Blick durch jemand anderen als Sie wird protokolliert. Ein abgelaufenes Dokument wird gekennzeichnet, nicht gelöscht."
+        ]
+      },
+      {
+        "heading": "Telefonnummer und Chatgruppen einer Veranstaltung",
+        "paragraphs": [
+          "Sie können in Ihrem Profil eine Telefonnummer eintragen. Das ist freiwillig, nur Sie tragen sie ein, ändern oder entfernen sie, und sie wird nie veröffentlicht.",
+          "Sie sehen Sie selbst und die Organisation jeder Veranstaltung, bei der Sie als Jury, Wettfahrtleitung oder Helfer eingetragen sind — in der Liste der Offiziellen dieser Veranstaltung, damit sie Sie erreichen und in die Chatgruppe der Veranstaltung aufnehmen kann. Ihr Verein sieht sie nicht, andere Teilnehmende ebenso wenig. Rechtsgrundlage ist Ihre Einwilligung (Art. 6 Abs. 1 lit. a DSGVO), die Sie widerrufen, indem Sie die Nummer entfernen. Sie wird gespeichert, bis Sie sie entfernen, spätestens bis Sie Ihr Konto löschen.",
+          "Eine Veranstaltung kann Links zu ihren Chatgruppen tragen — für die Schiedsrichter, die Organisation und die Segler —, jeder nur den Mitgliedern seiner Gruppe gezeigt: der der Schiedsrichter ihrer Jury, der der Organisation ihrer Organisation, Wettfahrtleitung und den Helfern, der der Segler denen, die dort segeln. Die Gruppen selbst betreibt ihr Anbieter, etwa WhatsApp, nach seiner eigenen Datenschutzerklärung, nicht diese Website: Die Website speichert nur den Link und übermittelt dorthin nichts. Ob Sie beitreten, entscheiden Sie."
         ]
       },
       {

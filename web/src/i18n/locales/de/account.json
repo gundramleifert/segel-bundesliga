@@ -64,6 +64,8 @@
     "firstNameLabel": "Vorname",
     "lastNameLabel": "Nachname",
     "birthDateLabel": "Geburtsdatum",
+    "phoneLabel": "Telefonnummer (freiwillig)",
+    "phoneHint": "Nur für die Veranstaltungen, bei denen Sie als Jury, Wettfahrtleitung oder Helfer tätig sind: deren Organisation sieht sie, um Sie in die Chatgruppe der Veranstaltung aufzunehmen. Nie öffentlich. Ein leeres Feld entfernt sie.",
     "save": "Speichern",
     "saving": "Wird gespeichert…",
     "photoAlt": "Ihr Foto",

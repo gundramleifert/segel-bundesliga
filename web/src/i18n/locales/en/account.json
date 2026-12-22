@@ -64,6 +64,8 @@
     "firstNameLabel": "First name",
     "lastNameLabel": "Last name",
     "birthDateLabel": "Birthdate",
+    "phoneLabel": "Phone number (optional)",
+    "phoneHint": "Only for the events you work at as jury, race officer or helper: their organizers see it, to add you to the event's chat group. Never public. Leave it empty to remove it.",
     "save": "Save",
     "saving": "Saving…",
     "photoAlt": "Your photo",

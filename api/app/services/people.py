@@ -102,7 +102,7 @@ async def end_account(session: AsyncSession, user: User) -> None:
     """The account stops signing in and the person behind it is erased (Story Z-7, review
     5.5, GDPR Art. 17): sign-in methods, password, every role and every club membership
     go, and the feedback they sent (Story S-9); the address becomes a placeholder, freeing
-    the real one; birth date and federation id are cleared and the profile page is
+    the real one; birth date, federation id and phone number are cleared and the profile page is
     switched off. The **name** stays — results carry it — and so do the account and person
     rows, which squads, results and waivers point at. Flushes nothing, commits nothing."""
     from app.services.feedback import erase_of  # feedback imports grants, not us
@@ -120,4 +120,5 @@ async def end_account(session: AsyncSession, user: User) -> None:
     user.email_verified = False
     person.birth_date = None
     person.federation_id = None
+    person.phone = None
     person.profile_public_choice = False

@@ -438,6 +438,17 @@
     "save": "Speichern",
     "scoring": "Wertung"
   },
+  "chatGroups": {
+    "title": "Chatgruppen",
+    "umpires": "Schiedsrichter",
+    "organization": "Organisation",
+    "sailors": "Segler",
+    "hint": "Links zu den Chatgruppen der Veranstaltung, etwa bei WhatsApp. Jeder Link wird nur seiner Gruppe gezeigt: der der Schiedsrichter der Jury, der der Organisation der Wettfahrtleitung und den Helfern, der der Segler denen, die hier segeln. Ein leeres Feld entfernt den Link.",
+    "officials": "Offizielle und ihre Telefonnummern",
+    "officialsHint": "Alle, die bei dieser Veranstaltung als Jury, Wettfahrtleitung oder Helfer eingetragen sind, mit der Telefonnummer aus ihrem Profil – sehen können sie nur Sie, die Organisation.",
+    "officialsNone": "Bei dieser Veranstaltung ist noch niemand als Jury, Wettfahrtleitung oder Helfer eingetragen.",
+    "noPhone": "keine Nummer angegeben"
+  },
   "clubSections": {
     "people": "Personen",
     "minors": "Minderjährige & Erziehungsberechtigte",

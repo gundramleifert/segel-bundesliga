@@ -57,6 +57,7 @@ from app.pagination import (
 from app.problems import Problem
 from app.schemas.public import MemberOut
 from app.services import dpa, is_minor, people, pictures, sized
+from app.services.chat_groups import checked_phone
 from app.services.contexts import require_linked_person
 from app.services.lookup import get_or_404
 from app.services.participation import activate, end
@@ -190,6 +191,8 @@ class PersonMeOut(BaseModel):
     has_photo: bool = False
     # Story S-4: whether the profile page is public — the choice, or the age default.
     profile_public: bool = True
+    # Story S-10: my phone number, for the organizers of the events I work at.
+    phone: str | None = None
 
 
 class PersonMeUpdate(PersonFields):
@@ -203,6 +206,8 @@ class PersonMeUpdate(PersonFields):
     # Story S-4 — the one field here management cannot set for someone else. Null (or
     # absent) leaves the choice as it is.
     profile_public: bool | None = None
+    # Story S-10 — mine alone too; empty or null removes it.
+    phone: str | None = Field(default=None, max_length=64)
 
 
 class SquadMemberIn(BaseModel):
@@ -600,6 +605,8 @@ async def update_my_person(
     profile_public = changes.pop("profile_public", None)
     if profile_public is not None:
         person.profile_public_choice = profile_public
+    if "phone" in changes:
+        person.phone = checked_phone(changes.pop("phone"))
     for field, value in changes.items():
         setattr(person, field, value)
     await session.commit()
@@ -681,6 +688,7 @@ def _me_out(person: Person) -> PersonMeOut:
         birth_date=person.birth_date,
         has_photo=storage().exists(_photo_key(person.id)),
         profile_public=person.profile_public,
+        phone=person.phone,
     )
 
 

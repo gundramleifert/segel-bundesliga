@@ -29,6 +29,7 @@ from app.listing import ListDepends
 from app.live import event_topic, hub
 from app.models import (
     Boat,
+    ChatGroup,
     Club,
     Event,
     EventStatus,
@@ -43,10 +44,11 @@ from app.models.racing import BOAT_COLORS
 from app.pagination import Page, PageInput, PageParams, page_of, paginate
 from app.problems import Problem
 from app.routers.public import _EVENT_LOAD, _event_out
-from app.schemas.public import BoatOut, ClubOut, EventOut
+from app.schemas.public import BoatOut, ChatGroupLink, ClubOut, EventOut
 from app.services import (
     adopt_series_registrations,
     candidate_clubs,
+    chat_groups,
     check_squad_limits,
     configuration_frozen,
     dpa,
@@ -1107,4 +1109,61 @@ def _boats(event: Event, request: EventCreate) -> list[Boat]:
             color=BOAT_COLORS[num - 1] if num <= len(BOAT_COLORS) else None,
         )
         for num in range(1, request.boat_count + 1)
+    ]
+
+
+# -------------------------------------------------- Chat groups and officials (Story VA-16)
+
+
+class ChatGroupsIn(BaseModel):
+    """The three links; an empty or absent one removes it."""
+
+    umpires: str | None = Field(default=None, max_length=1000)
+    organization: str | None = Field(default=None, max_length=1000)
+    sailors: str | None = Field(default=None, max_length=1000)
+
+
+class OfficialOut(BaseModel):
+    """One of the event's own officials, with the number they gave themselves (S-10)."""
+
+    person_id: int
+    name: str
+    relations: list[Relation]
+    phone: str | None = None
+
+
+@router.put(
+    "/{event_id}/chat-groups",
+    response_model=list[ChatGroupLink],
+    dependencies=[Depends(require_event_manager_for)],
+    summary="Set the links of the event's chat groups",
+)
+async def set_chat_groups(
+    event_id: int,
+    request: ChatGroupsIn,
+    session: AsyncSession = Depends(get_session),
+) -> list[ChatGroupLink]:
+    """Story VA-16: the organizers keep the links; each is shown only to its group, in the
+    event's access answer. No configuration: changeable before, during and after racing."""
+    event = await _event(session, event_id)
+    chat_groups.set_links(event, {ChatGroup(k): v for k, v in request.model_dump().items()})
+    await session.commit()
+    return [ChatGroupLink(group=ChatGroup(g), url=u) for g, u in (event.chat_groups or {}).items()]
+
+
+@router.get(
+    "/{event_id}/officials",
+    response_model=list[OfficialOut],
+    dependencies=[Depends(require_event_manager_for)],
+    summary="The event's officials and their phone numbers",
+)
+async def list_officials(
+    event_id: int, session: AsyncSession = Depends(get_session)
+) -> list[OfficialOut]:
+    """Story VA-16 with S-10: the jury, race officers and helpers named on the event itself,
+    for its organizers to set up the chat groups — nobody else sees the numbers."""
+    event = await _event(session, event_id)
+    return [
+        OfficialOut(person_id=o.person_id, name=o.name, relations=o.relations, phone=o.phone)
+        for o in await chat_groups.officials(session, event)
     ]

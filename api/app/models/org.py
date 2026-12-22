@@ -115,6 +115,10 @@ class Person(Base, TimestampMixin):
     # starts hidden and opens by itself on the eighteenth birthday unless they decided.
     # Only the sailor's own account writes this (`PATCH /api/people/me`).
     profile_public_choice: Mapped[bool | None] = mapped_column(default=None)
+    # Story S-10: a phone number, optional, written by the person alone (`PATCH
+    # /api/people/me`), seen only by the organizers of the events they work at directly
+    # (`app/services/chat_groups.py::officials`). Never public; erased with the account.
+    phone: Mapped[str | None] = mapped_column(String(32), default=None)
     # The account this person signs in with — every person has one (#52, decided
     # 2026-10-28), made with them (`app/services/people.py`), and every account has
     # exactly one person. Never deleted: deleting an account deactivates it, so results,

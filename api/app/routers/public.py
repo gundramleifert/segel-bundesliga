@@ -63,6 +63,7 @@ from app.routers.people import connected_to_person
 from app.schemas.public import (
     AnnouncementOut,
     BoatOut,
+    ChatGroupLink,
     ClubCrewOut,
     ClubDetail,
     ClubEventOut,
@@ -98,6 +99,7 @@ from app.schemas.public import (
     VenueOut,
 )
 from app.services import (
+    chat_groups,
     club_page,
     compute_event,
     compute_series,
@@ -949,6 +951,10 @@ async def get_event_access(
         manage=manage,
         sap=manage and sap_configured(),
         announce_as=issuers_for(user, event),
+        chat_groups=[
+            ChatGroupLink(group=group, url=url)
+            for group, url in (await chat_groups.visible(session, user, event)).items()
+        ],
     )
 
 

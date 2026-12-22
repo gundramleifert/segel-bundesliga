@@ -21,6 +21,7 @@ NOTHING = {
     "manage": False,
     "sap": False,
     "announce_as": [],
+    "chat_groups": [],
 }
 
 
@@ -56,6 +57,7 @@ class TestTheCommitteesToolsPerEvent:
             "manage": False,
             "sap": False,
             "announce_as": ["race_committee"],
+            "chat_groups": [],
         }
         assert await access(client, other, officer) == NOTHING
 

@@ -6,6 +6,7 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { AnnouncementIssuer } from './announcementIssuer';
+import type { ChatGroupLink } from './chatGroupLink';
 
 /**
  * What the person asking may do on one event — Story WL-3.
@@ -21,4 +22,5 @@ export interface EventAccess {
   manage?: boolean;
   sap?: boolean;
   announce_as?: AnnouncementIssuer[];
+  chat_groups?: ChatGroupLink[];
 }

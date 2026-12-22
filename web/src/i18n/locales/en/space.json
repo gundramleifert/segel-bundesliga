@@ -438,6 +438,17 @@
     "save": "Save",
     "scoring": "Scoring"
   },
+  "chatGroups": {
+    "title": "Chat groups",
+    "umpires": "Umpires",
+    "organization": "Organization",
+    "sailors": "Sailors",
+    "hint": "Links to the event's chat groups, for example on WhatsApp. Each one is shown only to its group: the umpires' to the jury, the organization's to the race committee and the helpers, the sailors' to those who sail here. Leave one empty to remove it.",
+    "officials": "Officials and their phone numbers",
+    "officialsHint": "Everyone named on this event as jury, race officer or helper, with the phone number they gave in their profile — only you, the organizers, see it.",
+    "officialsNone": "Nobody is named on this event as jury, race officer or helper yet.",
+    "noPhone": "no number given"
+  },
   "clubSections": {
     "people": "People",
     "minors": "Minors & guardians",

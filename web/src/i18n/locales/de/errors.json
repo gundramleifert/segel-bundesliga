@@ -100,6 +100,8 @@
   "iban-invalid": "Diese IBAN ist ungültig – bitte auf Tippfehler prüfen.",
   "document-title-required": "Bitte angeben, was für ein Dokument das ist.",
   "documents-forbidden": "Diese Dokumente sehen nur ihre Inhaber und deren Organisation.",
+  "chat-link-invalid": "Der Link einer Chatgruppe ist eine Adresse, die mit https:// beginnt.",
+  "phone-invalid": "Eine Telefonnummer hat 6 bis 15 Ziffern; außer ihnen sind nur Leerzeichen und + ( ) / - erlaubt.",
   "document-invalid": "Diese Datei konnte nicht gelesen werden.",
   "document-invalid-type": "Ein Dokument muss ein PDF, JPEG oder PNG sein.",
   "document-too-large": "Das Dokument ist zu groß (höchstens 10 MB).",

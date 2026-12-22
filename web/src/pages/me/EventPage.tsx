@@ -6,6 +6,7 @@ import { EventClaimsTab } from "./Money";
 import { ClaimsTab } from "./Papers";
 import { ContextFrame, MyTeams, waiverNotice } from "./ContextFrame";
 import { RegattaNews } from "./RegattaNews";
+import { EventChatGroupLinks } from "./event/EventChatGroups";
 import { EventOverview, raceDaySections, setupSections } from "./event/EventSections";
 
 
@@ -17,7 +18,12 @@ export function EventPage() {
     <ContextFrame
       kind="event"
       publicPath={(c) => (c.published ? `/events/${c.id}` : null)}
-      overview={(c) => <EventOverview context={c} />}
+      overview={(c) => (
+        <>
+          <EventChatGroupLinks eventId={c.id} />
+          <EventOverview context={c} />
+        </>
+      )}
       sections={(c) => [
         c.series_id != null ? waiverNotice(t, "series", c.series_id) : waiverNotice(t, "event", c.id),
         {

@@ -24,6 +24,7 @@ from app.crests import crest_url
 from app.models.auth import Relation
 from app.models.competition import (
     AnnouncementIssuer,
+    ChatGroup,
     EventDocumentKind,
     EventStatus,
     EventTerm,
@@ -470,6 +471,16 @@ class EventAccess(BaseModel):
     #: Whom this person may publish announcements as on the notice board (Story VA-11) —
     #: each issuer is a relation on the event. Empty: no form.
     announce_as: list[AnnouncementIssuer] = Field(default_factory=list)
+    #: The links of the event's chat groups this person belongs to (Story VA-16) — all
+    #: three for its organizers; empty for a guest.
+    chat_groups: list[ChatGroupLink] = Field(default_factory=list)
+
+
+class ChatGroupLink(BaseModel):
+    """One of an event's chat groups and where to join it (Story VA-16)."""
+
+    group: ChatGroup
+    url: str
 
 
 class TeamCrewOut(BaseModel):
