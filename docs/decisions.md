@@ -11,7 +11,7 @@ These points were deliberately decided this way; bypassing them costs a lot late
   `app/services/standings.py::compute_event`/`compute_series` score it on every read. A
   protest decision changes one row, and the next read says so — no recompute to forget.
   `tests/architecture/test_rules.py` refuses a stored copy. A tie nothing breaks is shared
-  (1, 1, 3); the series breaks ties by the acts in sailing order.
+  (1, 1, 3); the series breaks ties as RRS A8 does: the better places first (A8.1), then the acts from the latest back (A8.2) — the latest act alone, before 2026-12-22, put the 2. Liga 2026's foot in the wrong order (feedback of the league office).
 - **Series instead of League + Season.** A `Series` is a set of events scored together —
   "1st Segel-Bundesliga 2026". `Series.year` is what finds the current year and a
   league's years; the name carries the year only for display.
