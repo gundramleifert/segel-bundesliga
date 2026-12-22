@@ -410,6 +410,7 @@ POLICY: dict[str, Row] = {
     "POST /api/jury/messages": Row(
         JURY_OFFICE, json={"user_ids": ["{judge_user_id}"], "subject": "x", "text": "x"}
     ),
+    "GET /api/jury/events/{event_id}/recipients": Row(JURY_OFFICE),
     "POST /api/jury/events/{event_id}/messages": Row(
         JURY_OFFICE, json={"subject": "x", "text": "x"}
     ),

@@ -9,6 +9,8 @@ SBL_SMTP_HOST a mail goes to the log; the tests read who got one there.
 import logging
 from uuid import uuid4
 
+import pytest
+
 from app.models.auth import Grant, Relation
 from tests.accounts import account
 from tests.stories.test_join_with_consent import _todo
@@ -415,44 +417,91 @@ class TestApproving:
         assert _problem_code(response) == "jury-event-closed"
 
 
-class TestWritingToAJury:
-    async def test_the_organizer_writes_to_the_event_jury_in_one_step(self, client, caplog, ids):
-        """JU-6: one mail to each judge approved for the event — also one since taken out of
-        the pool; not one only asked, one taken off, or a `jury` given another way."""
-        organizer = await _organizer(client, caplog)
-        kiel = ids.event(KIEL)
-        approved, approved_email, _ = await _judge(client, caplog, organizer)
-        left_pool, left_pool_email, _ = await _judge(client, caplog, organizer)
-        asked, asked_email, _ = await _judge(client, caplog, organizer)
-        taken_off, taken_off_email, _ = await _judge(client, caplog, organizer)
-        other_email = _address("other-jury")
-        await account(other_email, Grant(relation=Relation.JURY, event_id=kiel))
-        for judge in (approved, left_pool, taken_off):
-            response = await client.put(
-                f"/api/jury/events/{kiel}/judges/{judge}", headers=organizer
-            )
-            assert response.status_code == 200, response.text
-        await client.post(
-            "/api/jury/invitations",
-            headers=organizer,
-            json={"event_ids": [kiel], "user_ids": [asked]},
+async def _staffed(client, caplog, organizer, event: int) -> dict[str, str]:
+    """A judge in each state at the event, and some in none: their addresses by role."""
+    made = {}
+    for role in ("approved", "left_pool", "available", "invited", "declined", "taken_off", "gone"):
+        made[role] = await _judge(client, caplog, organizer)
+    user = {role: m[0] for role, m in made.items()}
+    await client.post(
+        "/api/jury/invitations",
+        headers=organizer,
+        json={
+            "event_ids": [event],
+            "user_ids": [user[r] for r in ("available", "invited", "declined", "gone")],
+        },
+    )
+    for role, available in (("available", True), ("declined", False)):
+        answered = await client.put(
+            f"/api/me/jury/requests/{event}", headers=made[role][2], json={"available": available}
         )
-        await client.delete(f"/api/jury/events/{kiel}/judges/{taken_off}", headers=organizer)
-        await client.delete(f"/api/jury/judges/{left_pool}", headers=organizer)
+        assert answered.status_code == 200, answered.text
+    for role in ("approved", "left_pool", "taken_off"):
+        put = await client.put(f"/api/jury/events/{event}/judges/{user[role]}", headers=organizer)
+        assert put.status_code == 200, put.text
+    await client.delete(f"/api/jury/events/{event}/judges/{user['taken_off']}", headers=organizer)
+    # Out of the pool: the approval stays, the open request goes (JU-1).
+    for role in ("left_pool", "gone"):
+        await client.delete(f"/api/jury/judges/{user[role]}", headers=organizer)
+    other = _address("other-jury")
+    await account(other, Grant(relation=Relation.JURY, event_id=event))
+    return {**{role: m[1] for role, m in made.items()}, "other_jury": other}
 
+
+#: The states picked → whom of :func:`_staffed` they reach; everyone else is not written to.
+WRITTEN_TO = [
+    (["approved"], {"approved", "left_pool"}),
+    (["available"], {"available"}),
+    (["invited"], {"invited"}),
+    (["declined"], {"declined"}),
+    (["asked"], {"approved", "left_pool", "available", "invited", "declined"}),
+    (["available", "invited"], {"available", "invited"}),
+    (None, {"approved", "left_pool"}),
+]
+
+
+class TestWritingToAJury:
+    @pytest.mark.parametrize(("states", "reached"), WRITTEN_TO)
+    async def test_the_organizer_writes_to_the_event_judges_by_state(
+        self, client, caplog, ids, states, reached
+    ):
+        """JU-6: one mail to each judge in any of the states picked, approved by default —
+        the column's sets; a judge out of the pool only as the jury they still are; never
+        one taken off, or a `jury` given another way. The count is shown before."""
+        organizer = await _organizer(client, caplog)
+        hamburg = ids.event(HAMBURG)
+        staffed = await _staffed(client, caplog, organizer, hamburg)
+        query = {"states": states} if states else {}
+        counted = await client.get(
+            f"/api/jury/events/{hamburg}/recipients", headers=organizer, params=query
+        )
+        assert counted.status_code == 200, counted.text
+
+        body = {"subject": "Anreise", "text": "Treffen Freitag 18 Uhr am Hafen."}
         caplog.clear()
         with caplog.at_level(logging.WARNING, logger="app.mail"):
             response = await client.post(
-                f"/api/jury/events/{kiel}/messages",
+                f"/api/jury/events/{hamburg}/messages",
                 headers=organizer,
-                json={"subject": "Anreise", "text": "Treffen Freitag 18 Uhr am Hafen."},
+                json={**body, **({"states": states} if states else {})},
             )
         assert response.status_code == 200, response.text
         mailed = _mailed(caplog)
         assert response.json() == {"mailed": len(mailed)}
-        assert {approved_email, left_pool_email} <= set(mailed)
-        assert not {asked_email, taken_off_email, other_email} & set(mailed)
+        assert counted.json() == {"recipients": len(mailed)}
         assert len(mailed) == len(set(mailed)), "one mail each"
+        assert {staffed[r] for r in reached} <= set(mailed)
+        assert not {e for r, e in staffed.items() if r not in reached} & set(mailed)
+
+    async def test_states_are_a_closed_set(self, client, caplog, ids):
+        """JU-6: a state the column does not show, or none, is refused."""
+        organizer = await _organizer(client, caplog)
+        url = f"/api/jury/events/{ids.event(HAMBURG)}/messages"
+        for states in (["everyone"], []):
+            response = await client.post(
+                url, headers=organizer, json={"subject": "x", "text": "y", "states": states}
+            )
+            assert response.status_code == 422, response.text
 
     async def test_an_event_that_does_not_exist(self, client, caplog):
         """JU-6: 404 for an event that does not exist."""
@@ -463,4 +512,6 @@ class TestWritingToAJury:
             json={"subject": "x", "text": "y"},
         )
         assert response.status_code == 404
+        assert _problem_code(response) == "event-not-found"
+        response = await client.get("/api/jury/events/999999/recipients", headers=organizer)
         assert _problem_code(response) == "event-not-found"
