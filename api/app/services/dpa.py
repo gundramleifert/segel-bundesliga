@@ -17,7 +17,9 @@ from app.problems import Problem
 # shortcut: the text lives in the `legal` locale (dpa.*) beside this version, not frozen in
 # a table like the waiver's; bump this with every change of that text, and move it into a
 # table once the lawyer's text needs a history.
-DPA_VERSION = "2026-11-07"
+# 2026-12-22: Art. 28 complete, the TOM annex, Hetzner and STRATO with their agreements —
+# released by the association's board (the owner); a new version makes every club accept again.
+DPA_VERSION = "2026-12-22"
 
 
 async def current(session: AsyncSession, club_id: int) -> ClubDpa | None:

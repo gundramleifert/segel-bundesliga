@@ -166,10 +166,9 @@
           "Über diese Dienstleister hinaus sehen Daten diejenigen, die sie für ihre Aufgabe brauchen: die Verantwortlichen eines Vereins dessen Mitglieder, die Organisation eines Vereins oder einer Veranstaltung deren Teilnehmende, Aufstellungen, den Stand der Haftungserklärungen und die Scheine der dort Tätigen, eine Kasse die Abrechnungen, über die sie entscheidet, die Kasse und die Verwaltung eines Vereins dessen Zahlungsläufe und SEPA-Dateien, die Wettfahrtleitung die Scans einer Veranstaltung, der Jury-Organisator des Verbandes den Schiedsrichterpool und die Empfänger des Feedbacks das Feedback."
         ],
         "items": [
-          "Hetzner Online GmbH, Gunzenhausen — der Server, auf dem Website, Datenbank und Dateien laufen, in einem Rechenzentrum in Deutschland.",
-          "STRATO AG, Berlin — Postfach und SMTP-Server für ausgehende E-Mails."
-        ],
-        "open": "Ob mit jedem dieser Anbieter ein Auftragsverarbeitungsvertrag nach Art. 28 DSGVO besteht, ist zu bestätigen und, wo er fehlt, abzuschließen."
+          "Hetzner Online GmbH, Gunzenhausen — der Server, auf dem Website, Datenbank und Dateien laufen, in einem Rechenzentrum in Deutschland; Vertrag zur Auftragsverarbeitung nach Art. 28 DSGVO geschlossen am 22. Dezember 2026.",
+          "STRATO GmbH, Berlin — Postfach und SMTP-Server für ausgehende E-Mails; Vertrag zur Auftragsverarbeitung nach Art. 28 DSGVO geschlossen, zuletzt erneuert am 24. Juli 2025."
+        ]
       },
       {
         "heading": "Internationale Datentransfers",
@@ -375,48 +374,81 @@
         "heading": "1. Parteien und Gegenstand",
         "paragraphs": [
           "Verantwortlicher ist der Verein, der diesen Vertrag annimmt. Auftragsverarbeiter ist die Deutsche Segel-Liga e.V. (siehe Impressum).",
-          "Gegenstand ist der Betrieb dieser Website, auf der der Verein seine Mitglieder verwaltet, Kader und Crews meldet, Haftungserklärungen einholt, Auslagen abrechnet und eigene Veranstaltungen ausrichtet. Der Vertrag gilt, solange der Verein die Website nutzt."
+          "Gegenstand ist der Betrieb dieser Website, auf der der Verein seine Mitglieder verwaltet, Kader und Crews meldet, Haftungserklärungen einholt, Auslagen abrechnet und eigene Veranstaltungen ausrichtet. Der Vertrag gilt, solange der Verein die Website nutzt.",
+          "Dieser Vertrag gilt für die Daten, die der Verein oder die für ihn Handelnden über seine Mitglieder und die für ihn Tätigen auf der Website verarbeiten: Mitgliederverwaltung, Kader, Crews und Aufstellungen, Haftungserklärungen, Auslagen und Zahlungen des Vereins sowie eigene Veranstaltungen des Vereins. Für Benutzerkonten und Anmeldung, die Durchführung und Veröffentlichung der eigenen Wettbewerbe der Deutschen Segel-Liga (Meldungen, Ergebnisse, Tabellen, öffentliche Teilnahme), den Schiedsrichter- und Jurypool sowie Abrechnungen, über die sie selbst entscheidet, ist die Deutsche Segel-Liga selbst Verantwortliche; diese Daten bleiben vom Ende dieses Vertrags unberührt."
         ]
       },
       {
         "heading": "2. Art der Daten und betroffene Personen",
         "paragraphs": [
-          "Betroffen sind die Mitglieder des Vereins, ihre Erziehungsberechtigten und die für den Verein Tätigen."
+          "Betroffen sind die Mitglieder des Vereins einschließlich Minderjähriger, ihre Erziehungsberechtigten, die für den Verein Tätigen sowie Personen, die beim Verein Auslagen abrechnen oder an seinen Veranstaltungen teilnehmen.",
+          "Besondere Kategorien nach Art. 9 DSGVO (etwa Gesundheitsdaten) sind nicht Gegenstand des Auftrags; der Verein lädt solche Daten nicht hoch. Gegenstand sind:"
         ],
         "items": [
           "Name, E-Mail-Adresse, Geburtsdatum, Verbandsnummer, Profilfoto;",
-          "Mitgliedschaft, Rollen, Kader- und Aufstellungen;",
-          "Haftungserklärungen und ihre Scans;",
-          "Abrechnungen, Belege und Bankverbindungen;",
-          "persönliche Dokumente wie Sportbootführerscheine."
+          "Mitgliedschaft, Einladungen und Beitrittsanfragen, Rollen, Kader, Crews und Aufstellungen;",
+          "Haftungserklärungen: Fassung, Zeitpunkt, Weg, handelndes Konto, Browserkennung; bei Minderjährigen der Name der erziehungsberechtigten Person, die Verknüpfung mit ihr und der Scan des unterschriebenen Formulars;",
+          "Abrechnungen mit Positionen und Belegen, Name und IBAN der Zahlungsempfänger, Entscheidungen, Zahlungen, die Bankverbindung des Vereins und die erzeugten SEPA-Zahlungsdateien;",
+          "persönliche Dokumente (Scheine, Lizenzen, Nachweise) mit Art und Ablaufdatum;",
+          "Protokolleinträge darüber, wer diese Daten geändert oder eingesehen hat."
         ]
       },
       {
         "heading": "3. Pflichten der Deutschen Segel-Liga",
+        "paragraphs": [],
         "items": [
-          "Sie verarbeitet die Daten nur auf dokumentierte Weisung des Vereins – die Weisung ist die Nutzung der Website – und nicht für eigene Zwecke.",
-          "Wer Zugang zu den Daten hat, ist zur Vertraulichkeit verpflichtet.",
-          "Sie trifft die technischen und organisatorischen Maßnahmen nach Art. 32 DSGVO, wie in der Datenschutzerklärung beschrieben.",
-          "Sie unterstützt den Verein bei Anfragen Betroffener und meldet ihm eine Verletzung des Schutzes der Daten unverzüglich.",
-          "Nach Ende des Vertrags löscht sie die Daten des Vereins oder gibt sie zurück, soweit keine Aufbewahrungspflicht entgegensteht.",
-          "Sie stellt dem Verein die Nachweise zur Verfügung, die er zur Prüfung braucht."
-        ],
-        "paragraphs": []
+          "Sie verarbeitet die Daten nur auf dokumentierte Weisung des Vereins und nicht für eigene Zwecke. Weisungen sind dieser Vertrag und die Eingaben und Einstellungen, die die Berechtigten des Vereins auf der Website vornehmen; weitere Weisungen erteilt der Verein in Textform an vorstand@deutsche-segelliga.de. Eine Verarbeitung außerhalb der Weisung findet nur statt, wenn das Recht der Union oder Deutschlands sie verlangt; darüber informiert sie den Verein vorab, soweit das Recht dies nicht verbietet. Hält sie eine Weisung für rechtswidrig, teilt sie das dem Verein unverzüglich mit und darf die Ausführung bis zur Klärung aussetzen.",
+          "Die Daten werden ausschließlich in Deutschland bzw. innerhalb der EU/des EWR verarbeitet; eine Übermittlung in ein Drittland erfolgt nicht.",
+          "Alle Personen, die Zugang zu den Daten haben, sind zur Vertraulichkeit verpflichtet oder unterliegen einer gesetzlichen Verschwiegenheitspflicht; die Pflicht besteht nach Ende ihrer Tätigkeit fort.",
+          "Sie trifft die in der Anlage „Technische und organisatorische Maßnahmen“ beschriebenen Maßnahmen nach Art. 32 DSGVO. Sie darf sie weiterentwickeln, solange das Schutzniveau nicht unterschritten wird; wesentliche Änderungen teilt sie dem Verein mit.",
+          "Eine Verletzung des Schutzes der Daten des Vereins meldet sie dem Verein unverzüglich nach Bekanntwerden an die Administratoren des Vereins – mit Art der Verletzung, betroffenen Datenarten und ungefährer Zahl der Betroffenen, wahrscheinlichen Folgen und ergriffenen Maßnahmen, soweit bekannt; fehlende Angaben reicht sie nach. Sie unterstützt den Verein bei seinen Pflichten nach Art. 32 bis 36 DSGVO (Sicherheit, Meldung an Aufsichtsbehörde und Betroffene, Datenschutz-Folgenabschätzung, vorherige Konsultation) mit den ihr vorliegenden Informationen.",
+          "Wendet sich eine betroffene Person mit einem Anliegen zu Daten des Vereins an die Deutsche Segel-Liga, leitet sie es unverzüglich an den Verein weiter und beantwortet es nicht selbst. Sie unterstützt den Verein mit den Mitteln der Website (Einsicht, Berichtigung, Löschung, Beenden der Mitgliedschaft) und auf Anfrage mit einer Auskunft über die zu einer Person gespeicherten Daten, die sie von Hand zusammenstellt."
+        ]
       },
       {
         "heading": "4. Unterauftragsverarbeiter",
         "paragraphs": [
-          "Der Verein ist mit diesen Unterauftragsverarbeitern einverstanden; über einen neuen wird er vorab informiert und kann widersprechen:"
+          "Der Verein genehmigt allgemein den Einsatz von Unterauftragsverarbeitern und ist mit den folgenden einverstanden. Einen neuen oder ersetzten Unterauftragsverarbeiter teilt die Deutsche Segel-Liga den Administratoren des Vereins vor dem Wechsel in Textform mit, so rechtzeitig, dass der Verein widersprechen kann. Der Verein kann in Textform widersprechen; lässt sich der Widerspruch nicht ausräumen, kann jede Seite den Vertrag zum Zeitpunkt des Wechsels kündigen.",
+          "Mit jedem Unterauftragsverarbeiter besteht ein Vertrag nach Art. 28 Abs. 4 DSGVO; für dessen Pflichtverletzungen haftet die Deutsche Segel-Liga dem Verein wie für eigene. Die Unterauftragsverarbeiter sind:"
         ],
         "items": [
-          "Hetzner Online GmbH, Gunzenhausen – Server und Speicher in Deutschland;",
-          "STRATO AG, Berlin – Versand von E-Mails."
+          "Hetzner Online GmbH, Gunzenhausen – Server und Speicher in einem Rechenzentrum in Deutschland; auf Grundlage des Standard-Auftragsverarbeitungsvertrags von Hetzner, geschlossen über dessen Kundenportal am 22. Dezember 2026;",
+          "STRATO GmbH, Berlin – Versand von E-Mails; auf Grundlage des Standard-Auftragsverarbeitungsvertrags von STRATO, geschlossen über dessen Kundenportal, zuletzt am 24. Juli 2025."
         ]
       },
       {
         "heading": "5. Pflichten des Vereins",
         "paragraphs": [
-          "Der Verein stellt sicher, dass er die Daten seiner Mitglieder auf einer Rechtsgrundlage auf die Website bringt, und informiert sie darüber. Für die eigenen Wettbewerbe der Deutschen Segel-Liga – Meldungen, Ergebnisse, Tabellen – ist sie selbst Verantwortliche."
+          "Der Verein stellt sicher, dass er die Daten seiner Mitglieder auf einer Rechtsgrundlage auf die Website bringt, und informiert sie darüber."
+        ]
+      },
+      {
+        "heading": "6. Ende des Vertrags",
+        "paragraphs": [
+          "Der Vertrag endet, wenn der Verein die Nutzung in Textform beendet oder die Deutsche Segel-Liga den Zugang des Vereins schließt. Auf Verlangen gibt sie dem Verein dann innerhalb angemessener Frist seine Daten in einem gängigen Format heraus und löscht sie anschließend. In Sicherungskopien bleiben sie enthalten, bis diese gelöscht werden. Ausgenommen sind Daten, die sie aufgrund gesetzlicher Pflicht aufbewahren muss (insbesondere ausgezahlte Abrechnungen und Belege, § 147 AO), und Daten, für die sie selbst Verantwortliche ist (Abschnitt 1)."
+        ]
+      },
+      {
+        "heading": "7. Nachweise und Überprüfungen",
+        "paragraphs": [
+          "Sie stellt dem Verein alle Informationen zur Verfügung, die er zum Nachweis der Pflichten aus Art. 28 DSGVO braucht – insbesondere diesen Vertrag mit seiner Anlage, die Betriebsdokumentation und den öffentlich einsehbaren Quellcode der Website –, und ermöglicht Überprüfungen durch den Verein oder einen von ihm beauftragten, zur Verschwiegenheit verpflichteten Prüfer: nach Ankündigung mit angemessener Frist, durch schriftliche Auskunft und Einsicht in die Dokumentation."
+        ]
+      },
+      {
+        "heading": "Anlage: Technische und organisatorische Maßnahmen",
+        "paragraphs": [
+          "Diese Maßnahmen gelten für die gesamte Website, nicht nur für die Daten des Vereins:"
+        ],
+        "items": [
+          "Anmeldung: über Google oder Microsoft, mit einem per E-Mail gesendeten Einmalcode oder mit einem selbst gesetzten Passwort. Passwörter und Einmalcodes werden nur als Argon2-Hash gespeichert.",
+          "Nach jeweils fünf Fehlversuchen wird die Anmeldung mit Passwort für eine wachsende Zeit gesperrt. Ein Einmalcode gilt zehn Minuten, erlaubt fünf Versuche und nur eine Anmeldung. Das Zugangstoken im Browser hat eine begrenzte Gültigkeit.",
+          "Berechtigungen werden je Objekt als Beziehung gespeichert und bei jeder einzelnen Anfrage gegen die Datenbank geprüft; ein Entzug wirkt sofort. Listen werden auf dem Server eingegrenzt, nicht im Browser. Für jede Schnittstelle ist festgelegt, wer sie aufrufen darf; automatisierte Tests prüfen, dass alle anderen abgewiesen werden.",
+          "Übertragung: Die Website ist nur über HTTPS (TLS) erreichbar; E-Mails werden verschlüsselt (TLS) an den Mailserver übergeben.",
+          "Dateien (Scans, Belege, Dokumente, Fotos) liegen unter zufälligen Namen, nie unter einer öffentlichen Adresse, und werden nur über Endpunkte ausgeliefert, die prüfen, wer fragt. Der Typ einer hochgeladenen Datei wird an ihrem Inhalt geprüft. Originale hochgeladener Bilder werden nie ausgeliefert; Fotos Minderjähriger werden nie öffentlich gezeigt.",
+          "Ein Änderungsprotokoll verzeichnet, wer wann was geändert hat, einschließlich jedes Blicks auf den Scan, den Beleg oder das Dokument eines anderen; seine Einträge werden nach 3 Jahren automatisch gelöscht. Das Anfrageprotokoll des Servers mit IP-Adressen wird nach 14 Tagen gelöscht.",
+          "Produktion und Staging laufen getrennt, mit eigener Datenbank, eigenen Dateien und eigenen Geheimnissen. Staging arbeitet mit einer Kopie der Produktionsdaten und versendet keine E-Mails. Eine Testanmeldung ist in beiden abgeschaltet.",
+          "Betrieb: ein Server bei Hetzner in Deutschland. Von außen sind nur die Ports 22, 80 und 443 erreichbar. Zugang zum Server nur per SSH-Schlüssel namentlich bekannter Personen. Geheimnisse (Passwörter, Schlüssel) liegen nur verschlüsselt (sops) vor.",
+          "Sicherung: Vor jeder neuen Version der Website werden Datenbank und hochgeladene Dateien kopiert. Sicherungskopien liegen derzeit auf demselben Server."
         ]
       }
     ]
