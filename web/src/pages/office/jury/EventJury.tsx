@@ -1,4 +1,5 @@
 import { Button } from "@heroui/react";
+import { keepPreviousData } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -9,6 +10,7 @@ import { AddDialog } from "../../../components/AddDialog";
 import { Badge, ErrorMessage, Loading, TwoLine } from "../../../components/Blocks";
 import { Field } from "../../../components/Form";
 import { INPUT_CLASS } from "../../../lib/admin";
+import { useDebounced } from "../../../lib/useDebounced";
 import { JURY_ORDER, JURY_TONE, useJuryRefresh } from "../../../lib/jury";
 
 /** Stories JU-3…JU-5, #91: **one event's jury**, open in its row of the jury office's
@@ -109,12 +111,11 @@ function AskJudge({ eventId }: { eventId: number }) {
   const refresh = useJuryRefresh();
   const [q, setQ] = useState("");
   const [note, setNote] = useState("");
-  const found = useListJudges({
-    q: q.trim() || undefined,
-    events: String(eventId),
-    event: `${eventId}:!${JuryFilterState.asked}`,
-    limit: 8,
-  });
+  const search = useDebounced(q.trim()) || undefined;
+  const found = useListJudges(
+    { q: search, events: String(eventId), event: `${eventId}:!${JuryFilterState.asked}`, limit: 8 },
+    { query: { placeholderData: keepPreviousData } },
+  );
   const invite = useInviteJudges({ mutation: { onSuccess: refresh } });
   const rows = found.data?.items ?? [];
   return (

@@ -13,7 +13,7 @@ import { Select } from "../../../components/Select";
 import { INPUT_CLASS } from "../../../lib/admin";
 import { eventDates } from "../../../lib/format";
 import { useListParams } from "../../../lib/listParams";
-import { sectionPath, sectionsFor } from "../../../lib/workspace";
+import { hasJuryOffice, sectionPath } from "../../../lib/workspace";
 import { useMySpace } from "../../me/shared";
 import { WorkspaceFrame, type WorkspaceSection } from "../../me/Workspace";
 import { atKey, juryEventPath } from "../../../lib/jury";
@@ -34,7 +34,7 @@ function useJuryOffice() {
   const { space } = useMySpace();
   const site = space.data?.office?.relations ?? [];
   const waiting = loading || Boolean(account && !space.data && !space.error);
-  return { account, waiting, site, has: sectionsFor("jury", site).length > 0 };
+  return { account, waiting, site, has: hasJuryOffice(site) };
 }
 
 function NotFound() {
