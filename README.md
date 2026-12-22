@@ -139,10 +139,10 @@ External APIs are never called live in tests; recorded fixtures live under `api/
 ## Contributing
 
 Work is tracked as [GitHub issues](https://github.com/gundramleifert/segel-bundesliga/issues)
-and reaches `main` only through a pull request: **issue → branch → PR → merge → staging →
-stakeholder review → close**. Staging runs `main`; an issue is done when its stakeholder
-accepts it there,
-so a PR refers to its issue and never closes it.
+and reaches `main` through a pull request: **issue → branch → PR → merge → staging →
+stakeholder review → close**; the smallest fixes may go straight to `main`. Staging runs
+a release candidate of `main` (`scripts/deploy.py staging`); an issue is done when its
+stakeholder accepts it there, so a PR refers to its issue and never closes it.
 
 ```bash
 gh issue view 42                                   # 1. read the issue
@@ -152,7 +152,7 @@ gh issue develop 42 --name 42-short-slug --checkout   # 2. branch, linked to the
 scripts/check.sh                                   # 3. everything must be green
 git push -u origin HEAD
 gh pr create --base main                           # 4. body starts with "Refs #42", not "Closes"
-gh pr merge --squash --delete-branch               # 5. merge → staging runs it
+gh pr merge --merge --delete-branch                # 5. merge commit, never squash; on the owner's word
 gh issue edit 42 --add-label in-stakeholder-review # 6. once it is live: label + comment
 gh issue comment 42                                #    (where to look, what to try)
 gh issue close 42 --comment "Accepted on staging"  # 7. accepted → close
@@ -181,7 +181,9 @@ One issue per branch and per PR; anything else found along the way becomes a new
 
 The site runs as one Docker Compose stack — Postgres, the API, the SPA behind Caddy,
 SeaweedFS for the uploads (`deploy/compose/`, runbook in `docs/deploy-server.md`). Prod
-and staging are two such stacks; staging publishes the demo series and has dev login on.
+and staging are two such stacks; staging runs on a copy of production's data, sends no
+mail (its own Mailpit) and has dev login off, like production. `scripts/deploy.py staging
+X.Y.Z` deploys a release candidate there; `scripts/deploy.py prod` releases the same commit.
 
 ## Status and license
 
