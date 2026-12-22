@@ -72,7 +72,7 @@ scripts/check.sh                         # everything that must be green, before
   server, runs it on a copy of production), then `scripts/deploy.py prod` (tags `vX.Y.Z` on
   the same commit, staging's images, nothing rebuilt); the server's `deploy.sh` refuses
   anything staging has not passed, and a release whose journeys did not walk green on
-  staging (`deploy.py prod` walks them first, `scripts/staging-journeys.sh`). `docs/deploy-server.md` § Our server. **Staging when
+  staging (`deploy.py staging` walks them after deploying, `scripts/staging-journeys.sh`). `docs/deploy-server.md` § Our server. **Staging when
   the user asks for it** (or `/issue handover`); **production only on the user's explicit
   word**, each time — never as a follow-up of staging. Skipping `check.sh` (`--no-check`)
   is said in the report.

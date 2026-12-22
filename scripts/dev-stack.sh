@@ -73,8 +73,12 @@ export SBL_SMTP_STARTTLS=false SBL_SMTP_SSL=false SBL_SMTP_USER=""
 # Started here if it is not running (with the database): nobody should have to remember it.
 mailpit_up() { (exec 3<>"/dev/tcp/127.0.0.1/$SBL_SMTP_PORT") 2>/dev/null; }
 if ! mailpit_up; then
-  echo "starting Mailpit (and Postgres) from compose.dev.yml …"
-  docker compose -f "$ROOT/compose.dev.yml" up -d db mail > /dev/null
+  # Postgres only when none answers yet: CI runs its own as a service on 5432, and a second
+  # one could not bind the port (the e2e job was red on this alone, 2026-12-03 – 12-22).
+  services=(mail)
+  (exec 3<>/dev/tcp/127.0.0.1/5432) 2>/dev/null || services=(db mail)
+  echo "starting ${services[*]} from compose.dev.yml …"
+  docker compose -f "$ROOT/compose.dev.yml" up -d "${services[@]}" > /dev/null
   for _ in $(seq 30); do mailpit_up && break; sleep 1; done
   mailpit_up || { echo "no Mailpit on :$SBL_SMTP_PORT — docker compose -f compose.dev.yml up -d db mail" >&2; exit 1; }
 fi
