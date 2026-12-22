@@ -537,7 +537,8 @@ class TestTuples:
         assert (await get("/api/auth/users", headers=officer)).status_code == 403
 
     async def test_a_tuple_on_a_series_or_a_club_covers_its_events(self, client, caplog, ids):
-        """Containers rewrite downwards: series → its events, host club → what it hosts."""
+        """Containers rewrite downwards: series → its events, host club → its own ones —
+        never an act of a series it hosts (decided 2026-12-16)."""
         headers = await _admin_headers(client, caplog)
         act_2 = ids.event("dsbl-1-2026-act-2")
 
@@ -561,12 +562,22 @@ class TestTuples:
             f"/api/admin/events/{act_2}", headers=headers, json={"host_club_id": host}
         )
         assert patched.status_code == 200, patched.text
-        # A club has no race committee of its own; its admin is the event's admin, and the
-        # event's admin is its race committee.
+        # A club has no race committee of its own; its admin is the admin of the club's own
+        # events, and an event's admin is its race committee.
         await make_user("gastgeber@example.org")
         await _write(client, headers, "gastgeber@example.org", "admin", f"club:{host}")
         response = await client.get(
             f"/api/admin/events/{act_2}/races",
+            headers=await _headers(client, caplog, "gastgeber@example.org"),
+        )
+        assert response.status_code == 403, response.text
+
+        own = await client.post(
+            "/api/admin/events", headers=headers, json={"title": "Own cup", "host_club_id": host}
+        )
+        assert own.status_code == 201, own.text
+        response = await client.get(
+            f"/api/admin/events/{own.json()['id']}/races",
             headers=await _headers(client, caplog, "gastgeber@example.org"),
         )
         assert response.status_code == 200, response.text
@@ -618,7 +629,7 @@ class TestTuples:
 class TestOrganizers:
     """Story Z-2: `manager` is the organizer relation — of a club, a series or an event.
     The manager runs the setup and names the event's people; the host club's admin is
-    the event's manager without a second tuple — its team manager is not (review 4.1)."""
+    the club's own event's manager without a second tuple — its team manager is not (review 4.1)."""
 
     async def test_an_event_manager_runs_the_setup_but_not_the_races(self, client, caplog, ids):
         headers = await _admin_headers(client, caplog)
@@ -643,8 +654,8 @@ class TestOrganizers:
     async def test_the_host_clubs_admin_is_the_events_admin_and_names_its_people(
         self, client, caplog, ids
     ):
-        """No second tuple needed: `admin from host_club` makes a club's admin the admin
-        of the events the club hosts — setup and people alike — but nothing elsewhere."""
+        """No second tuple needed: `admin from own_club` makes a club's admin the admin
+        of the club's own events — setup and people alike — but nothing elsewhere."""
         headers = await _admin_headers(client, caplog)
         host = ids.club("asvw")
         created = await client.post(

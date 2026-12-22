@@ -40,7 +40,9 @@ done
 # What a green run vouches for: the commit and every byte on top of it — staged, unstaged
 # and untracked — so that any edit, however small, makes the stamp stale.
 fingerprint() {
-  { git rev-parse HEAD
+  # The tree, not the commit: GitHub's merge commit of a branch that was up to date with
+  # main has the branch's tree, and must not run everything again at `deploy.py staging`.
+  { git rev-parse 'HEAD^{tree}'
     git status --porcelain=v1 -z --untracked-files=all
     git diff HEAD --binary
     git ls-files -z -o --exclude-standard | xargs -0 -r sha256sum

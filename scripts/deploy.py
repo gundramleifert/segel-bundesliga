@@ -118,8 +118,9 @@ def staging(
 
     if check:
         step("scripts/check.sh")
-        # --reuse: a green run of this very commit and tree (check.sh's stamp in .git/) is
-        # not run again — check.sh says so; anything changed since, and it runs in full.
+        # --reuse: a green run of this very tree (check.sh's stamp in .git/ — the merge commit
+        # of an up-to-date branch has the branch's tree) is not run again — check.sh says so;
+        # anything changed since, and it runs in full.
         if subprocess.run([str(ROOT / "scripts" / "check.sh"), "--reuse"], cwd=ROOT).returncode:
             fail("checks are red — nothing tagged")
 
@@ -128,8 +129,31 @@ def staging(
     git("push", "-q", "origin", tag)
     step(f"staging: {tag}")
     server_deploy("staging", tag, ref=tag)
+    walk_journeys(tag, commit)
     done = f"\nTry it on {SITES['staging']}, then: scripts/deploy.py prod"
     typer.secho(done, fg=typer.colors.GREEN)
+
+
+def walk_journeys(rc: str, commit: str) -> None:
+    """The journeys, walked on staging, before production (decided 2026-12-03): the real
+    site on a copy of production, signing in with the mailed codes. Walked right after
+    staging is deployed (2026-12-22), so `prod` finds them recorded and walks nothing again.
+    Walked with the specs of the commit staging runs, so a newer checkout cannot pass or
+    fail for code staging does not have. Green, it is recorded on the server, where
+    deploy.sh prod asks for it."""
+    if remote("cat ~/staging-journeys-passed 2>/dev/null || true", capture=True) == rc:
+        return
+    if git("diff", "--name-only", commit, "HEAD", "--", "e2e", "playwright.config.ts"):
+        fail(f"the walks here differ from {rc}'s — check out {commit[:7]} (or stage again)")
+    step(f"journeys on staging ({rc})")
+    walked = subprocess.run(
+        [str(ROOT / "scripts" / "staging-journeys.sh")],
+        cwd=ROOT,
+        env={**os.environ, "STAGING_WORKERS": os.environ.get("STAGING_WORKERS", "3")},
+    )
+    if walked.returncode:
+        fail(f"journeys on staging are red — {rc} not released")
+    remote(f"echo {shlex.quote(rc)} > ~/staging-journeys-passed")
 
 
 @app.command()
@@ -152,22 +176,9 @@ def prod(
     if not yes:
         typer.confirm(f"Deploy {release} to {SITES['prod']}?", abort=True)
 
-    # The journeys, walked on staging, before production (decided 2026-12-03): the real site
-    # on a copy of production, signing in with the mailed codes. Walked with the specs of
-    # the commit staging runs, so a newer checkout cannot pass or fail for code staging
-    # does not have. Green, it is recorded on the server, where deploy.sh prod asks for it.
-    if remote("cat ~/staging-journeys-passed 2>/dev/null || true", capture=True) != rc:
-        if git("diff", "--name-only", commit, "HEAD", "--", "e2e", "playwright.config.ts"):
-            fail(f"the walks here differ from {rc}'s — check out {commit[:7]} (or stage again)")
-        step(f"journeys on staging ({rc})")
-        walked = subprocess.run(
-            [str(ROOT / "scripts" / "staging-journeys.sh")],
-            cwd=ROOT,
-            env={**os.environ, "STAGING_WORKERS": "3"},
-        )
-        if walked.returncode:
-            fail(f"journeys on staging are red — {release} not released")
-        remote(f"echo {shlex.quote(rc)} > ~/staging-journeys-passed")
+    # Walked at `deploy.py staging` since 2026-12-22; walked here only for an rc staged
+    # before that, or whose walk was red or cut short.
+    walk_journeys(rc, commit)
 
     if not existing:
         step(f"{release} on {commit[:7]}")

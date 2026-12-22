@@ -1,8 +1,8 @@
 import { useQueries } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { Link } from "react-router-dom";
 
 import { getGetLeagueSeasonQueryOptions } from "../../api/generated/sbl";
+import { ClubLink } from "../../components/ClubLink";
 import { ChapterScroller, type ChapterSpec } from "../../components/site/Chapters";
 import { Card, CardRow, Columns, MediaCard, TextCard, tone } from "../../components/site/Cards";
 import { Block, DepthPage, useLeagues } from "../../components/site/Frame";
@@ -61,7 +61,8 @@ export function AssociationHome() {
         <CardRow testId="site-home-figures">
           {(["competitions", "clubs", "since"] as const).map((k) => (
             <li key={k}>
-              <Card className="h-full p-4">
+              {/* The member clubs' figure opens their list on the association's page (feedback #7). */}
+              <Card to={k === "clubs" ? href.about() : undefined} className="h-full p-4" testId={`site-home-figure-${k}`}>
                 <p className="text-3xl font-semibold tabular-nums">{t(`home.figures.${k}.value`, { count: leagues.length })}</p>
                 <p className="mt-1 text-xs uppercase tracking-widest text-muted">{t(`home.figures.${k}.label`)}</p>
               </Card>
@@ -141,9 +142,10 @@ export function AssociationAboutPage() {
   const association = useAssociation().data;
   const members = useQueries({ queries: MEMBER_LEAGUES.map((l) => getGetLeagueSeasonQueryOptions(l)) });
   // The member leagues' clubs, once — each season names its own (Story B-14).
+  // Sorted by abbreviation, as the league office asked (feedback #7).
   const clubs = [
     ...new Map(members.flatMap((m) => m.data?.clubs ?? []).map((c) => [c.id, c])).values(),
-  ];
+  ].sort((a, b) => a.short_name.localeCompare(b.short_name, "de"));
   return (
     <DepthPage league={null} title="Deutsche Segel-Liga e.V." kicker={t("home.aboutKicker")}>
       {association && (
@@ -169,10 +171,10 @@ export function AssociationAboutPage() {
             <ul className={`grid grid-cols-[minmax(0,1fr)] gap-x-8 gap-y-1 text-sm md:grid-cols-2 ${tone.muted}`}>
               {clubs.map((c) => (
                 <li key={c.id}>
-                  <Link data-testid={`site-home-member-${c.id}`} to={href.club(c.id)} className="hover:text-foreground hover:underline">
+                  <ClubLink club={c} tip={null} testId={`site-home-member-${c.id}`} className="hover:text-foreground hover:underline">
                     <b className={`inline-block w-24 ${tone.text}`}>{c.short_name}</b>
                     {c.name}
-                  </Link>
+                  </ClubLink>
                 </li>
               ))}
             </ul>

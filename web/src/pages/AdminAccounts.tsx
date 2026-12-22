@@ -282,6 +282,8 @@ function NewAccount({ onDone }: { onDone: (email: string) => void }) {
   );
 }
 
+const PICKABLE: readonly ObjectType[] = [ObjectType.site, ObjectType.club, ObjectType.series, ObjectType.event];
+
 /** Object type → relation → object, for one account — by `email`, which may make the
  *  account first (`NewAccount`). */
 function TupleForm({
@@ -309,7 +311,10 @@ function TupleForm({
   const [relation, setRelation] = useState<Relation | "">("");
   const [objectId, setObjectId] = useState<number | "">("");
 
-  const types = model.data?.types ?? [];
+  // Only the types this form can pick an object of: a person's tuples (a guardian) are
+  // linked on the person, by their club (V-12) — offered here, `person` had no list and no
+  // label (2026-12-22).
+  const types = (model.data?.types ?? []).filter((entry) => PICKABLE.includes(entry.type));
   const relations = offeredRelations(types.find((entry) => entry.type === objectType)?.relations ?? []);
   const chosen = relation && relations.includes(relation) ? relation : relations[0];
 

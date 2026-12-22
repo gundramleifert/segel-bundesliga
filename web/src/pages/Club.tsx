@@ -115,7 +115,7 @@ function ClubHeader({ club, mayEdit, onChanged }: { club: ClubDetail; mayEdit: b
   return (
     <header
       data-testid="club-header"
-      className="mb-6 overflow-hidden rounded-2xl border border-separator border-t-4 border-t-accent bg-surface"
+      className="mb-6 overflow-hidden rounded-2xl border border-separator bg-surface"
     >
       {(club.header || mayEdit) && <HeaderPicture club={club} mayEdit={mayEdit} onChanged={onChanged} />}
       <div className="flex flex-wrap items-center gap-5 p-5 sm:p-6">

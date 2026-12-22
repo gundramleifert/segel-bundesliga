@@ -1,4 +1,5 @@
 import { Button } from "@heroui/react";
+import { ClubLink } from "../../components/ClubLink";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
@@ -118,7 +119,11 @@ function Ask() {
         <ul className="flex flex-col gap-2 text-sm" data-testid="me-clubs-found">
           {(found.data?.items ?? []).map((club) => (
             <li key={club.id} className="flex flex-wrap items-center gap-3" data-testid={`me-clubs-found-${club.id}`}>
-              <span className="min-w-0 flex-1 truncate">{club.name}</span>
+              <span className="min-w-0 flex-1 truncate">
+                <ClubLink club={club} tip={null} testId={`me-clubs-found-${club.id}-link`} className="underline-offset-2 hover:underline">
+                  {club.name}
+                </ClubLink>
+              </span>
               <AskToJoin clubId={club.id} testId={`me-clubs-ask-${club.id}`} />
             </li>
           ))}

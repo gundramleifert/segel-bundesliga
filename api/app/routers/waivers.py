@@ -64,6 +64,7 @@ from app.services.waivers import (
     competition_status,
     discard_scan,
     event_reference_date,
+    over_age,
     person_waivers,
     scan_exists,
     scan_media_type,
@@ -152,6 +153,8 @@ class PersonWaiverRow(BaseModel):
     # The uploaded form, if there is one — the organizer opens it from the list.
     confirmation_id: int | None = None
     scan_available: bool = False
+    # Story V-18: older than the series allows — for the organizers and the club, never public.
+    over_age: bool = False
 
 
 class TeamCheckInRow(BaseModel):
@@ -581,7 +584,7 @@ async def event_waivers(
     """
     event = await get_or_404(session, Event, event_id)
 
-    # The event's manager includes its host club's admin (`admin from host_club`).
+    # The event's manager includes its own club's admin (`admin from own_club`).
     if not authz.check(acting, Relation.MANAGER, Relation.RACE_OFFICER, on=event):
         raise Problem(
             403,
@@ -595,7 +598,11 @@ async def event_waivers(
         session, event, [pid for pid, _, _, _ in people], required
     )
 
-    rows = [_row(first, last, status_by_id[pid], club=club) for pid, first, last, club in people]
+    old = await waivers.over_age_of(session, event.series_id, [pid for pid, _, _, _ in people])
+    rows = [
+        _row(first, last, status_by_id[pid], club=club, over_age=pid in old)
+        for pid, first, last, club in people
+    ]
     return EventWaiverList(
         event_id=event.id,
         required_version=required.version if required else None,
@@ -669,7 +676,7 @@ async def club_waivers(
         people = members.get(team_id, [])
         judged = await competition_status(session, Competition.of_series(series), people, required)
         competitions.append(
-            _competition("series", series.id, series.name, series.starts_on, people, judged)
+            _competition("series", series.id, series.name, series.starts_on, people, judged, series)
         )
     for team_id, event in entries:
         people = members.get(team_id, [])
@@ -900,9 +907,16 @@ def _out(
 
 
 def _row(
-    first: str, last: str, judged: PersonWaiver, *, club: str | None = None
+    first: str,
+    last: str,
+    judged: PersonWaiver,
+    *,
+    club: str | None = None,
+    over_age: bool = False,
 ) -> PersonWaiverRow:
-    return PersonWaiverRow(first_name=first, last_name=last, club=club, **_status_fields(judged))
+    return PersonWaiverRow(
+        first_name=first, last_name=last, club=club, over_age=over_age, **_status_fields(judged)
+    )
 
 
 def _tally(rows: list[PersonWaiverRow]) -> dict:
@@ -920,8 +934,14 @@ def _competition(
     starts_on: date | None,
     people: list[Person],
     judged: dict[int, PersonWaiver],
+    series: Series | None = None,
 ) -> ClubCompetitionWaivers:
-    rows = [_row(s.first_name, s.last_name, judged[s.id]) for s in people]
+    year = series.year if series is not None else None
+    limit = series.max_age_class if series is not None else None
+    rows = [
+        _row(s.first_name, s.last_name, judged[s.id], over_age=over_age(s.birth_date, year, limit))
+        for s in people
+    ]
     return ClubCompetitionWaivers(
         scope=scope, scope_id=scope_id, name=name, starts_on=starts_on, **_tally(rows)
     )

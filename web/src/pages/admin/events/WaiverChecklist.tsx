@@ -13,6 +13,7 @@ import type { EventWaiverList } from "../../../api/types";
 import { useAsync, useInvalidate } from "../../../api/useApi";
 import { Async } from "../../../components/Async";
 import { ErrorMessage, TableFrame } from "../../../components/Blocks";
+import { OverAgeBadge } from "../../../components/OverAgeBadge";
 import { Stack } from "../../../components/Layouts";
 import { WaiverName, WaiverStatus } from "../../../components/WaiverStatus";
 import { errorText } from "../../../lib/admin";
@@ -148,7 +149,8 @@ export function WaiverChecklist({ eventId }: { eventId: number }) {
                       data-status={row.status}
                     >
                       <td className="px-3 py-2">
-                        <WaiverName person={row} />
+                        <WaiverName person={row} />{" "}
+                        <OverAgeBadge show={row.over_age} testId={`admin-manage-event-waiver-over-age-${row.person_id}`} />
                       </td>
                       <td className="px-3 py-2 text-muted">{row.club ?? "—"}</td>
                       <td className="px-3 py-2">

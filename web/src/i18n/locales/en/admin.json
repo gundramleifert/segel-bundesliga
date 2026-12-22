@@ -55,7 +55,9 @@
     "squadMaxHint": "Enforced when a club saves its squad.",
     "saveSquadLimitsButton": "Save squad size",
     "squadLimitsSavedMessage": "Squad size saved.",
-    "newButton": "New series"
+    "newButton": "New series",
+    "maxAgeClassLabel": "Oldest age class",
+    "maxAgeClassHint": "Juniors: the year minus the year of birth, e.g. 23. Empty: no limit. Older sailors are marked for their club and the organizers."
   },
   "events": {
     "title": "Events",
@@ -369,7 +371,7 @@
   "access": {
     "title": "People",
     "hint": "Who runs this event: its managers, its race committee and its jury. Managers may add and remove people here.",
-    "empty": "Nobody is named for this event yet — the league office and the host club's admins can still act.",
+    "empty": "Nobody is named for this event yet — the league office can still act, and for an event outside a series the host club's admins.",
     "emailLabel": "Email of an existing account",
     "relationLabel": "As",
     "addButton": "Add",

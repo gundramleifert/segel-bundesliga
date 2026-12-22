@@ -25,11 +25,11 @@ async def signed_in(client, caplog, email: str, *grants: Grant) -> dict[str, str
     return auth_headers(await login_as(client, email, caplog))
 
 
-async def test_a_clubs_team_manager_does_not_organize_the_league_acts_it_hosts(client, caplog):
-    """Story Z-2: a club's `manager` decides who sails for it. Hosting a league act makes
-    the club pay for it and lend its officials — it does not make the team manager the
-    act's organizer, who can change its clubs, cancel it and read the officials'
-    documents. The club's admin, its leadership, still is."""
+async def test_a_host_club_does_not_organize_the_league_acts_it_hosts(client, caplog):
+    """Story Z-2: hosting a league act makes the club pay for it — it does not make
+    anyone in the club its organizer (decided 2026-12-16): setup, pairing list, notice
+    board and people are the series' organizer's and the league office's. Someone of the
+    host club who should help organize is named on the event."""
     async with SessionLocal() as session:
         act = (
             (
@@ -59,8 +59,37 @@ async def test_a_clubs_team_manager_does_not_organize_the_league_acts_it_hosts(c
     )
 
     url = f"/api/events/{act.id}/access"
-    assert (await client.get(url, headers=team_manager)).json()["manage"] is False
-    assert (await client.get(url, headers=club_admin)).json()["manage"] is True
+    for headers in (team_manager, club_admin):
+        assert (await client.get(url, headers=headers)).json()["manage"] is False
+        admin_url = f"/api/admin/events/{act.id}"
+        refused = {
+            "setup": await client.patch(admin_url, headers=headers, json={"title": "Ours"}),
+            "draw": await client.post(f"{admin_url}/pairing/from-catalog", headers=headers),
+            "people": await client.get(
+                "/api/auth/tuples", headers=headers, params={"object": f"event:{act.id}"}
+            ),
+            "notice": await client.post(
+                f"{admin_url}/announcements",
+                headers=headers,
+                json={"issuer": "organizer", "title": "Ours"},
+            ),
+        }
+        assert {what: r.status_code for what, r in refused.items()} == dict.fromkeys(refused, 403)
+    # Nor is the act on the club's list of events to organize — its link would be refused.
+    listed = await client.get(
+        "/api/admin/events", headers=club_admin, params={"host_club_id": act.host_club_id}
+    )
+    assert listed.status_code == 200, listed.text
+    assert act.id not in {event["id"] for event in listed.json()["items"]}
+
+    named = await signed_in(
+        client,
+        caplog,
+        f"named-{tag}@example.com",
+        Grant(relation=Relation.ADMIN, club_id=act.host_club_id),
+        Grant(relation=Relation.MANAGER, event_id=act.id),
+    )
+    assert (await client.get(url, headers=named)).json()["manage"] is True
 
 
 async def test_a_clubs_team_manager_hosts_no_event_of_their_own(client, caplog, season):

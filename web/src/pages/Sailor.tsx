@@ -1,4 +1,5 @@
 import { Card } from "@heroui/react";
+import { ClubLink } from "../components/ClubLink";
 import { Link, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { CardGrid } from "../components/Layouts";
@@ -41,13 +42,14 @@ export function Sailor() {
                 <Card>
                   <Card.Header>
                     <Card.Title className="text-base">
-                      <Link
-                        to={`/clubs/${entry.club.id}`}
-                        data-testid={`sailor-registration-club-link-${entry.team_id}`}
+                      <ClubLink
+                        club={entry.club}
+                        tip={null}
+                        testId={`sailor-registration-club-link-${entry.team_id}`}
                         className="underline-offset-2 hover:underline"
                       >
                         {entry.club.name}
-                      </Link>
+                      </ClubLink>
                     </Card.Title>
                     <Card.Description>
                       {entry.series.name} · {roleText(entry.role)}

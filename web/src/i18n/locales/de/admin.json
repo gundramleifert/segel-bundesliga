@@ -55,7 +55,9 @@
     "squadMaxHint": "Wird beim Speichern des Kaders durchgesetzt.",
     "saveSquadLimitsButton": "Kadergröße speichern",
     "squadLimitsSavedMessage": "Kadergröße gespeichert.",
-    "newButton": "Neue Serie"
+    "newButton": "Neue Serie",
+    "maxAgeClassLabel": "Ältester Jahrgang (AK)",
+    "maxAgeClassHint": "Junioren: Jahr minus Geburtsjahr, z. B. 23. Leer: keine Grenze. Ältere werden für ihren Verein und die Organisation markiert."
   },
   "events": {
     "title": "Veranstaltungen",
@@ -369,7 +371,7 @@
   "access": {
     "title": "Personen",
     "hint": "Wer diese Veranstaltung durchführt: Organisation, Wettfahrtleitung und Jury. Die Organisation kann hier Personen hinzufügen und entfernen.",
-    "empty": "Für diese Veranstaltung ist noch niemand benannt — Geschäftsstelle und der Vorstand (Admins) des ausrichtenden Vereins können trotzdem handeln.",
+    "empty": "Für diese Veranstaltung ist noch niemand benannt — die Geschäftsstelle kann trotzdem handeln, bei einer Veranstaltung außerhalb einer Serie auch der Vorstand (Admins) des ausrichtenden Vereins.",
     "emailLabel": "E-Mail eines bestehenden Kontos",
     "relationLabel": "Als",
     "addButton": "Hinzufügen",

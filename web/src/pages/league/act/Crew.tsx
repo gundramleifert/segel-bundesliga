@@ -1,7 +1,6 @@
-import { Link } from "react-router-dom";
 import { Card } from "@heroui/react";
 import { useTranslation } from "react-i18next";
-import { Tip } from "../../../components/Tip";
+import { ClubLink } from "../../../components/ClubLink";
 import { Crest } from "../../../components/Crest";
 import { useGetEventCrew } from "../../../api/generated/sbl";
 import type { TeamCrew } from "../../../api/types";
@@ -58,15 +57,9 @@ function TeamCrewCard({ entry }: { entry: TeamCrew }) {
               and zooming the page out on a phone (Story A-10). */}
           <div className="min-w-0 flex-1">
             <Card.Title className="truncate text-base">
-              <Tip text={team.club.name}>
-                <Link
-                  to={`/clubs/${team.club.id}`}
-                  data-testid={`matchday-crew-club-link-${team.id}`}
-                  className="underline-offset-2 hover:underline"
-                >
-                  {team.name}
-                </Link>
-              </Tip>
+              <ClubLink club={team.club} testId={`matchday-crew-club-link-${team.id}`} className="underline-offset-2 hover:underline">
+                {team.name}
+              </ClubLink>
             </Card.Title>
             {team.club.city && <Card.Description>{team.club.city}</Card.Description>}
           </div>

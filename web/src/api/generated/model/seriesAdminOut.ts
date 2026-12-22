@@ -28,4 +28,5 @@ export interface SeriesAdminOut {
   event_term?: EventTerm;
   clubs?: SeriesParticipantOut[];
   event_count?: number;
+  max_age_class?: number | null;
 }

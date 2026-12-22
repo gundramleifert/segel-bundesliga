@@ -1,7 +1,6 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { Tip } from "../../../components/Tip";
+import { ClubLink } from "../../../components/ClubLink";
 import { getDownloadPairingPdfUrl, useGetPairing } from "../../../api/generated/sbl";
 import { useAsync } from "../../../api/useApi";
 import {
@@ -10,7 +9,7 @@ import {
   Empty,
   TableFrame,
 } from "../../../components/Blocks";
-import { boatColor, teamLabel } from "../../../lib/format";
+import { boatColor } from "../../../lib/format";
 import { Select } from "../../../components/Select";
 
 export function PairingList({ eventId }: { eventId: number }) {
@@ -142,15 +141,7 @@ export function PairingList({ eventId }: { eventId: number }) {
                   }
                   return (
                     <td key={boat.number}>
-                      <Tip text={team.club.name}>
-                        <Link
-                          to={`/clubs/${team.club.id}`}
-                          data-testid={`matchday-pairing-club-link-${race.sequence}-${boat.number}`}
-                          className="font-medium underline-offset-2 hover:underline"
-                        >
-                          {teamLabel(team)}
-                        </Link>
-                      </Tip>
+                      <ClubLink club={team.club} team={team} testId={`matchday-pairing-club-link-${race.sequence}-${boat.number}`} className="font-medium underline-offset-2 hover:underline" />
                     </td>
                   );
                 })}
