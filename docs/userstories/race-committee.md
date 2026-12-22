@@ -132,7 +132,7 @@ Endpoints: `PUT /api/jury/events/{event_id}/judges/{user_id}`,
 Tests: `api/tests/stories/test_jury.py::TestApproving`,
 `e2e/jury.spec.ts::JU-1/JU-2/JU-3/JU-4/JU-5/JU-6: the jury organizer staffs an event from the pool of judges`
 
-### JU-6 ◐ The jury organizer writes to an event's judges in one step, by their state
+### JU-6 ● The jury organizer writes to an event's judges in one step, by their state
 As the **jury organizer** I want to **write to the judges of one event at once — its jury,
 or those who can, who were asked and have not answered, who declined, or everyone asked —**
 a reminder, a change, the arrival plan, so that **I need not filter the pool, tick
