@@ -56,8 +56,9 @@ it. Options:
 - **AGPL-3.0** — the same idea, more widely known, English only.
 - **MIT / Apache-2.0** — anyone may do anything, including closed forks.
 
-Recommendation: **EUPL-1.2** — a German association, German clubs, and improvements flow
-back. The licence covers the **code only**: the association's texts, pictures, crests and
+**Decided by the owner (2026-12-22): EUPL-1.2** — a German association, German clubs, and
+improvements flow back (PR #77: `LICENSE`, the README's exclusions, `CONTRIBUTING.md` with a
+DCO sign-off). Still open: the photographs in the repository and its history (§3.2). The licence covers the **code only**: the association's texts, pictures, crests and
 results are content, not code, and are not in it (§3.2). Who decides: the association's
 board, since the association owns the site; contributions so far are the owner's.
 
@@ -73,6 +74,11 @@ A fresh installation must start **empty**, not as the Deutsche Segel-Liga:
 - The site seed (`PLAN_SEEDING.md`: real results 2022–2026, news, pictures) is the
   association's — it moves behind an explicit `--seed association` and is never what a
   fresh installation gets.
+- **The photographs in the repository** (`api/app/seed_data/pictures/`, 29 pictures of the
+  league's photographer, used with credit) are not the association's to license, and the
+  public history keeps them even if removed. To do: freely licensed test pictures (taken
+  for the purpose, or CC0) in their place, the association's pictures fetched into its
+  own installation only, and the history cleaned — a decision of its own.
 - A check like `test_the_code_names_no_site` for files: nothing under `web/public/` and no
   seed runs by default that names the association.
 
@@ -137,7 +143,7 @@ self-hosting club's. (Proposal 4 of the release-speed review, 2026-12-22.)
 | Phase | What | Size |
 |---|---|---|
 | P0 | Merge PR #55 | in progress |
-| P1 | Licence (§3.1) — a board decision; `LICENSE`, a line in the README | small, decision first |
+| P1 | Licence (§3.1) — EUPL-1.2 decided; `LICENSE`, README, `CONTRIBUTING.md` (PR #77) | done once #77 is merged |
 | P2 | Content out of the code (§3.2), hosts out of the tooling (§3.3) | a few days |
 | P3 | Images on GHCR, pulled by every installation (§3.4) | one to two days |
 | P4 | `app.setup` and the settings screen (§3.5) | two to three days |
@@ -146,7 +152,9 @@ self-hosting club's. (Proposal 4 of the release-speed review, 2026-12-22.)
 
 ## 7. Questions for the owner and the board
 
-1. Which licence — EUPL-1.2, AGPL-3.0 or MIT? And does the board agree to publish under it?
+1. ~~Which licence?~~ **EUPL-1.2** (the owner, 2026-12-22). Who holds the rights — the
+   author or the association — and the board's consent to publish under it are still to
+   be recorded.
 2. ~~Model A only, or A and B?~~ **Both** (the owner, 2026-12-22).
 3. Which clubs besides the ASVW and the RRV, and are they member clubs?
 4. Hosting free, for a fee, or as a membership benefit — and how many clubs at most?
