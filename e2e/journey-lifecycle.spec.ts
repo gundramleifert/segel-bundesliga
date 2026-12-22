@@ -288,7 +288,9 @@ describeJourney("J-1: from an empty series to a scored matchday", () => {
 
     await step("J-1.12", "the organizer tries to change the configuration — frozen; the title still changes", async () => {
       await office.goto(`/me/event/${eventId}/general`);
-      await expect(office.getByTestId("me-event-general-frozen")).toBeVisible();
+      // On staging (a copy of production) the page can stay "Loading …" past the default
+      // five seconds (seen 2026-12-22): the frozen notice is given time to arrive.
+      await expect(office.getByTestId("me-event-general-frozen")).toBeVisible({ timeout: 30_000 });
       await expect(office.getByTestId("me-event-general-size")).toBeDisabled();
       await expect(office.getByTestId("me-event-general-flights")).toBeDisabled();
       const frozen = await request.patch(`/api/admin/events/${eventId}`, {

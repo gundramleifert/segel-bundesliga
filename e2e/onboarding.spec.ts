@@ -2,7 +2,7 @@ import type { Browser, Page } from "@playwright/test";
 
 import { describeJourney, expect, step, test } from "./fixtures";
 import { openSection } from "./layout";
-import { acceptConfidentialityIfAsked, codeFor, freshAddress, LEAGUE_OFFICE, signInByMail } from "./mailbox";
+import { acceptConfidentialityIfAsked, codeFor, freshAddress, LEAGUE_OFFICE, tokenByMail } from "./mailbox";
 
 /** Journey J-11 (`docs/journeys/onboarding.md`): a club from nothing to its first member —
  * the league office creates it, the person who will run it registers herself, is made its
@@ -19,10 +19,11 @@ const MEMBER = { first: "Mika", last: `Mitglied ${stamp}` };
 
 async function signedIn(browser: Browser, baseURL: string, email: string): Promise<Page> {
   const page = await (await browser.newContext({ baseURL })).newPage();
-  await signInByMail(page, email);
-  const token = await page.evaluate(() => window.localStorage.getItem("sbl.token"));
-  expect(token, "signed in").toBeTruthy();
-  await acceptConfidentialityIfAsked(page.request, token!);
+  // As signInByMail does — the token from the mailed code, put where the app reads it —
+  // and the league office accepts the confidentiality undertaking when asked (A-18).
+  const token = await tokenByMail(page.request, email);
+  await acceptConfidentialityIfAsked(page.request, token);
+  await page.addInitScript(([key, value]) => window.localStorage.setItem(key, value), ["sbl.token", token]);
   return page;
 }
 
