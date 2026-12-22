@@ -229,7 +229,8 @@
     "membership_requested": "{count, plural, one {1 Person möchte aufgenommen werden} other {# Personen möchten aufgenommen werden}}",
     "invitation_expired": "{count, plural, one {1 Einladung ungeöffnet abgelaufen} other {# Einladungen ungeöffnet abgelaufen}}",
     "dpa_missing": "Auftragsverarbeitungsvertrag annehmen",
-    "jury_invited": "{count, plural, one {Eine Jury-Anfrage beantworten} other {# Jury-Anfragen beantworten}}"
+    "jury_invited": "{count, plural, one {Eine Jury-Anfrage beantworten} other {# Jury-Anfragen beantworten}}",
+    "confidentiality_missing": "Verschwiegenheit bestätigen"
   },
   "overview": {
     "me": "Ich",
@@ -595,5 +596,14 @@
     "text": "Nachricht",
     "send": "An sie schreiben",
     "sent": "{mailed, plural, one {# Mail gesendet} other {# Mails gesendet}}."
+  },
+  "confidentiality": {
+    "title": "Verpflichtung zur Vertraulichkeit",
+    "why": "Als Admin der Website siehst du die Daten aller Vereine und ihrer Mitglieder. Die Rolle gilt erst, wenn du diese Verpflichtung angenommen hast; bis dahin kannst du alles andere wie bisher.",
+    "version": "Fassung {version}",
+    "accept": "Verpflichtung annehmen",
+    "accepted": "Verpflichtung zur Vertraulichkeit, Fassung {version}: angenommen am {date}.",
+    "read": "Text lesen",
+    "hide": "Text ausblenden"
   }
 }

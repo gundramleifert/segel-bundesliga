@@ -229,7 +229,8 @@
     "membership_requested": "{count, plural, one {1 person asks to join} other {# people ask to join}}",
     "invitation_expired": "{count, plural, one {1 invitation lapsed unopened} other {# invitations lapsed unopened}}",
     "dpa_missing": "Accept the data processing agreement",
-    "jury_invited": "{count, plural, one {Answer a jury request} other {Answer # jury requests}}"
+    "jury_invited": "{count, plural, one {Answer a jury request} other {Answer # jury requests}}",
+    "confidentiality_missing": "Confirm confidentiality"
   },
   "overview": {
     "me": "Me",
@@ -595,5 +596,14 @@
     "text": "Message",
     "send": "Write to them",
     "sent": "{mailed, plural, one {# mail sent} other {# mails sent}}."
+  },
+  "confidentiality": {
+    "title": "Confidentiality undertaking",
+    "why": "As the site's admin you see the data of every club and its members. The role takes effect once you have accepted this undertaking; until then everything else works as before.",
+    "version": "Version {version}",
+    "accept": "Accept the undertaking",
+    "accepted": "Confidentiality undertaking, version {version}: accepted on {date}.",
+    "read": "Read the text",
+    "hide": "Hide the text"
   }
 }

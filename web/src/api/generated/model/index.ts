@@ -65,6 +65,8 @@ export * from './clubPlacingOut';
 export * from './clubTeamOut';
 export * from './clubUpdate';
 export * from './clubWaiverList';
+export * from './confidentialityIn';
+export * from './confidentialityOut';
 export * from './confirmWaiver';
 export * from './confirmWaiverLocaleShown';
 export * from './contextRelation';

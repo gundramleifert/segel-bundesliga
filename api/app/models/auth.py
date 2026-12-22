@@ -268,6 +268,17 @@ SCHEMA = _parse_model(MODEL)
 #: ``ClubMembership`` (#52).
 MEMBERSHIP: frozenset[tuple[ObjectType, Relation]] = frozenset({(ObjectType.CLUB, Relation.MEMBER)})
 
+#: The association's own relations that reach the clubs' data, and so take effect only
+#: once their holder accepted the confidentiality undertaking in force (Story A-18,
+#: issue #84). A later site-wide relation reaching clubs' data joins by one line.
+CONFIDENTIAL: frozenset[tuple[ObjectType, Relation]] = frozenset(
+    {(ObjectType.SITE, Relation.ADMIN)}
+)
+
+# shortcut: the text lives in the `legal` locale (confidentiality.*) beside this version,
+# like the DPA's (`app/services/dpa.py`); bump this with every change of that text.
+CONFIDENTIALITY_VERSION = "2026-12-22"
+
 
 def writable(object_type: ObjectType) -> list[Relation]:
     """The relations the tuple API may write on this object type: those with a ``[user]``
@@ -367,6 +378,16 @@ class User(Base, TimestampMixin):
     # memberships make it a club's ``member`` (`app/authz.py`). Loaded with the account,
     # like its tuples — every permission check may ask.
     person: Mapped[Person | None] = relationship(back_populates="user", lazy="selectin")
+    # The confidentiality undertakings accepted (Story A-18): loaded with the account like
+    # its tuples, because the model asks on every check through the site's admin.
+    undertakings: Mapped[list[ConfidentialityUndertaking]] = relationship(
+        cascade="all, delete-orphan", lazy="selectin"
+    )
+
+    @property
+    def bound_to_confidentiality(self) -> bool:
+        """Has this account accepted the confidentiality undertaking in force (A-18)?"""
+        return any(u.version == CONFIDENTIALITY_VERSION for u in self.undertakings)
 
     def can(self, *relations: Relation | str, on: object = ObjectType.SITE) -> bool:
         """``authz.check(self, …)`` — the one permission check, in the form the routers
@@ -390,6 +411,8 @@ class User(Base, TimestampMixin):
         for g in self.grants:
             if g.relation in (Relation.MEMBER, Relation.GUARDIAN):
                 continue
+            if (g.object_type, g.relation) in CONFIDENTIAL and not self.bound_to_confidentiality:
+                continue  # not in effect yet (Story A-18)
             if g.object_type is ObjectType.SITE:
                 out.add(g.relation)
             elif g.relation in (Relation.MANAGER, Relation.ADMIN):
@@ -492,6 +515,20 @@ def grant_names() -> tuple:
         selectinload(Grant.event),
         selectinload(Grant.person),
     )
+
+
+class ConfidentialityUndertaking(Base):
+    """An account accepted one version of the confidentiality undertaking (Story A-18).
+
+    Append-only evidence like ``ClubDpa``: a new version is a new row."""
+
+    __tablename__ = "confidentiality_undertaking"
+    __table_args__ = (UniqueConstraint("user_id", "version"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("app_user.id", ondelete="CASCADE"), index=True)
+    version: Mapped[str] = mapped_column(String(32))
+    accepted_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
 
 
 class Identity(Base, TimestampMixin):

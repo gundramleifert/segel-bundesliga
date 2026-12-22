@@ -227,6 +227,18 @@ These points were deliberately decided this way; bypassing them costs a lot late
   confirming they may sign for the club; until then the club's side answers
   `dpa-required` — every new club-side write calls `dpa.ensure`. The league office (site
   `admin`) acts for the association and is never held up.
+- **The site's `admin` takes effect only once its holder accepted the confidentiality
+  undertaking** (Story A-18, issue #84, decided 2026-12-22): the DPA promises that everyone
+  with access to the clubs' data is bound to confidentiality (Art. 28(3)(b) GDPR), and the
+  site's admin reaches every club's people, waivers, claims and documents. The gate is one
+  place, `authz.in_effect`, where a written tuple is resolved — so every right *from* the
+  site's admin follows, and `CONFIDENTIAL` names the bound site relations (a later one joins
+  by one line). A 403 of a request refused only for want of it answers
+  `confidentiality-required`, whatever the route words its refusal as (a per-request mark
+  read by the Problem handler). The undertaking is per account and version
+  (`CONFIDENTIALITY_VERSION`), stored and logged; seeded and test admins have accepted
+  (the seed, `tests/accounts.py`), never a bypass in `app/authz.py`. A club's admins and
+  treasurers are the club's people: the club binds them.
 - **A list is narrowed on the server, never in the browser** (Story A-13, decided
   2026-10-25): every paged list's search, sort and filters are one `ListFilter` class in
   `app/filters.py` (on `fastapi-filter`, rules in `app/listing.py`), taken with

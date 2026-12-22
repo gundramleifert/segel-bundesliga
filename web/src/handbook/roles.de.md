@@ -3,7 +3,7 @@ id: roles
 type: doc
 order: 20
 audience: [sailor, club, event-organizer, race-committee, treasurer, administration]
-stories: [Z-2, Z-5, V-15, A-8, F-1, F-3, VA-12]
+stories: [Z-2, Z-5, V-15, A-8, A-18, F-1, F-3, VA-12]
 journey: null
 route: /help/roles
 tags: [roles, permissions, access, rollen, rechte, zugriff, geschäftsstelle, redaktion, wettfahrtleitung, teammanager, kassenwart, vereinsverwaltung, veranstaltungsleitung, serienleitung]
@@ -19,7 +19,7 @@ Sie wirkt ab dem nächsten Klick.
 
 | Rolle | Gilt für | Kurz |
 |---|---|---|
-| *Verwaltung* (Geschäftsstelle) | die Seite | Alles überall, Personen eingeschlossen. Serien, Konten, Pairing-Listen, Wortlaut des Haftungsausschlusses. |
+| *Verwaltung* (Geschäftsstelle) | die Seite | Alles überall, Personen eingeschlossen. Serien, Konten, Pairing-Listen, Wortlaut des Haftungsausschlusses. Gilt erst, wenn die Verpflichtung zur Vertraulichkeit angenommen ist — die Aufgabe *Verschwiegenheit bestätigen* in Mein Bereich, unter *Konto*. |
 | *Redaktion* | die Seite, eine Serie oder eine Veranstaltung | News, Pressemitteilungen und Bilder — die der Seite über alles, die einer Serie oder Veranstaltung über diese Regatta. Organisiert nichts: keine Vereine, Veranstaltungen, Ergebnisse, kein Geld. |
 | *Wettfahrtleitung* (Geschäftsstelle) | die Seite | Wettfahrtleitung und Organisation jeder Veranstaltung. |
 | *Verwaltung* (*Vereinsverwaltung*) | einen Verein | Wer zum Verein gehört und wer ihn organisiert; der Stander. Alles, was die Organisation tut. Verwaltung der eigenen Veranstaltungen des Vereins — außerhalb einer Serie; die Veranstaltung einer Serie organisiert die Serie, egal wer sie ausrichtet. |

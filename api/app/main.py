@@ -30,6 +30,7 @@ from app.routers import (
     auth,
     club_members,
     clubs,
+    confidentiality,
     crew,
     dev,
     dpa,
@@ -173,6 +174,7 @@ app.include_router(waivers.router)
 app.include_router(guardians.router)
 app.include_router(personal.router)
 app.include_router(me.router)
+app.include_router(confidentiality.router)
 app.include_router(jury.router)
 app.include_router(jury.me_router)
 app.include_router(expenses.router)

@@ -279,7 +279,9 @@ async def _resolve_user(
             )
         # Its collections start empty rather than unloaded: reading one below would
         # lazy-load outside the async context (MissingGreenlet).
-        user = User(email=email, display_name=display_name, identities=[], grants=[])
+        user = User(
+            email=email, display_name=display_name, identities=[], grants=[], undertakings=[]
+        )
         session.add(user)
         await session.flush()
 

@@ -472,6 +472,52 @@ Endpoints: `DELETE /api/auth/users/{id}`
 
 Tests: `api/tests/stories/test_login_and_roles.py::TestRemoveAccount`
 
+### A-18 ● The site's admin is bound to confidentiality before the role takes effect
+As **the association** I want **everyone who holds the site's `admin` to have accepted a
+confidentiality undertaking before that role reaches any club's data**, so that **the
+promise of the data processing agreement (Story
+[V-17](club.md#v-17--accept-the-data-processing-agreement-first)) — everyone with access is
+bound to confidentiality, Art. 28(3)(b) GDPR — is backed by the site itself** (issue #84).
+
+The site's `admin` is admin of every club, series, event and person (`MODEL`): members,
+waivers with minors' scans, claims with IBANs, SEPA files, personal documents. A club's own
+admins and treasurers are the club's people — the club binds them, not the association.
+
+Acceptance criteria:
+- **The undertaking has a version** (`CONFIDENTIALITY_VERSION`, `app/models/auth.py`); its
+  text reads in both languages (`legal.json`, `confidentiality.*`), German in force. A new
+  version is accepted again.
+- **The site's `admin` takes effect only once its holder accepted the version in force.**
+  The gate sits where the model resolves a written tuple (`app/authz.py`), so everything
+  that comes *from* the site's admin — on a club, a series, an event, a person — follows;
+  which site relations are bound is one set (`CONFIDENTIAL`), so a later one joins by one
+  line. Until accepted the account is what it would be without the tuple: it signs in, and
+  its own data and every other relation it holds work as before.
+- **A refusal that only the site's admin would have passed answers
+  `confidentiality-required` (403)** wherever the route asks through `authz.ensure`; a route
+  that words its own refusal (`dpa-forbidden`, a 404 for what one may not see, …) keeps it.
+- **The account sees the to-do `confidentiality_missing`** on *Me*, leading to *Account*,
+  where the text reads and is accepted (`POST /api/me/confidentiality` with the version
+  read — an older one is `confidentiality-version-outdated`, 409; someone not holding the
+  site's `admin` tuple, `confidentiality-forbidden`, 403). Stored: account, version, time —
+  once per account and version, and logged. Once accepted, *Account* says which version
+  was accepted when, and the text stays readable.
+- **The league office is not shown** for the site's `admin` until accepted (`office` in
+  `GET /api/me/contexts`, the summary role `admin`) — a screen that would refuse is not
+  offered.
+- **Bootstrap admins** (`SBL_ADMIN_EMAILS`) get the tuple on sign-in and accept like
+  anyone. Seeded and test accounts holding the site's `admin` have accepted (the seed and
+  `tests/accounts.py` write the acceptance — nothing in `app/authz.py` lets them pass).
+
+Endpoints: `GET /api/me/confidentiality`, `POST /api/me/confidentiality`
+
+Frontend: `web/src/pages/me/Confidentiality.tsx` (on *Account*)
+
+Tests: `api/tests/stories/test_confidentiality.py`,
+`api/tests/architecture/test_authorization.py` (the unbound admin, refused on every route
+only the site's admin serves),
+`e2e/access.spec.ts::A-18: the site's admin is bound to confidentiality before the role takes effect`
+
 ## The admin screens
 
 ### A-10 ● The admin screens have to work on a phone

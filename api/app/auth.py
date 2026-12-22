@@ -95,6 +95,7 @@ async def current_user(
     ).scalar_one_or_none()
     if user is None or not user.is_active:
         raise Problem(401, "account-inactive", "This account is not active.")
+    authz.begin_request()  # Story A-18: what refuses for want of the undertaking says so
     return user
 
 

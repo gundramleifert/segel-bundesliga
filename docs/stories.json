@@ -55,6 +55,14 @@
   "file": "docs/userstories/administration.md",
   "anchor": "a-15--read-the-feedback-and-receive-it-by-mail"
  },
+ "A-18": {
+  "title": "The site's admin is bound to confidentiality before the role takes effect",
+  "status": "●",
+  "role": "Administration",
+  "phase": "Accounts and roles",
+  "file": "docs/userstories/administration.md",
+  "anchor": "a-18--the-sites-admin-is-bound-to-confidentiality-before-the-role-takes-effect"
+ },
  "A-2": {
   "title": "Create matchday",
   "status": "●",

@@ -37,6 +37,7 @@ async def new_person(
         email_verified=False,
         identities=[],
         grants=[],
+        undertakings=[],
     )
     session.add(user)
     await session.flush()

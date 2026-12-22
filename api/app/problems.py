@@ -102,6 +102,17 @@ class Problem(Exception):
 
 
 async def problem_handler(request: Request, exc: Problem) -> JSONResponse:
+    # Imported here: `app.authz` raises Problems, so it imports this module.
+    from app import authz
+
+    if exc.status == 403 and authz.refused_for_confidentiality():
+        # Story A-18: what refused was the site's admin, not yet in effect — say so,
+        # whatever the route words its own refusal as.
+        exc = Problem(
+            403,
+            "confidentiality-required",
+            "Accept the confidentiality undertaking first; until then the role is not in force.",
+        )
     return exc.response(instance=request.url.path)
 
 

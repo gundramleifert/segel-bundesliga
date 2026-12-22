@@ -156,6 +156,9 @@ check is the rule** — change the code, not the list.
   club is its admin's, who sails its manager's. A club keeps one admin.
 - A club works with its people only after accepting the DPA, asked of the acting club
   (`dpa.ensure_for_person`).
+- The site's `admin` takes effect only once its holder accepted the confidentiality
+  undertaking (`authz.in_effect`, `CONFIDENTIAL`; `tests/stories/test_confidentiality.py`,
+  the unbound admin in `test_authorization.py`).
 - Participation is public, membership is not; a profile page can be switched off, a name
   in a result never.
 - The waiver is one statement per competition; age picks the path; status is computed.

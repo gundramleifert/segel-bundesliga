@@ -265,5 +265,8 @@
   "event-final": "Diese Veranstaltung ist abgeschlossen und gewertet. Öffne sie wieder, bevor du sie absagst.",
   "crew-missing": "Benenne die Crew, bevor du das Team eincheckst.",
   "crew-waiver-missing": "Alle in der Crew müssen die Haftungsverzichtserklärung abgegeben haben, bevor das Team einchecken kann.",
-  "feedback-message-empty": "Feedback braucht eine Nachricht."
+  "feedback-message-empty": "Feedback braucht eine Nachricht.",
+  "confidentiality-required": "Deine Rolle als Admin der Website gilt erst, wenn du die Verpflichtung zur Vertraulichkeit angenommen hast — unter Mein Bereich, Konto.",
+  "confidentiality-forbidden": "Die Verpflichtung zur Vertraulichkeit nimmt nur an, wer Admin der Website ist.",
+  "confidentiality-version-outdated": "Inzwischen gilt eine neuere Fassung der Verpflichtung. Bitte lies sie und nimm sie an."
 }
