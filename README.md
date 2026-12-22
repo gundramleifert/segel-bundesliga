@@ -185,4 +185,20 @@ and staging are two such stacks; staging publishes the demo series and has dev l
 
 ## Status and license
 
-Active work in progress, not yet in production. No license has been chosen yet.
+In production at https://deutsche-segelliga.de since 2026-11-19.
+
+**The code is licensed under the [European Union Public Licence v. 1.2](LICENSE)**
+(EUPL-1.2, decided 2026-12-22). The EUPL is available in all official EU languages with
+equal legal value, German included: https://interoperable-europe.ec.europa.eu/collection/eupl/eupl-text-eupl-12.
+Whoever changes the code and offers it to others — also as a hosted service — must make
+their changes available under the EUPL (or a licence it names as compatible).
+
+**Not licensed — content, not code** (all rights stay with their holders):
+
+- the name *Deutsche Segel-Liga*, its logo and crests (`web/public/brand/`, clubs' crests);
+- photographs, in particular those under `api/app/seed_data/pictures/` (Sven Jürgensen,
+  used by the association with credit) and `web/public/media/`;
+- the association's texts, news, results and other data the seed loads
+  (`api/app/seed_data/`, `api/app/seed_posts.py`, `web/src/content/`).
+
+A site built from this code shows its own name, logo and content (`docs/PLAN_CLUB_INSTALLATIONS.md`).
