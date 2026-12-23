@@ -627,7 +627,12 @@
     "eventOver": "Event over",
     "eventJuryNobody": "Reaches nobody yet.",
     "recipientsMore": "+ {count} more",
-    "recipientsFewer": "show fewer"
+    "recipientsFewer": "show fewer",
+    "takeOffQuestion": "Take {judge} off {event}'s jury?",
+    "takeOffConsequence": "They lose the event's jury rights — its notice board, claims on it; their answer stays. No mail goes to them.",
+    "withdrawQuestion": "Withdraw the request to {judge} for {event}?",
+    "withdrawConsequence": "It is gone from their Me › Jury, and they can be asked again. No mail goes to them.",
+    "withdraw": "Withdraw"
   },
   "confidentiality": {
     "title": "Confidentiality undertaking",

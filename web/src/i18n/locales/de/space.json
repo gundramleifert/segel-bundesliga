@@ -627,7 +627,12 @@
     "eventOver": "Veranstaltung vorbei",
     "eventJuryNobody": "Erreicht noch niemanden.",
     "recipientsMore": "+ {count} weitere",
-    "recipientsFewer": "weniger zeigen"
+    "recipientsFewer": "weniger zeigen",
+    "takeOffQuestion": "{judge} aus der Jury von {event} austragen?",
+    "takeOffConsequence": "Er verliert die Rechte der Jury dieser Veranstaltung — ihre Bekanntmachungstafel, Abrechnungen darauf; seine Antwort bleibt. Er bekommt keine Mail.",
+    "withdrawQuestion": "Die Anfrage an {judge} für {event} zurückziehen?",
+    "withdrawConsequence": "Sie verschwindet unter seinem Ich › Jury, und er kann wieder angefragt werden. Er bekommt keine Mail.",
+    "withdraw": "Zurückziehen"
   },
   "confidentiality": {
     "title": "Verpflichtung zur Vertraulichkeit",

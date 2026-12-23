@@ -162,7 +162,9 @@ Acceptance criteria:
   treasurer** decides and pays (F-2, F-3). Someone who already held it keeps the one row.
   The judge gets a mail saying so.
 - **Taking a judge off** (`DELETE …/judges/{user_id}`) deletes that tuple and leaves the
-  judge's answer as it was. A claim already filed stays the treasurer's to decide.
+  judge's answer as it was. On screen it asks first, in a dialog naming the judge and
+  the event, with the consequence (the event's jury rights go; no mail) — and so does
+  withdrawing a request (JU-3), from the × as from *Take off* (the owner, 2026-12-23). A claim already filed stays the treasurer's to decide.
 - An event over is refused (`jury-event-closed`).
 
 Endpoints: `PUT /api/jury/events/{event_id}/judges/{user_id}`,

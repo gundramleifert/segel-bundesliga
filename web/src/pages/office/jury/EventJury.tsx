@@ -15,6 +15,7 @@ import {
 import { JuryFilterState, JuryState, type JudgeOut, type JuryEventOut } from "../../../api/generated/model";
 import { WHOLE_LIST, errorText } from "../../../api/useApi";
 import { Badge, ErrorMessage, Loading } from "../../../components/Blocks";
+import { ConfirmDialog } from "../../../components/ConfirmDialog";
 import { Field, Message, Section } from "../../../components/Form";
 import { BackLink } from "../../../components/RowLink";
 import { TransferList } from "../../../components/TransferList";
@@ -55,7 +56,7 @@ export function JuryEventPage({ eventId, event }: { eventId: number; event: Jury
               {t("jury.staffingLine", staffingOf(event))}
             </p>
           </header>
-          <EventJury eventId={eventId} />
+          <EventJury eventId={eventId} title={event.title} />
         </>
       ) : (
         <p className="text-sm text-muted" data-testid="jury-event-over">
@@ -79,8 +80,10 @@ const asRow = (judge: JudgeOut): Row => ({ ...judge, id: judge.user_id });
  *  **Moving a judge right is asking them** (`POST /api/jury/invitations`, one mail with
  *  the note above): they stand as *asked* until they answer (JU-4), and are the event's
  *  jury only once approved. Moving back **withdraws** the request (asked, available or
- *  declined — `DELETE …/requests/{user_id}`, no mail), or takes an approved judge off. */
-function EventJury({ eventId }: { eventId: number }) {
+ *  declined — `DELETE …/requests/{user_id}`, no mail), or takes an approved judge off;
+ *  both ask first in a dialog naming the judge and the event, from the × as from
+ *  *Take off*. */
+function EventJury({ eventId, title }: { eventId: number; title: string }) {
   const { t } = useTranslation("space");
   const refresh = useJuryRefresh();
   const [search, setSearch] = useState("");
@@ -98,6 +101,16 @@ function EventJury({ eventId }: { eventId: number }) {
   const withdraw = useWithdrawRequest({ mutation: { onSuccess: refresh } });
   const busy = invite.isPending || approve.isPending || takeOff.isPending || withdraw.isPending;
   const failed = invite.error ?? approve.error ?? takeOff.error ?? withdraw.error;
+  // Who is about to leave the right side — taken off, or their request withdrawn.
+  const [leaving, setLeaving] = useState<JudgeOut | null>(null);
+  const leavingApproved = leaving !== null && leaving.states[String(eventId)] === JuryState.approved;
+  const confirmLeaving = () => {
+    if (!leaving) return;
+    const pair = { eventId, userId: leaving.user_id };
+    const done = { onSettled: () => setLeaving(null) };
+    if (leavingApproved) takeOff.mutate(pair, done);
+    else withdraw.mutate(pair, done);
+  };
 
   const stateOf = (judge: JudgeOut) => judge.states[String(eventId)];
   const rank = (judge: JudgeOut) => {
@@ -137,11 +150,7 @@ function EventJury({ eventId }: { eventId: number }) {
           onSelect={(judge) =>
             invite.mutate({ data: { event_ids: [eventId], user_ids: [judge.user_id], note: note.trim() || null } })
           }
-          onDeselect={(judge) =>
-            stateOf(judge) === JuryState.approved
-              ? takeOff.mutate({ eventId, userId: judge.user_id })
-              : withdraw.mutate({ eventId, userId: judge.user_id })
-          }
+          onDeselect={setLeaving}
           selectedExtra={(judge) => {
             const state = stateOf(judge);
             const cellId = `jury-${eventId}-${judge.user_id}`;
@@ -154,7 +163,7 @@ function EventJury({ eventId }: { eventId: number }) {
                   </Badge>
                 )}
                 {state === JuryState.approved ? (
-                  <Button size="sm" variant="ghost" isDisabled={busy} onPress={() => takeOff.mutate(pair)} data-testid={`${cellId}-off`}>
+                  <Button size="sm" variant="ghost" isDisabled={busy} onPress={() => setLeaving(judge)} data-testid={`${cellId}-off`}>
                     {t("jury.takeOff")}
                   </Button>
                 ) : (
@@ -168,6 +177,20 @@ function EventJury({ eventId }: { eventId: number }) {
         />
       )}
       {failed && <ErrorMessage text={errorText(failed)} testId="jury-action-error" />}
+      <ConfirmDialog
+        question={
+          leaving === null
+            ? null
+            : t(leavingApproved ? "jury.takeOffQuestion" : "jury.withdrawQuestion", { judge: leaving.name, event: title })
+        }
+        consequence={t(leavingApproved ? "jury.takeOffConsequence" : "jury.withdrawConsequence")}
+        confirmLabel={t(leavingApproved ? "jury.takeOff" : "jury.withdraw")}
+        cancelLabel={t("jury.cancel")}
+        onConfirm={confirmLeaving}
+        onCancel={() => setLeaving(null)}
+        busy={takeOff.isPending || withdraw.isPending}
+        testId="jury-leave"
+      />
     </Section>
   );
 }

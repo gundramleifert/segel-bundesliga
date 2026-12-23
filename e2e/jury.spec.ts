@@ -55,7 +55,11 @@ describeStory("JU-1/JU-2/JU-3/JU-4/JU-5/JU-6: the jury organizer staffs an event
     await expect(page.getByTestId(`jury-${event}-${userId}-state`)).toHaveText(/asked/i);
     // JU-3: the × withdraws a request not approved — back under *Available*, gone from
     // the judge's Me › Jury, no mail — and asking again puts it back.
+    // It asks first, in a dialog naming the judge.
     await page.getByTestId(`jury-picker-deselect-${userId}`).click();
+    await expect(page.getByTestId("jury-leave")).toContainText("Withdraw the request to Jule Richter");
+    await page.getByTestId("jury-leave-confirm").click();
+    await expect(page.getByTestId("jury-leave")).toHaveCount(0);
     await expect(page.getByTestId(`jury-picker-selected-${userId}`)).toHaveCount(0);
     await expect(page.getByTestId(`jury-picker-available-row-${userId}`)).toBeVisible();
     const judge = await bearer(request, email);
@@ -99,6 +103,12 @@ describeStory("JU-1/JU-2/JU-3/JU-4/JU-5/JU-6: the jury organizer staffs an event
     await page.getByTestId(`jury-${event}-${userId}-approve`).click();
     await expect(page.getByTestId(`jury-${event}-${userId}-state`)).toHaveText(/approved/i);
     await expect(page.getByTestId(`jury-${event}-${userId}-off`)).toBeVisible();
+    // Taking off asks first too; Cancel changes nothing.
+    await page.getByTestId(`jury-${event}-${userId}-off`).click();
+    await expect(page.getByTestId("jury-leave")).toContainText("Take Jule Richter off");
+    await page.getByTestId("jury-leave-cancel").click();
+    await expect(page.getByTestId("jury-leave")).toHaveCount(0);
+    await expect(page.getByTestId(`jury-${event}-${userId}-state`)).toHaveText(/approved/i);
     await expectNoSidewaysScroll(page, testInfo);
 
     // JU-6: below the event's jury, on the same page, writing to it by state — approved
