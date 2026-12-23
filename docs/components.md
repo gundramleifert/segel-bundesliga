@@ -22,7 +22,8 @@ Everything shared lives in `web/src/components/`. A component never imports from
 | `LinkCard.tsx` | `LinkCard` |
 | `Tip.tsx` | `Tip` — the tooltip, in place of `title` |
 | `Form.tsx` | `Section`, `Field`, `Message` |
-| `TransferList.tsx` | `TransferList` — the two-pane "move it across" picker |
+| `RowLink.tsx` | `RowLink` — a list's row that opens a page of its own inside the section (the whole card the link, `→`); `BackLink` — that page's first line, back to the list |
+| `TransferList.tsx` | `TransferList` — the two-pane "move it across" picker; `keepReason` greys the × of a chosen row that has no way back (a judge asked, JU-3) |
 | `SearchSelect.tsx` | `SearchSelect` + `useSearchTerm` — a dropdown over a list that grows: a search box asking the server, the first page of matches, "N more" |
 | `ClubSelector.tsx` | `ClubSelector` — `TransferList` for clubs out of a given list (an event's candidates), filtered as typed; `SiteClubSelector` — every club on the site, searched and paged on the server (#87) |
 | `LineupPanel.tsx` | `LineupPanel` — a matchday's crew from the squad, with roles (Story V-2) |
@@ -257,6 +258,14 @@ context's overview. Specs open a section with `openSection(page, kind, key)` fro
 by `space:workspace.sectionLabels.<kind>.<key>`, not by the page's `label` — so a new
 section needs its words there too, in both languages (`web/tests/test_workspace.ts`
 fails without them).
+
+**A row of a section's list opens a page of its own inside the section**, never in place
+(decided 2026-12-23: the owner did not want a card inside a card) — a club's squad
+`/me/club/7/squads/12`, an event entry's crew `/me/club/7/crews/40`, the jury office's
+event `/me/jury/events/5`. The route is `…/:section/:item`; the page gives that section's
+`WorkspaceSection` an `item` (its name), and the frame puts it in the breadcrumb after the
+section, whose crumb then leads back. The page itself is flat: a `BackLink`, its heading,
+then its blocks (`Section`, `SquadPanel`, `LineupPanel`) side by side, none inside another.
 
 A club, series or event page builds on `ContextFrame` (`pages/me/ContextFrame.tsx`), which
 finds the context, adds its *Overview* (to-dos, state, and whatever the page passes as

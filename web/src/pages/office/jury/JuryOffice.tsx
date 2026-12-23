@@ -1,29 +1,27 @@
-import { Button } from "@heroui/react";
-import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, Navigate, useLocation, useParams, useSearchParams } from "react-router-dom";
+import { Link, Navigate, useLocation, useParams } from "react-router-dom";
 
-import { useCountEventRecipients, useListJuryEvents, useMessageEventJury } from "../../../api/generated/sbl";
-import { JuryFilterState, type JuryEventOut } from "../../../api/generated/model";
+import { useListJuryEvents } from "../../../api/generated/sbl";
+import { type JuryEventOut } from "../../../api/generated/model";
 import { WHOLE_LIST, errorText, useAccount } from "../../../api/useApi";
 import { AddDialog } from "../../../components/AddDialog";
 import { Empty, ErrorMessage, Loading, PageHeader } from "../../../components/Blocks";
-import { Field, Message, Section } from "../../../components/Form";
+import { Field, Section } from "../../../components/Form";
+import { RowLink } from "../../../components/RowLink";
 import { Select } from "../../../components/Select";
-import { INPUT_CLASS } from "../../../lib/admin";
 import { eventDates } from "../../../lib/format";
 import { useListParams } from "../../../lib/listParams";
 import { hasJuryOffice, sectionPath } from "../../../lib/workspace";
 import { useMySpace } from "../../me/shared";
 import { WorkspaceFrame, type WorkspaceSection } from "../../me/Workspace";
-import { atKey, juryEventPath } from "../../../lib/jury";
-import { EventJury } from "./EventJury";
+import { atKey, juryEventPath, staffingOf } from "../../../lib/jury";
+import { JuryEventPage } from "./EventJury";
 import { Candidates, JudgeTable } from "./JudgeTable";
 
 /** Stories JU-1…JU-6, issue #91: **the jury office** — the jury organizer's context of the
  *  workspace, beside the league office: `/me/jury` its *Overview* (what waits),
- *  `/me/jury/events` the events to staff — each a row opening in place with its jury and
- *  writing to it, as a club's teams open with their squads — `/me/jury/pool` the judges,
+ *  `/me/jury/events` the events to staff — each opening a page of its own,
+ *  `/me/jury/events/<id>`, with its jury and writing to it — `/me/jury/pool` the judges,
  *  `/me/jury/season` the pool with events picked as columns.
  *
  *  Who has it is `lib/workspace.ts`'s declaration on the site relations (`office` of
@@ -54,18 +52,33 @@ function useJuryEvents() {
   return { events: events.data?.items ?? [], loading: events.isPending, error: events.error };
 }
 
-/** `/me/jury/:section?` — the jury office itself. */
+/** `/me/jury/:section?` — the jury office itself; `/me/jury/events/:item` one event's
+ *  page in it. */
 export function JuryOfficePage() {
   const { t } = useTranslation("space");
-  const { section } = useParams();
+  const { section, item } = useParams();
   const office = useJuryOffice();
+  const listed = useListJuryEvents({ limit: WHOLE_LIST }, { query: { enabled: office.has } });
   if (office.waiting) return <Loading testId="jury-loading" />;
   if (!office.account) return <Navigate to="/account" replace />;
   if (!office.has) return <NotFound />;
 
+  // One event's page inside *Events* (`/me/jury/events/<id>`); anything else under a
+  // section is no page — its section.
+  const eventId = section === "events" && item && /^\d+$/.test(item) ? Number(item) : null;
+  if (item && eventId === null) return <Navigate to={sectionPath({ kind: "jury" }, section)} replace />;
+  if (eventId !== null && listed.isPending) return <Loading testId="jury-loading" />;
+  const event = eventId === null ? null : (listed.data?.items.find((e) => e.id === eventId) ?? null);
+
   const sections: WorkspaceSection[] = [
     { key: "overview", render: () => <Overview /> },
-    { key: "events", render: () => <Events /> },
+    eventId === null
+      ? { key: "events", render: () => <Events /> }
+      : {
+          key: "events",
+          item: event?.title ?? t("jury.eventOver"),
+          render: () => <JuryEventPage eventId={eventId} event={event} />,
+        },
     { key: "pool", render: () => <Pool /> },
     { key: "season", render: () => <Season /> },
   ];
@@ -81,13 +94,6 @@ export function JuryOfficePage() {
   );
 }
 
-/** `/me/jury/event/:id/:section?` — an event's own pages before it opened in place (#91):
- *  its row in *Events*, open. */
-export function JuryEventRedirect() {
-  const { id } = useParams();
-  return <Navigate to={Number.isInteger(Number(id)) ? juryEventPath(Number(id)) : sectionPath({ kind: "jury" }, "events")} replace />;
-}
-
 /** *Office › Jury* before #91: its table is the jury office's *Season*, its picked
  *  events and filters kept. */
 export function JuryRedirect() {
@@ -95,11 +101,8 @@ export function JuryRedirect() {
   return <Navigate to={`${sectionPath({ kind: "jury" }, "season")}${search}`} replace />;
 }
 
-const staffingOf = (e: JuryEventOut) => ({ invited: 0, available: 0, declined: 0, approved: 0, ...e.staffing });
-
 /** *Overview*: what waits for the organizer — judges who can, waiting for a decision;
- *  requests not answered; events nobody is approved for — each opening the event's row in
- *  *Events*. Computed from the counts on each event, nothing stored. */
+ *  requests not answered; events nobody is approved for — each opening the event's page. Computed from the counts on each event, nothing stored. */
 function Overview() {
   const { t } = useTranslation("space");
   const { events, error } = useJuryEvents();
@@ -140,25 +143,11 @@ function Overview() {
 }
 
 /** *Events* (JU-3…JU-6): every event not over, drafts included, the next first — one row
- *  each with its staffing. A click opens the row in place (`?event=` keeps it open across
- *  a reload, a second click closes it), as a club's teams open with their squads: the
- *  event's jury by state, *＋ Judge* to ask one from the pool, and writing to them.
- *
- *  An event over is no longer listed, but may still be written to (JU-6): opened by its
- *  address, it stands alone below the list with its messages only. */
+ *  each with its staffing, opening the event's own page (`/me/jury/events/<id>`,
+ *  `JuryEventPage`): its jury picked as a club's squad is, and writing to it. */
 function Events() {
   const { t } = useTranslation("space");
   const { events, loading, error } = useJuryEvents();
-  const [params, setParams] = useSearchParams();
-  const open = Number(params.get("event")) || null;
-  const toggle = (id: number) =>
-    setParams((previous) => {
-      const next = new URLSearchParams(previous);
-      if (open === id) next.delete("event");
-      else next.set("event", String(id));
-      return next;
-    });
-  const over = open !== null && !loading && !events.some((e) => e.id === open) ? open : null;
   return (
     <section className="grid grid-cols-[minmax(0,1fr)] gap-3" data-testid="jury-events">
       <p className="text-sm text-muted">{t("jury.eventsHint")}</p>
@@ -167,48 +156,28 @@ function Events() {
         <Loading testId="jury-events-loading" />
       ) : events.length ? (
         <ul className="grid grid-cols-[minmax(0,1fr)] gap-3" data-testid="jury-events-list">
-          {events.map((e) => {
-            const isOpen = open === e.id;
-            return (
-              <li key={e.id} className="rounded-lg border border-separator bg-surface p-4" data-testid={`jury-event-${e.id}`}>
-                <div className="flex flex-wrap items-center gap-3">
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate font-medium">
-                      {e.title}
-                      {e.series && <span className="ml-2 text-sm font-normal text-muted">{e.series}</span>}
-                    </p>
-                    <p className="text-sm text-muted">
-                      {eventDates(e)}
-                      {e.published ? "" : ` (${t("jury.draft")})`}
-                    </p>
-                    <p className="text-sm text-muted" data-testid={`jury-event-${e.id}-staffing`}>
-                      {t("jury.staffingLine", staffingOf(e))}
-                    </p>
-                  </div>
-                  <Button size="sm" variant={isOpen ? "outline" : "primary"} onPress={() => toggle(e.id)} data-testid={`jury-event-${e.id}-toggle`}>
-                    {isOpen ? t("jury.closeEvent") : t("jury.openEvent")}
-                  </Button>
-                </div>
-                {isOpen && (
-                  <div className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-4">
-                    <EventJury event={e} />
-                    <Messages eventId={e.id} />
-                  </div>
-                )}
-              </li>
-            );
-          })}
+          {events.map((e) => (
+            <li key={e.id} data-testid={`jury-event-row-${e.id}`}>
+              <RowLink to={juryEventPath(e.id)} testId={`jury-event-${e.id}-open`}>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate font-medium">
+                    {e.title}
+                    {e.series && <span className="ml-2 text-sm font-normal text-muted">{e.series}</span>}
+                  </span>
+                  <span className="block text-sm text-muted">
+                    {eventDates(e)}
+                    {e.published ? "" : ` (${t("jury.draft")})`}
+                  </span>
+                  <span className="block text-sm text-muted" data-testid={`jury-event-${e.id}-staffing`}>
+                    {t("jury.staffingLine", staffingOf(e))}
+                  </span>
+                </span>
+              </RowLink>
+            </li>
+          ))}
         </ul>
       ) : (
         <Empty testId="jury-events-empty">{t("jury.eventsEmpty")}</Empty>
-      )}
-      {over !== null && (
-        <div className="grid grid-cols-[minmax(0,1fr)] gap-4 rounded-lg border border-separator bg-surface p-4" data-testid={`jury-event-${over}`}>
-          <p className="text-sm text-muted" data-testid="jury-event-over">
-            {t("jury.eventNotListed")}
-          </p>
-          <Messages eventId={over} />
-        </div>
       )}
     </section>
   );
@@ -266,67 +235,5 @@ function Season() {
       </Field>
       <JudgeTable testId="jury-season" events={shown} ticking onDrop={(id) => setPicked(picked.filter((p) => p !== id), id)} />
     </Section>
-  );
-}
-
-/** Writing to an event's judges (JU-6), below its jury: by their state there — approved
- *  by default; the server counts them before and finds them when sent. */
-function Messages({ eventId }: { eventId: number }) {
-  const { t } = useTranslation("space");
-  const [states, setStates] = useState<JuryFilterState[]>([JuryFilterState.approved]);
-  const [subject, setSubject] = useState("");
-  const [text, setText] = useState("");
-  const count = useCountEventRecipients(eventId, { states }, { query: { enabled: states.length > 0 } });
-  const toggle = (state: JuryFilterState) =>
-    setStates((now) => (now.includes(state) ? now.filter((s) => s !== state) : [...now, state]));
-  const message = useMessageEventJury({
-    mutation: {
-      onSuccess: () => {
-        setSubject("");
-        setText("");
-      },
-    },
-  });
-  return (
-    <div className="grid grid-cols-[minmax(0,1fr)] gap-4 rounded-lg border border-separator bg-surface-secondary p-4" data-testid="jury-messages-section">
-      <div>
-        <h3 className="font-medium">{t("jury.messagesTitle")}</h3>
-        <p className="text-sm text-muted">{t("jury.messagesHint")}</p>
-      </div>
-      <fieldset className="flex flex-wrap gap-x-4 gap-y-2 text-sm" data-testid="jury-messages-states">
-        <legend className="mb-1 font-medium">{t("jury.eventJuryStates")}</legend>
-        {Object.values(JuryFilterState).map((state) => (
-          <label key={state} className="inline-flex items-center gap-2">
-            <input type="checkbox" checked={states.includes(state)} onChange={() => toggle(state)} data-testid={`jury-messages-state-${state}`} />
-            {t(`jury.filters.${state}`)}
-          </label>
-        ))}
-      </fieldset>
-      <p className="text-sm text-muted" data-testid="jury-messages-count">
-        {states.length === 0 ? t("jury.eventJuryNoState") : count.data ? t("jury.eventJuryReaches", { ...count.data }) : "…"}
-      </p>
-      <Field label={t("jury.subject")}>
-        <input className={INPUT_CLASS} value={subject} onChange={(e) => setSubject(e.target.value)} data-testid="jury-messages-subject" />
-      </Field>
-      <Field label={t("jury.text")}>
-        <textarea className={INPUT_CLASS} rows={4} value={text} onChange={(e) => setText(e.target.value)} data-testid="jury-messages-text" />
-      </Field>
-      <div>
-        <Button
-          size="sm"
-          variant="secondary"
-          isDisabled={!states.length || !subject.trim() || !text.trim() || message.isPending}
-          onPress={() => message.mutate({ eventId, data: { states, subject, text } })}
-          data-testid="jury-messages-send"
-        >
-          {t("jury.eventJurySend")}
-        </Button>
-      </div>
-      <Message
-        success={message.data ? t("jury.eventJurySent", { ...message.data }) : null}
-        error={message.error ? errorText(message.error) : null}
-        testId="jury-messages"
-      />
-    </div>
   );
 }

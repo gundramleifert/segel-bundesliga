@@ -278,10 +278,10 @@ describe("Story Z-10: addresses and the sections a screen has", () => {
     expect(sectionPath({ kind: "club", id: 7 }, "minors")).toBe("/me/club/7/minors");
     expect(sectionPath({ kind: "office" }, "clubs")).toBe("/office/clubs");
     expect(sectionPath({ kind: "office" })).toBe("/office");
-    // The jury office (#91): its own sections under /me/jury, an event open in *Events*.
+    // The jury office (#91): its own sections under /me/jury, an event a page inside *Events*.
     expect(sectionPath({ kind: "jury" })).toBe("/me/jury");
     expect(sectionPath({ kind: "jury" }, "season")).toBe("/me/jury/season");
-    expect(juryEventPath(5)).toBe("/me/jury/events?event=5");
+    expect(juryEventPath(5)).toBe("/me/jury/events/5");
   });
 
   test("a declared section without a panel is not listed, and a group left with one loses its heading", () => {

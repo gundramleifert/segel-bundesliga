@@ -27,11 +27,11 @@ Acceptance criteria:
   **jury office** (#91, decided 2026-12-22) — a context of the workspace of its own
   (Z-10), beside the league office, at `/me/jury`: *Overview* (what waits — judges
   available and waiting for a decision, requests not answered, events with nobody
-  approved — each opening that event's row), *Events* (every event to staff, each a row
-  opening in place with its jury — JU-3…JU-6), *Pool* (JU-1, JU-2) and *Season* (the
-  table of JU-3). An event is a row, not a context of its own — as a club's team is a
-  row of its *Squads* (decided 2026-12-23); its former pages `/me/jury/event/<id>/…`
-  lead to `/me/jury/events?event=<id>`. Only the jury organizer and the site's admin have it — no chief
+  approved — each opening that event's page), *Events* (every event to staff, each a
+  row opening the event's page with its jury — JU-3…JU-6), *Pool* (JU-1, JU-2) and
+  *Season* (the table of JU-3). An event is a page inside *Events*
+  (`/me/jury/events/<id>`), not a context of its own — as a club's squad is a page
+  inside its *Squads* (decided 2026-12-23); its former addresses are not kept. Only the jury organizer and the site's admin have it — no chief
   umpire, nothing per event; a jury organizer has nothing of the league office and lands
   in the jury office. *Office › Jury* (`/office/jury`) is gone; its address leads to the
   *Season*, its filters kept.
@@ -87,14 +87,19 @@ Acceptance criteria:
   filter each. The events offered are those not over (`GET /api/jury/events`), drafts
   included — a season is staffed before it is published — each with its **staffing**:
   how many judges are *invited*, *available*, *declined* and *approved* there (#91).
-- **Each event is a row of the jury office's *Events*** with that staffing, opening in
-  place (`?event=<id>` keeps it open, a second click closes it) — the way a club's team
-  opens with its squad. Open, it shows **the event's jury**: everyone asked, grouped by
-  state — *approved*, *available* (said yes, waits for my decision), *asked* (no answer
-  yet), *declined* — and **＋ Judge**, a picker over the pool's judges not asked for this
-  event yet (`event=<id>:!asked`). **Adding is asking**: the same request and mail as
-  below, so the judge stands under *asked* until they answer (JU-4), and is the event's
-  jury only once I approve (JU-5).
+- **Each event is a row of the jury office's *Events*** with that staffing, opening
+  **the event's own page** (`/me/jury/events/<id>`, decided 2026-12-23): flat — its name
+  and staffing, then *Jury*, then *Write to the jury* (JU-6) as sections of the page, a
+  back link to *Events*, no card inside a card. *Jury* is **picked as a club's squad
+  is** (`TransferList`, V-1): on the left *Available*, the pool's judges not asked for
+  this event yet (`event=<id>:!asked`), searched on the server, each with their
+  licences; on the right *Selected*, **everyone asked**, each with their state —
+  *approved*, *available* (said yes, waits for my decision), *asked* (no answer yet),
+  *declined*. **Moving a judge right is asking them**: the same request and mail as
+  below, with the optional note above the panes, so the judge shows as *asked* until
+  they answer (JU-4), and is the event's jury only once I approve (JU-5). Moving back is
+  only where there is a way back — *Take off* for an approved judge; a request cannot be
+  withdrawn, so the × of anyone else asked is greyed, saying so.
 - **Asking is one step for many** (`POST /api/jury/invitations`), in the *Season*: the events picked ×
   the judges ticked, with an optional note. A pair already asked is left as it is; an
   event already over is refused (`jury-event-closed`), and so is anyone not in the pool
@@ -141,9 +146,9 @@ costs on it**.
 Acceptance criteria:
 - **Approving is assigning** (`PUT /api/jury/events/{event_id}/judges/{user_id}`): from
   any state, or with no request at all — a judge I agreed with on the phone needs no
-  invitation first. Only a judge from the pool. *Approve* stands beside every judge of
-  an open event's jury not approved yet (JU-3), and in each event column of the
-  *Season*.
+  invitation first. Only a judge from the pool. *Approve* stands beside every judge on
+  the right of an event's page not approved yet (JU-3), *Take off* beside every approved
+  one, and both in each event column of the *Season*.
 - **The approved judge is the event's jury at once**: the `jury` tuple on the event,
   written directly (Z-2) — so the event appears in their space, they publish on its
   notice board, and they may file an expense claim on it, which **its host club's
@@ -178,9 +183,9 @@ Acceptance criteria:
   given on the event some other way (Z-2) is not mine to write to.
 - **Before I send I see how many it reaches** (`GET /api/jury/events/{event_id}/recipients`,
   the same `states`); after sending, how many were written to, none included.
-- **Below the event's jury, in its open row** of the jury office's *Events* (#91).
+- **Below the event's jury, on the event's page** in the jury office's *Events* (#91).
 - An event over may still be written to (a thank-you, the claims) — no longer a row of
-  *Events*, its address (`?event=<id>`) still opens the writing; an event that does not
+  *Events*, its page (`/me/jury/events/<id>`) still holds the writing; an event that does not
   exist answers 404.
 - **Only when I send** — nothing is mailed automatically (decided 2026-12-22: automatic
   mails as few as possible).
