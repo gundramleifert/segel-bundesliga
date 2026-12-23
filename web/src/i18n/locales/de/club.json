@@ -47,8 +47,6 @@
     "eventsHint": "Jede Veranstaltung einer Serie, für die dieser Verein gemeldet ist, und jede, für die er einzeln gemeldet ist. Öffne eine, um die Crew aufzustellen – aus dem Kader, im Voraus.",
     "eventsEmpty": "Dieser Verein ist noch für keine Veranstaltung gemeldet.",
     "draftBadge": "Entwurf",
-    "openLineup": "Aufstellung",
-    "closeLineup": "Schließen",
     "openEvent": "Seite der Veranstaltung öffnen",
     "standaloneSquad": "Kader für diese Veranstaltung",
     "tabsLabel": "Mein Verein",
@@ -59,8 +57,6 @@
     },
     "seriesHint": "Jede Serie, für die dieser Verein gemeldet ist. Öffne eine, um zu melden, wer für sie segeln darf – der Kader, aus dem die Crews ihrer Veranstaltungen kommen.",
     "squadSize": "{count} von {min}–{max} gemeldet",
-    "openSquad": "Kader",
-    "closeSquad": "Schließen",
     "titlePlural": "Meine Vereine"
   },
   "lineup": {

@@ -1,4 +1,4 @@
-import { useNavigate } from "react-router-dom";
+import { Navigate, useNavigate, useParams } from "react-router-dom";
 
 import { useMyClubs } from "../../api/generated/sbl";
 import { Relation } from "../../api/types";
@@ -7,7 +7,16 @@ import { Loading } from "../../components/Blocks";
 import { GuardiansPanel } from "../../components/GuardiansPanel";
 import { Stack } from "../../components/Layouts";
 import { ClubDpa } from "./ClubDpa";
-import { ClubApplications, ClubEvents, ClubHosting, ClubTeams, ClubWaivers } from "./ClubSections";
+import {
+  ClubApplications,
+  ClubEventPage,
+  ClubEvents,
+  ClubHosting,
+  ClubTeamPage,
+  ClubTeams,
+  ClubWaivers,
+} from "./ClubSections";
+import { clubSquads, eventRowOf } from "../../lib/club";
 import { ClubPageSection, ClubPeopleSection } from "./ClubPeople";
 import { ClubBankAccount, ClubDecideClaims, ClubPaymentRuns } from "./Money";
 import { ClaimsTab } from "./Papers";
@@ -25,6 +34,8 @@ import { ContextFrame } from "./ContextFrame";
 export function ClubPage() {
   const { account } = useAccount();
   const navigate = useNavigate();
+  // A page inside a section: one squad (`squads/<team>`), one event entry (`crews/<row>`).
+  const { section, item } = useParams();
   // Squads and crews come from `GET /api/clubs/mine` (Story V-12): the club's entries and
   // registrations. It answers "mine" — member or organizer — so a club reached through the
   // league office is not in it, and those two sections are left out there rather than
@@ -41,21 +52,35 @@ export function ClubPage() {
       sections={(c) => {
         const entry = clubs.data?.find((e) => e.club.id === c.id);
         const mayAdmin = c.relations.includes(Relation.admin);
+        // A page inside *Squads* or *Events & crews*; an item that is none of the club's
+        // is its list.
+        const squad = entry && section === "squads" && item ? clubSquads(entry).find((q) => String(q.teamId) === item) : undefined;
+        const event = entry && section === "crews" && item ? entry.events?.find((e) => eventRowOf(e) === item) : undefined;
+        const lost = (key: string) => () => <Navigate to={`/me/club/${c.id}/${key}`} replace />;
         const racing: WorkspaceSection[] = entry
           ? [
-              {
-                key: "squads",
-                render: () => (
-                  <Stack>
-                    <ClubTeams entry={entry} />
-                    {entry.may_manage && <ClubApplications entry={entry} />}
-                  </Stack>
-                ),
-              },
-              {
-                key: "crews",
-                render: () => <ClubEvents entry={entry} />,
-              },
+              section === "squads" && item
+                ? {
+                    key: "squads",
+                    item: squad?.title,
+                    render: squad ? () => <ClubTeamPage entry={entry} squad={squad} /> : lost("squads"),
+                  }
+                : {
+                    key: "squads",
+                    render: () => (
+                      <Stack>
+                        <ClubTeams entry={entry} />
+                        {entry.may_manage && <ClubApplications entry={entry} />}
+                      </Stack>
+                    ),
+                  },
+              section === "crews" && item
+                ? {
+                    key: "crews",
+                    item: event ? event.title : undefined,
+                    render: event ? () => <ClubEventPage entry={entry} event={event} /> : lost("crews"),
+                  }
+                : { key: "crews", render: () => <ClubEvents entry={entry} /> },
             ]
           : [];
         return [

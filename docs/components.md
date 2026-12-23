@@ -22,6 +22,7 @@ Everything shared lives in `web/src/components/`. A component never imports from
 | `LinkCard.tsx` | `LinkCard` |
 | `Tip.tsx` | `Tip` — the tooltip, in place of `title` |
 | `Form.tsx` | `Section`, `Field`, `Message` |
+| `RowLink.tsx` | `RowLink` — a list's row that opens a page of its own inside the section (the whole card the link, `→`); `BackLink` — that page's first line, back to the list |
 | `TransferList.tsx` | `TransferList` — the two-pane "move it across" picker |
 | `SearchSelect.tsx` | `SearchSelect` + `useSearchTerm` — a dropdown over a list that grows: a search box asking the server, the first page of matches, "N more" |
 | `ClubSelector.tsx` | `ClubSelector` — `TransferList` for clubs out of a given list (an event's candidates), filtered as typed; `SiteClubSelector` — every club on the site, searched and paged on the server (#87) |
@@ -43,6 +44,7 @@ Everything shared lives in `web/src/components/`. A component never imports from
 | `MediaPicker.tsx` | `MediaPicker` — the picture library where a picture is wanted (the editor, a post's own picture): pick, upload, fetch from a web address, drop; hands the library entry to `onPick` (Story R-2) |
 | `MediaContextSelect.tsx` | `MediaContextSelect` — an event or a series (or none) for a picture, series with their events under them |
 | `Lightbox.tsx` | `Lightbox` — pictures full screen, one at a time (Story R-3): previous/next by button, swipe or arrow keys, Escape closes; the page behind does not scroll and the focus stays inside. Controlled — the gallery holds the index (`null` is closed) |
+| `ConfirmDialog.tsx` | `ConfirmDialog` — a step that changes what someone else holds asks first in a modal: the question naming who and what, the consequence, *Cancel* and the action; controlled, one per list (taking a judge off, withdrawing a request) |
 | `ConfirmButton.tsx` | `ConfirmButton` — an action that cannot be taken back asks once more, in place: prompt, the real button, a way out |
 | `CrestEditor.tsx` | `CrestEditor` — a club's crest, edited from the crest itself (Story V-3); the admin club list, the club's page in my space, and the public club page's header (`size="lg"`, Story V-11) |
 | `EditPen.tsx` | `EditPen` — the pen in the corner of the card it edits, shown on hover or focus (always on a touch screen), rendered only for whoever may edit (Story V-11); `PenIcon`, the pen itself, which `CrestEditor` draws too. Never a separate *Edit* button beside the thing |
@@ -257,6 +259,14 @@ context's overview. Specs open a section with `openSection(page, kind, key)` fro
 by `space:workspace.sectionLabels.<kind>.<key>`, not by the page's `label` — so a new
 section needs its words there too, in both languages (`web/tests/test_workspace.ts`
 fails without them).
+
+**A row of a section's list opens a page of its own inside the section**, never in place
+(decided 2026-12-23: the owner did not want a card inside a card) — a club's squad
+`/me/club/7/squads/12`, an event entry's crew `/me/club/7/crews/40`, the jury office's
+event `/me/jury/events/5`. The route is `…/:section/:item`; the page gives that section's
+`WorkspaceSection` an `item` (its name), and the frame puts it in the breadcrumb after the
+section, whose crumb then leads back. The page itself is flat: a `BackLink`, its heading,
+then its blocks (`Section`, `SquadPanel`, `LineupPanel`) side by side, none inside another.
 
 A club, series or event page builds on `ContextFrame` (`pages/me/ContextFrame.tsx`), which
 finds the context, adds its *Overview* (to-dos, state, and whatever the page passes as

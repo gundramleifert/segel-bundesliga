@@ -5,8 +5,11 @@
  * Backend for the Deutsche Segel-Liga website: master data, standings, pairing lists. Points are never stored, only computed from raw results.
  * OpenAPI spec version: 0.1.0
  */
+import type { RecipientOut } from './recipientOut';
 
 export interface RecipientsOut {
   /** Judges a message to these states would reach */
   recipients: number;
+  /** Those judges, in name order */
+  people: RecipientOut[];
 }

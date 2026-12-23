@@ -208,15 +208,18 @@ async def judges_at(
     return event, list(rows.scalars())
 
 
-async def count_at(session: AsyncSession, event_id: int, states: Iterable[JuryFilterState]) -> int:
-    """How many judges :func:`judges_at` would find — counted, not loaded."""
+async def recipients_at(
+    session: AsyncSession, event_id: int, states: Iterable[JuryFilterState]
+) -> list[tuple[int, str]]:
+    """Whom :func:`judges_at` would find — id and name only, in name order, one query
+    (JU-6: one must know whom one writes to)."""
     await get_or_404(session, Event, event_id)
-    return (
-        await session.scalar(
-            select(func.count()).select_from(User).where(_holding(event_id, states))
-        )
-        or 0
+    rows = await session.execute(
+        select(User.id, User.display_name)
+        .where(_holding(event_id, states))
+        .order_by(User.display_name, User.id)
     )
+    return [(user_id, name) for user_id, name in rows.all()]
 
 
 async def staffing(
@@ -334,3 +337,20 @@ async def take_off(
         # Put on directly and taken off again: nothing was ever asked or answered.
         await session.delete(request)
     return request
+
+
+async def withdraw(session: AsyncSession, event_id: int, user_id: int) -> None:
+    """Story JU-3: a request not approved — asked, available or declined — is withdrawn:
+    the row goes, and with it the judge's *Me › Jury* entry and its to-do. An approved
+    judge is taken off instead (:func:`take_off`); nobody is mailed either way."""
+    request = await request_of(session, event_id, user_id)
+    if request is None:
+        raise Problem(404, "jury-request-not-found", "Nobody asked this judge for this event.")
+    if request.approved:
+        raise Problem(
+            409,
+            "jury-request-approved",
+            "This judge is on the event's jury: take them off instead.",
+        )
+    await session.delete(request)
+

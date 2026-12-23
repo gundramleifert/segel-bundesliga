@@ -54,9 +54,12 @@ import { fullName } from "../../lib/format";
  *  `needs` waits. Keys and needs are the API's enums (review 7.2): a typo, or a key the
  *  backend renamed, does not compile; and only a notice reads `needs` — on a panel it
  *  was dead weight that looked like a rule, so a panel cannot carry one. */
+/** A panel's `item` names **a page inside it** that is open — one event of the jury
+ *  office's *Events*, one team of a club's *Squads* (`/me/club/7/squads/12`): the
+ *  breadcrumb gains it after the section, whose crumb then leads back to the list. */
 export type WorkspaceSection =
-  | { key: Section; notice?: never; needs?: never; render: () => ReactNode }
-  | { key: string; notice: string; needs: readonly NeedCode[]; render: () => ReactNode };
+  | { key: Section; notice?: never; needs?: never; item?: string | null; render: () => ReactNode }
+  | { key: string; notice: string; needs: readonly NeedCode[]; item?: never; render: () => ReactNode };
 
 const WIDE = "(min-width: 1100px)";
 
@@ -99,7 +102,9 @@ export function WorkspaceFrame({
   const crumbs: Crumb[] = [{ label: shortName || name, to: sectionPath(current) }];
   if (key !== "overview") {
     if (group?.heading && group.key) crumbs.push({ label: t(`workspace.groups.${group.key}`) });
-    crumbs.push({ label: label(key) });
+    const item = section?.item;
+    crumbs.push(item ? { label: label(key), to: sectionPath(current, key) } : { label: label(key) });
+    if (item) crumbs.push({ label: item });
   }
   const trail = JSON.stringify(crumbs);
   useEffect(() => {

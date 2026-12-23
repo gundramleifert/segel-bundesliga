@@ -289,6 +289,7 @@ export * from './raceStatus';
 export * from './readinessReasonOut';
 export * from './readinessReasonOutDetails';
 export * from './readTuplesParams';
+export * from './recipientOut';
 export * from './recipientsOut';
 export * from './registerAccount202';
 export * from './registration';

@@ -416,6 +416,9 @@ POLICY: dict[str, Row] = {
     "POST /api/jury/events/{event_id}/messages": Row(
         JURY_OFFICE, json={"subject": "x", "text": "x"}
     ),
+    "DELETE /api/jury/events/{event_id}/requests/{user_id}": Row(
+        JURY_OFFICE, ids=(("user_id", "judge_user_id"),)
+    ),
     "PUT /api/jury/events/{event_id}/judges/{user_id}": Row(
         JURY_OFFICE, ids=(("user_id", "judge_user_id"),)
     ),

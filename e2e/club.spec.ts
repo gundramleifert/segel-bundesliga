@@ -68,7 +68,7 @@ describeStory("V-2/V-12/S-7: as a team manager I name the crew for a matchday fr
       await expect(page.getByTestId(`my-club-event-${act}`)).toBeVisible();
     }
 
-    await page.getByTestId(`my-club-event-toggle-${PLANNED_ACT}`).click();
+    await page.getByTestId(`my-club-event-open-${PLANNED_ACT}`).click();
     const prefix = `my-club-lineup-${PLANNED_ACT}`;
     await expect(page.getByTestId(prefix)).toBeVisible();
     await expect(page.getByTestId(`${prefix}-size-hint`)).toBeVisible();
@@ -154,7 +154,7 @@ describeStory("V-2/V-12/S-7: as a team manager I name the crew for a matchday fr
       // A member, not an organizer, of the second club: the squad is shown read-only, and
       // the club's money is not theirs to see.
       await openSection(page, "club", "squads");
-      await page.locator('[data-testid^="my-club-team-toggle-"]').first().click();
+      await page.locator('[data-testid^="my-club-team-open-"]').first().click();
       await expect(page.getByTestId("admin-squad-management")).toBeVisible();
       await expect(page.getByTestId("admin-squad-panes")).toHaveCount(0);
       await expect(page.getByTestId("workspace-section-club-decide-claims")).toHaveCount(0);

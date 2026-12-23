@@ -4,6 +4,7 @@ import { ContextRelation, Relation, Role, type MyContext, type Todo } from "../s
 import declaration from "../src/lib/workspace.json";
 import { PLACES, resolvePlace } from "../src/handbook/places";
 import { juryEventPath } from "../src/lib/jury";
+import { clubEventPath, clubTeamPath } from "../src/lib/club";
 import de from "../src/i18n/locales/de/space.json";
 import en from "../src/i18n/locales/en/space.json";
 import {
@@ -278,10 +279,14 @@ describe("Story Z-10: addresses and the sections a screen has", () => {
     expect(sectionPath({ kind: "club", id: 7 }, "minors")).toBe("/me/club/7/minors");
     expect(sectionPath({ kind: "office" }, "clubs")).toBe("/office/clubs");
     expect(sectionPath({ kind: "office" })).toBe("/office");
-    // The jury office (#91): its own sections under /me/jury, an event open in *Events*.
+    // The jury office (#91): its own sections under /me/jury, an event a page inside *Events*.
     expect(sectionPath({ kind: "jury" })).toBe("/me/jury");
     expect(sectionPath({ kind: "jury" }, "season")).toBe("/me/jury/season");
-    expect(juryEventPath(5)).toBe("/me/jury/events?event=5");
+    expect(juryEventPath(5)).toBe("/me/jury/events/5");
+    // A club's squad and event entry are pages inside their sections, not rows opening in
+    // place (decided 2026-12-23).
+    expect(clubTeamPath(7, 12)).toBe("/me/club/7/squads/12");
+    expect(clubEventPath(7, "40-2")).toBe("/me/club/7/crews/40-2");
   });
 
   test("a declared section without a panel is not listed, and a group left with one loses its heading", () => {

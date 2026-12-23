@@ -740,7 +740,9 @@ describeStory("V-12/V-4/VA-6: a team manager manages their own squad", () => {
     // The club's entry with a squad: the practice season's — the real 2026 registrations
     // have none.
     await expect(page.getByTestId(`my-club-team-size-${teamId}`)).toHaveText(/^[1-9]/);
-    await page.getByTestId(`my-club-team-toggle-${teamId}`).click();
+    // The squad is a page of its own inside *Squads*.
+    await page.getByTestId(`my-club-team-open-${teamId}`).click();
+    await expect(page).toHaveURL(new RegExp(`/me/club/${clubId}/squads/${teamId}$`));
     await expect(page.getByTestId("admin-squad-management")).toBeVisible();
     await expect(page.getByTestId("admin-squad-panes-selected-list")).toBeVisible();
 
@@ -758,7 +760,7 @@ describeStory("V-12/V-4/VA-6: a team manager manages their own squad", () => {
     const selected = page.getByTestId("admin-squad-panes-selected-list").getByRole("listitem");
     const squad = (await (
       await page.request.get(
-        `/api/admin/teams/${new URL(page.url()).searchParams.get("team")}/members`,
+        `/api/admin/teams/${teamId}/members`,
         { headers: await bearer(page.request, ADMIN) },
       )
     ).json()) as { series_id: number; squad_max: number; members: unknown[] };

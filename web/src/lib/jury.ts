@@ -1,4 +1,4 @@
-import { JuryState } from "../api/generated/model";
+import { JuryState, type JuryEventOut } from "../api/generated/model";
 import { useInvalidate } from "../api/useApi";
 import type { BadgeTone } from "../components/Blocks";
 import { sectionPath } from "./workspace";
@@ -15,9 +15,9 @@ export const JURY_TONE: Record<JuryState, BadgeTone> = {
  *  is on it, who can and waits for a decision, who has not answered, who cannot. */
 export const JURY_ORDER: readonly JuryState[] = [JuryState.approved, JuryState.available, JuryState.invited, JuryState.declined];
 
-/** Where one event of the jury office is: its row in *Events*, open (#91) — as a club's
- *  team is a row of its *Squads* (`?team=`). */
-export const juryEventPath = (eventId: number) => `${sectionPath({ kind: "jury" }, "events")}?event=${eventId}`;
+/** Where one event of the jury office is: a page of its own inside *Events* (#91,
+ *  decided 2026-12-23 — no longer a row opening in place, card in card). */
+export const juryEventPath = (eventId: number) => `${sectionPath({ kind: "jury" }, "events")}/${eventId}`;
 
 /** The URL key of one event column's filter — `at_<id>`, combined into the list's one
  *  `event=<id>:<state>,…` parameter for the request. */
@@ -29,3 +29,6 @@ export function useJuryRefresh() {
   const invalidate = useInvalidate();
   return () => invalidate("/api/jury");
 }
+
+/** An event's staffing, every state counted — zero where nobody is in it (#91). */
+export const staffingOf = (e: JuryEventOut) => ({ invited: 0, available: 0, declined: 0, approved: 0, ...e.staffing });
