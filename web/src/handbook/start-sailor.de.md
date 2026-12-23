@@ -35,6 +35,7 @@ Profil, Ihren Verein.
   dort ([Ihre Bereiche](#my-space-pages)).
 - Laden Sie Ihre Scheine einmal hoch: [Dokumente](#profile-documents). Hinterlegen Sie
   Ihre [Bankverbindung](#profile-bank), bevor Sie eine Abrechnung einreichen.
+- Lassen Sie einen KI-Assistenten mit Ihren Rechten arbeiten: [Zugangstokens](#ai-assistant-token).
 
 ### Wie es zusammenhängt {#start-sailor-journeys}
 

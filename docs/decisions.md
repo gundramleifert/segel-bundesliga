@@ -575,6 +575,72 @@ that line. Not on ice: result entry (WL-2) and penalties (WL-4), which serve eve
 without SAP; live results for visitors (B-5), fed by SAP's results too; the imports (A-14).
 `docs/PLAN_LIVE_IMPLEMENTATION.md` is the plan to resume from.
 
+### An AI assistant works with a person's rights: the MCP endpoint (2026-12-23)
+
+Decided 2026-12-23 by the owner (issue #97, its comments): an AI assistant can fill the
+site completely, each call with **the rights of the person it acts for**, reading and
+writing from the start (Story S-11); without a token it reads what the public pages show
+(Story B-26).
+
+- **FastMCP, generated, not hand-written** (`app/mcp.py`): FastMCP's OpenAPI provider
+  (what `FastMCP.from_fastapi` builds, with our own httpx2 client so a route's exception
+  answers 500 instead of reaching the assistant with its SQL) turns every operation into a
+  tool named by its operation id, and **every tool calls the real route in-process**. So
+  authz, the who-may rows and the Problems apply unchanged; the MCP layer adds no
+  permission. Hand-written tools would always lag behind ~230 operations.
+- **The caller's identity reaches the route as a forwarded session.** FastMCP strips
+  `Authorization` from what it forwards (`get_http_headers`), and passing the token
+  through would make it a REST credential. Instead an ASGI middleware before the endpoint
+  looks the token up on every message and puts it into the request scope as FastMCP's
+  `AccessToken`; an `httpx2.Auth` on the in-process client mints a JWT of a minute naming
+  the token (`personal_tokens.forwarded_session`), which `current_user` checks again —
+  revoked since, it is refused; `read` scope and a writing method, `token-read-only`; and
+  it marks the account so `audit()` writes "<address> via MCP". The forwarded session never
+  leaves the process.
+- **A token is accepted on the MCP endpoint only**, never as a session on the REST API
+  (the default the issue proposed): the browser's session stays the only REST credential,
+  and what a token may do is decided in one place. Tokens are `sbl_pat_…`, stored as
+  SHA-256 (high entropy: no slow hash needed), with a name, a scope (`read`,
+  `read_write`) and an expiry of at most a year; revoking deletes the row. The token routes
+  are not reachable through a token.
+- **Few tools, all operations.** ~230 tool definitions would fill an assistant's context
+  and blur its choice (the owner's concern). `tools/list` shows a named, reviewed list —
+  `PUBLIC_TOOLS` and `MEMBER_TOOLS`, 27 — plus three generic tools. FastMCP has this
+  pattern natively: its `BM25SearchTransform` keeps pinned tools listed and replaces the
+  rest by a search tool and a call proxy, both renamed here `find_operations` and
+  `call_operation`; `describe_operation` (one operation's full JSON schema) is ours,
+  because the search's markdown spells out only one level of a body. Each tool carries a
+  FastMCP `auth` check (`require_scopes("read")` for reading, `("write")` for writing,
+  none for a public one), which FastMCP applies alike to the listing, the search catalog
+  and every call — so an `r` token neither sees, finds nor calls a writing operation, and a
+  guest sees the public tools and no generic one.
+- **Excluded for good** (`EXCLUDED`, each with its reason, held to the story's list by
+  `test_mcp.py`): the development routes; deleting the account; accepting the
+  confidentiality undertaking or a club's DPA; **setting or removing the password** — a
+  token that could set one would become the account and reach everything excluded;
+  **the token routes**; the SEPA file (making and downloading a run), marking paid (a
+  claim, a run) and the GiroCode (a GET that issues the transfer, F-8). Taking a payment
+  back (`unpay_claim`, `fail_payment`) stays reachable for the treasurer.
+- **Rate limit** in-process, FastMCP's token bucket per token or per client address
+  (`SBL_MCP_RATE_PER_SECOND`, `SBL_MCP_BURST`; 10/s, burst 60): per API process,
+  forgotten at a restart. A call through `call_operation` counts its inner messages too.
+- **Stateless streamable HTTP, answered as JSON**, at `/api/mcp` as a route (a mount would
+  redirect `/api/mcp` to `/api/mcp/`); its session manager runs in the app's lifespan.
+- **Switched on per installation**: `mcp` in `SBL_FEATURES`, which the API container now
+  reads too (`settings.feature_on`): off, the endpoint is not routed and *Me › Access
+  tokens* is not offered.
+- Uploads (a picture, a document) take the file as a string argument through FastMCP's
+  multipart support — an assistant can hardly send binary; `fetch_media` (a picture from a
+  web address) is the way for pictures. Composite tools for the big jobs (issue #97 stage
+  3) are not built.
+- **The legal texts and `/llms.txt` follow the switch** (the owner, 2026-12-23): a legal
+  text claims only what the site does, so the privacy policy's section on access tokens
+  and the DPA's two lines on them carry `"feature": "mcp"` in `legal.json` and are shown
+  only while `mcp` is on (`lib/legal.ts::shownSections`, `web/tests/test_legal_features.ts`);
+  `/llms.txt` names the endpoint likewise. **`DPA_VERSION` is not bumped** for those lines:
+  with `mcp` off in production the clubs' DPA reads as before; it is bumped — every club
+  accepts again — in the change that switches `mcp` on in production.
+
 ### Payments and the jury switched off, for now
 
 Decided 2026-12-01 by the owner: expense claims, deciding and paying them, payment runs, the

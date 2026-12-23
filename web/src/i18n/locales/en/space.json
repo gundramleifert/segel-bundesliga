@@ -326,6 +326,7 @@
         "claims": "My claims",
         "documents": "Documents",
         "bank": "Bank account",
+        "tokens": "Access tokens",
         "children": "My children",
         "news": "News",
         "media": "Pictures",
@@ -642,5 +643,30 @@
     "accepted": "Confidentiality undertaking, version {version}: accepted on {date}.",
     "read": "Read the text",
     "hide": "Hide the text"
+  },
+  "tokens": {
+    "title": "Access tokens",
+    "intro": "A token lets an AI assistant — Claude, or any other MCP client — work on this site with your rights: read what you may read and, with read and write, change what you may change. It is refused wherever you would be. What the assistant sends to its provider is your decision. Revoke a token as soon as you no longer need it.",
+    "nameLabel": "For",
+    "namePlaceholder": "Claude on my laptop",
+    "scopeLabel": "May",
+    "scopes": {
+      "read": "Read only",
+      "read_write": "Read and write"
+    },
+    "expiresLabel": "Valid until",
+    "create": "Make token",
+    "empty": "No access tokens yet.",
+    "shownOnce": "The token for “{name}” — copy it now: it is shown only this once.",
+    "claudeCode": "Connect Claude Code with this line in a terminal:",
+    "copy": "Copy",
+    "copied": "Copied",
+    "done": "Done",
+    "validUntil": "valid until {date}",
+    "active": "active",
+    "expired": "expired",
+    "revoke": "Revoke",
+    "revokeConfirm": "Revoke for good",
+    "revokeCancel": "Keep"
   }
 }

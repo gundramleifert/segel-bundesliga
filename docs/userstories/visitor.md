@@ -819,6 +819,41 @@ Acceptance criteria:
 
 Tests: `api/tests/stories/test_sized_pictures.py::TestPicturesInTheirSize`
 
+### B-26 ● An AI assistant reads the public site
+As a **visitor with an AI assistant** I want to **connect it to the site without an
+account**, so that **it can answer questions about series, standings, events, results and
+news from the source instead of guessing** (issue #97, the owner 2026-12-23).
+
+Acceptance criteria:
+- The MCP endpoint (`/api/mcp`) answers **without a token** too: then it lists only a
+  named set of **public reading tools** (`app/mcp.py::PUBLIC_TOOLS`) — leagues, series,
+  standings, events with their results and pairing list, the notice board's documents and
+  announcements, news — each one backed by a route that is open to everyone
+  (`test_access.py`), called as a guest: published data only, a draft is a 404 exactly as
+  on the public pages.
+- Without a token there is **no** `find_operations`, `describe_operation` or
+  `call_operation`; calling any other tool is refused.
+- Results from SAP Sailing are credited as on the public pages (B-21): a tool answer that
+  carries an event with `results_from_sap` ends with "Results powered by SAP Sailing
+  Analytics".
+- A rate limit per client address (the same as per token, in-process).
+- The privacy policy says that the public MCP serves only what the public pages show.
+- **`/llms.txt`** (the llmstxt.org format: `# name`, `> summary`, `##` sections of links)
+  tells an assistant what the site is and where to look — **generated from data**, never
+  written by hand: the site's name and address from the installation's configuration, its
+  leagues with a published series and their public pages (`docs/site-structure.md`), the
+  published series, the newest published news and press releases, the legal notice and the
+  privacy policy, and a section for AI assistants naming the MCP endpoint (where the
+  installation switched it on) and SAP Sailing's credit (where a published event carries
+  SAP's results). Nothing unpublished appears in it (decided 2026-12-23).
+- **Structured data**: the public pages carry schema.org JSON-LD drawn from what they
+  already load — `SportsOrganization` for the site (its name and leagues) on the home
+  page, `SportsEvent` for an act or event page (name, dates, venue, the host club as
+  organizer, `eventStatus`), `NewsArticle` for a post (`web/src/components/JsonLd.tsx`).
+
+Tests: `api/tests/stories/test_mcp.py::TestPublicMcp`,
+`api/tests/stories/test_llms_txt.py::TestLlmsTxt`, `web/tests/test_json_ld.ts`
+
 ### Z-1 ● Sign in with Google, Microsoft or a one-time code
 As a **user** I want to **use an identity provider of my choice** (Google, Microsoft,
 or email), so that **the operator does not have to manage identities**.

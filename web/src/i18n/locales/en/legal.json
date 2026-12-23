@@ -68,7 +68,7 @@
   },
   "privacy": {
     "title": "Privacy policy",
-    "lastUpdated": "Last updated: 22 December 2026",
+    "lastUpdated": "Last updated: 23 December 2026",
     "sections": [
       {
         "heading": "Scope of this policy",
@@ -332,6 +332,16 @@
         ]
       },
       {
+        "heading": "Access tokens for AI assistants (MCP)",
+        "paragraphs": [
+          "Where this site offers it — you then find “Access tokens” under Me — you can create access tokens that let an AI assistant of your choice (Claude, for instance, or any other client of the Model Context Protocol, MCP) work on this site with your rights. A token with the scope “read” lets the assistant read what you may read; one with “read and write” also lets it change what you may change. It is refused wherever you would be refused, and a few things it can never do: delete your account, make your declarations (the confidentiality undertaking, a club's data processing agreement), change how you sign in, or create or mark payments.",
+          "A token has a name, a scope and an expiry date of at most a year. It is shown to you once, when you create it; we store only a cryptographic hash of it (SHA-256), never the token itself. You can revoke it at any time under Me › Access tokens; revoked or expired, it is refused from the next call on. Changes made with a token are written to the internal audit trail with your email address and the note “via MCP”. Calls with a token are rate-limited.",
+          "What the assistant does with what it reads — in particular what it sends to its provider (Anthropic for Claude, for instance), which may process it outside the EU — is your own decision and your own responsibility, not ours: we pass data only to the assistant that presents your token. Give a token only to an assistant you trust, choose “read” where that is enough, and revoke it when you no longer need it.",
+          "Without a token, the same address (/api/mcp) serves only what the public pages show — published series, standings, events, results, notice boards and news — and nothing about any person beyond what those pages show. Such calls are rate-limited by IP address; the IP address is processed as for any page (see “Providing the site”)."
+        ],
+        "feature": "mcp"
+      },
+      {
         "heading": "Planned: position data from participants' phones",
         "paragraphs": [
           "Live tracking of the boats using participants' own phones is planned. It is not built: today no position data is collected, stored or transmitted.",
@@ -402,7 +412,11 @@
           "Everyone with access to the data has committed to confidentiality or is under a statutory obligation of confidentiality; the obligation continues after their work ends.",
           "It takes the measures under Art. 32 GDPR described in the annex “Technical and organisational measures”. It may develop them further as long as the level of protection does not fall; it tells the club of material changes.",
           "It reports a breach of the security of the club's data to the club's admins without undue delay after becoming aware of it – with the nature of the breach, the kinds of data and approximate number of people concerned, the likely consequences and the measures taken, as far as known; it supplies missing details later. It assists the club with its obligations under Art. 32 to 36 GDPR (security, notification of the supervisory authority and the data subjects, data protection impact assessment, prior consultation) with the information available to it.",
-          "If a data subject turns to the Deutsche Segel-Liga about the club's data, it forwards the request to the club without undue delay and does not answer it itself. It assists the club with the website's means (access, correction, deletion, ending the membership) and, on request, with a statement of the data held on a person, which it compiles by hand."
+          "If a data subject turns to the Deutsche Segel-Liga about the club's data, it forwards the request to the club without undue delay and does not answer it itself. It assists the club with the website's means (access, correction, deletion, ending the membership) and, on request, with a statement of the data held on a person, which it compiles by hand.",
+          {
+            "text": "Access tokens for AI assistants (MCP): where the website offers them, a person acting for the club may create a token that lets an AI assistant of that person's choice act on the website with that person's rights — read only, or read and write. A token reaches nothing the person may not reach, never the club's declarations or payments, is stored only as a hash, expires after at most a year and can be revoked by the person at any time. What the assistant sends to its provider is not processing by the Deutsche Segel-Liga on the club's behalf: the club decides, as controller, whether its people may use such assistants with its data.",
+            "feature": "mcp"
+          }
         ]
       },
       {
@@ -448,7 +462,11 @@
           "An audit log records who changed what and when, including every look at someone else's scan, receipt or document; its entries are deleted automatically after 3 years. The server's request log with IP addresses is deleted after 14 days.",
           "Production and staging run separately, each with its own database, files and secrets. Staging works on a copy of the production data and sends no email. A test sign-in is switched off in both.",
           "Operation: one server at Hetzner in Germany. From outside only ports 22, 80 and 443 can be reached. Server access only by SSH keys of named people. Secrets (passwords, keys) exist only encrypted (sops).",
-          "Backups: before every new version of the website, the database and the uploaded files are copied. Backup copies are currently kept on the same server."
+          "Backups: before every new version of the website, the database and the uploaded files are copied. Backup copies are currently kept on the same server.",
+          {
+            "text": "Access tokens (MCP): stored only as a SHA-256 hash, shown once; scope read or read-write, refused every operation the person may not perform and every excluded one; checked on every call, so revocation and expiry take effect at once; rate-limited; changes made with one are marked “via MCP” in the audit trail.",
+            "feature": "mcp"
+          }
         ]
       }
     ]

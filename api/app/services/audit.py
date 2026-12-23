@@ -50,7 +50,10 @@ def audit(
     ``None`` for the system. ``payload`` is stored as given.
     """
     if isinstance(actor, User):
-        name = actor.email
+        # Story S-11: a write an AI assistant made with the person's token says so
+        # (`app/auth.py::ACTING_THROUGH`).
+        through = getattr(actor, "_acting_through", None)
+        name = f"{actor.email} via {through}"[:120] if through else actor.email
     elif actor is None:
         name = SYSTEM_ACTOR
     else:

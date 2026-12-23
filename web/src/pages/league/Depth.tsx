@@ -9,12 +9,14 @@ import { Async } from "../../components/Async";
 import { Crest } from "../../components/Crest";
 import { StandingsTable } from "../../components/StandingsTable";
 import { Card, CardRow, Columns, MediaCard, Panel, TagChips, TextCard, tone } from "../../components/site/Cards";
+import { JsonLd } from "../../components/JsonLd";
 import { Block, DepthPage, Expand, PageLoading } from "../../components/site/Frame";
 import { ErrorMessage, Loading } from "../../components/Blocks";
 import { YouTubePlayer } from "../../components/site/Media";
 import { Gallery } from "../../components/site/Gallery";
 import {
   PRESS_CONTACT,
+  ASSOCIATION_NAME,
   articleOf,
   homeOf,
   tableMarks,
@@ -30,6 +32,7 @@ import {
   type TableMarks,
 } from "../../content";
 import { formatDate, locationText } from "../../lib/format";
+import { newsArticle } from "../../lib/jsonLd";
 import { currentAct, href } from "../../lib/site";
 import { RichText } from "../../components/RichText";
 import { ArticleView } from "./ArticleView";
@@ -369,6 +372,10 @@ function Article({ league }: { league: LeagueSeason["league"] | null }) {
       photo={article.photo}
       subnav={league ? undefined : false}
     >
+      <JsonLd
+        data={newsArticle(post, window.location.origin + href.article(league ? league.slug : homeOf(article), post.slug), ASSOCIATION_NAME)}
+        testId="site-article-json-ld"
+      />
       <ArticleView post={post} />
       <p className="-mt-6 mb-12 text-center">
         <Link to={back} className={`font-medium ${tone.link}`} data-testid="site-article-back">

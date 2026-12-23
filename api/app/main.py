@@ -1,6 +1,6 @@
 import asyncio
 import logging
-from contextlib import asynccontextmanager
+from contextlib import AsyncExitStack, asynccontextmanager
 
 from fastapi import FastAPI, Request
 from fastapi.encoders import jsonable_encoder
@@ -10,6 +10,7 @@ from fastapi.responses import JSONResponse
 from fastapi.routing import APIRoute, iter_route_contexts
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
+from app import mcp
 from app.auth import requires_sign_in
 from app.config import settings
 from app.db import SessionLocal
@@ -40,6 +41,7 @@ from app.routers import (
     guardians,
     invitations,
     jury,
+    llms,
     me,
     media,
     payments,
@@ -49,6 +51,7 @@ from app.routers import (
     public,
     sap,
     series,
+    tokens,
     tracking,
     waivers,
 )
@@ -70,7 +73,10 @@ async def lifespan(_: FastAPI):
         if settings.retention_purge_hours > 0
         else None
     )
-    yield
+    async with AsyncExitStack() as stack:
+        if mcp_endpoint is not None:
+            await stack.enter_async_context(mcp.running(mcp_endpoint))
+        yield
     for task in (polling, purging):
         if task is not None:
             task.cancel()
@@ -173,6 +179,7 @@ app.include_router(people.router)
 app.include_router(waivers.router)
 app.include_router(guardians.router)
 app.include_router(personal.router)
+app.include_router(tokens.router)
 app.include_router(me.router)
 app.include_router(confidentiality.router)
 app.include_router(jury.router)
@@ -187,6 +194,7 @@ app.include_router(media.admin_router)
 app.include_router(media.import_router)
 app.include_router(media.public_router)
 app.include_router(feedback.router)
+app.include_router(llms.router)
 
 if settings.dev_login:
     # Development only: login without verification to try out roles.
@@ -250,3 +258,11 @@ async def index() -> dict[str, object]:
 @app.get("/health", tags=["operations"])
 async def health() -> dict[str, str]:
     return {"status": "ok"}
+
+
+# Stories S-11, B-26: the MCP endpoint — last, since its tools are generated from every
+# route above. Off unless the installation switches on `mcp` (SBL_FEATURES).
+mcp_endpoint = mcp.http_app(mcp.build(app)) if settings.feature_on("mcp") else None
+if mcp_endpoint is not None:
+    # A route, not a mount: a mount answers `/api/mcp` with a redirect to `/api/mcp/`.
+    app.add_route(mcp.PATH, mcp_endpoint, include_in_schema=False)

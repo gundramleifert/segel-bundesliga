@@ -440,6 +440,17 @@ the page will. The editor is the module's default export, loaded with `React.laz
 TipTap is a few hundred kilobytes no reader needs. A toolbar control added there needs its
 element added to the server's allowlist, or it is dropped on save.
 
+### `JsonLd` — schema.org structured data in a public page
+
+`<JsonLd data={…} />` puts one schema.org thing into the page as
+`<script type="application/ld+json">` (Story B-26), so a search engine or an AI assistant
+reads the event, the organisation or the article without parsing the layout. The thing is
+built by a pure function in `lib/jsonLd.ts` from what the page already loaded — no request
+of its own: `sportsEvent` (an act or event page: name, dates, venue, the host club as
+organizer, `eventStatus`), `sportsOrganization` (the home page: the site and its leagues),
+`newsArticle` (a post). `<` is escaped so no text can end the script. The shapes are
+`web/tests/test_json_ld.ts`; a new kind of page gets its builder there and a case there.
+
 ## Adding to this
 
 Two rules, both from `CLAUDE.md`:

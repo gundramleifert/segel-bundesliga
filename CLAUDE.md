@@ -185,6 +185,11 @@ check is the rule** — change the code, not the list.
 - Rich text is cleaned to an allowlist on every write (`app/services/rich_text.py`).
 - Secrets are sops-encrypted for SSH keys (`scripts/check-sops.py`).
 
+**AI assistants (MCP)**: `/api/mcp` (`app/mcp.py`) — every tool is a real route called
+in-process as the token's person; tools = operations minus `EXCLUDED`, a named list shown
+plus `find_operations`/`describe_operation`/`call_operation`; a token is never a REST
+session; feature `mcp` (`tests/stories/test_mcp.py`, `docs/decisions.md` § MCP).
+
 **Guests**: public endpoints use `optional_user`; an invalid token is a guest, not an error.
 Public endpoints show published data only and answer 404 for a draft.
 
@@ -214,6 +219,7 @@ Public endpoints show published data only and answer 404 for a draft.
 | Decide and pay a claim | the event's direct `manager`, `treasurer` of event or club (and their admins); never the claimant |
 | See a person's documents | the person; `manager` of an event they work at directly or of a club they are a member of |
 | Bank account | its owner only |
+| Access tokens for an AI assistant (S-11) | their owner only, never through a token |
 | Send feedback | anyone signed in, never a guest (S-9) |
 | Read feedback, mark it handled; mailed each new one | the site's `feedback_receiver` (read, mark, mailed); `admin` (read, mark — mailed only holding the tuple itself) (A-15) |
 | Club's bank account, payment runs, SEPA and Excel exports | the club's `treasurer` (and its admin) — not its `manager` |
