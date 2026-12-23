@@ -20,7 +20,7 @@ from app.config import settings
 from app.db import get_session
 from app.filters import JudgeFilter
 from app.listing import ListDepends
-from app.mail import send_jury_approval, send_jury_invitation, send_jury_message
+from app.mail import jury_invitation, jury_message, send_all, send_jury_approval
 from app.models import DEFAULT_RECIPIENTS, Event, JuryFilterState, JuryRequest
 from app.models.auth import ObjectType, Relation, User
 from app.pagination import Page, PageInput, PageParams, apply_search, paginate
@@ -228,15 +228,19 @@ async def invite_judges(
     asked; a pair asked before is left as it was."""
     invited = await jury.invite(session, body.event_ids, body.user_ids)
     await session.commit()
-    for asked in invited.asked:
-        await send_jury_invitation(
-            asked.user.email,
-            name=asked.user.display_name,
-            organizer=acting.display_name,
-            events=[e.title for e in asked.events],
-            note=body.note,
-            link=f"{settings.site_url}{MY_JURY}",
-        )
+    await send_all(
+        [
+            jury_invitation(
+                asked.user.email,
+                name=asked.user.display_name,
+                organizer=acting.display_name,
+                events=[e.title for e in asked.events],
+                note=body.note,
+                link=f"{settings.site_url}{MY_JURY}",
+            )
+            for asked in invited.asked
+        ]
+    )
     return InvitationsOut(
         created=invited.created, existing=invited.existing, mailed=len(invited.asked)
     )
@@ -256,10 +260,10 @@ async def message_judges(
 async def _write(
     users: Iterable[User], acting: User, subject: str, text: str, *, event: str | None = None
 ) -> MessageOut:
-    """One mail to each judge, the organizer named as its sender (JU-3, JU-6)."""
-    mailed = 0
-    for user in users:
-        await send_jury_message(
+    """One mail to each judge, the organizer named as its sender (JU-3, JU-6) — all of
+    them over one connection (`app.mail.send_all`)."""
+    outgoing = [
+        jury_message(
             user.email,
             name=user.display_name,
             organizer=acting.display_name,
@@ -267,8 +271,10 @@ async def _write(
             text=text,
             event=event,
         )
-        mailed += 1
-    return MessageOut(mailed=mailed)
+        for user in users
+    ]
+    await send_all(outgoing)
+    return MessageOut(mailed=len(outgoing))
 
 
 @router.get(
