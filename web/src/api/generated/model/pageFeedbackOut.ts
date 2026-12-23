@@ -9,8 +9,13 @@ import type { FeedbackOut } from './feedbackOut';
 
 export interface PageFeedbackOut {
   items: FeedbackOut[];
-  /** Rows matching the filter, not rows on this page */
+  /**
+     * Rows matching the filter, not rows on this page
+     * @minimum 0
+     */
   total: number;
+  /** @minimum 1 */
   limit: number;
+  /** @minimum 0 */
   offset: number;
 }

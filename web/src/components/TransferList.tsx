@@ -31,6 +31,7 @@ export function TransferList<T extends { id: number }>({
   onFilterChange,
   filterPlaceholder,
   availableLoading = false,
+  more = 0,
   onSelect,
   onDeselect,
   selectedExtra,
@@ -59,6 +60,8 @@ export function TransferList<T extends { id: number }>({
   filterPlaceholder?: string;
   /** The caller is still fetching what is available — say so instead of "no matches". */
   availableLoading?: boolean;
+  /** How many more the server found than it sent — "type to narrow" under the list. */
+  more?: number;
   onSelect: (item: T) => void;
   onDeselect: (item: T) => void;
   selectedExtra?: (item: T) => ReactNode;
@@ -153,6 +156,11 @@ export function TransferList<T extends { id: number }>({
             </li>
           )}
         </ul>
+        {more > 0 && (
+          <p data-testid={`${testId}-more`} className="border-t border-separator px-2 py-1 text-xs text-muted">
+            {t("common:searchSelect.more", { count: more })}
+          </p>
+        )}
       </div>
 
       <div className="rounded-md border border-separator bg-surface">

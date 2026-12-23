@@ -35,7 +35,7 @@ from app.models.auth import (
     User,
     writable,
 )
-from app.pagination import Page, PageInput, PageParams, page_of, paginate
+from app.pagination import Page, PageInput, PageParams, paginate
 from app.problems import Problem
 from app.schemas.auth import TokenOut
 from app.services import dpa, grants, passwords, people, personal
@@ -440,9 +440,13 @@ async def list_users(
     Paged since Story A-13 — there is one account per registered sailor, so this list is
     as long as the sailor register and had no limit at all.
     """
-    users, total = await paginate(session, filters.sort(filters.filter(select(User))), params)
-    await grants.named(session, *users)
-    return page_of([UserOut.of(user) for user in users], total, params)
+
+    async def accounts(users):
+        await grants.named(session, *users)
+        return [UserOut.of(user) for user in users]
+
+    stmt = filters.sort(filters.filter(select(User)))
+    return await paginate(session, stmt, params, transformer=accounts)
 
 
 @router.post(

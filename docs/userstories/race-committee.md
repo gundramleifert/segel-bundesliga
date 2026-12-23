@@ -103,11 +103,16 @@ Acceptance criteria:
 - **Writing to judges** without asking for anything (`POST /api/jury/messages`): a
   subject and a text to the judges ticked, one mail each — the pool is whom the organizer
   may write to, nobody else.
+- **One connection for one step** (PR #95): the mails of one request — asking twenty
+  judges, writing to an event's jury — go over one SMTP connection in one thread
+  (`app.mail.send_all`), not one connection each (10–20 s inside the request). One
+  address refused does not stop the others; each outcome is logged.
 
 Endpoints: `GET /api/jury/judges`, `GET /api/jury/events`, `POST /api/jury/invitations`,
 `POST /api/jury/messages`
 
 Tests: `api/tests/stories/test_jury.py::TestAsking`,
+`api/tests/stories/test_jury.py::TestOneConnectionPerAction`,
 `e2e/jury.spec.ts::JU-1/JU-2/JU-3/JU-4/JU-5/JU-6: the jury organizer staffs an event from the pool of judges`
 
 ### JU-4 ● A judge answers: I can, or I cannot

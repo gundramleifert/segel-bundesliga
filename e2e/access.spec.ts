@@ -31,6 +31,8 @@ describeStory("A-8: the league office makes an account with its role", () => {
     await expect(types.filter({ hasText: "objectTypeLabels" })).toHaveCount(0);
     await page.getByTestId("admin-accounts-tuple-type-new").selectOption("club");
     await page.getByTestId("admin-accounts-tuple-relation-new").selectOption("admin");
+    // The object is searched on the server — the first page of clubs need not hold it.
+    await page.getByTestId("admin-accounts-tuple-object-new-search").fill(club.name);
     await page.getByTestId("admin-accounts-tuple-object-new").selectOption(String(club.id));
     await page.getByTestId("admin-accounts-tuple-submit-new").click();
 

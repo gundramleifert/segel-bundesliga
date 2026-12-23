@@ -99,6 +99,8 @@ describeJourney("J-1: from an empty series to a scored matchday", () => {
         ids.push(((await more.json()) as { id: number }).id);
       }
       await office.getByTestId("admin-clubs-back-button").click();
+      // A page of every club: the new one is found by the server's search (#90).
+      await office.getByTestId("admin-clubs-search-input").fill(`Lifecycle Sailing Club 1 ${stamp}`);
       await expect(office.getByTestId(`admin-club-row-${ids[0]}`)).toBeVisible();
 
       // A club appears publicly only through a series it is enrolled in.

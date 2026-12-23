@@ -18,7 +18,7 @@ from sqlalchemy import (
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from app.models.base import Base, TimestampMixin
+from app.models.base import Base, TimestampMixin, reading
 
 if TYPE_CHECKING:
     from app.models.auth import User
@@ -114,8 +114,8 @@ class Series(Base, TimestampMixin):
     id: Mapped[int] = mapped_column(primary_key=True)
     slug: Mapped[str] = mapped_column(String(80), unique=True, index=True)
     # The full name including the year: "1st Sailing Bundesliga 2026".
-    name: Mapped[str] = mapped_column(String(160))
-    short_name: Mapped[str] = mapped_column(String(48))
+    name: Mapped[str] = mapped_column(reading(160))
+    short_name: Mapped[str] = mapped_column(reading(48))
     # For sorting and finding the current series.
     year: Mapped[int | None] = mapped_column(default=None, index=True)
     # The series' date range — same as for an event. Both are optional: when creating one,
@@ -157,8 +157,8 @@ class Venue(Base, TimestampMixin):
 
     id: Mapped[int] = mapped_column(primary_key=True)
     slug: Mapped[str] = mapped_column(String(64), unique=True, index=True)
-    name: Mapped[str] = mapped_column(String(160))
-    city: Mapped[str] = mapped_column(String(120))
+    name: Mapped[str] = mapped_column(reading(160))
+    city: Mapped[str] = mapped_column(reading(120))
     water: Mapped[str | None] = mapped_column(String(120), default=None)
     lat: Mapped[float | None] = mapped_column(Numeric(9, 6), default=None)
     lon: Mapped[float | None] = mapped_column(Numeric(9, 6), default=None)
@@ -184,7 +184,7 @@ class Event(Base, TimestampMixin):
 
     id: Mapped[int] = mapped_column(primary_key=True)
     slug: Mapped[str] = mapped_column(String(120), unique=True, index=True)
-    title: Mapped[str] = mapped_column(String(200))
+    title: Mapped[str] = mapped_column(reading(200))
     # Which act of the series this is. Only assigned for series events.
     matchday: Mapped[int | None] = mapped_column(default=None)
 

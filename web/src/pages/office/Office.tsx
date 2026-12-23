@@ -3,7 +3,7 @@ import { Navigate, useLocation, useParams } from "react-router-dom";
 
 import { useAccount } from "../../api/useApi";
 import { ErrorMessage, Loading, PageHeader } from "../../components/Blocks";
-import { mayCreateIn, officeAddress, sectionPath, sectionsFor } from "../../lib/workspace";
+import { hasJuryOffice, hasLeagueOffice, mayCreateIn, officeAddress, sectionPath } from "../../lib/workspace";
 import { AccountsAdmin } from "../AdminAccounts";
 import { Clubs, SeriesList } from "../Admin";
 import { SailorsAdmin } from "../AdminSailors";
@@ -39,7 +39,7 @@ export function OfficePage({ section: fixed }: { section?: string } = {}) {
   const office = space.data?.office;
   // A jury organizer has no work in the league office since #91: they land in the jury
   // office.
-  if (office && !sectionsFor("office", office.relations).some((s) => s !== "overview") && sectionsFor("jury", office.relations).length) {
+  if (office && !hasLeagueOffice(office.relations) && hasJuryOffice(office.relations)) {
     return <Navigate to={sectionPath({ kind: "jury" })} replace />;
   }
   if (!office) {

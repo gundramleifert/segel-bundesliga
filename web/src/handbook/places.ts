@@ -2,6 +2,7 @@ import { useMyContexts } from "../api/generated/sbl";
 import type { MyContext } from "../api/types";
 import { useAccount } from "../api/useApi";
 import {
+  hasLeagueOffice,
   hasSection,
   mayCreate,
   sectionPath,
@@ -134,12 +135,12 @@ export function resolvePlace(
   if (path === "/me/profile") return [{ key: path, to: sectionPath({ kind: "me" }, def.section) }];
   if (path === "/office") {
     const section = "section" in def ? def.section : undefined;
-    if (!office.length || (section && !hasSection("office", section, office))) return [];
+    if (!hasLeagueOffice(office) || (section && !hasSection("office", section, office))) return [];
     return [{ key: path, to: sectionPath({ kind: "office" }, section) }];
   }
   if (path === "/me/jury") {
-    const section = "section" in def ? def.section : "overview";
-    return hasSection("jury", section ?? "overview", office) ? [{ key: path, to: sectionPath({ kind: "jury" }, section) }] : [];
+    const section = ("section" in def && def.section) || "overview";
+    return hasSection("jury", section, office) ? [{ key: path, to: sectionPath({ kind: "jury" }, section) }] : [];
   }
   const creation = /^\/office\/(\w+)\/new$/.exec(path);
   if (creation) {

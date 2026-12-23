@@ -18,6 +18,7 @@ from app import authz
 from app.auth import current_user, optional_user
 from app.authz import ObjectRef
 from app.db import get_session
+from app.listing import announce_order
 from app.models import Event, EventCrew, Person, Team, TeamStatus
 from app.models.auth import ObjectType, Relation, User
 from app.models.org import CrewRole
@@ -213,12 +214,10 @@ async def _crew_out(session: AsyncSession, event: Event, team: Team) -> CrewOut:
             select(EventCrew, Person)
             .join(Person, EventCrew.person_id == Person.id)
             .where(EventCrew.event_id == event.id, EventCrew.team_id == team_id)
+            .order_by(*announce_order(EventCrew.role))
         )
     ).all()
-    members = sorted(
-        (MemberOut.of(person, crew.role) for crew, person in rows),
-        key=MemberOut.announce_order,
-    )
+    members = [MemberOut.of(person, crew.role) for crew, person in rows]
     return CrewOut(
         event_slug=event.slug,
         team_id=team_id,

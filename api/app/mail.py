@@ -95,7 +95,7 @@ async def send_invitation(
     await _deliver(email, mail, what="invitation link", secret=link)
 
 
-async def send_jury_invitation(
+def jury_invitation(
     email: str,
     *,
     name: str,
@@ -104,8 +104,9 @@ async def send_jury_invitation(
     note: str | None,
     link: str,
     locale: Locale = MAIL_LOCALE,
-) -> None:
-    """Story JU-3: one mail per judge, naming every event newly asked."""
+) -> Outgoing:
+    """Story JU-3: one mail per judge, naming every event newly asked — sent with the
+    others of the same step by :func:`send_all`."""
     mail = render_mail(
         "jury_invitation",
         locale,
@@ -115,7 +116,7 @@ async def send_jury_invitation(
         note=note,
         link=link,
     )
-    await _deliver(email, mail, what="jury request", secret=link)
+    return Outgoing(email, mail, what="jury request", secret=link)
 
 
 async def send_jury_approval(
@@ -128,7 +129,7 @@ async def send_jury_approval(
     await _deliver(email, mail, what="jury approval", secret=link)
 
 
-async def send_jury_message(
+def jury_message(
     email: str,
     *,
     name: str,
@@ -137,9 +138,10 @@ async def send_jury_message(
     text: str,
     event: str | None = None,
     locale: Locale = MAIL_LOCALE,
-) -> None:
+) -> Outgoing:
     """Stories JU-3, JU-6: the jury organizer writes to a judge — as one of the pool, or,
-    naming ``event``, as one of that event's jury."""
+    naming ``event``, as one of that event's jury; sent with the others by
+    :func:`send_all`."""
     mail = render_mail(
         "jury_message",
         locale,
@@ -149,7 +151,7 @@ async def send_jury_message(
         text=text,
         event=event,
     )
-    await _deliver(email, mail, what="jury message", secret=subject)
+    return Outgoing(email, mail, what="jury message", secret=subject)
 
 
 async def send_feedback(
@@ -185,41 +187,72 @@ async def send_feedback(
     await _deliver(email, mail, what="feedback", secret=link)
 
 
+class Outgoing(NamedTuple):
+    """One rendered mail and its addressee — what :func:`send_all` sends. ``what`` names
+    it in the log; ``secret`` (the code, the link) is logged instead without a server."""
+
+    email: str
+    mail: Mail
+    what: str
+    secret: str
+
+
 async def _deliver(email: str, mail: Mail, *, what: str, secret: str) -> None:
-    """Hands one mail to SBL_SMTP_HOST — or, without one, logs ``secret`` (the code, the
-    link) instead, so the site works locally without a mail server. The secret is the
-    log record's last argument: that is what the tests read."""
+    """Hands one mail to SBL_SMTP_HOST — :func:`send_all` with one."""
+    await send_all([Outgoing(email, mail, what, secret)])
+
+
+async def send_all(outgoing: list[Outgoing]) -> None:
+    """Hands the mails of one action to SBL_SMTP_HOST over **one** connection, in one
+    thread — asking twenty judges opened twenty before, 10–20 s inside the request.
+    Without a server each ``secret`` is logged instead, so the site works locally; it is
+    the log record's last argument, which is what the tests read.
+
+    One mail refused does not stop the others: each outcome is logged, and a
+    :class:`MailError` is raised after the batch when any failed (a connection that
+    cannot be opened fails them all)."""
+    if not outgoing:
+        return
     if not settings.smtp_host:
         # No mail server configured: the secret goes to the log instead. Intended for
         # development — in production SBL_SMTP_HOST must be set.
-        logger.warning("No SMTP configured. The %s for %s is: %s", what, email, secret)
+        for out in outgoing:
+            logger.warning(
+                "No SMTP configured. The %s for %s is: %s", out.what, out.email, out.secret
+            )
         return
 
-    message = EmailMessage()
-    message["Subject"] = mail.subject
-    message["From"] = formataddr((settings.mail_from_name, settings.mail_from))
-    message["To"] = email
-    message.set_content(mail.body)
+    messages = []
+    for out in outgoing:
+        message = EmailMessage()
+        message["Subject"] = out.mail.subject
+        message["From"] = formataddr((settings.mail_from_name, settings.mail_from))
+        message["To"] = out.email
+        message.set_content(out.mail.body)
+        messages.append(message)
 
     # Silent on success and on failure alike before this: there was no way to tell, short
     # of reading someone's inbox, whether SBL_SMTP_* actually works. Log both outcomes —
     # this is what "did the mail go out?" is checked against (`compose.sh logs api`).
     try:
         # smtplib is blocking; run in a thread to keep the event loop free.
-        await asyncio.to_thread(_send, message)
+        failures = await asyncio.to_thread(_send, messages)
     except Exception as exc:
-        logger.error(
-            "Sending the %s email to %s via %s:%s failed: %s",
-            what,
-            email,
-            settings.smtp_host,
-            settings.smtp_port,
-            exc,
-        )
-        raise MailError(str(exc)) from exc
-    logger.info(
-        "The %s email was sent to %s via %s:%s", what, email, settings.smtp_host, settings.smtp_port
-    )
+        failures = [exc] * len(messages)
+    where = (settings.smtp_host, settings.smtp_port)
+    for out, failure in zip(outgoing, failures, strict=True):
+        if failure is None:
+            logger.info("The %s email was sent to %s via %s:%s", out.what, out.email, *where)
+        else:
+            logger.error(
+                "Sending the %s email to %s via %s:%s failed: %s",
+                out.what,
+                out.email,
+                *where,
+                failure,
+            )
+    if failed := [f for f in failures if f is not None]:
+        raise MailError(str(failed[0])) from failed[0]
 
 
 def _connect() -> smtplib.SMTP:
@@ -246,9 +279,20 @@ def _connect() -> smtplib.SMTP:
     return smtp
 
 
-def _send(message: EmailMessage) -> None:
+def _send(messages: list[EmailMessage]) -> list[Exception | None]:
+    """Sends each over one connection; what each one's sending raised, or ``None``."""
+    failures: list[Exception | None] = []
     with _connect() as smtp:
-        smtp.send_message(message)
+        for message in messages:
+            try:
+                smtp.send_message(message)
+                failures.append(None)
+            except smtplib.SMTPServerDisconnected as exc:  # the rest cannot go either
+                failures += [exc] * (len(messages) - len(failures))
+                break
+            except Exception as exc:  # one address refused — the others still go
+                failures.append(exc)
+    return failures
 
 
 def main() -> None:

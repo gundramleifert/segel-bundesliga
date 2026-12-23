@@ -40,7 +40,7 @@ from app.models import (
 )
 from app.models.auth import ObjectType, Relation, User
 from app.models.racing import BOAT_COLORS
-from app.pagination import Page, PageInput, PageParams, page_of, paginate
+from app.pagination import Page, PageInput, PageParams, paginate
 from app.problems import Problem
 from app.routers.public import _EVENT_LOAD, _event_out
 from app.schemas.public import BoatOut, ClubOut, EventOut
@@ -343,8 +343,12 @@ async def list_all_events(
         if reach is None:
             raise forbidden("this", [Relation.ADMIN, Relation.RACE_OFFICER])
         stmt = stmt.where(reach)
-    events, total = await paginate(session, filters.sort(stmt), params)
-    return page_of([_event_out(event) for event in events], total, params)
+    return await paginate(
+        session,
+        filters.sort(stmt),
+        params,
+        transformer=lambda events: [_event_out(event) for event in events],
+    )
 
 
 @router.post("", response_model=EventOut, status_code=status.HTTP_201_CREATED)

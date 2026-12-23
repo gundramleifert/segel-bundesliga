@@ -15,7 +15,9 @@
     "statsText": "{count} clubs, {visible} visible in the current year",
     "createdMessage": "{name} has been created.",
     "emptyText": "No clubs have been created yet.",
-    "newButton": "New club"
+    "newButton": "New club",
+    "searchPlaceholder": "Search name, short name, city …",
+    "noMatch": "No club matches."
   },
   "series": {
     "title": "Series",
@@ -57,7 +59,9 @@
     "squadLimitsSavedMessage": "Squad size saved.",
     "newButton": "New series",
     "maxAgeClassLabel": "Oldest age class",
-    "maxAgeClassHint": "Juniors: the year minus the year of birth, e.g. 23. Empty: no limit. Older sailors are marked for their club and the organizers."
+    "maxAgeClassHint": "Juniors: the year minus the year of birth, e.g. 23. Empty: no limit. Older sailors are marked for their club and the organizers.",
+    "searchPlaceholder": "Search name, short name …",
+    "noMatch": "No series matches."
   },
   "events": {
     "title": "Events",

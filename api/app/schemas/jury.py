@@ -6,7 +6,7 @@ from datetime import date, datetime
 
 from pydantic import BaseModel, Field
 
-from app.models import EventStatus, JudgeLicence, JuryFilterState, JuryState
+from app.models import DEFAULT_RECIPIENTS, EventStatus, JudgeLicence, JuryFilterState, JuryState
 
 
 class JudgeIn(BaseModel):
@@ -79,7 +79,7 @@ class JuryMessageIn(BaseModel):
     """To an event's judges by their state there (JU-6): the server finds them."""
 
     states: list[JuryFilterState] = Field(
-        default=[JuryFilterState.APPROVED],
+        default_factory=lambda: list(DEFAULT_RECIPIENTS),
         min_length=1,
         description="Whom: the judges in any of these states at the event",
     )

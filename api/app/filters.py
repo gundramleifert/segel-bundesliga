@@ -41,6 +41,7 @@ from app.models import (
     Series,
     Team,
     TeamMembership,
+    TeamStatus,
     Venue,
     jury_holders,
 )
@@ -106,6 +107,7 @@ class EventFilter(_EventSearch):
     """The admin list of events, drafts included."""
 
     q: str | None = Field(default=None, description="Search in title, venue and host club")
+    id: int | None = Field(default=None, description="Only this event — a picker's chosen one")
     series_id: int | None = Field(default=None, description="Only this series' events")
     host_club_id: int | None = Field(default=None, description="Only the events this club hosts")
     status: EventStatus | None = Field(default=None, description="Only events in this state")
@@ -148,6 +150,7 @@ class PublicEventFilter(_EventSearch):
 
 class SeriesFilter(ListFilter):
     q: str | None = Field(default=None, description="Search in name and short name")
+    id: int | None = Field(default=None, description="Only this series — one organizer's page")
     league_id: int | None = Field(default=None, description="Only this league's series")
     year: int | None = Field(default=None, description="Only this year's series")
     published: bool | None = Field(default=None, description="Only published, or only drafts")
@@ -176,6 +179,34 @@ class ClubFilter(ListFilter):
         sortable: ClassVar = {"name": Club.name, "short_name": Club.short_name, "city": Club.city}
         default_order: ClassVar = (Club.name, Club.id)
         search_columns: ClassVar = (Club.name, Club.short_name, Club.city)
+
+
+class AdminClubFilter(ClubFilter):
+    """The office's list of every club — which of them the public sees is a filter, so
+    the screen counts them on the server rather than over a page of rows."""
+
+    visible: bool | None = Field(
+        default=None,
+        description="Only clubs accepted in a series of the current year, or only the others",
+    )
+    _year: int | None = PrivateAttr(default=None)
+
+    def in_year(self, year: int | None) -> AdminClubFilter:
+        self._year = year
+        return self
+
+    def where_visible(self, visible: bool):
+        # As `ClubAdminOut.visible` says it (`app/routers/clubs.py::_compose`).
+        accepted = (
+            select(Team.club_id)
+            .join(Series, Team.series_id == Series.id)
+            .where(
+                Team.event_id.is_(None),
+                Team.status == TeamStatus.ACCEPTED,
+                Series.year == self._year,
+            )
+        )
+        return Club.id.in_(accepted) if visible else Club.id.not_in(accepted)
 
 
 class PersonFilter(ListFilter):
@@ -396,9 +427,6 @@ class MediaFilter(ListFilter):
 
 # ---------------------------------------------------------------- the jury (JU-1–JU-6)
 
-#: The states the pool filters an event by (JU-3) — the request's, plus ``asked``: any.
-JURY_FILTER_STATES = tuple(JuryFilterState)
-
 
 class JudgeFilter(ListFilter):
     """The jury organizer's pool (Story JU-3): every judge, narrowed by licence and by
@@ -414,7 +442,7 @@ class JudgeFilter(ListFilter):
         default=None,
         description=(
             "Per event, `<event id>:<state>` — state one of "
-            + ", ".join(JURY_FILTER_STATES)
+            + ", ".join(JuryFilterState)
             + "; `!` before it excludes. Several, comma-separated, combine."
         ),
     )
@@ -438,13 +466,13 @@ class JudgeFilter(ListFilter):
             event, _, state = condition.partition(":")
             negated = state.startswith("!")
             state = state.removeprefix("!")
-            if not event.strip().isdigit() or state not in JURY_FILTER_STATES:
+            if not event.strip().isdigit() or state not in JuryFilterState:
                 raise Problem(
                     422,
                     "jury-filter-invalid",
                     "A jury filter is `<event id>:<state>`.",
                     condition=condition,
-                    states=list(JURY_FILTER_STATES),
+                    states=list(JuryFilterState),
                 )
             holders = jury_holders(int(event), JuryFilterState(state))
             clauses.append(User.id.not_in(holders) if negated else User.id.in_(holders))

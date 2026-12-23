@@ -727,19 +727,27 @@ Two shapes, and the difference is the part worth remembering:
 
 The club and event lists now search on the **server**, so a search finds what it should
 rather than what happened to be downloaded. So does the **club picker** of the league
-office's series (`ClubSelector` without a `clubs` list, #87): it asks
+office's series (`SiteClubSelector`, #87): it asks
 `GET /api/admin/clubs?q=` as one types, and a club past the hundredth is found like the
-first. What still asks for the whole list at once (`WHOLE_LIST`, the server's cap of 100,
-read through `useAsyncRows`) are the other **selectors** and the two screens that *count*
-acts per series out of the event list. Those are honest ceilings rather than hidden ones:
-past a hundred, a selector needs a search of its own and the counts need the server to
-count them.
+first. Since PR #95 (2026-12-23) **nothing that grows asks for the whole list**: the office's
+clubs and series are paged and searched (their counts — every club, those visible this
+year — are the server's `total`s, `visible` a filter), the other selectors are
+`SearchSelect`s asking the server as one types (the account form's club, series or event,
+the picture library's regatta, the squad's series), a series' and a club's events are
+paged in the server's order, and one series is read by its `id` filter. `WHOLE_LIST`
+remains only for lists bounded by their subject, each named in
+`web/scripts/check-lists.mjs`, which refuses any other use and any `limit` above a page.
 
-**Text sorts as a reader reads it** (#47): a name column sorts by `lower()` under the ICU
-root collation (`listing.text_order`), requested sorts and the default order alike —
-`anders`, `Bauer`, `Über`, `Ulm`, `Van Dyk`, `Vanderbilt`. Left to the server's own
-collation, the order differed by machine: glibc's ignores spaces, musl's (the Alpine image
-the site runs on) is byte order and put `Über` after `zander`.
+**Text sorts as a reader reads it** (#47): every text column a list sorts by carries the ICU
+root collation (`reading(n)`, migration `0010_reading_collation`), so a plain `ORDER BY` —
+this list's and every other query's — reads `anders`, `Bauer`, `Über`, `Ulm`, `Van Dyk`,
+`Vanderbilt`. Left to the server's own collation, the order differed by machine: glibc's
+ignores spaces, musl's (the Alpine image the site runs on) is byte order and put `Über`
+after `zander`. Nothing is sorted by name in Python (`test_rules.py`).
+
+**Paging is `fastapi-pagination`'s** (decided 2026-12-23): its limit-offset page is the
+envelope above, subclassed as `Page` with our numbers, and `paginate` is its `apaginate`
+over the `AsyncSession` — counted and cut in the database (`docs/decisions.md` § Lists).
 
 **Filtering and sorting are one declaration per list** (decided 2026-10-25, on
 [`fastapi-filter`](https://github.com/arthurio/fastapi-filter), MIT). Each paged list has

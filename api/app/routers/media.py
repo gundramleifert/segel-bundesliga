@@ -19,7 +19,7 @@ from pathlib import Path
 
 from fastapi import APIRouter, Depends, File, Form, Header, Query, Response, UploadFile, status
 from pydantic import BaseModel, ConfigDict, Field, field_validator
-from sqlalchemy import func, select
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
@@ -31,7 +31,7 @@ from app.models import ImportKey, MediaItem, MediaSource
 from app.models.auth import User
 from app.models.base import utcnow
 from app.models.editorial import context_of
-from app.pagination import Page, PageInput, PageParams, page_of, paginate
+from app.pagination import Page, PageInput, PageParams, paginate
 from app.problems import Problem
 from app.services import editorial, media
 from app.services.lookup import get_or_404
@@ -207,8 +207,9 @@ async def list_media(
     reach = editorial.within_reach(user, MediaItem.event_id, MediaItem.series_id)
     if reach is not None:
         stmt = stmt.where(reach)
-    items, total = await paginate(session, filters.sort(stmt), params)
-    return page_of([_out(item) for item in items], total, params)
+    return await paginate(
+        session, filters.sort(stmt), params, transformer=lambda items: [_out(i) for i in items]
+    )
 
 
 @admin_router.post(
@@ -515,9 +516,9 @@ async def list_league_media(
     stmt = media.public_in_league(league).options(
         selectinload(MediaItem.event), selectinload(MediaItem.series)
     )
-    total = await session.scalar(select(func.count()).select_from(stmt.order_by(None).subquery()))
-    rows = await session.execute(stmt.limit(params.limit).offset(params.offset))
-    return page_of([public_picture(item) for item in rows.scalars()], total or 0, params)
+    return await paginate(
+        session, stmt, params, transformer=lambda items: [public_picture(i) for i in items]
+    )
 
 
 @public_router.get("/{file_name}", summary="A picture from the library")

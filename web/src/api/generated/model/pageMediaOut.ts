@@ -9,8 +9,13 @@ import type { MediaOut } from './mediaOut';
 
 export interface PageMediaOut {
   items: MediaOut[];
-  /** Rows matching the filter, not rows on this page */
+  /**
+     * Rows matching the filter, not rows on this page
+     * @minimum 0
+     */
   total: number;
+  /** @minimum 1 */
   limit: number;
+  /** @minimum 0 */
   offset: number;
 }

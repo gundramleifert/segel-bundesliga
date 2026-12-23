@@ -10,7 +10,7 @@ import { SUPPORTED_LANGUAGES, type SupportedLanguage } from "../i18n";
 import { helpFor, helpPath } from "../handbook";
 import { isForMe, useReaderAudiences } from "../lib/helpAudiences";
 import { FeedbackDialog } from "./FeedbackDialog";
-import { sectionPath, sectionsFor } from "../lib/workspace";
+import { hasJuryOffice, hasLeagueOffice, sectionPath } from "../lib/workspace";
 
 /** Everything that is about *you*, top right in the one row (Story A-12).
  *
@@ -49,8 +49,8 @@ export function UserMenu({ account, loading }: { account: Account | null; loadin
   // Each office by its own declaration (#91): the league office with work there, the
   // jury office for its organizers.
   const site = (account && space.data?.office?.relations) || [];
-  const office = sectionsFor("office", site).some((s) => s !== "overview");
-  const jury = sectionsFor("jury", site).length > 0;
+  const office = hasLeagueOffice(site);
+  const jury = hasJuryOffice(site);
   const { pathname } = useLocation();
   const navigate = useNavigate();
   // Help for this page (Story B-18): the handbook page whose route is this screen, else

@@ -37,7 +37,7 @@ from app.models import (
     TeamMembership,
 )
 from app.models.auth import Grant, ObjectType, Relation, User  # noqa: TID251 — REVIEW 4.5
-from app.pagination import Page, PageInput, PageParams, page_of, paginate
+from app.pagination import Page, PageInput, PageParams, paginate
 from app.problems import Problem
 from app.schemas.public import ClubMemberIn, ClubMemberOut, ClubPersonOut
 from app.services import dpa, grants, invitations, people
@@ -61,6 +61,7 @@ async def _roster(
             select(Person, ClubMembership.status)
             .join(ClubMembership, ClubMembership.person_id == Person.id)
             .where(ClubMembership.club_id == club.id, ClubMembership.status.in_(statuses))
+            .order_by(Person.first_name, Person.last_name, Person.id)
         )
     ).all()
     roles: dict[int, list[str]] = {}
@@ -83,7 +84,6 @@ async def _roster(
                 admin=Relation.ADMIN in relations,
             )
         )
-    members.sort(key=lambda member: member.display_name)
     return members
 
 
@@ -165,41 +165,41 @@ async def list_club_people(
     else:
         stmt = stmt.where(ClubMembership.status == MembershipStatus.ACTIVE)
     filters.for_club(club.id)
-    persons, total = await paginate(session, filters.sort(filters.filter(stmt)), params)
-    roles: dict[int, list[str]] = {}
-    for grant in await grants.grants_on(session, ObjectType.CLUB, club.id):
-        roles.setdefault(grant.user_id, []).append(grant.relation)
-    order = list(Relation).index
-    today = date.today()
-    # Who of this page is in one of the club's squads this year — the *Squad* column.
-    in_squad = set(
-        (
+
+    async def page(persons):
+        roles: dict[int, list[str]] = {}
+        for grant in await grants.grants_on(session, ObjectType.CLUB, club.id):
+            roles.setdefault(grant.user_id, []).append(grant.relation)
+        order = list(Relation).index
+        today = date.today()
+        # Who of this page is in one of the club's squads this year — the *Squad* column.
+        in_squad = set(
+            (
+                await session.execute(
+                    select(TeamMembership.person_id)
+                    .join(Team, TeamMembership.team_id == Team.id)
+                    .join(Series, Team.series_id == Series.id)
+                    .where(
+                        Team.club_id == club.id,
+                        Team.event_id.is_(None),
+                        Series.year == today.year,
+                        TeamMembership.person_id.in_([p.id for p in persons]),
+                    )
+                )
+            ).scalars()
+        )
+        # The accounts' addresses, for the organizers: a role is written to the account, whose
+        # address need not be the person record's.
+        rows = (
             await session.execute(
-                select(TeamMembership.person_id)
-                .join(Team, TeamMembership.team_id == Team.id)
-                .join(Series, Team.series_id == Series.id)
-                .where(
-                    Team.club_id == club.id,
-                    Team.event_id.is_(None),
-                    Series.year == today.year,
-                    TeamMembership.person_id.in_([p.id for p in persons]),
+                select(User.id, User.email, User.signs_in).where(
+                    User.id.in_([p.user_id for p in persons])
                 )
             )
-        ).scalars()
-    )
-    # The accounts' addresses, for the organizers: a role is written to the account, whose
-    # address need not be the person record's.
-    rows = (
-        await session.execute(
-            select(User.id, User.email, User.signs_in).where(
-                User.id.in_([p.user_id for p in persons])
-            )
-        )
-    ).all()
-    accounts = {row.id: row.email for row in rows} if organizer else {}
-    signing_in = {row.id for row in rows if row.signs_in}
-    return page_of(
-        [
+        ).all()
+        accounts = {row.id: row.email for row in rows} if organizer else {}
+        signing_in = {row.id for row in rows if row.signs_in}
+        return [
             ClubPersonOut(
                 person_id=person.id,
                 user_id=person.user_id,
@@ -216,10 +216,9 @@ async def list_club_people(
                 invitation=invitations.out(row) if organizer and row else None,
             )
             for person in persons
-        ],
-        total,
-        params,
-    )
+        ]
+
+    return await paginate(session, filters.sort(filters.filter(stmt)), params, transformer=page)
 
 
 @router.post(
@@ -383,26 +382,23 @@ me_router = APIRouter(prefix="/api/me/memberships", tags=["clubs"])
 
 
 async def _mine(session: AsyncSession, person: Person) -> list[MyMembershipOut]:
-    clubs = {
-        club.id: club
-        for club in (
-            await session.execute(
-                select(Club).where(Club.id.in_([m.club_id for m in person.club_memberships]))
-            )
-        ).scalars()
-    }
+    status = {m.club_id: m.status for m in person.club_memberships}
+    clubs = (
+        await session.execute(select(Club).where(Club.id.in_(status)).order_by(Club.name, Club.id))
+    ).scalars()
     order = list(MembershipStatus).index
+    # The clubs in the database's name order; the sort is stable, so the status only groups.
     return sorted(
         (
             MyMembershipOut(
-                club_id=m.club_id,
-                club_name=clubs[m.club_id].name,
-                club_short_name=clubs[m.club_id].short_name,
-                status=m.status,
+                club_id=club.id,
+                club_name=club.name,
+                club_short_name=club.short_name,
+                status=status[club.id],
             )
-            for m in person.club_memberships
+            for club in clubs
         ),
-        key=lambda m: (order(m.status), m.club_name),
+        key=lambda m: order(m.status),
     )
 
 

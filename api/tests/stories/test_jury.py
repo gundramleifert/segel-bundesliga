@@ -6,6 +6,8 @@ are the seed's 1. Liga 2027 drafts, still planned, and a 2026 act that is over. 
 SBL_SMTP_HOST a mail goes to the log; the tests read who got one there.
 """
 
+from __future__ import annotations
+
 import logging
 from uuid import uuid4
 
@@ -524,7 +526,7 @@ class TestWritingToAJury:
             response = await client.post(
                 f"/api/jury/events/{hamburg}/messages",
                 headers=organizer,
-                json={**body, **({"states": states} if states else {})},
+                json={**body, **query},
             )
         assert response.status_code == 200, response.text
         mailed = _mailed(caplog)
@@ -556,3 +558,65 @@ class TestWritingToAJury:
         assert _problem_code(response) == "event-not-found"
         response = await client.get("/api/jury/events/999999/recipients", headers=organizer)
         assert _problem_code(response) == "event-not-found"
+
+
+class FakeSMTP:
+    """An SMTP server that counts: every connection opened, and what went over each."""
+
+    opened: list[FakeSMTP] = []
+
+    def __init__(self, host, port, timeout=None, **_):
+        self.sent: list[str] = []
+        FakeSMTP.opened.append(self)
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *_):
+        return False
+
+    def send_message(self, message):
+        self.sent.append(message["To"])
+
+    def starttls(self, **_): ...
+    def login(self, *_): ...
+    def close(self): ...
+    def quit(self): ...
+
+
+class TestOneConnectionPerAction:
+    async def test_the_mails_of_one_step_go_over_one_connection(
+        self, client, caplog, ids, monkeypatch
+    ):
+        """JU-3, JU-6: asking or writing to twenty judges is one SMTP connection, not
+        twenty — each mail opened its own, 10–20 s in the request (PR #95)."""
+        from app import mail
+
+        organizer = await _organizer(client, caplog)
+        judges = [await _judge(client, caplog, organizer) for _ in range(3)]
+        user_ids = [user_id for user_id, _, _ in judges]
+        emails = sorted(email for _, email, _ in judges)
+
+        monkeypatch.setattr(mail.settings, "smtp_host", "smtp.example.com")
+        monkeypatch.setattr(mail.settings, "smtp_user", "")
+        monkeypatch.setattr(mail.settings, "smtp_ssl", False)
+        monkeypatch.setattr(mail.settings, "smtp_starttls", False)
+        monkeypatch.setattr(mail.smtplib, "SMTP", FakeSMTP)
+        FakeSMTP.opened = []
+
+        response = await client.post(
+            "/api/jury/messages",
+            headers=organizer,
+            json={"user_ids": user_ids, "subject": "Schulung", "text": "Am 3. März in Kiel."},
+        )
+        assert response.json() == {"mailed": 3}
+        assert [sorted(c.sent) for c in FakeSMTP.opened] == [emails]
+
+        FakeSMTP.opened = []
+        response = await client.post(
+            "/api/jury/invitations",
+            headers=organizer,
+            json={"event_ids": [ids.event(KIEL)], "user_ids": user_ids},
+        )
+        assert response.json()["mailed"] == 3
+        assert [sorted(c.sent) for c in FakeSMTP.opened] == [emails]

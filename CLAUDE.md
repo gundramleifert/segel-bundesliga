@@ -147,7 +147,8 @@ check is the rule** — change the code, not the list.
   (`tests/architecture/test_access.py`); **every signed-in route has a who-may row**, and
   everyone outside it is refused (`tests/architecture/test_authorization.py`) — a new
   route writes down who it serves. **A sidebar section is shown only to whom its routes
-  serve** (`SECTION_ROUTES`, `test_a_section_shown_is_a_section_served`, #37).
+  serve** (each section's routes beside its `for` in `web/src/lib/workspace.json`,
+  `test_a_section_shown_is_a_section_served`, #37).
 - **A series' event is organized by the series, whoever hosts it**; a host club's admin
   organizes only its own events, outside a series, its `manager` (the team manager) none
   (review 4.1; `own_club` in `MODEL`). A club's treasurer is one of its members (review 4.3).
@@ -165,7 +166,10 @@ check is the rule** — change the code, not the list.
 - The waiver is one statement per competition; age picks the path; status is computed.
 - "Mine" has one answer (`GET /api/me/contexts`); my space is sections declared per
   relation (`web/src/lib/workspace.ts`).
-- A list is narrowed on the server (`app/filters.py`), never in the browser.
+- **A list is narrowed, sorted and paged in the database**, never in the browser —
+  `fastapi-filter` (`app/filters.py`) + `fastapi-pagination` (`app/pagination.py`); a
+  sorted text column is `reading(n)`, the ICU collation (`test_rules.py`,
+  `web/scripts/check-lists.mjs`).
 
 **Money and files**
 - A claim is on an event or a club; deciders are checked on the tuple, never the claimant.
