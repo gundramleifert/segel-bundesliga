@@ -14,7 +14,8 @@ of each role. The list here only keeps the door count honest — the inventory f
 
 from __future__ import annotations
 
-from fastapi.routing import iter_route_contexts
+from fastapi.routing import APIRoute, iter_route_contexts
+from starlette.routing import Route
 
 from app.main import app
 
@@ -102,4 +103,32 @@ def test_every_open_route_is_listed_with_its_reason():
     message = ["Rule: a route without sign-in is listed in OPEN with its reason"]
     message += [f"  open, not listed: {route}" for route in new]
     message += [f"  listed, no longer open — delete it: {route}" for route in gone]
+    assert not new and not gone, "\n".join(message)
+
+
+#: What is routed beside the API's operations — the framework's documentation and whole
+#: apps — by path, with why anyone may reach it. A ratchet like ``OPEN``.
+OPEN_APPS: dict[str, str] = {
+    "/openapi.json": "the API's description, generated",
+    "/docs": "the API's documentation",
+    "/docs/oauth2-redirect": "the API's documentation",
+    "/redoc": "the API's documentation",
+    "/api/mcp": (
+        "the MCP endpoint (S-11, B-26): a personal access token is the credential, looked "
+        "up on every message; without one only the public reading tools, called as a guest"
+    ),
+}
+
+
+def test_every_app_beside_the_operations_is_listed_with_its_reason():
+    found = {
+        route.path
+        for route in app.routes
+        if isinstance(route, Route) and not isinstance(route, APIRoute)
+    }
+    new = sorted(found - OPEN_APPS.keys())
+    gone = sorted(OPEN_APPS.keys() - found)
+    message = ["Rule: what is routed beside the operations is listed in OPEN_APPS"]
+    message += [f"  routed, not listed: {path}" for path in new]
+    message += [f"  listed, no longer routed — delete it: {path}" for path in gone]
     assert not new and not gone, "\n".join(message)

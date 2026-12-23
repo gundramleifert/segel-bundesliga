@@ -197,6 +197,9 @@ import type {
   PersonMeUpdate,
   PersonUpdate,
   PersonalDocumentOut,
+  PersonalTokenCreate,
+  PersonalTokenCreated,
+  PersonalTokenOut,
   PictureOut,
   PostAdminOut,
   PostCreate,
@@ -14292,6 +14295,272 @@ export const useDeleteMyBankAccount = <TError = ErrorType<ProblemDetails>,
         TContext
       > => {
       return useMutation(getDeleteMyBankAccountMutationOptions(options), queryClient);
+    }
+
+export const getListMyTokensUrl = () => {
+
+
+
+
+  return `/api/me/tokens`
+}
+
+/**
+ * Newest first; an expired one stays listed until revoked.
+ * @summary My access tokens
+ */
+export const listMyTokens = async ( options?: RequestInit): Promise<PersonalTokenOut[]> => {
+
+  return http<PersonalTokenOut[]>(getListMyTokensUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListMyTokensQueryKey = () => {
+    return [
+    `/api/me/tokens`
+    ] as const;
+    }
+
+
+export const getListMyTokensQueryOptions = <TData = Awaited<ReturnType<typeof listMyTokens>>, TError = ErrorType<ProblemDetails>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMyTokens>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListMyTokensQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listMyTokens>>> = ({ signal }) => listMyTokens({ signal });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listMyTokens>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListMyTokensQueryResult = NonNullable<Awaited<ReturnType<typeof listMyTokens>>>
+export type ListMyTokensQueryError = ErrorType<ProblemDetails>
+
+
+export function useListMyTokens<TData = Awaited<ReturnType<typeof listMyTokens>>, TError = ErrorType<ProblemDetails>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMyTokens>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listMyTokens>>,
+          TError,
+          Awaited<ReturnType<typeof listMyTokens>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListMyTokens<TData = Awaited<ReturnType<typeof listMyTokens>>, TError = ErrorType<ProblemDetails>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMyTokens>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listMyTokens>>,
+          TError,
+          Awaited<ReturnType<typeof listMyTokens>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListMyTokens<TData = Awaited<ReturnType<typeof listMyTokens>>, TError = ErrorType<ProblemDetails>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMyTokens>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary My access tokens
+ */
+
+export function useListMyTokens<TData = Awaited<ReturnType<typeof listMyTokens>>, TError = ErrorType<ProblemDetails>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMyTokens>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getListMyTokensQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getCreateMyTokenUrl = () => {
+
+
+
+
+  return `/api/me/tokens`
+}
+
+/**
+ * The answer carries the token itself, the only time it is shown.
+ * @summary Make an access token
+ */
+export const createMyToken = async (personalTokenCreate: PersonalTokenCreate, options?: RequestInit): Promise<PersonalTokenCreated> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return http<PersonalTokenCreated>(getCreateMyTokenUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(personalTokenCreate)
+  }
+);}
+
+
+
+
+
+export const getCreateMyTokenMutationKey = () => ['createMyToken'] as const;
+
+export const getCreateMyTokenMutationOptions = <TError = ErrorType<ProblemDetails>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createMyToken>>, TError,CreateMyTokenMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof createMyToken>>, TError,CreateMyTokenMutationVariables, TContext> => {
+
+const mutationKey = getCreateMyTokenMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createMyToken>>, CreateMyTokenMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  createMyToken(data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateMyTokenMutationResult = NonNullable<Awaited<ReturnType<typeof createMyToken>>>
+    export type CreateMyTokenMutationBody = BodyType<PersonalTokenCreate>
+    export type CreateMyTokenMutationError = ErrorType<ProblemDetails>
+    export type CreateMyTokenMutationVariables = {data: BodyType<PersonalTokenCreate>}
+
+    /**
+ * @summary Make an access token
+ */
+export const useCreateMyToken = <TError = ErrorType<ProblemDetails>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createMyToken>>, TError,CreateMyTokenMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof createMyToken>>,
+        TError,
+        CreateMyTokenMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateMyTokenMutationOptions(options), queryClient);
+    }
+
+export const getRevokeMyTokenUrl = (tokenId: number,) => {
+
+
+
+
+  return `/api/me/tokens/${tokenId}`
+}
+
+/**
+ * Refused from the next call on.
+ * @summary Revoke an access token
+ */
+export const revokeMyToken = async (tokenId: number, options?: RequestInit): Promise<void> => {
+
+  return http<void>(getRevokeMyTokenUrl(tokenId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getRevokeMyTokenMutationKey = () => ['revokeMyToken'] as const;
+
+export const getRevokeMyTokenMutationOptions = <TError = ErrorType<ProblemDetails>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof revokeMyToken>>, TError,RevokeMyTokenMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof revokeMyToken>>, TError,RevokeMyTokenMutationVariables, TContext> => {
+
+const mutationKey = getRevokeMyTokenMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof revokeMyToken>>, RevokeMyTokenMutationVariables> = (props) => {
+          const {tokenId} = props ?? {};
+
+          return  revokeMyToken(tokenId,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RevokeMyTokenMutationResult = NonNullable<Awaited<ReturnType<typeof revokeMyToken>>>
+
+    export type RevokeMyTokenMutationError = ErrorType<ProblemDetails>
+    export type RevokeMyTokenMutationVariables = {tokenId: number}
+
+    /**
+ * @summary Revoke an access token
+ */
+export const useRevokeMyToken = <TError = ErrorType<ProblemDetails>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof revokeMyToken>>, TError,RevokeMyTokenMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof revokeMyToken>>,
+        TError,
+        RevokeMyTokenMutationVariables,
+        TContext
+      > => {
+      return useMutation(getRevokeMyTokenMutationOptions(options), queryClient);
     }
 
 export const getMyContextsUrl = () => {

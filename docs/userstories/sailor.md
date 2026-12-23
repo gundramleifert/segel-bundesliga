@@ -858,6 +858,59 @@ Acceptance criteria:
 
 Tests: `api/tests/stories/test_personal_space.py::TestBankAccount`
 
+### S-11 ○ Let an AI assistant work on the site with my rights
+As a **signed-in person** — a team manager, an organizer, an editor, the league office — I
+want to **give an AI assistant (Claude, or any MCP client) a key of my own**, so that **it
+can do on the site what I may do in the browser — read and fill series, events, squads,
+lineups, results, news — while I keep control of what it may and when it stops**
+(issue #97, decided by the owner 2026-12-23).
+
+Acceptance criteria:
+- **Access tokens** are mine: *Me › Access tokens* (`/me/profile/tokens`) lists them —
+  name, scope, expiry, the token's first characters — makes one and revokes one
+  (`/api/me/tokens`). A token has a **name**, a **scope** — `read` (r) or `read_write`
+  (rw) — and an **expiry date**, at most a year ahead. The secret is answered **once**, at
+  creation; only its SHA-256 is stored. Nobody else sees or revokes my tokens, and a token
+  cannot manage tokens (the token routes are not reachable through it).
+- A token is accepted **only on the MCP endpoint** (`/api/mcp`, streamable HTTP,
+  `Authorization: Bearer sbl_pat_…`), never as a session on the REST API (decided
+  2026-12-23: the browser's session is the only key to the REST API). An unknown, expired
+  or revoked token is refused (401) before anything runs; **revoking or expiry takes effect
+  on the next call**, since the token is looked up on every call and the person's roles are
+  read fresh as on every request.
+- **Every tool calls the real route in-process, as me**: the route's guards,
+  `app/authz.py`, the who-may rows and its Problems apply unchanged — the MCP layer adds no
+  permission and takes none away. A refusal reaches the assistant as the route's Problem
+  (status and code).
+- **What is reachable**: every operation of the API **except** a short, named list
+  (`app/mcp.py::EXCLUDED`): the development routes; deleting my account; accepting the
+  confidentiality undertaking or a club's DPA (a person's own declaration); setting or
+  removing my password (a token never becomes the account); creating, downloading or
+  issuing a payment (the SEPA file, the GiroCode, marking a claim or a run paid). The
+  check: reachable operations = the OpenAPI operations minus exactly that list.
+- **Few tools, all operations** (decided 2026-12-23, the owner's concern that ~220 tool
+  definitions fill an assistant's context): the tool list holds a **named, curated set**
+  for the frequent jobs (`app/mcp.py::DIRECT_TOOLS` — events, series, standings, news,
+  the notice board, squads, lineups, results, the jury office), plus `find_operations`
+  (search the other operations by words, answers their parameters), `describe_operation`
+  (one operation's full input schema) and `call_operation` (call one by name).
+- An **r token** sees only reading tools; `find_operations` finds only reading
+  operations, and every writing operation is refused — by the MCP layer, and again by the
+  route (`token-read-only`) should one get through.
+- **Writes made through MCP are marked** in the audit log: the actor is "<my address> via
+  MCP".
+- **A rate limit per token** (in-process, per API process: a burst of 30, then 5 calls a
+  second); exceeding it answers an error, not a queue.
+- The feature is switched on per installation (`SBL_FEATURES` contains `mcp`): off, the
+  endpoint does not exist and *Access tokens* is not offered.
+- The privacy policy and the DPA say that tokens exist, what r and rw allow, that what an
+  assistant sends to its provider is the person's own decision, that tokens are stored
+  hashed and can be revoked.
+
+Tests: `api/tests/stories/test_mcp.py::TestAccessTokens`,
+`api/tests/stories/test_mcp.py::TestMcpWithMyRights`,
+`api/tests/stories/test_mcp.py::TestWhatIsReachable`
+
 ### B-18 ◐ The help for what I do
 As **someone signed in** — a sailor, a team manager, an organizer, a race officer, a
 treasurer, the league office — I want to **find the help for what I do, in my language**,

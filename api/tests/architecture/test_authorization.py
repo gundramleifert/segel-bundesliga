@@ -26,7 +26,7 @@ from __future__ import annotations
 import io
 import json
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 from uuid import uuid4
 
@@ -244,6 +244,12 @@ POLICY: dict[str, Row] = {
     "GET /api/me/bank-account": Row(SIGNED_IN),
     "PUT /api/me/bank-account": Row(SIGNED_IN, json={"holder": "x", "iban": CLUB_IBAN}),
     "DELETE /api/me/bank-account": Row(SIGNED_IN),
+    # My access tokens: mine alone, always the one asking (S-11).
+    "GET /api/me/tokens": Row(SIGNED_IN),
+    "POST /api/me/tokens": Row(
+        SIGNED_IN, json={"name": "x", "scope": "read", "expires_on": "{token_expiry}"}
+    ),
+    "DELETE /api/me/tokens/{token_id}": Row(frozenset({MEMBER})),
     # Parents: linked by the child's club's organizers (V-13).
     "GET /api/clubs/{club_id}/guardians": Row(ORGANIZERS),
     "POST /api/people/{person_id}/guardians": Row(ORGANIZERS, json={"email": "{guardian_email}"}),
@@ -705,6 +711,15 @@ async def _world(client, caplog, season) -> World:
     )
     assert key.status_code == 201, key.text
 
+    # The member's access token (S-11).
+    expiry = str(date.today() + timedelta(days=30))
+    token = await client.post(
+        "/api/me/tokens",
+        headers=member,
+        json={"name": "Az token", "scope": "read", "expires_on": expiry},
+    )
+    assert token.status_code == 201, token.text
+
     # A message sent with Feedback (S-9).
     sent = await client.post(
         "/api/feedback", headers=member, json={"category": "bug", "message": "x", "path": "/"}
@@ -747,6 +762,8 @@ async def _world(client, caplog, season) -> World:
             "media_name": media_name,
             "key_id": key.json()["id"],
             "feedback_id": sent.json()["id"],
+            "token_id": token.json()["id"],
+            "token_expiry": expiry,
         },
     )
 

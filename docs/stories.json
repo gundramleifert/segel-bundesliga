@@ -255,6 +255,14 @@
   "file": "docs/userstories/visitor.md",
   "anchor": "b-23--every-picture-comes-in-the-size-it-is-shown"
  },
+ "B-26": {
+  "title": "An AI assistant reads the public site",
+  "status": "○",
+  "role": "Visitor and Fans",
+  "phase": "The site",
+  "file": "docs/userstories/visitor.md",
+  "anchor": "b-26--an-ai-assistant-reads-the-public-site"
+ },
  "B-3": {
   "title": "View pairing list",
   "status": "●",
@@ -1575,6 +1583,14 @@
   "phase": "Before the season: the waiver",
   "file": "docs/userstories/sailor.md",
   "anchor": "s-1--submit-the-liability-waiver-for-each-competition-i-am-entered-in"
+ },
+ "S-11": {
+  "title": "Let an AI assistant work on the site with my rights",
+  "status": "○",
+  "role": "Sailor",
+  "phase": "My profile",
+  "file": "docs/userstories/sailor.md",
+  "anchor": "s-11--let-an-ai-assistant-work-on-the-site-with-my-rights"
  },
  "S-2": {
   "title": "Upload own photo, edit own name and birthdate",

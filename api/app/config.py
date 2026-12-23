@@ -80,6 +80,17 @@ class Settings(BaseSettings):
     jwt_secret: str = ""
     jwt_lifetime_minutes: int = 720
 
+    # Parts of the site switched on per installation, comma-separated — the same
+    # `SBL_FEATURES` the web container reads (web/src/lib/features.ts). Unset, as in
+    # development and the tests: everything is on; set, only what it names. The API asks it
+    # for `mcp` (Story S-11): off, the MCP endpoint does not exist.
+    features: str | None = None
+    # The MCP endpoint's rate limit per token, or per client address without one (Stories
+    # S-11, B-26): a bucket of `mcp_burst` messages, refilled at `mcp_rate_per_second`.
+    # In-process — per API process, forgotten at a restart.
+    mcp_rate_per_second: float = 10
+    mcp_burst: int = 60
+
     # Development aid: issues access tokens without verification (app/routers/dev.py).
     # Intentionally a separate setting and not tied to debug — it must never be active
     # accidentally in a reachable environment.
@@ -153,6 +164,12 @@ class Settings(BaseSettings):
     # The address this site is reached at, without a trailing slash: the links in a mail
     # (privacy, legal notice) point here. The development frontend by default.
     site_url: str = "http://localhost:5173"
+
+    def feature_on(self, feature: str) -> bool:
+        """Whether a part of the site is switched on (``features`` above)."""
+        if self.features is None:
+            return True
+        return feature in {f.strip() for f in self.features.split(",")}
 
 
 settings = Settings()

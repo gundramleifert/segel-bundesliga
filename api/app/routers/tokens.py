@@ -1,0 +1,98 @@
+"""Story S-11: my access tokens — the keys I give an AI assistant to act on the MCP
+endpoint with my rights (``app/mcp.py``). Mine alone: listed, made and revoked by the
+person signed in, never through a token (the MCP endpoint does not reach these routes)."""
+
+from __future__ import annotations
+
+from datetime import date, datetime
+
+from fastapi import APIRouter, Depends, Response, status
+from pydantic import BaseModel, ConfigDict, Field
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.auth import current_user
+from app.db import get_session
+from app.models import TokenScope
+from app.models.auth import User
+from app.models.base import utcnow
+from app.services import personal_tokens
+
+router = APIRouter(tags=["personal"])
+
+
+class PersonalTokenOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    name: str
+    scope: TokenScope
+    prefix: str = Field(description="The token's first characters, to tell tokens apart.")
+    expires_at: datetime
+    expired: bool
+    created_at: datetime
+
+
+class PersonalTokenCreated(PersonalTokenOut):
+    token: str = Field(description="The token itself — answered this once, never again.")
+
+
+class PersonalTokenCreate(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    name: str = Field(min_length=1, max_length=120, description="What it is for.")
+    scope: TokenScope
+    expires_on: date = Field(description="Valid through this day (UTC); a year ahead at most.")
+
+
+def _out(row) -> PersonalTokenOut:
+    return PersonalTokenOut(
+        id=row.id,
+        name=row.name,
+        scope=TokenScope(row.scope),
+        prefix=row.prefix,
+        expires_at=row.expires_at,
+        expired=row.expires_at <= utcnow(),
+        created_at=row.created_at,
+    )
+
+
+@router.get("/api/me/tokens", response_model=list[PersonalTokenOut], summary="My access tokens")
+async def list_my_tokens(
+    session: AsyncSession = Depends(get_session),
+    acting: User = Depends(current_user),
+) -> list[PersonalTokenOut]:
+    """Newest first; an expired one stays listed until revoked."""
+    return [_out(row) for row in await personal_tokens.mine(session, acting)]
+
+
+@router.post(
+    "/api/me/tokens",
+    response_model=PersonalTokenCreated,
+    status_code=status.HTTP_201_CREATED,
+    summary="Make an access token",
+)
+async def create_my_token(
+    body: PersonalTokenCreate,
+    session: AsyncSession = Depends(get_session),
+    acting: User = Depends(current_user),
+) -> PersonalTokenCreated:
+    """The answer carries the token itself, the only time it is shown."""
+    made = await personal_tokens.make(
+        session, acting, name=body.name, scope=body.scope, expires_on=body.expires_on
+    )
+    return PersonalTokenCreated(**_out(made.row).model_dump(), token=made.token)
+
+
+@router.delete(
+    "/api/me/tokens/{token_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    summary="Revoke an access token",
+)
+async def revoke_my_token(
+    token_id: int,
+    session: AsyncSession = Depends(get_session),
+    acting: User = Depends(current_user),
+) -> Response:
+    """Refused from the next call on."""
+    await personal_tokens.revoke(session, acting, token_id)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
