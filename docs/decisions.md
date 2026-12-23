@@ -620,6 +620,13 @@ writing from the start (Story S-11); without a token it reads what the public pa
   multipart support — an assistant can hardly send binary; `fetch_media` (a picture from a
   web address) is the way for pictures. Composite tools for the big jobs (issue #97 stage
   3) are not built.
+- **The legal texts and `/llms.txt` follow the switch** (the owner, 2026-12-23): a legal
+  text claims only what the site does, so the privacy policy's section on access tokens
+  and the DPA's two lines on them carry `"feature": "mcp"` in `legal.json` and are shown
+  only while `mcp` is on (`lib/legal.ts::shownSections`, `web/tests/test_legal_features.ts`);
+  `/llms.txt` names the endpoint likewise. **`DPA_VERSION` is not bumped** for those lines:
+  with `mcp` off in production the clubs' DPA reads as before; it is bumped — every club
+  accepts again — in the change that switches `mcp` on in production.
 
 ### Payments and the jury switched off, for now
 

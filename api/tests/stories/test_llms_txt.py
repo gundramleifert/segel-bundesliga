@@ -51,3 +51,12 @@ class TestLlmsTxt:
 
         text = (await client.get("/llms.txt")).text
         assert tag not in text
+
+    async def test_the_mcp_endpoint_only_while_it_is_switched_on(self, client, monkeypatch):
+        """B-26: with `mcp` off (`SBL_FEATURES` without it) the endpoint is not named —
+        the text claims only what the site does; SAP's credit stays."""
+        monkeypatch.setattr(settings, "features", "payments")
+        text = (await client.get("/llms.txt")).text
+        assert mcp.PATH not in text
+        assert "MCP" not in text
+        assert mcp.SAP_CREDIT.split(" — ")[0] in text

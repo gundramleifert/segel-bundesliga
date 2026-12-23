@@ -906,9 +906,10 @@ Acceptance criteria:
   endpoint does not exist and *Access tokens* is not offered.
 - The privacy policy and the DPA say that tokens exist, what r and rw allow, that what an
   assistant sends to its provider is the person's own decision, that tokens are stored
-  hashed and can be revoked.
+  hashed and can be revoked — **only while `mcp` is on**: a legal text claims only what
+  the site does (decided 2026-12-23).
 
-Tests: `api/tests/stories/test_mcp.py::TestAccessTokens`,
+Tests: `api/tests/stories/test_mcp.py::TestAccessTokens`, `web/tests/test_legal_features.ts`,
 `api/tests/stories/test_mcp.py::TestMcpWithMyRights`,
 `api/tests/stories/test_mcp.py::TestWhatIsReachable`, `e2e/access-tokens.spec.ts`
 
