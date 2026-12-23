@@ -87,8 +87,14 @@ class JuryMessageIn(BaseModel):
     text: str = Field(min_length=1, max_length=5000)
 
 
+class RecipientOut(BaseModel):
+    user_id: int
+    name: str
+
+
 class RecipientsOut(BaseModel):
     recipients: int = Field(description="Judges a message to these states would reach")
+    people: list[RecipientOut] = Field(description="Those judges, in name order")
 
 
 class MessageOut(BaseModel):

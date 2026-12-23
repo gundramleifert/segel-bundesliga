@@ -222,7 +222,8 @@
             "feature": "jury",
             "routes": [
               "GET /api/jury/events",
-              "GET /api/jury/judges"
+              "GET /api/jury/judges",
+              "DELETE /api/jury/events/{event_id}/requests/{user_id}"
             ]
           },
           "pool": {

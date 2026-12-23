@@ -12,6 +12,8 @@
 #   scripts/dev-stack.sh --workers 4    # four isolated stacks, for a parallel run
 #   scripts/dev-stack.sh --dev          # Vite dev server instead, for editing by hand
 #   scripts/dev-stack.sh --keep         # leave the databases as they are
+#   E2E_API_PORT=8100 E2E_WEB_PORT=5273 scripts/dev-stack.sh   # beside a stack on the usual
+#                                       # ports; the specs read E2E_WEB_PORT too (e2e/fixtures.ts)
 #
 # **Why a built bundle by default.** The suite is dominated by page loads, and an unbundled
 # dev server answers one with hundreds of module requests. Building takes about two
@@ -33,6 +35,8 @@ mkdir -p "$LOGS"
 
 WORKERS=1
 RESEED=1
+API_BASE="${E2E_API_PORT:-8000}"
+WEB_BASE="${E2E_WEB_PORT:-5173}"
 MODE=built
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -48,7 +52,7 @@ done
 # A port still held by an earlier run's server means that server would answer this run's
 # readiness check and its tests — refuse rather than test the wrong stack.
 for ((i = 0; i < WORKERS; i++)); do
-  for port in $((8000 + i)) $((5173 + i)); do
+  for port in $((API_BASE + i)) $((WEB_BASE + i)); do
     if curl -s -o /dev/null --max-time 1 "http://127.0.0.1:$port/"; then
       echo "port $port is already in use — an earlier stack still running? stop it first" >&2
       exit 1
@@ -165,8 +169,8 @@ if [[ -z "${SAP_URL:-}" ]]; then
   echo "SAP Sailing (fake) → :$SAP_FAKE_PORT — $LOGS/sap-fake.log"
 fi
 for ((i = 0; i < WORKERS; i++)); do
-  api_port=$((8000 + i))
-  web_port=$((5173 + i))
+  api_port=$((API_BASE + i))
+  web_port=$((WEB_BASE + i))
   db="sbl_e2e_$i"
 
   # `exec`, so the PID kept below is the server's own and the EXIT trap reaches it. Without
@@ -200,8 +204,8 @@ ready=0
 for _ in $(seq 1 60); do
   ready=1
   for ((i = 0; i < WORKERS; i++)); do
-    a=$(curl -s -o /dev/null -w "%{http_code}" "http://127.0.0.1:$((8000 + i))/api/series" || true)
-    v=$(curl -s -o /dev/null -w "%{http_code}" "http://127.0.0.1:$((5173 + i))/" || true)
+    a=$(curl -s -o /dev/null -w "%{http_code}" "http://127.0.0.1:$((API_BASE + i))/api/series" || true)
+    v=$(curl -s -o /dev/null -w "%{http_code}" "http://127.0.0.1:$((WEB_BASE + i))/" || true)
     [[ "$a" == "200" && "$v" == "200" ]] || { ready=0; break; }
   done
   if [[ "$ready" == 1 && -z "${SAP_URL:-}" ]]; then

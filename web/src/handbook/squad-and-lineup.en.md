@@ -43,7 +43,8 @@ your club's members can be added; anyone else is greyed out:
 
 Your club is in the series.
 
-1. [*your club* › *Squads*](place:club.series): *Squad* on the series' row.
+1. [*your club* › *Squads*](place:club.series): click the series' row — its squad opens
+   on a page of its own (*← Squads* leads back).
 2. Click people under *Available* ①; they move to *Selected*.
 3. Beside each name choose *Helm*, *Crew* or *Reserve* ②.
 4. Press *Save squad* ③.
@@ -72,7 +73,7 @@ changed.
 The squad is registered.
 
 1. [*your club* › *Events & crews*](place:club.events): one row per team your club
-   entered, *Lineup*.
+   entered; click it — the event's page opens with the lineup.
 2. Move people from the squad ① to *Selected*; adjust *Role on the day* ②.
 3. Press *Save lineup* ③.
 

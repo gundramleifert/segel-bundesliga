@@ -22,7 +22,7 @@ import { Club } from "./pages/Club";
 import { Clubs } from "./pages/Clubs";
 import { ClubPage } from "./pages/me/ClubPage";
 import { AdminRedirect, OfficePage } from "./pages/office/Office";
-import { JuryEventRedirect, JuryOfficePage, JuryRedirect } from "./pages/office/jury/JuryOffice";
+import { JuryOfficePage } from "./pages/office/jury/JuryOffice";
 import { OFFICE_SECTIONS } from "./lib/workspace";
 import { EventPage as MyEventPage } from "./pages/me/EventPage";
 import { ProfilePage } from "./pages/me/Me";
@@ -118,11 +118,13 @@ export default function App() {
         <Route path="me" element={<MeIndex />} />
         <Route path="me/profile/:section?" element={<ProfilePage />} />
         <Route path="me/club/:id/:section?" element={<ClubPage />} />
+        {/* A page inside a club's section: one squad, one event entry's crew. */}
+        <Route path="me/club/:id/:section/:item" element={<ClubPage />} />
         <Route path="me/series/:id/:section?" element={<MySeriesPage />} />
         <Route path="me/event/:id/:section?" element={<MyEventPage />} />
-        {/* Stories JU-1…JU-6, #91: the jury office; an event's former pages lead to its row in *Events*. */}
+        {/* Stories JU-1…JU-6, #91: the jury office, an event a page inside *Events*. */}
         <Route path="me/jury/:section?" element={<JuryOfficePage />} />
-        <Route path="me/jury/event/:id/:section?" element={<JuryEventRedirect />} />
+        <Route path="me/jury/:section/:item" element={<JuryOfficePage />} />
         {/* Creating without an office (Story A-11): an organizer of a series or a club an
             event (VA-6, A-6), a series' or an event's editor a post (R-1) — the office's
             pages, leading back to My space. */}
@@ -140,8 +142,6 @@ export default function App() {
           <Route key={section} path={`office/${section}`} element={<OfficePage section={section} />} />
         ))}
         <Route path="office/:section?" element={<OfficePage />} />
-        {/* *Office › Jury* before #91 is the jury office's *Season*. */}
-        <Route path="office/jury" element={<JuryRedirect />} />
         {/* Creating is a page of its own per area, reached from the "＋" of its section. */}
         <Route path="office/clubs/new" element={<AdminClubNew />} />
         <Route path="office/series/new" element={<AdminSeriesNew />} />

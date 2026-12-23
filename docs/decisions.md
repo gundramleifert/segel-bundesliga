@@ -409,6 +409,19 @@ These points were deliberately decided this way; bypassing them costs a lot late
   `SapAttribution`. Tried against a local SAP: `deploy/sap-local/`.
 
 
+### A row opens a page, not a card inside its card (2026-12-23)
+
+The jury office's events and a club's squads and event entries opened in place: the row's
+card grew the panel, itself a card, below its heading (`?event=`, `?team=`). The owner,
+looking at it on staging: rather a new page, and not card in card — and the jury picked
+the way a club's squad is. So each row is a link to a page inside its section
+(`/me/jury/events/<id>`, `/me/club/<id>/squads/<team>`, `/me/club/<id>/crews/<event>`),
+named in the breadcrumb, with a back link; the old query addresses were dropped, not
+redirected (the owner: old URLs need not keep working). The jury's picker is
+`TransferList`: moving a judge right *asks* them; moving back takes an approved judge
+off, and withdraws anyone else's request — the row deleted, **no mail** (the owner: a
+request must be withdrawable; automatic mails as few as possible).
+
 ### Lists: the database narrows, sorts and pages them (2026-12-23)
 
 The owner's word on PR #95: sorting and filtering go all the way down to the database,

@@ -60,7 +60,9 @@ describeJourney("J-5: a club's crew is cleared for a matchday — adult crew", (
     await step("J-5.1", "the team manager registers the squad for the series", async () => {
       await manager.goto(`/me/club/${the.clubId}`);
       await openSection(manager, "club", "squads");
-      await manager.getByTestId(`my-club-team-toggle-${the.teamId}`).click();
+      // The squad is a page of its own inside *Squads*, not a row opening in place.
+      await manager.getByTestId(`my-club-team-open-${the.teamId}`).click();
+      await expect(manager).toHaveURL(new RegExp(`/me/club/${the.clubId}/squads/${the.teamId}$`));
       await expect(manager.getByTestId("admin-squad-management")).toBeVisible();
       // Found by name, the search on the server: the register has hundreds of people.
       await manager.getByTestId("admin-squad-panes-filter-input").fill(the.lastName);
@@ -73,12 +75,14 @@ describeJourney("J-5: a club's crew is cleared for a matchday — adult crew", (
       await expect(manager.getByTestId("admin-squad-message-success")).toBeVisible();
       // Within the series' limits: neither below its minimum nor at its maximum.
       await expect(manager.getByTestId("admin-squad-min-hint")).toHaveCount(0);
+      await manager.getByTestId("my-club-team-back").click();
       await expect(manager.getByTestId(`my-club-team-size-${the.teamId}`)).toContainText("3");
     });
 
     await step("J-5.5", "the team manager names the crew for the matchday, from the squad only", async () => {
       await openSection(manager, "club", "crews");
-      await manager.getByTestId(`my-club-event-toggle-${the.eventId}`).click();
+      await manager.getByTestId(`my-club-event-open-${the.eventId}`).click();
+      await expect(manager).toHaveURL(new RegExp(`/me/club/${the.clubId}/crews/${the.eventId}$`));
       await expect(manager.getByTestId(lineup)).toBeVisible();
       // The left pane offers the squad and nobody else.
       const offered = manager.locator(`[data-testid^="${lineup}-panes-available-row-"]`);
@@ -114,7 +118,7 @@ describeJourney("J-5: a club's crew is cleared for a matchday — adult crew", (
       }
       // Nothing is locked: the crew stays named.
       await openSection(manager, "club", "crews");
-      await manager.getByTestId(`my-club-event-toggle-${the.eventId}`).click();
+      await manager.getByTestId(`my-club-event-open-${the.eventId}`).click();
       await expect(manager.getByTestId(`${lineup}-panes-selected-${helm.id}`)).toBeVisible();
       await expect(manager.getByTestId(`${lineup}-panes-selected-${crew.id}`)).toBeVisible();
     });

@@ -15667,8 +15667,9 @@ export const getCountEventRecipientsUrl = (eventId: number,
 }
 
 /**
- * Story JU-6: the number of judges in any of these states, before writing.
- * @summary Count whom a message to an event would reach
+ * Story JU-6: whom a message to these states would reach — how many, and their names
+ * in name order — before writing.
+ * @summary Whom a message to an event would reach
  */
 export const countEventRecipients = async (eventId: number,
     params?: CountEventRecipientsParams, options?: RequestInit): Promise<RecipientsOut> => {
@@ -15745,7 +15746,7 @@ export function useCountEventRecipients<TData = Awaited<ReturnType<typeof countE
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * @summary Count whom a message to an event would reach
+ * @summary Whom a message to an event would reach
  */
 
 export function useCountEventRecipients<TData = Awaited<ReturnType<typeof countEventRecipients>>, TError = ErrorType<ProblemDetails>>(
@@ -15855,6 +15856,84 @@ export const useMessageEventJury = <TError = ErrorType<ProblemDetails>,
         TContext
       > => {
       return useMutation(getMessageEventJuryMutationOptions(options), queryClient);
+    }
+
+export const getWithdrawRequestUrl = (eventId: number,
+    userId: number,) => {
+
+
+
+
+  return `/api/jury/events/${eventId}/requests/${userId}`
+}
+
+/**
+ * Story JU-3: the request goes — asked, available or declined; no mail (decided
+ * 2026-12-23). An approved judge is taken off instead (`jury-request-approved`).
+ * @summary Withdraw a request not approved
+ */
+export const withdrawRequest = async (eventId: number,
+    userId: number, options?: RequestInit): Promise<void> => {
+
+  return http<void>(getWithdrawRequestUrl(eventId,userId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getWithdrawRequestMutationKey = () => ['withdrawRequest'] as const;
+
+export const getWithdrawRequestMutationOptions = <TError = ErrorType<ProblemDetails>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof withdrawRequest>>, TError,WithdrawRequestMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof withdrawRequest>>, TError,WithdrawRequestMutationVariables, TContext> => {
+
+const mutationKey = getWithdrawRequestMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof withdrawRequest>>, WithdrawRequestMutationVariables> = (props) => {
+          const {eventId,userId} = props ?? {};
+
+          return  withdrawRequest(eventId,userId,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type WithdrawRequestMutationResult = NonNullable<Awaited<ReturnType<typeof withdrawRequest>>>
+
+    export type WithdrawRequestMutationError = ErrorType<ProblemDetails>
+    export type WithdrawRequestMutationVariables = {eventId: number;userId: number}
+
+    /**
+ * @summary Withdraw a request not approved
+ */
+export const useWithdrawRequest = <TError = ErrorType<ProblemDetails>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof withdrawRequest>>, TError,WithdrawRequestMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof withdrawRequest>>,
+        TError,
+        WithdrawRequestMutationVariables,
+        TContext
+      > => {
+      return useMutation(getWithdrawRequestMutationOptions(options), queryClient);
     }
 
 export const getApproveJudgeUrl = (eventId: number,

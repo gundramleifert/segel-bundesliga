@@ -262,6 +262,7 @@
   "dpa-version-outdated": "Inzwischen gilt eine neuere Fassung des Vertrags. Bitte lies sie und nimm sie an.",
   "not-a-judge": "Nur Schiedsrichter aus dem Pool können angefragt, angeschrieben oder in eine Jury gesetzt werden.",
   "jury-event-closed": "Diese Veranstaltung ist vorbei; ihre Jury wird hier nicht mehr besetzt.",
+  "jury-request-approved": "Dieser Schiedsrichter ist in der Jury der Veranstaltung: Trage ihn stattdessen aus.",
   "jury-already-approved": "Du bist in der Jury dieser Veranstaltung. Bitte den Jury-Obmann, dich auszutragen.",
   "jury-request-not-found": "Diese Jury-Anfrage gibt es nicht.",
   "jury-filter-invalid": "Dieser Jury-Filter ist ungültig.",

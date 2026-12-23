@@ -716,9 +716,11 @@ relations — the site's `admin` all of them, a site `editor` *News* and *Media*
 its sections — the jury organizer's alone — shows no league office (#91).
 
 **The jury office** (#91): `/me/jury/<section>` — *Overview*, *Events*, *Pool*, *Season*.
-An event is a row of *Events* opening in place (`?event=<id>`), its jury and writing to it
-inside — as a club's team is a row of *Squads*, not a context of its own; the former
-`/me/jury/event/<id>/<section>` lead there. Declared like every context
+An event is **a page of its own inside *Events*** (`/me/jury/events/<id>`; its name a
+crumb after *Events*, a back link to the list) with its jury and writing to it — as a
+club's squad is a page inside *Squads*, not a context of its own (decided 2026-12-23: no
+row opening in place, no card inside a card; the former addresses `?event=<id>` and
+`/me/jury/event/<id>/…` are not kept). Declared like every context
 (`jury` in `lib/workspace.ts`), for the site's `admin` and
 `jury_organizer` while the feature `jury` is on (Stories JU-1…JU-6). The account menu's *League office*
 reads the same answer. Its creation pages are `/office/<area>/new` (and a post's
@@ -766,7 +768,10 @@ manager opens the event from the series and gets *Set up* as its own manager wou
   **Sailors** were two until 2026-10-26), **Minors & guardians** (V-13),
   **Waivers** (V-14); *Racing*: **Squads** (one row per series registration and per
   stand-alone event, each opening its squad — V-1), **Events & crews** (one row per team
-  the club enters, each opening its crew — V-2, VA-13), **Hosting** (the events the club
+  the club enters, each opening its crew — V-2, VA-13) — a squad and an entry each **a
+  page of its own** inside the section (`/me/club/<id>/squads/<team>`,
+  `/me/club/<id>/crews/<event>`; its name a crumb after the section's, a back link to
+  the list — decided 2026-12-23, no card inside a card), **Hosting** (the events the club
   hosts, each opening `/me/event/<id>`, and *+ New event*, the event wizard); *Money*:
   **My claims**, **Decide claims** (to decide, then each approved one to pay by hand),
   **Payment runs** (SEPA file, open runs, books — F-7), **Bank account**; *Club*: **Club
