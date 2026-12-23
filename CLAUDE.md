@@ -147,7 +147,8 @@ check is the rule** — change the code, not the list.
   (`tests/architecture/test_access.py`); **every signed-in route has a who-may row**, and
   everyone outside it is refused (`tests/architecture/test_authorization.py`) — a new
   route writes down who it serves. **A sidebar section is shown only to whom its routes
-  serve** (`SECTION_ROUTES`, `test_a_section_shown_is_a_section_served`, #37).
+  serve** (each section's routes beside its `for` in `web/src/lib/workspace.json`,
+  `test_a_section_shown_is_a_section_served`, #37).
 - **A series' event is organized by the series, whoever hosts it**; a host club's admin
   organizes only its own events, outside a series, its `manager` (the team manager) none
   (review 4.1; `own_club` in `MODEL`). A club's treasurer is one of its members (review 4.3).

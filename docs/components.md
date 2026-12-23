@@ -230,14 +230,18 @@ linked, survives a reload, and the Back button steps between tabs. It owns the r
 tabindex, the arrow keys, and the horizontal scroll guard — the parts that get dropped
 when a strip is copied.
 
-**Who sees which section of the workspace is declared in `lib/workspace.ts`** (Story
-Z-10), not in the page: `WORKSPACE` lists every context's groups and sections, each with
-the relations that show it (`Relation.x` from the generated client, or `SAILOR`), and
+**Who sees which section of the workspace is declared in `lib/workspace.json`** (Story
+Z-10), not in the page — data, read by `lib/workspace.ts` and by the backend's check: every
+context's groups and sections, each with the relations that show it (`for`, a relation or
+a `holders` name such as `ORGANIZERS`) and the routes it stands for (`routes`, POLICY keys
+of `api/tests/architecture/test_authorization.py`, which holds them against who is shown
+the section). `WORKSPACE` is that declaration with each `for` expanded, and
 `sidebar(kind, relations)` / `hasSection` answer the sidebar's and the guards' question;
 `switcherEntries` builds the context switcher from `GET /api/me/contexts`, `sectionPath`
 gives every section its address. The help's places (`handbook/places.ts`, Story B-18) read
 the same declarations to decide whether a reader gets a link or plain words — so a new
-section, or a changed `for`, is declared in that file first, never only in the screen.
+section, or a changed `for`, is declared in that file first — with its routes — never only
+in the screen.
 
 ### `WorkspaceFrame` — a page of My space
 

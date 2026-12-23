@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest";
 
-import { Relation, Role, type MyContext, type Todo } from "../src/api/types";
+import { ContextRelation, Relation, Role, type MyContext, type Todo } from "../src/api/types";
+import declaration from "../src/lib/workspace.json";
 import { PLACES, resolvePlace } from "../src/handbook/places";
 import { juryEventPath } from "../src/lib/jury";
 import de from "../src/i18n/locales/de/space.json";
@@ -491,5 +492,28 @@ describe("#45: the club's People — one list, where the to-dos land filtered", 
     );
     expect(needPath(club, { code: "membership_requested", section: "people" })).toBe("/me/club/7/people?status=requested");
     expect(needPath(club, { code: "claims", section: "decide-claims" })).toBe("/me/club/7/decide-claims");
+  });
+});
+
+describe("Story Z-10: the declaration is data both sides read (#37)", () => {
+  const known = new Set<string>([...Object.values(Relation), ...Object.values(ContextRelation)]);
+  const holders = Object.keys(declaration.holders);
+  const rules = Object.values(declaration.kinds).flatMap((groups) =>
+    (groups as { sections: Record<string, { for?: string[]; feature?: string; routes?: string[]; parts?: { for: string[] }[] }> }[])
+      .flatMap((g) => Object.entries(g.sections)),
+  );
+
+  test("every `for` names a relation or a holders group, and every feature is one", () => {
+    for (const [key, rule] of rules) {
+      for (const name of [...(rule.for ?? []), ...(rule.parts ?? []).flatMap((p) => p.for)]) {
+        expect(known.has(name) || holders.includes(name), `${key}: ${name}`).toBe(true);
+      }
+      if (rule.feature) expect(["payments", "jury"], key).toContain(rule.feature);
+    }
+    for (const list of Object.values(declaration.holders)) for (const name of list) expect(known.has(name), name).toBe(true);
+  });
+
+  test("a section for some names its routes, so the backend can hold them against their who-may rows", () => {
+    for (const [key, rule] of rules) if (rule.for) expect(rule.routes, key).toBeDefined();
   });
 });

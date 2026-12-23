@@ -24,7 +24,7 @@ A refusal is checked before any state: a route that answers a stranger "already 
 from __future__ import annotations
 
 import io
-import re
+import json
 from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
@@ -874,166 +874,111 @@ def test_a_row_names_only_known_people(key):
 
 # --------------------------------------------------------------------------- the sidebar (#37)
 #
-# The sidebar of a club, a series or an event (`web/src/lib/workspace.ts`, Story Z-10) lists
-# a section for whoever holds one of its ``for`` relations — and a section the server then
-# refuses is worse than none. Issue #37 found four such sections, and nothing caught them:
-# the declaration and the routes were each right on their own. Here the two meet: each
-# person of the world asks for their relations on the club, the series and the live event
-# exactly as the frontend does (``GET /api/me/contexts/{kind}/{id}``), the declaration
-# decides which sections they see, and every route the section stands for must have them in
-# its row of :data:`POLICY` — which the tests above hold against the running app.
+# The sidebar of every context (Story Z-10) lists a section for whoever holds one of its
+# ``for`` relations — and a section the server then refuses is worse than none. Issue #37
+# found four such sections, and nothing caught them: the declaration and the routes were
+# each right on their own. The declaration is data, `web/src/lib/workspace.json`, read by
+# the frontend and here: beside each ``for`` it names the routes the section stands for
+# (POLICY keys). Here the two meet: each person of the world asks for their relations
+# exactly as the frontend does — a club, a series or the live event by
+# ``GET /api/me/contexts/{kind}/{id}``, *Me*, the league office and the jury office from
+# ``GET /api/me/contexts`` — the declaration decides which sections they see, and every
+# route a shown section stands for must have them in its row of :data:`POLICY`, which the
+# tests above hold against the running app. A new kind or section is covered by its data.
 
-WORKSPACE_TS = Path(__file__).resolve().parents[3] / "web" / "src" / "lib" / "workspace.ts"
+WORKSPACE_JSON = Path(__file__).resolve().parents[3] / "web" / "src" / "lib" / "workspace.json"
 
-
-@dataclass(frozen=True)
-class Part:
-    """A part of a section shown only to those holding one of the relations a constant of
-    `workspace.ts` lists — the race-control screen's door, for the race committee."""
-
-    holders: str
-    route: str
-
-
-#: (kind, section) → the routes the section's panel reads or exists to write, as POLICY
-#: keys. Every section declared with ``for`` has its line, so a new one cannot land without
-#: naming what it calls; ``()`` is a section that shows only what the context answer carries.
-SECTION_ROUTES: dict[tuple[str, str], tuple[str | Part, ...]] = {
-    ("club", "people"): ("GET /api/clubs/{club_id}/people",),
-    ("club", "minors"): ("GET /api/clubs/{club_id}/guardians",),
-    ("club", "waivers"): ("GET /api/clubs/{club_id}/waivers",),
-    ("club", "squads"): ("GET /api/admin/teams/{team_id}/members",),
-    ("club", "crews"): ("GET /api/admin/teams/{team_id}/members",),
-    ("club", "hosting"): ("GET /api/admin/events",),
-    ("club", "my-claims"): ("GET /api/me/claims", "POST /api/claims"),
-    ("club", "decide-claims"): ("GET /api/claims/pending", "POST /api/claims/{claim_id}/approve"),
-    ("club", "payment-runs"): (
-        "GET /api/clubs/{club_id}/bank-account",
-        "POST /api/clubs/{club_id}/payment-runs",
-    ),
-    ("club", "bank-account"): ("GET /api/clubs/{club_id}/bank-account",),
-    ("club", "club-page"): ("PATCH /api/admin/clubs/{club_id}/page",),
-    ("series", "team"): (),
-    ("series", "registrations"): (
-        "GET /api/admin/series",
-        "PUT /api/admin/series/{series_id}/clubs",
-    ),
-    ("series", "dates"): ("GET /api/admin/series", "POST /api/admin/series/{series_id}/publish"),
-    ("series", "scoring"): ("GET /api/admin/series", "PATCH /api/admin/series/{series_id}"),
-    ("series", "officials"): ("GET /api/auth/tuples?object=series:{series_id}",),
-    ("series", "news"): ("GET /api/admin/posts",),
-    ("event", "crew"): (),
-    ("event", "general"): (
-        "GET /api/admin/events/{event_id}",
-        "PATCH /api/admin/events/{event_id}",
-    ),
-    ("event", "clubs"): ("GET /api/admin/events/{event_id}", "PATCH /api/admin/events/{event_id}"),
-    ("event", "boats"): ("GET /api/admin/events/{event_id}", "PATCH /api/admin/events/{event_id}"),
-    ("event", "pairing"): ("POST /api/admin/events/{event_id}/pairing/from-catalog",),
-    ("event", "scoring"): (
-        "GET /api/admin/events/{event_id}",
-        "POST /api/events/{event_id}/sap/send",
-    ),
-    ("event", "publication"): ("GET /api/admin/events/{event_id}/readiness",),
-    ("event", "people"): ("GET /api/auth/tuples?object=event:{event_id}",),
-    ("event", "check-in"): ("GET /api/admin/events/{event_id}/waivers",),
-    ("event", "race-control"): (
-        "GET /api/admin/events/{event_id}",
-        "POST /api/admin/events/{event_id}/finish",
-        # The door to the full-screen race control (`/events/{id}/race-control`).
-        Part("RACE_COMMITTEE", "GET /api/admin/events/{event_id}/races"),
-    ),
-    # Result entry (`/events/{id}/entry`).
-    ("event", "results"): ("PUT /api/admin/events/{event_id}/races/{race_id}/result",),
-    ("event", "trackers"): ("GET /api/admin/events/{event_id}/trackers",),
-    ("event", "notice-board"): ("POST /api/admin/events/{event_id}/announcements",),
-    ("event", "my-claims"): ("GET /api/me/claims", "POST /api/claims"),
-    # The world's claim is the club's, so an event's purse has no row to stand on here.
-    ("event", "decide-claims"): ("GET /api/claims/pending",),
-    ("event", "news"): ("GET /api/admin/posts",),
-}
-
-#: The object each kind is asked about in the world.
+#: The object each context kind is asked about in the world; the others are the signed-in
+#: person's own (*Me*) or the site's (the offices).
 CONTEXT_OF = {"club": "club_id", "series": "series_id", "event": "event_id"}
 
 
-def _relations(text: str, consts: dict[str, list[str]]) -> list[str]:
-    """``[Relation.admin, ...ORGANIZERS]`` or ``ORGANIZERS`` → the relation names."""
-    text = text.strip()
-    if not text.startswith("["):
-        return consts[text]
-    out: list[str] = []
-    for item in filter(None, (i.strip() for i in text[1:-1].split(","))):
-        if item.startswith("..."):
-            out += consts[item[3:]]
-        elif "." in item:
-            out.append(item.rsplit(".", 1)[1])
-        else:
-            out += consts[item]
-    return out
+@dataclass(frozen=True)
+class Shown:
+    """A section, or a part of one (``parts``), with whom it is shown to and what it calls."""
+
+    kind: str
+    section: str
+    holders: frozenset[str] | None
+    routes: tuple[str, ...]
+    within: frozenset[str] | None = None  # a part: the section's own holders first
 
 
-def _declaration() -> tuple[dict[tuple[str, str], list[str] | None], dict[str, list[str]]]:
-    """The sections of `workspace.ts` with their ``for`` (``None``: everyone in the
-    context), and its constants of relations. Read from the source: the declaration is
-    TypeScript, and a second copy here would be the drift this check is against."""
-    source = re.sub(r"//[^\n]*", "", WORKSPACE_TS.read_text("utf-8"))
-    consts: dict[str, list[str]] = {"SAILOR": ["sailor"]}
-    for name, body in re.findall(r"const (\w+)(?:: [^=]+)? = (\[[\w.,\s]*\])", source):
-        consts[name] = _relations(body, consts)
-    sections: dict[tuple[str, str], list[str] | None] = {}
-    for kind in CONTEXT_OF:
-        block = re.search(rf"const {kind.upper()}_GROUPS = \[(.*?)\n\] as const", source, re.S)
-        assert block, f"no {kind.upper()}_GROUPS in {WORKSPACE_TS}"
-        for key, rule in re.findall(r'"?([\w-]+)"?: \{([^{}]*)\}', block.group(1)):
-            held = re.search(r"for: (\[[^\]]*\]|\w+)", rule)
-            sections[(kind, key)] = _relations(held.group(1), consts) if held else None
-    return sections, consts
+def _declaration() -> list[Shown]:
+    data = json.loads(WORKSPACE_JSON.read_text("utf-8"))
+    groups = data["holders"]
+
+    def expand(names: list[str]) -> frozenset[str]:
+        return frozenset(r for name in names for r in groups.get(name, [name]))
+
+    shown = []
+    for kind, declared in data["kinds"].items():
+        for group in declared:
+            for section, rule in group["sections"].items():
+                held = expand(rule["for"]) if "for" in rule else None
+                shown.append(Shown(kind, section, held, tuple(rule.get("routes", ()))))
+                for part in rule.get("parts", ()):
+                    shown.append(
+                        Shown(kind, section, expand(part["for"]), tuple(part["routes"]), held)
+                    )
+    return shown
 
 
 def test_every_section_with_a_for_names_its_routes():
-    """A section declared for some relations names the routes it stands for — and only
-    declared sections are named."""
-    sections, consts = _declaration()
-    gated = {key for key, held in sections.items() if held is not None}
-    assert not gated - set(SECTION_ROUTES), (
-        f"no SECTION_ROUTES line: {sorted(gated - set(SECTION_ROUTES))}"
-    )
-    assert not set(SECTION_ROUTES) - gated, (
-        f"not a gated section: {sorted(set(SECTION_ROUTES) - gated)}"
-    )
-    for routes in SECTION_ROUTES.values():
-        for route in routes:
-            key = route.route if isinstance(route, Part) else route
-            assert key in POLICY, f"no POLICY row: {key}"
-            if isinstance(route, Part):
-                assert route.holders in consts, f"no constant {route.holders} in workspace.ts"
+    """A section declared for some relations names the routes it stands for, each a row
+    of POLICY — so no section lands without saying what it calls."""
+    for item in _declaration():
+        for route in item.routes:
+            assert route in POLICY, f"{item.kind} › {item.section}: no POLICY row {route}"
+    unnamed = [
+        f"{kind} › {section}"
+        for kind, declared in json.loads(WORKSPACE_JSON.read_text("utf-8"))["kinds"].items()
+        for group in declared
+        for section, rule in group["sections"].items()
+        if "for" in rule and "routes" not in rule
+    ]
+    assert not unnamed, f"sections with a `for` and no `routes`: {unnamed}"
+
+
+async def _held(client, world, who: str) -> dict[str, set[str]]:
+    """Who holds what, per context kind, as the frontend asks for it."""
+    headers = world.headers[who]
+    held: dict[str, set[str]] = {}
+    mine = await client.get("/api/me/contexts", headers=headers)
+    if mine.status_code == 200:
+        space = mine.json()
+        site = set((space.get("office") or {}).get("relations", []))
+        held["office"] = held["jury"] = site
+        # As `pages/me/Me.tsx` composes *Me*'s: its own relations, and `editor` when
+        # any regatta is mine to write about.
+        editor = any("editor" in c["relations"] for c in space["contexts"])
+        held["me"] = set(space["me"]["relations"]) | ({"editor"} if editor else set())
+    for kind, id_name in CONTEXT_OF.items():
+        answer = await client.get(f"/api/me/contexts/{kind}/{world.ids[id_name]}", headers=headers)
+        if answer.status_code == 200:  # no context, no sidebar
+            held[kind] = set(answer.json()["relations"])
+    return held
 
 
 async def test_a_section_shown_is_a_section_served(client, matrix):
     """Story Z-10, issue #37: whoever the sidebar shows a section is served by every route
-    the section stands for — never a 403 panel behind a link."""
-    sections, consts = _declaration()
-    world = matrix
+    the section stands for — never a 403 panel behind a link. Every kind the declaration
+    has, from its data."""
+    declared = _declaration()
+    assert {item.kind for item in declared} >= {*CONTEXT_OF, "me", "office", "jury"}
     wrong = []
     for who in sorted(SIGNED_IN):
-        for kind, id_name in CONTEXT_OF.items():
-            answer = await client.get(
-                f"/api/me/contexts/{kind}/{world.ids[id_name]}", headers=world.headers[who]
-            )
-            if answer.status_code != 200:
-                continue  # no context, no sidebar
-            held = set(answer.json()["relations"])
-            for (k, section), relations in sections.items():
-                if k != kind or relations is None or not held & set(relations):
-                    continue
-                for route in SECTION_ROUTES.get((kind, section), ()):
-                    if isinstance(route, Part):
-                        if not held & set(consts[route.holders]):
-                            continue
-                        route = route.route
-                    if who not in POLICY[route].may:
-                        wrong.append(
-                            f"  {kind} › {section} shown to {who} ({sorted(held)}): {route}"
-                        )
+        held = await _held(client, matrix, who)
+        for item in declared:
+            relations = held.get(item.kind)
+            if not relations or item.holders is None or not relations & item.holders:
+                continue
+            if item.within is not None and not relations & item.within:
+                continue
+            for route in item.routes:
+                if who not in POLICY[route].may:
+                    wrong.append(
+                        f"  {item.kind} › {item.section} shown to {who} ({sorted(relations)}):"
+                        f" {route}"
+                    )
     assert not wrong, "A section shown, its route refusing:\n" + "\n".join(wrong)

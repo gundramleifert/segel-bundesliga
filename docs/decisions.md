@@ -538,9 +538,15 @@ right, so the sidebar narrowed — *People* and *Race committee & jury* for `adm
 stays with every organizer, who start and close the day there; only its door to the
 full-screen screen is the race committee's. The check: `test_authorization.py::
 test_a_section_shown_is_a_section_served` asks every person of the authorization world for
-their relations as the sidebar does, reads the declaration from `workspace.ts`, and holds
-each section's routes (`SECTION_ROUTES`) against their who-may rows; a section declared
-with `for` and no line there fails `test_every_section_with_a_for_names_its_routes`.
+their relations as the sidebar does, reads the declaration, and holds each section's
+routes against their who-may rows; a section declared with `for` and no routes fails
+`test_every_section_with_a_for_names_its_routes`. Since 2026-12-23 (PR #95) the
+declaration is **data**, `web/src/lib/workspace.json`, with each section's routes next to
+its `for` — `workspace.ts` imports it, the Python test loads it — so every kind is covered,
+*Me*, the league office and the jury office included, instead of a regex over TypeScript
+and a list of club/series/event routes kept beside it. Its section keys are still checked
+against the API's `Section` at compile time; its relation and feature names by
+`web/tests/test_workspace.ts`.
 
 ### On ice: the on-the-water part
 

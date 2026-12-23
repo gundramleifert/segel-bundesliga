@@ -33,7 +33,7 @@ export function SeriesPage() {
       kind="series"
       publicPath={(c) => (c.published ? `/series/${c.id}` : null)}
       sections={(c) => {
-        const organizer = ORGANIZERS.some((r) => c.relations.includes(r));
+        const organizer = ORGANIZERS.some((r) => (c.relations as readonly string[]).includes(r));
         return [
           waiverNotice(t, "series", c.id),
           {

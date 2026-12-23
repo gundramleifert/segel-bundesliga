@@ -1,0 +1,649 @@
+{
+  "$comment": [
+    "Story Z-10: who sees which section of the signed-in workspace, and what each section stands for.",
+    "Read by web/src/lib/workspace.ts (the sidebar, the routes' guards, the handbook) and by",
+    "api/tests/architecture/test_authorization.py (a section shown is a section served, #37).",
+    "`for`: relations, or a name of `holders` (upper case); without `for`, everyone in the context.",
+    "`routes`: what the section's panel reads or exists to write, as that test's POLICY keys —",
+    "required beside every `for`; [] when it shows only what the context answer carries.",
+    "`parts`: a part shown only to some of them (`for`) and the routes it calls.",
+    "`feature`: only while that feature is on (web/src/lib/features.ts).",
+    "`note`: why, for the reader; neither side reads it."
+  ],
+  "holders": {
+    "ORGANIZERS": [
+      "admin",
+      "manager"
+    ],
+    "ITS_ADMIN": [
+      "admin"
+    ],
+    "RACE_COMMITTEE": [
+      "admin",
+      "race_officer"
+    ],
+    "RACE_DAY": [
+      "admin",
+      "manager",
+      "race_officer"
+    ],
+    "CLUB_MONEY": [
+      "admin",
+      "treasurer"
+    ],
+    "JURY_ORGANIZERS": [
+      "admin",
+      "jury_organizer"
+    ]
+  },
+  "kinds": {
+    "me": [
+      {
+        "key": null,
+        "sections": {
+          "overview": {}
+        }
+      },
+      {
+        "key": "me",
+        "sections": {
+          "account": {},
+          "clubs": {},
+          "waivers": {},
+          "claims": {
+            "feature": "payments"
+          },
+          "documents": {},
+          "bank": {
+            "feature": "payments"
+          }
+        }
+      },
+      {
+        "key": "children",
+        "sections": {
+          "children": {
+            "for": [
+              "guardian"
+            ],
+            "routes": [
+              "GET /api/waiver/wards"
+            ]
+          }
+        }
+      },
+      {
+        "key": "editorial",
+        "sections": {
+          "news": {
+            "for": [
+              "editor"
+            ],
+            "routes": [
+              "GET /api/admin/posts"
+            ],
+            "note": "Every post and picture of every regatta I write about (Story R-1, decided 2026-10-25)."
+          },
+          "media": {
+            "for": [
+              "editor"
+            ],
+            "routes": [
+              "GET /api/admin/media"
+            ]
+          }
+        }
+      },
+      {
+        "key": "jury",
+        "sections": {
+          "jury": {
+            "for": [
+              "judge"
+            ],
+            "feature": "jury",
+            "routes": [
+              "GET /api/me/jury"
+            ],
+            "note": "A judge of the league's pool: my licences and my requests (Stories JU-2, JU-4)."
+          }
+        }
+      }
+    ],
+    "office": [
+      {
+        "key": null,
+        "sections": {
+          "overview": {}
+        }
+      },
+      {
+        "key": "office",
+        "sections": {
+          "clubs": {
+            "for": [
+              "admin"
+            ],
+            "routes": [
+              "GET /api/admin/clubs"
+            ]
+          },
+          "series": {
+            "for": [
+              "admin"
+            ],
+            "routes": [
+              "GET /api/admin/series"
+            ]
+          },
+          "events": {
+            "for": [
+              "admin",
+              "race_officer"
+            ],
+            "routes": [
+              "GET /api/admin/events"
+            ]
+          },
+          "people": {
+            "for": [
+              "admin"
+            ],
+            "routes": [
+              "GET /api/admin/people"
+            ]
+          },
+          "accounts": {
+            "for": [
+              "admin"
+            ],
+            "routes": [
+              "GET /api/auth/users"
+            ]
+          },
+          "news": {
+            "for": [
+              "admin",
+              "editor"
+            ],
+            "routes": [
+              "GET /api/admin/posts"
+            ]
+          },
+          "media": {
+            "for": [
+              "admin",
+              "editor"
+            ],
+            "routes": [
+              "GET /api/admin/media"
+            ]
+          },
+          "imports": {
+            "for": [
+              "admin"
+            ],
+            "routes": [],
+            "note": "Runs from the command line; no panel yet."
+          },
+          "feedback": {
+            "for": [
+              "admin",
+              "feedback_receiver"
+            ],
+            "routes": [
+              "GET /api/admin/feedback"
+            ],
+            "note": "What people sent with Feedback (Stories S-9, A-15)."
+          }
+        }
+      }
+    ],
+    "jury": [
+      {
+        "key": null,
+        "sections": {
+          "overview": {
+            "for": [
+              "JURY_ORGANIZERS"
+            ],
+            "feature": "jury",
+            "routes": [
+              "GET /api/jury/events"
+            ]
+          },
+          "events": {
+            "for": [
+              "JURY_ORGANIZERS"
+            ],
+            "feature": "jury",
+            "routes": [
+              "GET /api/jury/events",
+              "GET /api/jury/judges"
+            ]
+          },
+          "pool": {
+            "for": [
+              "JURY_ORGANIZERS"
+            ],
+            "feature": "jury",
+            "routes": [
+              "GET /api/jury/judges",
+              "GET /api/jury/candidates"
+            ]
+          },
+          "season": {
+            "for": [
+              "JURY_ORGANIZERS"
+            ],
+            "feature": "jury",
+            "routes": [
+              "GET /api/jury/events",
+              "GET /api/jury/judges"
+            ]
+          }
+        }
+      }
+    ],
+    "club": [
+      {
+        "key": null,
+        "sections": {
+          "overview": {}
+        }
+      },
+      {
+        "key": "people",
+        "sections": {
+          "people": {
+            "for": [
+              "member",
+              "ORGANIZERS"
+            ],
+            "routes": [
+              "GET /api/clubs/{club_id}/people"
+            ],
+            "note": "One list of the club's people (#45): the organizers' whole list, a member's roster."
+          },
+          "minors": {
+            "for": [
+              "ORGANIZERS"
+            ],
+            "routes": [
+              "GET /api/clubs/{club_id}/guardians"
+            ]
+          },
+          "waivers": {
+            "for": [
+              "ORGANIZERS"
+            ],
+            "routes": [
+              "GET /api/clubs/{club_id}/waivers"
+            ]
+          }
+        }
+      },
+      {
+        "key": "racing",
+        "sections": {
+          "squads": {
+            "for": [
+              "member",
+              "ORGANIZERS"
+            ],
+            "routes": [
+              "GET /api/admin/teams/{team_id}/members"
+            ]
+          },
+          "crews": {
+            "for": [
+              "member",
+              "ORGANIZERS"
+            ],
+            "routes": [
+              "GET /api/admin/teams/{team_id}/members"
+            ]
+          },
+          "hosting": {
+            "for": [
+              "admin"
+            ],
+            "routes": [
+              "GET /api/admin/events"
+            ],
+            "note": "The events the club hosts are its leadership's — not the team manager's (review 4.1)."
+          }
+        }
+      },
+      {
+        "key": "money",
+        "sections": {
+          "my-claims": {
+            "for": [
+              "member"
+            ],
+            "feature": "payments",
+            "routes": [
+              "GET /api/me/claims",
+              "POST /api/claims"
+            ]
+          },
+          "decide-claims": {
+            "for": [
+              "CLUB_MONEY"
+            ],
+            "feature": "payments",
+            "routes": [
+              "GET /api/claims/pending",
+              "POST /api/claims/{claim_id}/approve"
+            ],
+            "note": "The club's purse: its treasurer and its admin — not its manager, the team manager (decided 2026-10-26)."
+          },
+          "payment-runs": {
+            "for": [
+              "CLUB_MONEY"
+            ],
+            "feature": "payments",
+            "routes": [
+              "GET /api/clubs/{club_id}/bank-account",
+              "POST /api/clubs/{club_id}/payment-runs"
+            ]
+          },
+          "bank-account": {
+            "for": [
+              "CLUB_MONEY"
+            ],
+            "feature": "payments",
+            "routes": [
+              "GET /api/clubs/{club_id}/bank-account"
+            ]
+          }
+        }
+      },
+      {
+        "key": "club",
+        "sections": {
+          "club-page": {
+            "for": [
+              "admin"
+            ],
+            "routes": [
+              "PATCH /api/admin/clubs/{club_id}/page"
+            ]
+          }
+        }
+      }
+    ],
+    "series": [
+      {
+        "key": null,
+        "sections": {
+          "overview": {}
+        }
+      },
+      {
+        "key": "sailing",
+        "sections": {
+          "team": {
+            "for": [
+              "sailor"
+            ],
+            "routes": []
+          }
+        }
+      },
+      {
+        "key": "series",
+        "sections": {
+          "events": {},
+          "standings": {}
+        }
+      },
+      {
+        "key": "organize",
+        "sections": {
+          "registrations": {
+            "for": [
+              "ORGANIZERS"
+            ],
+            "routes": [
+              "GET /api/admin/series",
+              "PUT /api/admin/series/{series_id}/clubs"
+            ]
+          },
+          "dates": {
+            "for": [
+              "ORGANIZERS"
+            ],
+            "routes": [
+              "GET /api/admin/series",
+              "POST /api/admin/series/{series_id}/publish"
+            ]
+          },
+          "scoring": {
+            "for": [
+              "ORGANIZERS"
+            ],
+            "routes": [
+              "GET /api/admin/series",
+              "PATCH /api/admin/series/{series_id}"
+            ]
+          }
+        }
+      },
+      {
+        "key": "officials",
+        "sections": {
+          "officials": {
+            "for": [
+              "ITS_ADMIN"
+            ],
+            "routes": [
+              "GET /api/auth/tuples?object=series:{series_id}"
+            ],
+            "note": "Who may see, write and delete the tuples on an object — its admin, never its manager (#37)."
+          }
+        }
+      },
+      {
+        "key": "editorial",
+        "sections": {
+          "news": {
+            "for": [
+              "editor"
+            ],
+            "routes": [
+              "GET /api/admin/posts"
+            ]
+          }
+        }
+      }
+    ],
+    "event": [
+      {
+        "key": null,
+        "sections": {
+          "overview": {}
+        }
+      },
+      {
+        "key": "sailing",
+        "sections": {
+          "crew": {
+            "for": [
+              "sailor"
+            ],
+            "routes": []
+          }
+        }
+      },
+      {
+        "key": "setup",
+        "sections": {
+          "general": {
+            "for": [
+              "ORGANIZERS"
+            ],
+            "routes": [
+              "GET /api/admin/events/{event_id}",
+              "PATCH /api/admin/events/{event_id}"
+            ]
+          },
+          "clubs": {
+            "for": [
+              "ORGANIZERS"
+            ],
+            "routes": [
+              "GET /api/admin/events/{event_id}",
+              "PATCH /api/admin/events/{event_id}"
+            ]
+          },
+          "boats": {
+            "for": [
+              "ORGANIZERS"
+            ],
+            "routes": [
+              "GET /api/admin/events/{event_id}",
+              "PATCH /api/admin/events/{event_id}"
+            ]
+          },
+          "pairing": {
+            "for": [
+              "ORGANIZERS"
+            ],
+            "routes": [
+              "POST /api/admin/events/{event_id}/pairing/from-catalog"
+            ]
+          },
+          "scoring": {
+            "for": [
+              "ORGANIZERS"
+            ],
+            "routes": [
+              "GET /api/admin/events/{event_id}",
+              "POST /api/events/{event_id}/sap/send"
+            ]
+          },
+          "publication": {
+            "for": [
+              "ORGANIZERS"
+            ],
+            "routes": [
+              "GET /api/admin/events/{event_id}/readiness"
+            ]
+          },
+          "people": {
+            "for": [
+              "ITS_ADMIN"
+            ],
+            "routes": [
+              "GET /api/auth/tuples?object=event:{event_id}"
+            ]
+          }
+        }
+      },
+      {
+        "key": "raceday",
+        "sections": {
+          "check-in": {
+            "for": [
+              "RACE_DAY"
+            ],
+            "routes": [
+              "GET /api/admin/events/{event_id}/waivers"
+            ]
+          },
+          "race-control": {
+            "for": [
+              "RACE_DAY"
+            ],
+            "routes": [
+              "GET /api/admin/events/{event_id}",
+              "POST /api/admin/events/{event_id}/finish"
+            ],
+            "parts": [
+              {
+                "for": [
+                  "RACE_COMMITTEE"
+                ],
+                "routes": [
+                  "GET /api/admin/events/{event_id}/races"
+                ]
+              }
+            ],
+            "note": "The day's start and close are every organizer's too; the door to the race control screen inside is the race committee's."
+          },
+          "results": {
+            "for": [
+              "RACE_COMMITTEE"
+            ],
+            "routes": [
+              "PUT /api/admin/events/{event_id}/races/{race_id}/result"
+            ]
+          },
+          "trackers": {
+            "for": [
+              "RACE_COMMITTEE"
+            ],
+            "routes": [
+              "GET /api/admin/events/{event_id}/trackers"
+            ]
+          },
+          "notice-board": {
+            "for": [
+              "RACE_DAY",
+              "jury"
+            ],
+            "routes": [
+              "POST /api/admin/events/{event_id}/announcements"
+            ]
+          }
+        }
+      },
+      {
+        "key": "money",
+        "sections": {
+          "my-claims": {
+            "for": [
+              "manager",
+              "race_officer",
+              "jury",
+              "helper",
+              "treasurer"
+            ],
+            "feature": "payments",
+            "routes": [
+              "GET /api/me/claims",
+              "POST /api/claims"
+            ],
+            "note": "Those who work the event file claims on it (Story F-2); sailing is not work."
+          },
+          "decide-claims": {
+            "for": [
+              "ORGANIZERS",
+              "treasurer"
+            ],
+            "feature": "payments",
+            "routes": [
+              "GET /api/claims/pending"
+            ],
+            "note": "The world's claim is the club's, so an event's purse has no approve route to stand on in the check."
+          }
+        }
+      },
+      {
+        "key": "editorial",
+        "sections": {
+          "news": {
+            "for": [
+              "editor"
+            ],
+            "routes": [
+              "GET /api/admin/posts"
+            ]
+          }
+        }
+      }
+    ]
+  }
+}
