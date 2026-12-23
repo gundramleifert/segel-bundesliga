@@ -21,7 +21,7 @@ from sqlalchemy import (
 from sqlalchemy.ext.hybrid import hybrid_property
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from app.models.base import Base, TimestampMixin
+from app.models.base import Base, TimestampMixin, reading
 
 if TYPE_CHECKING:
     from app.models.auth import User
@@ -77,10 +77,10 @@ class Club(Base, TimestampMixin):
 
     id: Mapped[int] = mapped_column(primary_key=True)
     slug: Mapped[str] = mapped_column(String(64), unique=True, index=True)
-    name: Mapped[str] = mapped_column(String(200))
-    short_name: Mapped[str] = mapped_column(String(32))
+    name: Mapped[str] = mapped_column(reading(200))
+    short_name: Mapped[str] = mapped_column(reading(32))
     # The name is enough to create it; the rest comes later.
-    city: Mapped[str | None] = mapped_column(String(120), default=None)
+    city: Mapped[str | None] = mapped_column(reading(120), default=None)
     website: Mapped[str | None] = mapped_column(String(300), default=None)
     logo_url: Mapped[str | None] = mapped_column(String(300), default=None)
     # A few sentences for the club page — no rich text, no formatting.
@@ -105,8 +105,8 @@ class Person(Base, TimestampMixin):
     __tablename__ = "person"
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    first_name: Mapped[str] = mapped_column(String(80))
-    last_name: Mapped[str] = mapped_column(String(80))
+    first_name: Mapped[str] = mapped_column(reading(80))
+    last_name: Mapped[str] = mapped_column(reading(80))
     birth_date: Mapped[date | None] = mapped_column(Date, default=None)
     # DSV sailing number or similar — personal data, see the deletion policy.
     federation_id: Mapped[str | None] = mapped_column(String(40), default=None, index=True)
@@ -223,7 +223,7 @@ class Team(Base, TimestampMixin):
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    name: Mapped[str] = mapped_column(String(120))
+    name: Mapped[str] = mapped_column(reading(120))
     club_id: Mapped[int] = mapped_column(ForeignKey("club.id"), index=True)
     # The club's first, second, … team in an event (Story VA-13) — 1 unless the event lets
     # a club enter more than one. A series registration is always 1: the club has one

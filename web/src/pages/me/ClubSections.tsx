@@ -1,3 +1,4 @@
+import { keepPreviousData } from "@tanstack/react-query";
 import { Button } from "@heroui/react";
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
@@ -15,7 +16,8 @@ import {
   useWithdrawApplication,
 } from "../../api/generated/sbl";
 import type { MyClub as MyClubOut, MyEvent } from "../../api/types";
-import { WHOLE_LIST, errorText, useAsync, useInvalidate } from "../../api/useApi";
+import { PAGE_SIZE, errorText, useAsync, useInvalidate } from "../../api/useApi";
+import { Pager } from "../../components/Pager";
 import { AddButton } from "../../components/AddButton";
 import { Async } from "../../components/Async";
 import { Section } from "../../components/Form";
@@ -411,7 +413,14 @@ export function ClubApplications({ entry }: { entry: MyClubOut }) {
  */
 export function ClubHosting({ club }: { club: { id: number; name: string; short_name?: string | null } }) {
   const { t } = useTranslation("space");
-  const events = useAsync(useListAllEvents({ host_club_id: club.id, limit: WHOLE_LIST }));
+  // A page of them, newest first — a club hosts a few every year.
+  const [page, setPage] = useState(1);
+  const events = useAsync(
+    useListAllEvents(
+      { host_club_id: club.id, limit: PAGE_SIZE, offset: (page - 1) * PAGE_SIZE },
+      { query: { placeholderData: keepPreviousData } },
+    ),
+  );
   return (
     <Section
       testId={`my-club-hosting-${club.id}`}
@@ -424,8 +433,9 @@ export function ClubHosting({ club }: { club: { id: number; name: string; short_
         empty={t("clubSections.noHosted")}
         isEmpty={(page) => !page.items.length}
       >
-        {(page) => <EventLinks events={page.items} testId="my-club-hosted" />}
+        {(found) => <EventLinks events={found.items} testId="my-club-hosted" />}
       </Async>
+      <Pager page={events.data} current={page} onPage={setPage} testId="my-club-hosting" />
     </Section>
   );
 }

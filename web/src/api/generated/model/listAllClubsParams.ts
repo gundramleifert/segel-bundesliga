@@ -9,6 +9,7 @@
 export type ListAllClubsParams = {
 q?: string | null;
 sort?: string | null;
+visible?: boolean | null;
 /**
  * Rows per page
  * @minimum 1

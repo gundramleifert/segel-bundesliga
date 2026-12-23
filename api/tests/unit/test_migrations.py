@@ -11,6 +11,7 @@ from pathlib import Path
 
 from alembic.autogenerate import compare_metadata
 from alembic.migration import MigrationContext
+from sqlalchemy import String, text
 
 from app.db import engine
 from app.models import Base
@@ -30,6 +31,34 @@ async def test_the_migrations_match_the_models(seeded):
         "The models and the migrations differ — add a migration "
         f"(docs/deploy-server.md § Migrations): {found}"
     )
+
+
+async def test_the_database_collates_what_the_models_collate(seeded):
+    """Alembic's comparison does not see a column's collation: a model given
+    ``reading(…)`` without a migration would pass the test above and sort by the server's
+    collation in production. So the collations are compared here, column by column."""
+    wanted = {
+        (table.name, column.name): column.type.collation
+        for table in Base.metadata.tables.values()
+        for column in table.columns
+        if isinstance(column.type, String)
+    }
+    async with engine.connect() as connection:
+        rows = (
+            await connection.execute(
+                text(
+                    "SELECT table_name, column_name, collation_name FROM information_schema.columns"
+                    " WHERE table_schema = current_schema() AND collation_name IS NOT NULL"
+                )
+            )
+        ).all()
+    found = {(row.table_name, row.column_name): row.collation_name for row in rows}
+    differ = {
+        f"{table}.{column}: model {collation!r}, database {found.get((table, column))!r}"
+        for (table, column), collation in wanted.items()
+        if collation != found.get((table, column))
+    }
+    assert not differ, "Collations differ — add a migration: " + "; ".join(sorted(differ))
 
 
 #: The migration deutsche-segelliga.de was installed with (2026-11-19). It is the baseline:

@@ -29,7 +29,6 @@ from app.pagination import (
     Page,
     PageInput,
     PageParams,
-    page_of,
     paginate,
 )
 from app.problems import Problem
@@ -198,8 +197,12 @@ async def list_posts(
     stmt = _with_league().where(Post.published.is_(True), Post.kind == kind)
     if league is not None:
         stmt = stmt.where(Post.leagues.any(League.slug == league))
-    posts, total = await paginate(session, filters.sort(stmt), params)
-    return page_of(await _summaries(session, posts, PostSummary), total, params)
+    return await paginate(
+        session,
+        filters.sort(stmt),
+        params,
+        transformer=lambda posts: _summaries(session, posts, PostSummary),
+    )
 
 
 @router.get("/{slug}", response_model=PostOut, summary="One published post")
@@ -230,8 +233,12 @@ async def list_all_posts(
     reach = editorial.within_reach(user, Post.event_id, Post.series_id)
     if reach is not None:
         stmt = stmt.where(reach)
-    posts, total = await paginate(session, filters.sort(stmt), params)
-    return page_of(await _summaries(session, posts, PostAdminSummary), total, params)
+    return await paginate(
+        session,
+        filters.sort(stmt),
+        params,
+        transformer=lambda posts: _summaries(session, posts, PostAdminSummary),
+    )
 
 
 @admin_router.post(

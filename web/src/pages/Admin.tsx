@@ -18,7 +18,10 @@ import {
   useUpdateSeries,
 } from "../api/generated/sbl";
 import type { ClubAdmin, SeriesAdmin } from "../api/types";
-import { WHOLE_LIST, useAsyncRows, useInvalidate } from "../api/useApi";
+import { keepPreviousData } from "@tanstack/react-query";
+import { useAsync, useInvalidate } from "../api/useApi";
+import { Pager } from "../components/Pager";
+import { useListParams, type ListParams } from "../lib/listParams";
 import { ErrorMessage, Loading, Empty } from "../components/Blocks";
 import { INPUT_CLASS, errorText, toggleSet } from "../lib/admin";
 import { Section, Field, Message } from "../components/Form";
@@ -33,11 +36,32 @@ import { AccessPanel } from "../components/AccessPanel";
 
 // ---------------------------------------------------------------------- Clubs
 
+/** The search box over a paged list of panels — `q` in the address, narrowed by the server. */
+function ListSearch({ list, placeholder, testId }: { list: ListParams; placeholder: string; testId: string }) {
+  return (
+    <input
+      type="search"
+      className={INPUT_CLASS}
+      value={list.q}
+      onChange={(e) => list.setQuery(e.target.value)}
+      placeholder={placeholder}
+      aria-label={placeholder}
+      data-testid={testId}
+    />
+  );
+}
+
 export function Clubs() {
   const { t } = useTranslation("admin");
-  // Every club, not a page: this list is the master data screen and the source for the
-  // selects below it (Story A-13).
-  const { data, error, loading } = useAsyncRows(useListAllClubs({ limit: WHOLE_LIST }));
+  // A page of the clubs, searched and paged by the server (Story A-13, #90): the site is a
+  // service to other clubs, so this list grows past any page.
+  const list = useListParams();
+  const { data, error, loading } = useAsync(
+    useListAllClubs({ ...list.request, q: list.q || undefined }, { query: { placeholderData: keepPreviousData } }),
+  );
+  // The two numbers above it are counted by the server, not over the page.
+  const all = useListAllClubs({ limit: 1 }).data?.total;
+  const visible = useListAllClubs({ visible: true, limit: 1 }).data?.total;
   const invalidate = useInvalidate();
 
   return (
@@ -46,26 +70,28 @@ export function Clubs() {
       testId="admin-clubs-section"
       action={<AddButton label={t("clubs.newButton")} to="/office/clubs/new" testId="admin-clubs-new-button" />}
     >
-      {loading && <Loading text={t("clubs.loadingText")} testId="admin-clubs-loading" />}
-      {error && <ErrorMessage text={error} testId="admin-clubs-error" />}
-      {data && (
+      {all !== undefined && visible !== undefined && (
         <p data-testid="admin-clubs-stats" className="text-sm text-muted">
-          {t("clubs.statsText", { count: data.length, visible: data.filter((v) => v.visible).length })}
+          {t("clubs.statsText", { count: all, visible })}
         </p>
       )}
+      <ListSearch list={list} placeholder={t("clubs.searchPlaceholder")} testId="admin-clubs-search-input" />
+      {loading && <Loading text={t("clubs.loadingText")} testId="admin-clubs-loading" />}
+      {error && <ErrorMessage text={error} testId="admin-clubs-error" />}
       {data &&
-        (data.length ? (
+        (data.items.length ? (
           <ul
             data-testid="admin-clubs-list"
             className="divide-y divide-separator rounded-lg border border-separator"
           >
-            {data.map((club) => (
+            {data.items.map((club) => (
               <ClubRow key={club.id} club={club} onChanged={() => invalidate(getListAllClubsQueryKey(), "/api/clubs")} />
             ))}
           </ul>
         ) : (
-          <Empty testId="admin-clubs-empty">{t("clubs.emptyText")}</Empty>
+          <Empty testId="admin-clubs-empty">{list.q ? t("clubs.noMatch") : t("clubs.emptyText")}</Empty>
         ))}
+      <Pager page={data} current={list.page} onPage={list.setPage} testId="admin-clubs" />
     </Section>
   );
 }
@@ -94,7 +120,11 @@ function ClubRow({ club, onChanged }: { club: ClubAdmin; onChanged: () => void }
  *  narrows it), without the button that creates one — that stays the admin's (A-4). */
 export function SeriesList({ mayCreate }: { mayCreate: boolean }) {
   const { t } = useTranslation("admin");
-  const seriesList = useAsyncRows(useListAllSeries({ limit: WHOLE_LIST }));
+  // A page of them, searched by the server — the list gains a year's series every year.
+  const list = useListParams();
+  const seriesList = useAsync(
+    useListAllSeries({ ...list.request, q: list.q || undefined }, { query: { placeholderData: keepPreviousData } }),
+  );
   const invalidate = useInvalidate();
 
   return (
@@ -105,12 +135,13 @@ export function SeriesList({ mayCreate }: { mayCreate: boolean }) {
         mayCreate && <AddButton label={t("series.newButton")} to="/office/series/new" testId="admin-series-new-button" />
       }
     >
+      <ListSearch list={list} placeholder={t("series.searchPlaceholder")} testId="admin-series-search-input" />
       {seriesList.loading && <Loading text={t("series.loadingText")} testId="admin-series-loading" />}
       {seriesList.error && <ErrorMessage text={seriesList.error} testId="admin-series-error" />}
       {seriesList.data &&
-        (seriesList.data.length ? (
+        (seriesList.data.items.length ? (
           <ul data-testid="admin-series-list" className="divide-y divide-separator rounded-lg border border-separator">
-            {seriesList.data.map((series) => (
+            {seriesList.data.items.map((series) => (
               <SeriesRow
                 key={series.id}
                 series={series}
@@ -119,8 +150,9 @@ export function SeriesList({ mayCreate }: { mayCreate: boolean }) {
             ))}
           </ul>
         ) : (
-          <Empty testId="admin-series-empty">{t("series.emptyText")}</Empty>
+          <Empty testId="admin-series-empty">{list.q ? t("series.noMatch") : t("series.emptyText")}</Empty>
         ))}
+      <Pager page={seriesList.data} current={list.page} onPage={list.setPage} testId="admin-series" />
 
     </Section>
   );

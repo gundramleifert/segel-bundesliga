@@ -23,6 +23,7 @@ Everything shared lives in `web/src/components/`. A component never imports from
 | `Tip.tsx` | `Tip` — the tooltip, in place of `title` |
 | `Form.tsx` | `Section`, `Field`, `Message` |
 | `TransferList.tsx` | `TransferList` — the two-pane "move it across" picker |
+| `SearchSelect.tsx` | `SearchSelect` + `useSearchTerm` — a dropdown over a list that grows: a search box asking the server, the first page of matches, "N more" |
 | `ClubSelector.tsx` | `ClubSelector` — `TransferList` for clubs: a given list filtered as typed, or (no `clubs`) every club searched on the server (#87) |
 | `LineupPanel.tsx` | `LineupPanel` — a matchday's crew from the squad, with roles (Story V-2) |
 | `Tabs.tsx` | `TabbedView` |
@@ -331,9 +332,31 @@ Two things it cannot do for you, both easy to forget:
 * **Reset the offset when a filter or search term changes.** Page 4 of the previous search
   says nothing about this one, and an offset past the end answers empty.
 
-A screen that does *not* page — a client-side filter over the list, or a count taken from
-it — asks for `WHOLE_LIST` rows and reads them with `useAsyncRows`
-(`api/useApi.ts`), which hands back the rows and hides the envelope.
+A list that grows — clubs, series, events, people — is **never** asked for whole and
+narrowed, sorted or picked from in the browser: that stops silently at its hundredth row
+(#90). It is paged (`Pager`) or searched on the server (`SearchSelect`). Only a list
+bounded by its subject (the judges asked for one event) may ask for `WHOLE_LIST` rows,
+each such use named with its reason in `web/scripts/check-lists.mjs`, which refuses any
+other (`pnpm check:lists`, in `scripts/check.sh`).
+
+### `SearchSelect` — a dropdown over a list that grows
+
+```tsx
+const search = useSearchTerm();                       // the box's text, debounced into q
+const found = useListAllSeries({ q: search.q, limit: PAGE_SIZE },
+  { query: { placeholderData: keepPreviousData } });
+<SearchSelect search={search} options={(found.data?.items ?? []).map(...)}
+              total={found.data?.total} value={id} onChange={setId}
+              none="—" label={t("…")} testId="…" />
+```
+
+A search box over a `Select`: the server answers the first page for the term, in its
+order; "12 more — type to narrow" under it when it found more than it sent. Options may
+carry a `group` (an `<optgroup>`, drawn in the server's order — `MediaContextSelect`
+puts each event under its series). The chosen option stays when a later search no longer
+finds it; an existing value nobody picked here comes as `chosen` — read it by id
+(`useListAllSeries({ id })`). The select keeps `testId`, so `selectOption` works as on any
+`Select`; the box is `${testId}-search`.
 
 ### `DataTable` — the one table
 

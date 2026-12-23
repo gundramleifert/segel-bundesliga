@@ -178,7 +178,7 @@ KNOWN_ROUTER_QUERIES = {
     "app/routers/expenses.py": 1,
     "app/routers/guardians.py": 2,
     "app/routers/jury.py": 5,
-    "app/routers/media.py": 5,
+    "app/routers/media.py": 4,
     "app/routers/people.py": 12,
     "app/routers/personal.py": 2,
     "app/routers/posts.py": 2,
@@ -343,3 +343,142 @@ def test_claude_md_names_only_relations_the_model_has():
     }
     found = {word for word in named if word not in relations | types}
     _ratchet("CLAUDE.md names only modelled relations", found, KNOWN_UNMODELLED_RELATIONS)
+
+
+# ------------------------------------------------------------------- the database orders
+
+
+#: The attributes a person reads a row by: sorting on them in Python is byte order —
+#: ``Über`` after ``zander`` — and only a page of the list anyway. A list is ordered by the
+#: database, on columns collated for reading (`app.models.base.reading`).
+_READ_BY = {
+    "name",
+    "title",
+    "first_name",
+    "last_name",
+    "display_name",
+    "full_name",
+    "short_name",
+    "city",
+    "club_name",
+    "announce_order",
+}
+
+#: String columns that hold a code, not text — sorted by the code, shown by a translated
+#: label: no reader's order applies.
+CODE_COLUMNS = {
+    "event.status",
+    "feedback.category",
+    "personal_document.kind",
+    "access_grant.relation",
+    "event_crew.role",
+    "team_membership.role",
+    "judge_licence.licence",
+}
+
+#: Python sorts by a name that existed when the rule was written down.
+KNOWN_PYTHON_NAME_SORTS: dict[str, str] = {}
+
+
+def _ordered_attributes(node: ast.AST):
+    """Every ``Model.column`` inside an ``order_by(...)`` call's arguments."""
+    for call in ast.walk(node):
+        if (
+            isinstance(call, ast.Call)
+            and isinstance(call.func, ast.Attribute)
+            and call.func.attr == "order_by"
+        ):
+            for arg in call.args:
+                for sub in ast.walk(arg):
+                    if isinstance(sub, ast.Attribute) and isinstance(sub.value, ast.Name):
+                        yield sub.value.id, sub.attr
+
+
+def test_a_text_column_sorts_as_a_reader_reads():
+    """Every string column the code orders by — in an ``order_by`` anywhere in app/, or a
+    list's ``sortable`` and ``default_order`` (`app/filters.py`) — carries the ICU reading
+    collation (``und-x-icu``), so a plain ``ORDER BY`` is the same on every server (#47):
+    glibc's collation ignores spaces, musl's is byte order."""
+    from sqlalchemy import Column, String
+    from sqlalchemy.orm import InstrumentedAttribute
+
+    from app.filters import ListFilter
+    from app.models import Base
+    from app.models.base import READING
+
+    models = {m.class_.__name__: m.class_ for m in Base.registry.mappers}
+
+    def collated(model: type, attr: str) -> bool:
+        column = getattr(model, attr, None)
+        if not isinstance(column, InstrumentedAttribute) or not hasattr(column, "type"):
+            return True
+        if not isinstance(column.type, String):
+            return True
+        if f"{column.class_.__tablename__}.{column.key}" in CODE_COLUMNS:
+            return True
+        return column.type.collation == READING
+
+    found = set()
+    for name, module in MODULES.items():
+        for model, attr in _ordered_attributes(module):
+            if model in models and not collated(models[model], attr):
+                found.add(f"{name}: {model}.{attr}")
+
+    def subclasses(cls):
+        for sub in cls.__subclasses__():
+            yield sub
+            yield from subclasses(sub)
+
+    for list_filter in subclasses(ListFilter):
+        constants = list_filter.Constants
+        columns = [*constants.sortable.values(), *constants.default_order]
+        for column in columns:
+            for element in column.base_columns if hasattr(column, "base_columns") else ():
+                if not isinstance(element, Column):
+                    continue
+                if f"{element.table.name}.{element.name}" in CODE_COLUMNS:
+                    continue
+                if isinstance(element.type, String) and element.type.collation != READING:
+                    found.add(
+                        f"app/filters.py: {list_filter.__name__} "
+                        f"{element.table.name}.{element.name}"
+                    )
+    assert not found, (
+        "Rule: a sorted text column is collated for reading (a migration):\n"
+        + "\n".join(f"  {item}" for item in sorted(found))
+    )
+
+
+def _key_attributes(node: ast.AST):
+    """The attributes a sort key sorts by — not those it only looks something up with
+    (``matchdays.get(r.name)``)."""
+    if isinstance(node, ast.Attribute):
+        yield node
+    if isinstance(node, ast.Call):
+        yield from _key_attributes(node.func)
+        return
+    for child in ast.iter_child_nodes(node):
+        yield from _key_attributes(child)
+
+
+def test_a_list_is_not_sorted_by_name_in_python():
+    """No ``sorted(...)``/``.sort(...)`` in app/ keyed on a name (`_READ_BY`): Python sorts
+    bytes, and a reader sees ``Über`` after ``zander``. Order the query instead."""
+    found = set()
+    for name, module in MODULES.items():
+        for node in ast.walk(module):
+            if not isinstance(node, ast.Call):
+                continue
+            is_sort = (isinstance(node.func, ast.Name) and node.func.id == "sorted") or (
+                isinstance(node.func, ast.Attribute) and node.func.attr == "sort"
+            )
+            if not is_sort:
+                continue
+            for keyword in node.keywords:
+                if keyword.arg != "key":
+                    continue
+                if any(sub.attr in _READ_BY for sub in _key_attributes(keyword.value)):
+                    found.add(f"{name}:{node.lineno}")
+    _ratchet(
+        "a list is ordered by the database, not by name in Python", found, KNOWN_PYTHON_NAME_SORTS
+    )

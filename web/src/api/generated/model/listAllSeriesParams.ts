@@ -8,6 +8,7 @@
 
 export type ListAllSeriesParams = {
 q?: string | null;
+id?: number | null;
 league_id?: number | null;
 year?: number | null;
 published?: boolean | null;

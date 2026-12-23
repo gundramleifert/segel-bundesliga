@@ -239,12 +239,13 @@ These points were deliberately decided this way; bypassing them costs a lot late
   (`CONFIDENTIALITY_VERSION`), stored and logged; seeded and test admins have accepted
   (the seed, `tests/accounts.py`), never a bypass in `app/authz.py`. A club's admins and
   treasurers are the club's people: the club binds them.
-- **A list is narrowed on the server, never in the browser** (Story A-13, decided
-  2026-10-25): every paged list's search, sort and filters are one `ListFilter` class in
-  `app/filters.py` (on `fastapi-filter`, rules in `app/listing.py`), taken with
-  `ListDepends(...)` and applied as `filters.sort(filters.filter(stmt))` before
-  `paginate`. A screen showing "this series' events" asks for them; a page of everything
-  filtered client-side stops at the page's end without a word.
+- **A list is narrowed, sorted and paged in the database, never in the browser** (Story
+  A-13, decided 2026-10-25, carried through 2026-12-23 — § Lists below): every paged
+  list's search, sort and filters are one `ListFilter` class in `app/filters.py` (on
+  `fastapi-filter`, rules in `app/listing.py`), taken with `ListDepends(...)` and applied
+  as `filters.sort(filters.filter(stmt))` before `paginate` (on `fastapi-pagination`). A
+  screen showing "this series' events" asks for them; a page of everything filtered
+  client-side stops at the page's end without a word.
 - **"Mine" has one answer, and my space is assembled from it** (Stories Z-8, S-7,
   `app/services/contexts.py`, `web/src/pages/me/`). `GET /api/me/contexts` lists every
   club, series and event a person is part of: a relation held **directly** on it, or
@@ -407,6 +408,55 @@ These points were deliberately decided this way; bypassing them costs a lot late
   act and table with a result from SAP, and in the footer — one component,
   `SapAttribution`. Tried against a local SAP: `deploy/sap-local/`.
 
+
+### Lists: the database narrows, sorts and pages them (2026-12-23)
+
+The owner's word on PR #95: sorting and filtering go all the way down to the database,
+paging thought along with them, on the FastAPI standard where there is one.
+
+**The libraries.** Two packages are the FastAPI ecosystem's answer, and both are used:
+
+- **`fastapi-filter`** (already since 2026-10-25) — typed filter fields as query
+  parameters, Django-style operators, `order_by`, the dependency. Kept, with
+  `app/listing.py`'s three rules on top (only a declared column sorts, refused with
+  `unknown-sort-column`; a blank search is no search; filters with a meaning of their own).
+- **`fastapi-pagination`** (adopted now, replacing the hand-written `Page`/`paginate`) —
+  maintained (0.17, 2026), Pydantic 2, SQLAlchemy 2.0 async (`apaginate` over an
+  `AsyncSession` and a `Select`), and its limit-offset page is exactly the envelope we had
+  built: `{items, total, limit, offset}`. `app/pagination.py` subclasses it as `Page`
+  (so the OpenAPI schemas and the generated client keep their `PageClubAdminOut` names —
+  nothing in `web/` changed shape) with our numbers (25 by default, 100 at most), and
+  wraps `apaginate` once: `unique=False` (our statements load collections by `selectin`)
+  and a transformer that may answer a coroutine (the library tells a sync transformer
+  from an async one by the function, so `lambda rows: _compose(session, rows)` would reach
+  the page unawaited). The count runs over the same statement, ordering stripped, as ours
+  did. Errors stay ours: a wrong `limit` is FastAPI's 422, a wrong sort our `Problem`.
+  `optional_user` is untouched — paging knows nothing of who asks. Cursor paging the
+  library also offers is not used: no list here is long or live enough to need it, and
+  "page 3 of 7" is what the screens show.
+
+**The order.** Until now only `ListFilter` sorted by the ICU root collation, written
+into its `ORDER BY` (`lower(col) COLLATE "und-x-icu"`, #47); about twenty other queries
+and a dozen Python `sorted(..., key=name)` still ordered by the server's collation or by
+bytes (`Über` after `zander`). Now the collation is the column's: every text column a list
+sorts by is `reading(n)` (`app/models/base.py`, migration `0010_reading_collation`), so a
+plain `ORDER BY` is a reader's order on every server, and `text_order` is gone. Deterministic
+ICU, not a nondeterministic (case-insensitive) collation: Postgres 17 cannot `LIKE` under
+a nondeterministic one, and case only breaks ties at ICU's third level anyway. A crew is
+ordered in SQL too (`listing.announce_order`: helm, crew, substitute, then name).
+
+**The checks.** `test_rules.py::test_a_text_column_sorts_as_a_reader_reads` — every
+string column in an `order_by` anywhere in `app/`, and in every `ListFilter`'s sort, is
+collated for reading (code columns — a status, a role — listed by name);
+`test_a_list_is_not_sorted_by_name_in_python` — no `sorted`/`.sort` keyed on a name;
+`test_migrations.py::test_the_database_collates_what_the_models_collate` — Alembic's
+comparison does not see collations, so a model given `reading(…)` without its migration
+fails there. In the browser, `web/scripts/check-lists.mjs` (`pnpm check:lists`) refuses
+`WHOLE_LIST` and any `limit` above a page, except the lists bounded by their subject it
+names with their reason. The screens that broke it — the office's clubs and series, the
+account form's pickers, the picture library's regatta select, the squad's series, a
+series' and a club's events — are paged (`Pager`) or searched on the server
+(`SearchSelect`); a single object is read by its `id` filter, not found in a whole list.
 
 ### Migrations chain from the live site on
 

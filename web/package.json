@@ -14,7 +14,8 @@
     "test": "vitest run",
     "check:i18n": "node scripts/check-i18n.mjs",
     "check:colours": "node scripts/check-colours.mjs",
-    "check:pictures": "node scripts/check-pictures.mjs"
+    "check:pictures": "node scripts/check-pictures.mjs",
+    "check:lists": "node scripts/check-lists.mjs"
   },
   "dependencies": {
     "@heroui/react": "^3.2.4",

@@ -2,7 +2,7 @@ import { keepPreviousData } from "@tanstack/react-query";
 import { useState } from "react";
 import { useListAllClubs } from "../api/generated/sbl";
 import { useDebounced } from "../lib/useDebounced";
-import { WHOLE_LIST, useAsyncRows } from "../api/useApi";
+import { PAGE_SIZE, useAsync } from "../api/useApi";
 import { TransferList } from "./TransferList";
 
 interface ClubChoice {
@@ -72,11 +72,12 @@ function SearchedClubs({ chosen, selectedIds, toggle, id, testId }: Common & { c
   const [search, setSearch] = useState("");
   // The first page of matches, in name order: a search narrows it to the club one means.
   const q = useDebounced(search.trim()) || undefined;
-  const found = useAsyncRows(useListAllClubs({ q, limit: WHOLE_LIST }, { query: { placeholderData: keepPreviousData } }));
+  const found = useAsync(useListAllClubs({ q, limit: PAGE_SIZE }, { query: { placeholderData: keepPreviousData } }));
+  const rows = found.data?.items ?? [];
   const [picked, setPicked] = useState<ClubChoice[]>([]);
 
   const known = new Map<number, ClubChoice>();
-  for (const club of [...chosen, ...picked, ...(found.data ?? [])]) known.set(club.id, club);
+  for (const club of [...chosen, ...picked, ...rows]) known.set(club.id, club);
   const selected = [...selectedIds]
     .map((clubId) => known.get(clubId))
     .filter((club): club is ClubChoice => Boolean(club))
@@ -86,7 +87,8 @@ function SearchedClubs({ chosen, selectedIds, toggle, id, testId }: Common & { c
     <TransferList
       id={id}
       testId={testId}
-      available={(found.data ?? []).filter((club) => !selectedIds.has(club.id))}
+      available={rows.filter((club) => !selectedIds.has(club.id))}
+      more={(found.data?.total ?? 0) - rows.length}
       selected={selected}
       label={label}
       secondary={secondary}

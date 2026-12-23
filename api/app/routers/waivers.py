@@ -921,8 +921,9 @@ def _row(
 
 def _tally(rows: list[PersonWaiverRow]) -> dict:
     """The rows with who still has to sign at the top — that is what someone opens the
-    list for — and the two counts above them."""
-    rows.sort(key=lambda r: (r.status == WaiverStatus.CLEARED, r.last_name, r.first_name))
+    list for — and the two counts above them. The rows come in the database's name order;
+    the sort is stable, so it only moves the cleared below."""
+    rows.sort(key=lambda r: r.status == WaiverStatus.CLEARED)
     cleared = sum(1 for r in rows if r.status == WaiverStatus.CLEARED)
     return dict(cleared=cleared, outstanding=len(rows) - cleared, people=rows)
 
@@ -954,6 +955,7 @@ async def _team_people(session: AsyncSession, team_ids: list[int]) -> dict[int, 
         select(TeamMembership.team_id, Person)
         .join(Person, TeamMembership.person_id == Person.id)
         .where(TeamMembership.team_id.in_(team_ids))
+        .order_by(Person.last_name, Person.first_name, Person.id)
     )
     for team_id, person in rows:
         out.setdefault(team_id, []).append(person)

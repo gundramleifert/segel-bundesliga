@@ -1,8 +1,11 @@
+import { keepPreviousData } from "@tanstack/react-query";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 
 import { useListEvents } from "../../api/generated/sbl";
-import { useAsync } from "../../api/useApi";
+import { PAGE_SIZE, useAsync } from "../../api/useApi";
+import { Pager } from "../../components/Pager";
 import { Async } from "../../components/Async";
 import { Section } from "../../components/Form";
 import { eventDates } from "../../lib/format";
@@ -62,15 +65,22 @@ export function SeriesPage() {
 /** The series' published events, each leading to my page for it when I am part of it. */
 function SeriesEvents({ seriesId }: { seriesId: number }) {
   const { t } = useTranslation("space");
-  const events = useAsync(useListEvents({ series: seriesId, limit: 100 }));
+  // A page at a time, in the calendar's order (the server's).
+  const [page, setPage] = useState(1);
+  const events = useAsync(
+    useListEvents(
+      { series: seriesId, limit: PAGE_SIZE, offset: (page - 1) * PAGE_SIZE },
+      { query: { placeholderData: keepPreviousData } },
+    ),
+  );
   const { space } = useMySpace();
   const mine = new Set((space.data?.contexts ?? []).filter((c) => c.kind === "event").map((c) => c.id));
   return (
     <Section title={t("context.tabs.events")} testId="me-series-events">
-      <Async state={events} testId="me-series-events" empty={t("context.noEvents")} isEmpty={(page) => !page.items.length}>
-        {(page) => (
+      <Async state={events} testId="me-series-events" empty={t("context.noEvents")} isEmpty={(found) => !found.items.length}>
+        {(found) => (
           <ul className="flex flex-col gap-2" data-testid="me-series-events-list">
-            {page.items.map((event) => (
+            {found.items.map((event) => (
               <li key={event.id} className="flex flex-wrap items-baseline gap-x-3 text-sm">
                 <Link
                   to={mine.has(event.id) ? contextPath({ kind: "event", id: event.id }) : `/events/${event.id}`}
@@ -85,6 +95,7 @@ function SeriesEvents({ seriesId }: { seriesId: number }) {
           </ul>
         )}
       </Async>
+      <Pager page={events.data} current={page} onPage={setPage} testId="me-series-events" />
     </Section>
   );
 }

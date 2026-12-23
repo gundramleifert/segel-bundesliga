@@ -23,7 +23,7 @@ from app.listing import ListDepends
 from app.mail import send_jury_approval, send_jury_invitation, send_jury_message
 from app.models import DEFAULT_RECIPIENTS, Event, JuryFilterState, JuryRequest
 from app.models.auth import ObjectType, Relation, User
-from app.pagination import Page, PageInput, PageParams, apply_search, page_of, paginate
+from app.pagination import Page, PageInput, PageParams, apply_search, paginate
 from app.problems import Problem
 from app.schemas.jury import (
     AnswerIn,
@@ -114,29 +114,31 @@ async def list_judges(
 ) -> Page[JudgeOut]:
     """Stories JU-1, JU-3: every judge, their licences and their state at the events picked."""
     stmt = filters.sort(filters.filter(select(User).where(User.id.in_(await _pool_ids(session)))))
-    users, total = await paginate(session, stmt, params)
-    ids = [u.id for u in users]
-    licences = await jury.licences_of(session, ids)
-    states: dict[int, dict[str, str]] = {}
-    if event_ids := _event_ids(events):
-        rows = await session.execute(
-            select(JuryRequest).where(
-                JuryRequest.user_id.in_(ids), JuryRequest.event_id.in_(event_ids)
+
+    async def page(users):
+        ids = [u.id for u in users]
+        licences = await jury.licences_of(session, ids)
+        states: dict[int, dict[str, str]] = {}
+        if event_ids := _event_ids(events):
+            rows = await session.execute(
+                select(JuryRequest).where(
+                    JuryRequest.user_id.in_(ids), JuryRequest.event_id.in_(event_ids)
+                )
             )
-        )
-        for r in rows.scalars():
-            states.setdefault(r.user_id, {})[str(r.event_id)] = r.state
-    items = [
-        JudgeOut(
-            user_id=u.id,
-            name=u.display_name,
-            email=u.email,
-            licences=licences.get(u.id, []),
-            states=states.get(u.id, {}),
-        )
-        for u in users
-    ]
-    return page_of(items, total, params)
+            for r in rows.scalars():
+                states.setdefault(r.user_id, {})[str(r.event_id)] = r.state
+        return [
+            JudgeOut(
+                user_id=u.id,
+                name=u.display_name,
+                email=u.email,
+                licences=licences.get(u.id, []),
+                states=states.get(u.id, {}),
+            )
+            for u in users
+        ]
+
+    return await paginate(session, stmt, params, transformer=page)
 
 
 @router.get("/candidates", response_model=Page[CandidateOut], summary="Accounts to add as judges")
@@ -148,9 +150,14 @@ async def list_jury_candidates(
     """Story JU-1: active accounts not yet in the pool."""
     stmt = select(User).where(User.is_active.is_(True), User.id.not_in(await _pool_ids(session)))
     stmt = apply_search(stmt, q, User.display_name, User.email).order_by(User.display_name, User.id)
-    users, total = await paginate(session, stmt, params)
-    items = [CandidateOut(user_id=u.id, name=u.display_name, email=u.email) for u in users]
-    return page_of(items, total, params)
+    return await paginate(
+        session,
+        stmt,
+        params,
+        transformer=lambda users: [
+            CandidateOut(user_id=u.id, name=u.display_name, email=u.email) for u in users
+        ],
+    )
 
 
 @router.post(
@@ -203,11 +210,12 @@ async def list_jury_events(
         .where(Event.status.not_in(jury.CLOSED))
         .order_by(Event.starts_on.is_(None), Event.starts_on, Event.id)
     )
-    events, total = await paginate(session, stmt, params)
-    counts = await jury.staffing(session, [e.id for e in events])
-    return page_of(
-        [_event_out(e, staffing=JuryStaffingOut(**counts[e.id])) for e in events], total, params
-    )
+
+    async def page(events):
+        counts = await jury.staffing(session, [e.id for e in events])
+        return [_event_out(e, staffing=JuryStaffingOut(**counts[e.id])) for e in events]
+
+    return await paginate(session, stmt, params, transformer=page)
 
 
 @router.post("/invitations", response_model=InvitationsOut, summary="Ask judges for events")

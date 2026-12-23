@@ -36,7 +36,7 @@ WORDS = re.compile(r"[^\W_]+(?: [^\W_]+)*")
 
 def reading_order(text: str) -> str:
     """How a reader orders names: case and accents aside (``Über`` with the U's), a space
-    before any letter — the order `app.listing.text_order` asks of the database."""
+    before any letter — the order the columns' ICU collation gives (`app.models.base.reading`)."""
     plain = unicodedata.normalize("NFD", text.casefold())
     return "".join(c for c in plain if not unicodedata.combining(c))
 
@@ -289,6 +289,9 @@ FILTERABLE = [
     ("/api/admin/series", Role.ADMIN, "league_id", _field("league_id")),
     ("/api/admin/series", Role.ADMIN, "year", _field("year")),
     ("/api/admin/series", Role.ADMIN, "published", _field("published")),
+    ("/api/admin/series", Role.ADMIN, "id", _field("id")),
+    ("/api/admin/events", Role.ADMIN, "id", _field("id")),
+    ("/api/admin/clubs", Role.ADMIN, "visible", _field("visible")),
     ("/api/admin/people", Role.ADMIN, "club_id", _field("club_ids")),
     ("/api/events", None, "host_club_id", _id_of("host_club")),
 ]

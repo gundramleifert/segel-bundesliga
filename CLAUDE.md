@@ -165,7 +165,10 @@ check is the rule** — change the code, not the list.
 - The waiver is one statement per competition; age picks the path; status is computed.
 - "Mine" has one answer (`GET /api/me/contexts`); my space is sections declared per
   relation (`web/src/lib/workspace.ts`).
-- A list is narrowed on the server (`app/filters.py`), never in the browser.
+- **A list is narrowed, sorted and paged in the database**, never in the browser —
+  `fastapi-filter` (`app/filters.py`) + `fastapi-pagination` (`app/pagination.py`); a
+  sorted text column is `reading(n)`, the ICU collation (`test_rules.py`,
+  `web/scripts/check-lists.mjs`).
 
 **Money and files**
 - A claim is on an event or a club; deciders are checked on the tuple, never the claimant.

@@ -843,6 +843,8 @@ describeStory("A-1/V-3: clubs and their crests", () => {
     // Back on the tab, the new club is in the list.
     await page.getByTestId("admin-clubs-back-button").click();
     await expect(page).toHaveURL(/\/office\/clubs$/);
+    // A page of every club, in name order: the new one is found by the server's search.
+    await page.getByTestId("admin-clubs-search-input").fill(name);
     const row = page
       .getByTestId("admin-clubs-list")
       .getByRole("listitem")
@@ -877,6 +879,7 @@ describeStory("VA-8: a series is published the same way", () => {
     await expect(page.getByTestId("admin-series-create-message-success")).toBeVisible();
     await page.getByTestId("admin-series-back-button").click();
     await expect(page).toHaveURL(/\/office\/series$/);
+    await page.getByTestId("admin-series-search-input").fill(name);
 
     const row = page
       .getByTestId("admin-series-list")

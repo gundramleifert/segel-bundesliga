@@ -44,6 +44,11 @@
     "en": "English",
     "de": "Deutsch"
   },
+  "searchSelect": {
+    "placeholder": "Suchen …",
+    "label": "{what} suchen",
+    "more": "{count, plural, one {# weiterer Treffer} other {# weitere Treffer}} — tippen, um einzugrenzen"
+  },
   "transferList": {
     "filterPlaceholder": "Filtern …",
     "available": "Verfügbar ({count})",

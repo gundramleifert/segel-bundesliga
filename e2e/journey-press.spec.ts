@@ -159,6 +159,8 @@ describeJourney("J-6: from a sailed race to the report and the press release", (
         await desk.goto("/office/media");
         await desk.getByTestId("admin-import-key-label-input").fill(LINK.label);
         await desk.getByTestId("admin-import-key-credit-input").fill(LINK.credit);
+        // The regatta is searched on the server: the first page need not hold the act.
+        await desk.getByTestId("admin-import-key-context-select-search").fill(the.title);
         const context = desk.getByTestId("admin-import-key-context-select");
         await expect(context.locator(`option[value="e${act}"]`)).toBeAttached();
         await context.selectOption(`e${act}`);
@@ -200,6 +202,7 @@ describeJourney("J-6: from a sailed race to the report and the press release", (
         await desk.getByTestId("admin-post-teaser-input").fill(REPORT.teaser);
         await desk.getByTestId("admin-post-editor-content").click();
         await desk.keyboard.type("Light wind, and a leader who held on.");
+        await desk.getByTestId("admin-post-regatta-select-search").fill(the.title);
         await desk.getByTestId("admin-post-regatta-select").selectOption(`e${act}`);
         // The cover: the photographer's first picture, from the library.
         await desk.getByTestId("admin-post-photo-library-button").click();

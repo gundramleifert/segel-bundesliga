@@ -38,7 +38,7 @@ from sqlalchemy import (
 from sqlalchemy.ext.hybrid import hybrid_property
 from sqlalchemy.orm import Mapped, mapped_column, relationship, selectinload
 
-from app.models.base import Base, TimestampMixin
+from app.models.base import Base, TimestampMixin, reading
 
 if TYPE_CHECKING:
     from app.models.competition import Event, Series
@@ -339,8 +339,8 @@ class User(Base, TimestampMixin):
 
     id: Mapped[int] = mapped_column(primary_key=True)
     # Stored lowercase; identity providers link via this.
-    email: Mapped[str] = mapped_column(String(254), unique=True, index=True)
-    display_name: Mapped[str] = mapped_column(String(120))
+    email: Mapped[str] = mapped_column(reading(254), unique=True, index=True)
+    display_name: Mapped[str] = mapped_column(reading(120))
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)
     # Whether the address is verified. If someone self-registers, they've only claimed
     # it initially; only a redeemed one-time code (or a provider token) proves it.
