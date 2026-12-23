@@ -68,7 +68,7 @@
   },
   "privacy": {
     "title": "Datenschutzerklärung",
-    "lastUpdated": "Stand: 22. Dezember 2026",
+    "lastUpdated": "Stand: 23. Dezember 2026",
     "sections": [
       {
         "heading": "Geltungsbereich",
@@ -332,6 +332,15 @@
         ]
       },
       {
+        "heading": "Zugangstokens für KI-Assistenten (MCP)",
+        "paragraphs": [
+          "Wo diese Website es anbietet – Sie finden dann „Zugangstokens“ unter „Ich“ –, können Sie Zugangstokens erstellen, mit denen ein KI-Assistent Ihrer Wahl (etwa Claude oder ein anderer Client des Model Context Protocol, MCP) mit Ihren Rechten auf dieser Website arbeitet. Ein Token mit dem Umfang „Lesen“ lässt den Assistenten lesen, was Sie lesen dürfen; eines mit „Lesen und schreiben“ lässt ihn auch ändern, was Sie ändern dürfen. Wo Sie abgewiesen würden, wird auch er abgewiesen, und einiges kann er nie: Ihr Konto löschen, Ihre Erklärungen abgeben (die Verpflichtung zur Vertraulichkeit, den Auftragsverarbeitungsvertrag eines Vereins), Ihre Anmeldung ändern oder Zahlungen anlegen oder als bezahlt markieren.",
+          "Ein Token hat einen Namen, einen Umfang und ein Ablaufdatum von höchstens einem Jahr. Es wird Ihnen einmal angezeigt, beim Erstellen; wir speichern nur einen kryptografischen Hashwert davon (SHA-256), nie das Token selbst. Sie können es jederzeit unter „Ich › Zugangstokens“ widerrufen; widerrufen oder abgelaufen, wird es ab dem nächsten Aufruf abgewiesen. Änderungen mit einem Token werden mit Ihrer E-Mail-Adresse und dem Vermerk „via MCP“ in das interne Änderungsprotokoll geschrieben. Aufrufe mit einem Token sind in ihrer Häufigkeit begrenzt.",
+          "Was der Assistent mit dem Gelesenen tut – insbesondere, was er an seinen Anbieter sendet (bei Claude etwa Anthropic), der es auch außerhalb der EU verarbeiten kann –, ist Ihre eigene Entscheidung und Ihre eigene Verantwortung, nicht unsere: Wir geben Daten nur an den Assistenten, der Ihr Token vorlegt. Geben Sie ein Token nur einem Assistenten, dem Sie vertrauen, wählen Sie „Lesen“, wo das genügt, und widerrufen Sie es, wenn Sie es nicht mehr brauchen.",
+          "Ohne Token liefert dieselbe Adresse (/api/mcp) nur, was die öffentlichen Seiten zeigen – veröffentlichte Serien, Tabellen, Veranstaltungen, Ergebnisse, Aushänge und Nachrichten – und über Personen nichts, was diese Seiten nicht zeigen. Solche Aufrufe sind je IP-Adresse in ihrer Häufigkeit begrenzt; die IP-Adresse wird verarbeitet wie bei jeder Seite (siehe „Bereitstellung der Website“)."
+        ]
+      },
+      {
         "heading": "Geplant: Positionsdaten von Teilnehmer-Telefonen",
         "paragraphs": [
           "Geplant ist eine Live-Verfolgung der Boote über die Telefone der Teilnehmenden. Sie ist nicht gebaut: Heute werden keine Positionsdaten erhoben, gespeichert oder übermittelt.",
@@ -402,7 +411,8 @@
           "Alle Personen, die Zugang zu den Daten haben, sind zur Vertraulichkeit verpflichtet oder unterliegen einer gesetzlichen Verschwiegenheitspflicht; die Pflicht besteht nach Ende ihrer Tätigkeit fort.",
           "Sie trifft die in der Anlage „Technische und organisatorische Maßnahmen“ beschriebenen Maßnahmen nach Art. 32 DSGVO. Sie darf sie weiterentwickeln, solange das Schutzniveau nicht unterschritten wird; wesentliche Änderungen teilt sie dem Verein mit.",
           "Eine Verletzung des Schutzes der Daten des Vereins meldet sie dem Verein unverzüglich nach Bekanntwerden an die Administratoren des Vereins – mit Art der Verletzung, betroffenen Datenarten und ungefährer Zahl der Betroffenen, wahrscheinlichen Folgen und ergriffenen Maßnahmen, soweit bekannt; fehlende Angaben reicht sie nach. Sie unterstützt den Verein bei seinen Pflichten nach Art. 32 bis 36 DSGVO (Sicherheit, Meldung an Aufsichtsbehörde und Betroffene, Datenschutz-Folgenabschätzung, vorherige Konsultation) mit den ihr vorliegenden Informationen.",
-          "Wendet sich eine betroffene Person mit einem Anliegen zu Daten des Vereins an die Deutsche Segel-Liga, leitet sie es unverzüglich an den Verein weiter und beantwortet es nicht selbst. Sie unterstützt den Verein mit den Mitteln der Website (Einsicht, Berichtigung, Löschung, Beenden der Mitgliedschaft) und auf Anfrage mit einer Auskunft über die zu einer Person gespeicherten Daten, die sie von Hand zusammenstellt."
+          "Wendet sich eine betroffene Person mit einem Anliegen zu Daten des Vereins an die Deutsche Segel-Liga, leitet sie es unverzüglich an den Verein weiter und beantwortet es nicht selbst. Sie unterstützt den Verein mit den Mitteln der Website (Einsicht, Berichtigung, Löschung, Beenden der Mitgliedschaft) und auf Anfrage mit einer Auskunft über die zu einer Person gespeicherten Daten, die sie von Hand zusammenstellt.",
+          "Zugangstokens für KI-Assistenten (MCP): Wo die Website sie anbietet, kann eine Person, die für den Verein handelt, ein Token erstellen, mit dem ein KI-Assistent ihrer Wahl mit ihren Rechten auf der Website handelt – nur lesend oder lesend und schreibend. Ein Token erreicht nichts, was die Person nicht erreicht, nie die Erklärungen des Vereins oder Zahlungen, wird nur als Hashwert gespeichert, läuft nach höchstens einem Jahr ab und kann von der Person jederzeit widerrufen werden. Was der Assistent an seinen Anbieter sendet, ist keine Verarbeitung durch die Deutsche Segel-Liga im Auftrag des Vereins: Der Verein entscheidet als Verantwortlicher, ob seine Leute solche Assistenten mit seinen Daten nutzen dürfen."
         ]
       },
       {
@@ -448,7 +458,8 @@
           "Ein Änderungsprotokoll verzeichnet, wer wann was geändert hat, einschließlich jedes Blicks auf den Scan, den Beleg oder das Dokument eines anderen; seine Einträge werden nach 3 Jahren automatisch gelöscht. Das Anfrageprotokoll des Servers mit IP-Adressen wird nach 14 Tagen gelöscht.",
           "Produktion und Staging laufen getrennt, mit eigener Datenbank, eigenen Dateien und eigenen Geheimnissen. Staging arbeitet mit einer Kopie der Produktionsdaten und versendet keine E-Mails. Eine Testanmeldung ist in beiden abgeschaltet.",
           "Betrieb: ein Server bei Hetzner in Deutschland. Von außen sind nur die Ports 22, 80 und 443 erreichbar. Zugang zum Server nur per SSH-Schlüssel namentlich bekannter Personen. Geheimnisse (Passwörter, Schlüssel) liegen nur verschlüsselt (sops) vor.",
-          "Sicherung: Vor jeder neuen Version der Website werden Datenbank und hochgeladene Dateien kopiert. Sicherungskopien liegen derzeit auf demselben Server."
+          "Sicherung: Vor jeder neuen Version der Website werden Datenbank und hochgeladene Dateien kopiert. Sicherungskopien liegen derzeit auf demselben Server.",
+          "Zugangstokens (MCP): nur als SHA-256-Hashwert gespeichert, einmal angezeigt; Umfang Lesen oder Lesen und schreiben, abgewiesen bei jeder Handlung, die die Person nicht darf, und jeder ausgeschlossenen; bei jedem Aufruf geprüft, sodass Widerruf und Ablauf sofort wirken; in der Häufigkeit begrenzt; Änderungen damit sind im Änderungsprotokoll mit „via MCP“ vermerkt."
         ]
       }
     ]

@@ -819,7 +819,7 @@ Acceptance criteria:
 
 Tests: `api/tests/stories/test_sized_pictures.py::TestPicturesInTheirSize`
 
-### B-26 ○ An AI assistant reads the public site
+### B-26 ● An AI assistant reads the public site
 As a **visitor with an AI assistant** I want to **connect it to the site without an
 account**, so that **it can answer questions about series, standings, events, results and
 news from the source instead of guessing** (issue #97, the owner 2026-12-23).

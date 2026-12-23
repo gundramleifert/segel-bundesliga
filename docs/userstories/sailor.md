@@ -858,7 +858,7 @@ Acceptance criteria:
 
 Tests: `api/tests/stories/test_personal_space.py::TestBankAccount`
 
-### S-11 ○ Let an AI assistant work on the site with my rights
+### S-11 ● Let an AI assistant work on the site with my rights
 As a **signed-in person** — a team manager, an organizer, an editor, the league office — I
 want to **give an AI assistant (Claude, or any MCP client) a key of my own**, so that **it
 can do on the site what I may do in the browser — read and fill series, events, squads,
@@ -899,8 +899,9 @@ Acceptance criteria:
   route (`token-read-only`) should one get through.
 - **Writes made through MCP are marked** in the audit log: the actor is "<my address> via
   MCP".
-- **A rate limit per token** (in-process, per API process: a burst of 30, then 5 calls a
-  second); exceeding it answers an error, not a queue.
+- **A rate limit per token** (in-process, per API process: a burst of 60 messages, then
+  10 a second; `SBL_MCP_RATE_PER_SECOND`, `SBL_MCP_BURST`); exceeding it answers an error,
+  not a queue.
 - The feature is switched on per installation (`SBL_FEATURES` contains `mcp`): off, the
   endpoint does not exist and *Access tokens* is not offered.
 - The privacy policy and the DPA say that tokens exist, what r and rw allow, that what an
@@ -909,7 +910,7 @@ Acceptance criteria:
 
 Tests: `api/tests/stories/test_mcp.py::TestAccessTokens`,
 `api/tests/stories/test_mcp.py::TestMcpWithMyRights`,
-`api/tests/stories/test_mcp.py::TestWhatIsReachable`
+`api/tests/stories/test_mcp.py::TestWhatIsReachable`, `e2e/access-tokens.spec.ts`
 
 ### B-18 ◐ The help for what I do
 As **someone signed in** — a sailor, a team manager, an organizer, a race officer, a

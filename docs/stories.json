@@ -257,7 +257,7 @@
  },
  "B-26": {
   "title": "An AI assistant reads the public site",
-  "status": "○",
+  "status": "●",
   "role": "Visitor and Fans",
   "phase": "The site",
   "file": "docs/userstories/visitor.md",
@@ -1586,7 +1586,7 @@
  },
  "S-11": {
   "title": "Let an AI assistant work on the site with my rights",
-  "status": "○",
+  "status": "●",
   "role": "Sailor",
   "phase": "My profile",
   "file": "docs/userstories/sailor.md",

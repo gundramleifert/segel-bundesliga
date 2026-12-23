@@ -48,6 +48,7 @@ export const PLACES = {
   "profile.account": { path: "/me/profile", section: "account" },
   "profile.documents": { path: "/me/profile", section: "documents" },
   "profile.bank": { path: "/me/profile", section: "bank" },
+  "profile.tokens": { path: "/me/profile", section: "tokens" },
   "profile.waivers": { path: "/me/profile", section: "waivers" },
   "profile.claims": { path: "/me/profile", section: "claims" },
   "profile.clubs": { path: "/me/profile", section: "clubs" },
