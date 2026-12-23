@@ -38,8 +38,9 @@ angefragt · abgesagt*. Ein Klick öffnet die eigene Seite der Veranstaltung;
   wartet auf dich), *angefragt* (noch keine Antwort), *abgesagt*. *Bestätigen* setzt
   einen Schiedsrichter sofort in ihre Jury, ob er geantwortet hat oder ihr euch am
   Telefon einig wart, und schickt ihm eine Mail; *Austragen* (oder das ×) nimmt einen
-  Bestätigten heraus, seine Antwort bleibt. Eine Anfrage lässt sich nicht zurückziehen:
-  Das × eines nicht Bestätigten ist ausgegraut.
+  Bestätigten heraus, seine Antwort bleibt. Das × eines nicht Bestätigten **zieht die
+  Anfrage zurück**: Er steht wieder unter *Verfügbar*, unter *Ich › Jury* ist sie weg,
+  und er bekommt keine Mail. Beides fragt vorher nach.
 - **Der Jury schreiben** — darunter, den Schiedsrichtern der Veranstaltung nach ihrem
   Stand: *bestätigt* vorausgewählt. Vor dem Senden siehst du, wie viele es erreicht.
 

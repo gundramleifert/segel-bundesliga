@@ -34,8 +34,9 @@ page; *← Events* leads back to the list.
 - **On the right**, everyone asked, with their state — *approved*, *available* (said yes,
   waiting for you), *asked* (no answer yet), *declined*. *Approve* puts a judge on the
   event's jury at once, answered or agreed on the phone, and mails them; *Take off* (or
-  the ×) removes an approved judge, their answer stays. A request cannot be withdrawn:
-  the × of a judge not approved is greyed.
+  the ×) removes an approved judge, their answer stays. The × of a judge not approved
+  **withdraws** the request: they are back under *Available*, it is gone from their *Me ›
+  Jury*, and they get no mail. Both ask first.
 - **Write to the jury** — below, to the event's judges by their state: *approved* by
   default. Before sending you see how many it reaches.
 

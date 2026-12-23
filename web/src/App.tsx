@@ -22,7 +22,7 @@ import { Club } from "./pages/Club";
 import { Clubs } from "./pages/Clubs";
 import { ClubPage } from "./pages/me/ClubPage";
 import { AdminRedirect, OfficePage } from "./pages/office/Office";
-import { JuryOfficePage, JuryRedirect } from "./pages/office/jury/JuryOffice";
+import { JuryOfficePage } from "./pages/office/jury/JuryOffice";
 import { OFFICE_SECTIONS } from "./lib/workspace";
 import { EventPage as MyEventPage } from "./pages/me/EventPage";
 import { ProfilePage } from "./pages/me/Me";
@@ -142,8 +142,6 @@ export default function App() {
           <Route key={section} path={`office/${section}`} element={<OfficePage section={section} />} />
         ))}
         <Route path="office/:section?" element={<OfficePage />} />
-        {/* *Office › Jury* before #91 is the jury office's *Season*. */}
-        <Route path="office/jury" element={<JuryRedirect />} />
         {/* Creating is a page of its own per area, reached from the "＋" of its section. */}
         <Route path="office/clubs/new" element={<AdminClubNew />} />
         <Route path="office/series/new" element={<AdminSeriesNew />} />

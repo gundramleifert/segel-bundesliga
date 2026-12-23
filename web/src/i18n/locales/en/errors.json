@@ -258,6 +258,7 @@
   "dpa-version-outdated": "A newer version of the agreement is in force. Please read and accept it.",
   "not-a-judge": "Only judges from the pool can be asked, written to or put on a jury.",
   "jury-event-closed": "This event is over; its jury is no longer staffed here.",
+  "jury-request-approved": "This judge is on the event's jury: take them off instead.",
   "jury-already-approved": "You are on this event's jury. Ask the jury organizer to take you off.",
   "jury-request-not-found": "There is no such jury request.",
   "jury-filter-invalid": "This jury filter is not valid.",

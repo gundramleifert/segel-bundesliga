@@ -334,3 +334,20 @@ async def take_off(
         # Put on directly and taken off again: nothing was ever asked or answered.
         await session.delete(request)
     return request
+
+
+async def withdraw(session: AsyncSession, event_id: int, user_id: int) -> None:
+    """Story JU-3: a request not approved — asked, available or declined — is withdrawn:
+    the row goes, and with it the judge's *Me › Jury* entry and its to-do. An approved
+    judge is taken off instead (:func:`take_off`); nobody is mailed either way."""
+    request = await request_of(session, event_id, user_id)
+    if request is None:
+        raise Problem(404, "jury-request-not-found", "Nobody asked this judge for this event.")
+    if request.approved:
+        raise Problem(
+            409,
+            "jury-request-approved",
+            "This judge is on the event's jury: take them off instead.",
+        )
+    await session.delete(request)
+

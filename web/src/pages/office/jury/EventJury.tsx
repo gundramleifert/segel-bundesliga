@@ -10,6 +10,7 @@ import {
   useListJudges,
   useMessageEventJury,
   useTakeJudgeOff,
+  useWithdrawRequest,
 } from "../../../api/generated/sbl";
 import { JuryFilterState, JuryState, type JudgeOut, type JuryEventOut } from "../../../api/generated/model";
 import { WHOLE_LIST, errorText } from "../../../api/useApi";
@@ -77,8 +78,8 @@ const asRow = (judge: JudgeOut): Row => ({ ...judge, id: judge.user_id });
  *
  *  **Moving a judge right is asking them** (`POST /api/jury/invitations`, one mail with
  *  the note above): they stand as *asked* until they answer (JU-4), and are the event's
- *  jury only once approved. Moving back is taking off, so only an approved judge moves;
- *  a request has no way back, and the × says so. */
+ *  jury only once approved. Moving back **withdraws** the request (asked, available or
+ *  declined — `DELETE …/requests/{user_id}`, no mail), or takes an approved judge off. */
 function EventJury({ eventId }: { eventId: number }) {
   const { t } = useTranslation("space");
   const refresh = useJuryRefresh();
@@ -94,8 +95,9 @@ function EventJury({ eventId }: { eventId: number }) {
   const invite = useInviteJudges({ mutation: { onSuccess: refresh } });
   const approve = useApproveJudge({ mutation: { onSuccess: refresh } });
   const takeOff = useTakeJudgeOff({ mutation: { onSuccess: refresh } });
-  const busy = invite.isPending || approve.isPending || takeOff.isPending;
-  const failed = invite.error ?? approve.error ?? takeOff.error;
+  const withdraw = useWithdrawRequest({ mutation: { onSuccess: refresh } });
+  const busy = invite.isPending || approve.isPending || takeOff.isPending || withdraw.isPending;
+  const failed = invite.error ?? approve.error ?? takeOff.error ?? withdraw.error;
 
   const stateOf = (judge: JudgeOut) => judge.states[String(eventId)];
   const rank = (judge: JudgeOut) => {
@@ -135,8 +137,11 @@ function EventJury({ eventId }: { eventId: number }) {
           onSelect={(judge) =>
             invite.mutate({ data: { event_ids: [eventId], user_ids: [judge.user_id], note: note.trim() || null } })
           }
-          onDeselect={(judge) => takeOff.mutate({ eventId, userId: judge.user_id })}
-          keepReason={(judge) => (stateOf(judge) === JuryState.approved ? null : t("jury.keepReason"))}
+          onDeselect={(judge) =>
+            stateOf(judge) === JuryState.approved
+              ? takeOff.mutate({ eventId, userId: judge.user_id })
+              : withdraw.mutate({ eventId, userId: judge.user_id })
+          }
           selectedExtra={(judge) => {
             const state = stateOf(judge);
             const cellId = `jury-${eventId}-${judge.user_id}`;

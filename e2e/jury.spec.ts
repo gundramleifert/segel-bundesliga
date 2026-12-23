@@ -23,9 +23,6 @@ describeStory("JU-1/JU-2/JU-3/JU-4/JU-5/JU-6: the jury organizer staffs an event
     await page.goto("/me/jury");
     await expect(page.getByTestId("workspace-jury")).toBeVisible();
     await expectNoSidewaysScroll(page, testInfo);
-    // *Office › Jury* is gone; its address leads to the Season.
-    await page.goto(`/office/jury?events=${event}`);
-    await expect(page).toHaveURL(new RegExp(`/me/jury/season\\?events=${event}$`));
 
     // JU-1: the organizer finds the account and puts it in the pool.
     await page.goto(`/me/jury/pool?q=${q}`);
@@ -56,10 +53,16 @@ describeStory("JU-1/JU-2/JU-3/JU-4/JU-5/JU-6: the jury organizer staffs an event
     await expect(page.getByTestId(`jury-picker-selected-${userId}`)).toContainText("Jule Richter");
     await expect(page.getByTestId(`jury-picker-available-row-${userId}`)).toHaveCount(0);
     await expect(page.getByTestId(`jury-${event}-${userId}-state`)).toHaveText(/asked/i);
-    // A request has no way back: the × is there, greyed, and does nothing.
-    await expect(page.getByTestId(`jury-picker-deselect-${userId}`)).toHaveAttribute("aria-disabled", "true");
-    await page.getByTestId(`jury-picker-deselect-${userId}`).click({ force: true });
-    await expect(page.getByTestId(`jury-picker-selected-${userId}`)).toBeVisible();
+    // JU-3: the × withdraws a request not approved — back under *Available*, gone from
+    // the judge's Me › Jury, no mail — and asking again puts it back.
+    await page.getByTestId(`jury-picker-deselect-${userId}`).click();
+    await expect(page.getByTestId(`jury-picker-selected-${userId}`)).toHaveCount(0);
+    await expect(page.getByTestId(`jury-picker-available-row-${userId}`)).toBeVisible();
+    const judge = await bearer(request, email);
+    const mine = (await (await request.get("/api/me/jury", { headers: judge })).json()) as { requests: unknown[] };
+    expect(mine.requests).toHaveLength(0);
+    await page.getByTestId(`jury-picker-available-${userId}`).click();
+    await expect(page.getByTestId(`jury-${event}-${userId}-state`)).toHaveText(/asked/i);
     await expectNoSidewaysScroll(page, testInfo);
     // Back to the list.
     await page.getByTestId("jury-event-back").click();
@@ -96,7 +99,6 @@ describeStory("JU-1/JU-2/JU-3/JU-4/JU-5/JU-6: the jury organizer staffs an event
     await page.getByTestId(`jury-${event}-${userId}-approve`).click();
     await expect(page.getByTestId(`jury-${event}-${userId}-state`)).toHaveText(/approved/i);
     await expect(page.getByTestId(`jury-${event}-${userId}-off`)).toBeVisible();
-    await expect(page.getByTestId(`jury-picker-deselect-${userId}`)).not.toHaveAttribute("aria-disabled", "true");
     await expectNoSidewaysScroll(page, testInfo);
 
     // JU-6: below the event's jury, on the same page, writing to it by state — approved

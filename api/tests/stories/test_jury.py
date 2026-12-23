@@ -348,6 +348,63 @@ class TestAsking:
         assert _problem_code(response) == "not-a-judge"
 
 
+class TestWithdrawing:
+    async def test_a_request_not_approved_is_withdrawn_without_a_mail(self, client, caplog, ids):
+        """JU-3: the organizer withdraws a request that is not approved — asked, available
+        or declined: the row goes, the judge's Me › Jury no longer lists it, its to-do
+        goes with it, and nobody is mailed."""
+        organizer = await _organizer(client, caplog)
+        kiel = ids.event(KIEL)
+        asked, _, asked_headers = await _judge(client, caplog, organizer, "Asked")
+        answered, _, answered_headers = await _judge(client, caplog, organizer, "Declined")
+        await client.post(
+            "/api/jury/invitations",
+            headers=organizer,
+            json={"event_ids": [kiel], "user_ids": [asked, answered]},
+        )
+        await client.put(
+            f"/api/me/jury/requests/{kiel}", headers=answered_headers, json={"available": False}
+        )
+        assert await _todo(client, asked_headers, "me", "jury_invited") == 1
+
+        caplog.clear()
+        with caplog.at_level(logging.WARNING, logger="app.mail"):
+            for user_id in (asked, answered):
+                response = await client.delete(
+                    f"/api/jury/events/{kiel}/requests/{user_id}", headers=organizer
+                )
+                assert response.status_code == 204, response.text
+        assert _mailed(caplog) == []
+        for headers in (asked_headers, answered_headers):
+            assert (await _mine(client, headers))["requests"] == []
+        assert await _todo(client, asked_headers, "me", "jury_invited") == 0
+        # Not asked any more: the pool's "not asked" finds them again.
+        pool = await _pool(client, organizer, events=str(kiel), event=f"{kiel}:!asked")
+        assert {asked, answered} <= set(pool)
+
+    async def test_an_approved_judge_is_taken_off_instead(self, client, caplog, ids):
+        """JU-3, JU-5: an approved judge is not withdrawn but taken off; a request that does
+        not exist answers 404; nobody but the jury office withdraws."""
+        organizer = await _organizer(client, caplog)
+        kiel = ids.event(KIEL)
+        user_id, _, judge = await _judge(client, caplog, organizer)
+        await client.put(f"/api/jury/events/{kiel}/judges/{user_id}", headers=organizer)
+        response = await client.delete(
+            f"/api/jury/events/{kiel}/requests/{user_id}", headers=organizer
+        )
+        assert response.status_code == 409
+        assert _problem_code(response) == "jury-request-approved"
+
+        missing = await client.delete(
+            f"/api/jury/events/{ids.event(HAMBURG)}/requests/{user_id}", headers=organizer
+        )
+        assert missing.status_code == 404
+        assert _problem_code(missing) == "jury-request-not-found"
+
+        refused = await client.delete(f"/api/jury/events/{kiel}/requests/{user_id}", headers=judge)
+        assert refused.status_code == 403
+
+
 class TestAnswering:
     async def test_a_judge_answers_and_may_change_until_approved(self, client, caplog, ids):
         """JU-4: available is the application, declined says no; an unanswered request is

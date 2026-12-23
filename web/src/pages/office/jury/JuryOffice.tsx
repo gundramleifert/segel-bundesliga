@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { Link, Navigate, useLocation, useParams } from "react-router-dom";
+import { Link, Navigate, useParams } from "react-router-dom";
 
 import { useListJuryEvents } from "../../../api/generated/sbl";
 import { type JuryEventOut } from "../../../api/generated/model";
@@ -92,13 +92,6 @@ export function JuryOfficePage() {
       active={section}
     />
   );
-}
-
-/** *Office › Jury* before #91: its table is the jury office's *Season*, its picked
- *  events and filters kept. */
-export function JuryRedirect() {
-  const { search } = useLocation();
-  return <Navigate to={`${sectionPath({ kind: "jury" }, "season")}${search}`} replace />;
 }
 
 /** *Overview*: what waits for the organizer — judges who can, waiting for a decision;

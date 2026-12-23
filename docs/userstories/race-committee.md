@@ -33,8 +33,7 @@ Acceptance criteria:
   (`/me/jury/events/<id>`), not a context of its own — as a club's squad is a page
   inside its *Squads* (decided 2026-12-23); its former addresses are not kept. Only the jury organizer and the site's admin have it — no chief
   umpire, nothing per event; a jury organizer has nothing of the league office and lands
-  in the jury office. *Office › Jury* (`/office/jury`) is gone; its address leads to the
-  *Season*, its filters kept.
+  in the jury office. *Office › Jury* (`/office/jury`) is gone, its address too.
 - **Being a judge is a tuple too** — `user:judge:site`, written by the jury organizer
   (`POST /api/jury/judges`, any account the organizer finds, `GET /api/jury/candidates`)
   and deleted by them (`DELETE /api/jury/judges/{user_id}`). Being a judge grants nothing
@@ -97,9 +96,16 @@ Acceptance criteria:
   *approved*, *available* (said yes, waits for my decision), *asked* (no answer yet),
   *declined*. **Moving a judge right is asking them**: the same request and mail as
   below, with the optional note above the panes, so the judge shows as *asked* until
-  they answer (JU-4), and is the event's jury only once I approve (JU-5). Moving back is
-  only where there is a way back — *Take off* for an approved judge; a request cannot be
-  withdrawn, so the × of anyone else asked is greyed, saying so.
+  they answer (JU-4), and is the event's jury only once I approve (JU-5). Moving a judge
+  back (the ×) takes an approved one off (JU-5) and **withdraws** anyone else's request.
+- **Withdrawing a request** (owner, 2026-12-23: a request must be withdrawable): one
+  not approved — *asked*, *available* or *declined* —
+  (`DELETE /api/jury/events/{event_id}/requests/{user_id}`) is deleted: the judge's *Me ›
+  Jury* no longer lists it, its to-do (`jury_invited`) goes, and they are among the pool's
+  *not asked* again. **No mail** to the judge (decided 2026-12-23: automatic mails as few
+  as possible). An approved judge is taken off instead (`jury-request-approved`, 409); a
+  request that does not exist answers 404 (`jury-request-not-found`); only the jury office
+  withdraws.
 - **Asking is one step for many** (`POST /api/jury/invitations`), in the *Season*: the events picked ×
   the judges ticked, with an optional note. A pair already asked is left as it is; an
   event already over is refused (`jury-event-closed`), and so is anyone not in the pool
@@ -114,9 +120,10 @@ Acceptance criteria:
   address refused does not stop the others; each outcome is logged.
 
 Endpoints: `GET /api/jury/judges`, `GET /api/jury/events`, `POST /api/jury/invitations`,
-`POST /api/jury/messages`
+`POST /api/jury/messages`, `DELETE /api/jury/events/{event_id}/requests/{user_id}`
 
 Tests: `api/tests/stories/test_jury.py::TestAsking`,
+`api/tests/stories/test_jury.py::TestWithdrawing`,
 `api/tests/stories/test_jury.py::TestOneConnectionPerAction`,
 `e2e/jury.spec.ts::JU-1/JU-2/JU-3/JU-4/JU-5/JU-6: the jury organizer staffs an event from the pool of judges`
 

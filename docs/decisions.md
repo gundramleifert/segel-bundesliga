@@ -418,8 +418,9 @@ the way a club's squad is. So each row is a link to a page inside its section
 (`/me/jury/events/<id>`, `/me/club/<id>/squads/<team>`, `/me/club/<id>/crews/<event>`),
 named in the breadcrumb, with a back link; the old query addresses were dropped, not
 redirected (the owner: old URLs need not keep working). The jury's picker is
-`TransferList`: moving a judge right *asks* them, moving back is *take off* and so only
-for the approved — a request has no withdraw route, and none was added for this.
+`TransferList`: moving a judge right *asks* them; moving back takes an approved judge
+off, and withdraws anyone else's request — the row deleted, **no mail** (the owner: a
+request must be withdrawable; automatic mails as few as possible).
 
 ### Lists: the database narrows, sorts and pages them (2026-12-23)
 

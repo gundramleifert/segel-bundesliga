@@ -1,7 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { TwoLine } from "./Blocks";
-import { Tip } from "./Tip";
 
 /** Two-pane transfer list: left what is available, right what is chosen.
  *
@@ -37,7 +36,6 @@ export function TransferList<T extends { id: number }>({
   onDeselect,
   selectedExtra,
   selectedDetail,
-  keepReason,
   blocked,
   testId,
   id,
@@ -69,9 +67,6 @@ export function TransferList<T extends { id: number }>({
   selectedExtra?: (item: T) => ReactNode;
   /** A second, muted line under a selected row — the matchdays a squad member sails. */
   selectedDetail?: (item: T) => ReactNode;
-  /** Why a selected row cannot be moved back — a judge asked, whose request has no way
-   *  back (Story JU-3). The × is then shown greyed, with the reason as its tip. */
-  keepReason?: (item: T) => string | null | undefined;
   /** Why nothing on the left can be chosen right now — the squad is full. Said once,
    *  above the list, rather than on every row; the rows are then not buttons. */
   blocked?: ReactNode;
@@ -189,34 +184,15 @@ export function TransferList<T extends { id: number }>({
               ) : (
                 secondary && <span className="shrink-0 text-xs text-faint">{secondary(item)}</span>
               )}
-              {(() => {
-                const kept = keepReason?.(item);
-                return kept ? (
-                  // `aria-disabled`, not `disabled`: a disabled button gets no pointer
-                  // events, and the tip is the whole point of showing it.
-                  <Tip text={kept}>
-                    <button
-                      type="button"
-                      aria-disabled="true"
-                      aria-label={kept}
-                      data-testid={`${testId}-deselect-${item.id}`}
-                      className="shrink-0 cursor-not-allowed rounded px-1.5 text-faint opacity-50"
-                    >
-                      <span aria-hidden>×</span>
-                    </button>
-                  </Tip>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => onDeselect(item)}
-                    aria-label={t("common:transferList.remove")}
-                    data-testid={`${testId}-deselect-${item.id}`}
-                    className="shrink-0 rounded px-1.5 text-faint hover:bg-surface-tertiary hover:text-foreground"
-                  >
-                    <span aria-hidden>×</span>
-                  </button>
-                );
-              })()}
+              <button
+                type="button"
+                onClick={() => onDeselect(item)}
+                aria-label={t("common:transferList.remove")}
+                data-testid={`${testId}-deselect-${item.id}`}
+                className="shrink-0 rounded px-1.5 text-faint hover:bg-surface-tertiary hover:text-foreground"
+              >
+                <span aria-hidden>×</span>
+              </button>
             </li>
           ))}
           {!selected.length && (

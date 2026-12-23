@@ -305,6 +305,23 @@ async def message_event_jury(
     return await _write(users, acting, body.subject, body.text, event=event.title)
 
 
+@router.delete(
+    "/events/{event_id}/requests/{user_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    summary="Withdraw a request not approved",
+)
+async def withdraw_request(
+    event_id: int,
+    user_id: int,
+    session: AsyncSession = Depends(get_session),
+) -> Response:
+    """Story JU-3: the request goes — asked, available or declined; no mail (decided
+    2026-12-23). An approved judge is taken off instead (`jury-request-approved`)."""
+    await jury.withdraw(session, event_id, user_id)
+    await session.commit()
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
 # ---------------------------------------------------------------- approving (JU-5)
 
 
