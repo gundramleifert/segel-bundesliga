@@ -154,7 +154,7 @@ _SIGNED_IN = require_scopes(READ)
 _WRITING = require_scopes(WRITE)
 
 _INSTRUCTIONS = (
-    "The Deutsche Segel-Liga's site: series, events, results, news. With an access "
+    "A sailing league's site: its series, events, results and news. With an access "
     "token, every tool acts with the rights of the person who made the token — refused "
     "where they would be refused in the browser. The listed tools are the frequent ones; "
     f"for anything else use {FIND} (search by words), {DESCRIBE} (its parameters) and "
@@ -372,7 +372,10 @@ def operations(app) -> OpenAPIProvider:
 def build(app) -> FastMCP:
     """The MCP server for ``app`` — built once its routes are all registered."""
     server = FastMCP(
-        name="Deutsche Segel-Liga", instructions=_INSTRUCTIONS, providers=[operations(app)]
+        # The site's name from configuration, never from code (one code, several sites).
+        name=settings.mail_from_name,
+        instructions=_INSTRUCTIONS,
+        providers=[operations(app)],
     )
     server.add_transform(_Operations())
     server.add_middleware(

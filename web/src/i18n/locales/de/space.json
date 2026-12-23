@@ -326,6 +326,7 @@
         "claims": "Meine Abrechnungen",
         "documents": "Dokumente",
         "bank": "Bankverbindung",
+        "tokens": "Zugangstokens",
         "children": "Meine Kinder",
         "news": "News",
         "media": "Bilder",
@@ -644,5 +645,30 @@
     "accepted": "Verpflichtung zur Vertraulichkeit, Fassung {version}: angenommen am {date}.",
     "read": "Text lesen",
     "hide": "Text ausblenden"
+  },
+  "tokens": {
+    "title": "Zugangstokens",
+    "intro": "Mit einem Token arbeitet ein KI-Assistent – Claude oder ein anderer MCP-Client – mit Ihren Rechten auf dieser Seite: Er liest, was Sie lesen dürfen, und ändert mit „Lesen und schreiben“, was Sie ändern dürfen. Wo Sie abgewiesen würden, wird auch er abgewiesen. Was der Assistent an seinen Anbieter sendet, entscheiden Sie. Widerrufen Sie ein Token, sobald Sie es nicht mehr brauchen.",
+    "nameLabel": "Für",
+    "namePlaceholder": "Claude auf meinem Laptop",
+    "scopeLabel": "Darf",
+    "scopes": {
+      "read": "Nur lesen",
+      "read_write": "Lesen und schreiben"
+    },
+    "expiresLabel": "Gültig bis",
+    "create": "Token erstellen",
+    "empty": "Noch keine Zugangstokens.",
+    "shownOnce": "Das Token für „{name}“ – kopieren Sie es jetzt: Es wird nur dieses eine Mal angezeigt.",
+    "claudeCode": "Claude Code verbinden Sie mit dieser Zeile im Terminal:",
+    "copy": "Kopieren",
+    "copied": "Kopiert",
+    "done": "Fertig",
+    "validUntil": "gültig bis {date}",
+    "active": "aktiv",
+    "expired": "abgelaufen",
+    "revoke": "Widerrufen",
+    "revokeConfirm": "Endgültig widerrufen",
+    "revokeCancel": "Behalten"
   }
 }

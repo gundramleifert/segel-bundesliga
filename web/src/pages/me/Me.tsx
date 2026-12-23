@@ -10,6 +10,7 @@ import { Confidentiality } from "./Confidentiality";
 import { MyClubs } from "./MyClubs";
 import { MyJury } from "./MyJury";
 import { BankTab, ClaimsTab, DocumentsTab } from "./Papers";
+import { TokensTab } from "./Tokens";
 import { Wards, Waivers } from "./Waivers";
 import { useMySpace } from "./shared";
 import { WorkspaceFrame, type WorkspaceSection } from "./Workspace";
@@ -67,6 +68,8 @@ export function MeFrame({ active, overview }: { active?: string; overview?: Reac
     },
     { key: "documents", render: () => <DocumentsTab /> },
     { key: "bank", render: () => <BankTab /> },
+    // Story S-11: the keys I give an AI assistant (feature `mcp`).
+    { key: "tokens", render: () => <TokensTab /> },
     {
       key: "waivers",
       // Mine (S-1), then my children's (S-8) — a parent with no sailor record of their

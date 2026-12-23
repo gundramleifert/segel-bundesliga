@@ -29,6 +29,8 @@ export type { MediaDetail } from "./generated/model/mediaDetail";
 export type { ImportedOut } from "./generated/model/importedOut";
 export type { ImportKeyOut as ImportKey } from "./generated/model/importKeyOut";
 export type { ImportKeyCreated } from "./generated/model/importKeyCreated";
+export type { PersonalTokenOut as PersonalToken } from "./generated/model/personalTokenOut";
+export type { PersonalTokenCreated } from "./generated/model/personalTokenCreated";
 export type { SeriesTable } from "./generated/model/seriesTable";
 export type { SeriesStandingRow as SeriesRow } from "./generated/model/seriesStandingRow";
 export type { EventOut as EventSummary } from "./generated/model/eventOut";
@@ -111,6 +113,7 @@ export { ApiError } from "./http";
 /** Stories S-5, S-6: a person's own documents and bank account. */
 export type { PersonalDocumentOut as PersonalDocument } from "./generated/model/personalDocumentOut";
 export { DocumentKind } from "./generated/model/documentKind";
+export { TokenScope } from "./generated/model/tokenScope";
 export type { BankAccountOut as BankAccount } from "./generated/model/bankAccountOut";
 /** Stories F-2 to F-6: an expense claim, its items, and what it may be filed on. */
 export type { ClaimOut as Claim } from "./generated/model/claimOut";

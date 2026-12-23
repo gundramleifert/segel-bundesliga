@@ -41,6 +41,9 @@ x-api: &api
     # line there can switch it on; the dev login is for `tilt up` and scripts/dev-stack.sh.
     SBL_DEV_LOGIN: "false"
     SBL_CORS_ORIGINS: ${SBL_CORS_ORIGINS:-["http://localhost:8080"]}
+    # The parts switched on, the same list the web container reads: the API asks it for
+    # `mcp` (Stories S-11, B-26) — empty, the MCP endpoint does not exist.
+    SBL_FEATURES: ${SBL_FEATURES:-}
   depends_on: &api-depends
     db:
       condition: service_healthy
