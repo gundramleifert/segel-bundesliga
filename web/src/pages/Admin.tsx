@@ -25,7 +25,7 @@ import { useListParams, type ListParams } from "../lib/listParams";
 import { ErrorMessage, Loading, Empty } from "../components/Blocks";
 import { INPUT_CLASS, errorText, toggleSet } from "../lib/admin";
 import { Section, Field, Message } from "../components/Form";
-import { ClubSelector } from "../components/ClubSelector";
+import { SiteClubSelector } from "../components/ClubSelector";
 import { AddButton } from "../components/AddButton";
 import { AccessPanel } from "../components/AccessPanel";
 
@@ -250,7 +250,7 @@ function SeriesRow({ series, onChanged }: { series: SeriesAdmin; onChanged: () =
         <Stack className="mt-3">
           <AccessPanel object={`series:${series.id}`} testId={`admin-series-access-${series.id}`} />
           <Stack gap={3}>
-            <ClubSelector
+            <SiteClubSelector
               chosen={series.clubs}
               selectedIds={selectedClubs}
               toggle={toggleSet(setSelectedClubs)}

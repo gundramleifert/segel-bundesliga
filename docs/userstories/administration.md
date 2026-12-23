@@ -727,7 +727,7 @@ Two shapes, and the difference is the part worth remembering:
 
 The club and event lists now search on the **server**, so a search finds what it should
 rather than what happened to be downloaded. So does the **club picker** of the league
-office's series (`ClubSelector` without a `clubs` list, #87): it asks
+office's series (`SiteClubSelector`, #87): it asks
 `GET /api/admin/clubs?q=` as one types, and a club past the hundredth is found like the
 first. Since PR #95 (2026-12-23) **nothing that grows asks for the whole list**: the office's
 clubs and series are paged and searched (their counts — every club, those visible this

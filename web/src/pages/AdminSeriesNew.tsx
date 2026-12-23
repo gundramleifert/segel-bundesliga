@@ -7,7 +7,7 @@ import {
   useCreateSeries,
 } from "../api/generated/sbl";
 import { useInvalidate } from "../api/useApi";
-import { ClubSelector } from "../components/ClubSelector";
+import { SiteClubSelector } from "../components/ClubSelector";
 import { Field, Message } from "../components/Form";
 import { INPUT_CLASS, errorText, toggleSet } from "../lib/admin";
 import { AfterCreate, CancelButton, NewEntryPage } from "./AdminNewPage";
@@ -110,7 +110,7 @@ export function AdminSeriesNew() {
           </div>
 
           <Field label={t("series.clubsLabel")} hint={t("series.clubsHint", { count: selectedClubs.size })}>
-            <ClubSelector selectedIds={selectedClubs} toggle={toggle} testId="admin-series-clubs-select" />
+            <SiteClubSelector selectedIds={selectedClubs} toggle={toggle} testId="admin-series-clubs-select" />
           </Field>
 
           <div className="flex flex-wrap items-center gap-3">

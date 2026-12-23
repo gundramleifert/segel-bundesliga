@@ -24,7 +24,7 @@ Everything shared lives in `web/src/components/`. A component never imports from
 | `Form.tsx` | `Section`, `Field`, `Message` |
 | `TransferList.tsx` | `TransferList` — the two-pane "move it across" picker |
 | `SearchSelect.tsx` | `SearchSelect` + `useSearchTerm` — a dropdown over a list that grows: a search box asking the server, the first page of matches, "N more" |
-| `ClubSelector.tsx` | `ClubSelector` — `TransferList` for clubs: a given list filtered as typed, or (no `clubs`) every club searched on the server (#87) |
+| `ClubSelector.tsx` | `ClubSelector` — `TransferList` for clubs out of a given list (an event's candidates), filtered as typed; `SiteClubSelector` — every club on the site, searched and paged on the server (#87) |
 | `LineupPanel.tsx` | `LineupPanel` — a matchday's crew from the squad, with roles (Story V-2) |
 | `Tabs.tsx` | `TabbedView` |
 | `Steps.tsx` | `Steps` — where you are in a short, ordered sequence (Story VA-6) |
