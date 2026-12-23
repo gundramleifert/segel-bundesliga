@@ -12,8 +12,10 @@ import { Tip } from "../../components/Tip";
 import { SapAttribution } from "../../components/SapAttribution";
 import { ErrorMessage, LiveBadge, Loading, StatusBadge } from "../../components/Blocks";
 import { Card, Panel, PillSwitch, TextCard, tone } from "../../components/site/Cards";
+import { JsonLd } from "../../components/JsonLd";
 import { BARS, DepthPage, PageLoading, SubBar } from "../../components/site/Frame";
 import { eventDates, locationText } from "../../lib/format";
+import { sportsEvent } from "../../lib/jsonLd";
 import { actSlug, currentAct, hasResults, href, lastSailed, stateOf, type Act } from "../../lib/site";
 import { Crew } from "./act/Crew";
 import { NoticeBoard } from "./act/NoticeBoard";
@@ -121,6 +123,7 @@ function MatchdayView({
       kicker={kicker}
       subnav={subnav}
     >
+      <JsonLd data={sportsEvent(event, actTitle(act), window.location.origin + tabHref(fallback).replace(/\/[^/]+$/, ""))} testId="site-act-json-ld" />
       {/* Where a tab click scrolls to: the tab's top, just under the rows. */}
       <div ref={anchor} aria-hidden />
       {/* At least a screen tall, so a short tab can still be scrolled up to the rows;
