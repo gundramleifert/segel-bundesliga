@@ -118,6 +118,8 @@ export default function App() {
         <Route path="me" element={<MeIndex />} />
         <Route path="me/profile/:section?" element={<ProfilePage />} />
         <Route path="me/club/:id/:section?" element={<ClubPage />} />
+        {/* A page inside a club's section: one squad, one event entry's crew. */}
+        <Route path="me/club/:id/:section/:item" element={<ClubPage />} />
         <Route path="me/series/:id/:section?" element={<MySeriesPage />} />
         <Route path="me/event/:id/:section?" element={<MyEventPage />} />
         {/* Stories JU-1…JU-6, #91: the jury office, an event a page inside *Events*. */}

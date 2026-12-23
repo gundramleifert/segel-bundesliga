@@ -560,7 +560,9 @@ is a warning on the club screen only.
 
 Screen: the club's *Squads* section, `/me/club/:id/squads` (Story Z-10) — one row per
 series registration and per stand-alone event the club is entered in, each opening its
-squad (`SquadPanel`); the series' *Squad size & scoring* section sets the limits.
+squad on **a page of its own** inside the section, `/me/club/:id/squads/<team>`
+(`SquadPanel`, a back link to the list; decided 2026-12-23 — no row opening in place, no
+card inside a card); the series' *Squad size & scoring* section sets the limits.
 
 Endpoints: `GET /api/admin/teams/{team_id}/members`,
 `PUT /api/admin/teams/{team_id}/members`
@@ -590,9 +592,10 @@ Acceptance criteria:
 Endpoints: `PUT /api/admin/events/{slug}/crew`, `GET /api/admin/events/{slug}/crew/{team_id}`
 
 Screen: the *Events & crews* section of `/me/club/:id` (`/crews`, Story Z-10; the Matchdays
-tab before #32) lists the club's events and opens the lineup under each one — one row per
-team when the club enters several (VA-13) — (`LineupPanel`, Story V-12); administration and
-race officers use the same endpoint.
+tab before #32) lists the club's events — one row per team when the club enters several
+(VA-13) — each opening **its page** inside the section, `/me/club/:id/crews/<event>[-<n>]`,
+with the lineup (`LineupPanel`, Story V-12) and, for an event in no series, its squad above
+(decided 2026-12-23, as *Squads*); administration and race officers use the same endpoint.
 
 Tests: `api/tests/stories/test_lineup.py`, `e2e/club.spec.ts`
 

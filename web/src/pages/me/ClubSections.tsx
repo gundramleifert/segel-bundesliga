@@ -1,7 +1,7 @@
 import { keepPreviousData } from "@tanstack/react-query";
 import { Button } from "@heroui/react";
 import { useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
 import {
@@ -28,114 +28,36 @@ import { Badge, Empty, ErrorMessage, StatusBadge } from "../../components/Blocks
 import { OverAgeBadge } from "../../components/OverAgeBadge";
 import { LineupPanel } from "../../components/LineupPanel";
 import { SquadPanel } from "../../components/SquadPanel";
+import { BackLink, RowLink } from "../../components/RowLink";
 import { eventDates } from "../../lib/format";
+import { clubEventPath, clubSquads, clubTeamPath, eventRowOf, type ClubSquad } from "../../lib/club";
+import { sectionPath } from "../../lib/workspace";
 
 /** Story V-12's two lists, now sections of a club's page in my space (Story S-7):
  * the club's matchdays with their crews, and its series registrations with their squads.
- * Both are editable for the club's organizer and read-only for a member.
+ * Each row opens **a page of its own** inside its section (decided 2026-12-23 — rows
+ * opening in place put a card inside a card): `/me/club/<club>/crews/<row>` and
+ * `/me/club/<club>/squads/<team>`. Both are editable for the club's organizer and
+ * read-only for a member.
  */
 
-/** The club's matchdays, each with its lineup — Story V-2's door (Story V-12).
- *
- * One row per event entry, next matchday first. Opening a row shows `LineupPanel`, which
- * draws from the squad the entry belongs to — the series registration, or for an event in
- * no series the entry itself, whose squad is then shown right there too, or a club running
- * its own cup here could enter it and never register anyone. `?event=` keeps the open row
- * across a reload.
- */
+/** The club's matchdays — Story V-2's door (Story V-12): one row per event entry, next
+ * matchday first, each opening its page (`ClubEventPage`). */
 export function ClubEvents({ entry }: { entry: MyClubOut }) {
   const { t } = useTranslation("club");
-  const [params, setParams] = useSearchParams();
   const events = entry.events ?? [];
-  const open = params.get("event");
-
-  // One row per team: a club with a second team in an event (Story VA-13) lines each up
-  // on its own, so the row is the event and, from the second team on, its number.
-  const rowOf = (event: MyEvent) =>
-    (event.number ?? 1) > 1 ? `${event.event_id}-${event.number}` : String(event.event_id);
-  const toggle = (event: MyEvent) =>
-    setParams((previous) => {
-      const next = new URLSearchParams(previous);
-      if (open === rowOf(event)) next.delete("event");
-      else next.set("event", rowOf(event));
-      return next;
-    });
-
   return (
     <section data-testid={`my-club-events-${entry.club.id}`} className="grid grid-cols-[minmax(0,1fr)] gap-3">
       <p className="text-sm text-muted">{t("mine.eventsHint")}</p>
       {events.length ? (
         <ul className="grid grid-cols-[minmax(0,1fr)] gap-3" data-testid="my-club-events-list">
           {events.map((event) => {
-            const row = rowOf(event);
-            const isOpen = open === row;
+            const row = eventRowOf(event);
             return (
-              <li
-                key={event.team_id}
-                data-testid={`my-club-event-${row}`}
-                className="rounded-lg border border-separator bg-surface p-4"
-              >
-                <div className="flex flex-wrap items-center gap-3">
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate font-medium">
-                      {event.title}
-                      {(event.number ?? 1) > 1 && (
-                        <span className="ml-2 text-sm font-semibold">{event.team_name}</span>
-                      )}
-                      {event.series && (
-                        <span className="ml-2 text-sm font-normal text-muted">{event.series.name}</span>
-                      )}
-                    </p>
-                    <p className="text-sm text-muted">{eventDates(event)}</p>
-                  </div>
-                  <StatusBadge status={event.status} testId={`my-club-event-status-${row}`} />
-                  {!event.published && (
-                    <span
-                      data-testid={`my-club-event-draft-${row}`}
-                      className="rounded-full bg-surface-tertiary px-2.5 py-0.5 text-xs text-muted ring-1 ring-inset ring-border"
-                    >
-                      {t("mine.draftBadge")}
-                    </span>
-                  )}
-                  <Button
-                    size="sm"
-                    variant={isOpen ? "outline" : "primary"}
-                    onPress={() => toggle(event)}
-                    data-testid={`my-club-event-toggle-${row}`}
-                  >
-                    {isOpen ? t("mine.closeLineup") : t("mine.openLineup")}
-                  </Button>
-                </div>
-                {isOpen && (
-                  <div className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-4">
-                    {/* An event in no series has its squad on the club's first team there (V-1, VA-13). */}
-                    {!event.series && (
-                      <SquadPanel
-                        teamId={event.squad_team_id}
-                        title={t("mine.standaloneSquad")}
-                        readOnly={!entry.may_manage}
-                        mayAddPeople={entry.may_admin}
-                      />
-                    )}
-                    <LineupPanel
-                      eventId={event.event_id}
-                      teamId={event.team_id}
-                      squadTeamId={event.squad_team_id}
-                      crewSize={event.crew_size}
-                      readOnly={!entry.may_manage}
-                      testIdPrefix={`my-club-lineup-${row}`}
-                    />
-                    {event.published && (
-                      <Link
-                        to={`/events/${event.event_id}`}
-                        className="text-sm underline underline-offset-2"
-                        data-testid={`my-club-event-link-${row}`}
-                      >
-                        {t("mine.openEvent")}
-                      </Link>
-                    )}
-                  </div>
-                )}
+              <li key={event.team_id} data-testid={`my-club-event-${row}`}>
+                <RowLink to={clubEventPath(entry.club.id, row)} testId={`my-club-event-open-${row}`}>
+                  <EventHeading event={event} row={row} />
+                </RowLink>
               </li>
             );
           })}
@@ -147,33 +69,90 @@ export function ClubEvents({ entry }: { entry: MyClubOut }) {
   );
 }
 
+/** What an event entry is: its name (and team, from the second on), series, dates,
+ *  status — the row's text and the head of its page. */
+function EventHeading({ event, row, page = false }: { event: MyEvent; row: string; page?: boolean }) {
+  const { t } = useTranslation("club");
+  return (
+    <>
+      <span className="min-w-0 flex-1">
+        <span className={page ? "block text-xl font-semibold" : "block truncate font-medium"}>
+          {event.title}
+          {(event.number ?? 1) > 1 && <span className="ml-2 text-sm font-semibold">{event.team_name}</span>}
+          {event.series && <span className="ml-2 text-sm font-normal text-muted">{event.series.name}</span>}
+        </span>
+        <span className="block text-sm text-muted">{eventDates(event)}</span>
+      </span>
+      <StatusBadge status={event.status} testId={`my-club-event-status-${row}`} />
+      {!event.published && (
+        <span
+          data-testid={`my-club-event-draft-${row}`}
+          className="rounded-full bg-surface-tertiary px-2.5 py-0.5 text-xs text-muted ring-1 ring-inset ring-border"
+        >
+          {t("mine.draftBadge")}
+        </span>
+      )}
+    </>
+  );
+}
+
+/** One event entry's page (`/me/club/<club>/crews/<row>`): the crew for it —
+ * `LineupPanel`, drawn from the squad the entry belongs to: the series registration, or
+ * for an event in no series the entry itself, whose squad is then right here too, or a
+ * club running its own cup here could enter it and never register anyone. */
+export function ClubEventPage({ entry, event }: { entry: MyClubOut; event: MyEvent }) {
+  const { t } = useTranslation("club");
+  const { t: ts } = useTranslation("space");
+  const row = eventRowOf(event);
+  return (
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-6" data-testid={`my-club-event-page-${row}`}>
+      <BackLink
+        to={sectionPath({ kind: "club", id: entry.club.id }, "crews")}
+        label={ts("workspace.sectionLabels.club.crews")}
+        testId="my-club-event-back"
+      />
+      <header className="flex flex-wrap items-center gap-3">
+        <EventHeading event={event} row={row} page />
+      </header>
+      {event.published && (
+        <Link to={`/events/${event.event_id}`} className="w-fit text-sm underline underline-offset-2" data-testid={`my-club-event-link-${row}`}>
+          {t("mine.openEvent")}
+        </Link>
+      )}
+      {/* An event in no series has its squad on the club's first team there (V-1, VA-13). */}
+      {!event.series && (
+        <SquadPanel
+          teamId={event.squad_team_id}
+          title={t("mine.standaloneSquad")}
+          readOnly={!entry.may_manage}
+          mayAddPeople={entry.may_admin}
+        />
+      )}
+      <LineupPanel
+        eventId={event.event_id}
+        teamId={event.team_id}
+        squadTeamId={event.squad_team_id}
+        crewSize={event.crew_size}
+        readOnly={!entry.may_manage}
+        testIdPrefix={`my-club-lineup-${row}`}
+      />
+    </div>
+  );
+}
+
 /** One club's series registrations, each with its squad — a list, like the matchdays.
  *
- * A row per registration, the squad opening under it on demand (`?team=` keeps the open
- * one across a reload). Tabs were the first shape and did not scale: a club that sails
- * ten series gets ten tab labels in a strip, and a strip says nothing about any of them,
- * where a row can state the year and how many are registered before anyone opens it.
- * A squad belongs to a series registration, never to a club as such (Story V-1).
+ * A row per registration, each opening its squad's page (`ClubTeamPage`). Tabs were the
+ * first shape and did not scale: a club that sails ten series gets ten tab labels in a
+ * strip, and a strip says nothing about any of them, where a row can state the year and
+ * how many are registered before anyone opens it. A squad belongs to a series
+ * registration, never to a club as such (Story V-1).
  */
 export function ClubTeams({ entry }: { entry: MyClubOut }) {
   const { t } = useTranslation("club");
   const { t: ts } = useTranslation("space");
-  const [params, setParams] = useSearchParams();
   const teams = entry.teams ?? [];
-  const open = params.get("team");
-  // Story Z-10: *Squads* is the one place for every squad of the club — a stand-alone
-  // event's too, which sits on the club's first team there (V-1, VA-13). Once per event.
-  const standalone = (entry.events ?? []).filter(
-    (event, i, all) => !event.series && all.findIndex((e) => e.squad_team_id === event.squad_team_id) === i,
-  );
-
-  const toggle = (teamId: number) =>
-    setParams((previous) => {
-      const next = new URLSearchParams(previous);
-      if (open === String(teamId)) next.delete("team");
-      else next.set("team", String(teamId));
-      return next;
-    });
+  const standalone = clubSquads(entry).filter((s) => s.event);
 
   if (!teams.length && !standalone.length) {
     return <Empty testId={`my-club-no-teams-${entry.club.id}`}>{t("mine.noTeamsText")}</Empty>;
@@ -183,93 +162,66 @@ export function ClubTeams({ entry }: { entry: MyClubOut }) {
     <section data-testid={`my-club-teams-${entry.club.id}`} className="grid grid-cols-[minmax(0,1fr)] gap-3">
       <p className="text-sm text-muted">{t("mine.seriesHint")}</p>
       <ul className="grid grid-cols-[minmax(0,1fr)] gap-3" data-testid="my-club-teams-list">
-        {teams.map((team) => {
-          const isOpen = open === String(team.team_id);
-          return (
-            <li
-              key={team.team_id}
-              data-testid={`my-club-team-${team.team_id}`}
-              className="rounded-lg border border-separator bg-surface p-4"
-            >
-              <div className="flex flex-wrap items-center gap-3">
-                <div className="min-w-0 flex-1">
-                  <p className="truncate font-medium">
-                    <Link data-testid={`my-club-team-series-${team.team_id}`} to={`/series/${team.series.id}`} className="underline-offset-2 hover:underline">
-                      {team.series.name}
-                    </Link>
-                  </p>
-                  <p className="text-sm text-muted" data-testid={`my-club-team-size-${team.team_id}`}>
-                    {t("mine.squadSize", {
-                      count: team.squad_size,
-                      min: team.squad_min,
-                      max: team.squad_max,
-                    })}
-                  </p>
-                </div>
-                <Button
-                  size="sm"
-                  variant={isOpen ? "outline" : "primary"}
-                  onPress={() => toggle(team.team_id)}
-                  data-testid={`my-club-team-toggle-${team.team_id}`}
-                >
-                  {isOpen ? t("mine.closeSquad") : t("mine.openSquad")}
-                </Button>
-              </div>
-              {isOpen && (
-                <div className="mt-4">
-                  <SquadPanel
-                    teamId={team.team_id}
-                    title={team.series.name}
-                    // A member who is not this club's organizer sees the squad and cannot
-                    // change it. The controls are absent rather than disabled: a disabled
-                    // button is a promise the server would not keep anyway.
-                    readOnly={!entry.may_manage}
-                    mayAddPeople={entry.may_admin}
-                  />
-                </div>
-              )}
-            </li>
-          );
-        })}
-        {standalone.map((event) => {
-          const isOpen = open === String(event.squad_team_id);
-          return (
-            <li
-              key={`event-${event.squad_team_id}`}
-              data-testid={`my-club-team-${event.squad_team_id}`}
-              className="rounded-lg border border-separator bg-surface p-4"
-            >
-              <div className="flex flex-wrap items-center gap-3">
-                <div className="min-w-0 flex-1">
-                  <p className="truncate font-medium">{event.title}</p>
-                  <p className="text-sm text-muted">
-                    {ts("clubSections.standaloneEvent")} · {eventDates(event)}
-                  </p>
-                </div>
-                <Button
-                  size="sm"
-                  variant={isOpen ? "outline" : "primary"}
-                  onPress={() => toggle(event.squad_team_id)}
-                  data-testid={`my-club-team-toggle-${event.squad_team_id}`}
-                >
-                  {isOpen ? t("mine.closeSquad") : t("mine.openSquad")}
-                </Button>
-              </div>
-              {isOpen && (
-                <div className="mt-4">
-                  <SquadPanel
-                    teamId={event.squad_team_id}
-                    title={event.title}
-                    readOnly={!entry.may_manage}
-                    mayAddPeople={entry.may_admin}
-                  />
-                </div>
-              )}
-            </li>
-          );
-        })}
+        {teams.map((team) => (
+          <li key={team.team_id} data-testid={`my-club-team-${team.team_id}`}>
+            <RowLink to={clubTeamPath(entry.club.id, team.team_id)} testId={`my-club-team-open-${team.team_id}`}>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate font-medium">{team.series.name}</span>
+                <span className="block text-sm text-muted" data-testid={`my-club-team-size-${team.team_id}`}>
+                  {t("mine.squadSize", { count: team.squad_size, min: team.squad_min, max: team.squad_max })}
+                </span>
+              </span>
+            </RowLink>
+          </li>
+        ))}
+        {standalone.map(({ teamId, event }) => (
+          <li key={`event-${teamId}`} data-testid={`my-club-team-${teamId}`}>
+            <RowLink to={clubTeamPath(entry.club.id, teamId)} testId={`my-club-team-open-${teamId}`}>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate font-medium">{event?.title}</span>
+                <span className="block text-sm text-muted">
+                  {ts("clubSections.standaloneEvent")} · {event && eventDates(event)}
+                </span>
+              </span>
+            </RowLink>
+          </li>
+        ))}
       </ul>
     </section>
+  );
+}
+
+/** One squad's page (`/me/club/<club>/squads/<team>`): what it is for, and `SquadPanel` —
+ *  editable for the club's organizer; a member sees the squad and cannot change it, the
+ *  controls absent rather than disabled (a disabled button is a promise the server would
+ *  not keep anyway). */
+export function ClubTeamPage({ entry, squad }: { entry: MyClubOut; squad: ClubSquad }) {
+  const { t: ts } = useTranslation("space");
+  return (
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-6" data-testid={`my-club-team-page-${squad.teamId}`}>
+      <BackLink
+        to={sectionPath({ kind: "club", id: entry.club.id }, "squads")}
+        label={ts("workspace.sectionLabels.club.squads")}
+        testId="my-club-team-back"
+      />
+      <header className="flex flex-col gap-1">
+        <h2 className="text-xl font-semibold">
+          {squad.series ? (
+            <Link data-testid={`my-club-team-series-${squad.teamId}`} to={`/series/${squad.series.id}`} className="underline-offset-2 hover:underline">
+              {squad.series.name}
+            </Link>
+          ) : (
+            squad.title
+          )}
+        </h2>
+        {squad.event && (
+          <p className="text-sm text-muted">
+            {ts("clubSections.standaloneEvent")} · {eventDates(squad.event)}
+          </p>
+        )}
+      </header>
+      <SquadPanel teamId={squad.teamId} title={squad.title} readOnly={!entry.may_manage} mayAddPeople={entry.may_admin} />
+    </div>
   );
 }
 
