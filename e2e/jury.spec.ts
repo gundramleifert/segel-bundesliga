@@ -104,9 +104,12 @@ describeStory("JU-1/JU-2/JU-3/JU-4/JU-5/JU-6: the jury organizer staffs an event
     // JU-6: below the event's jury, on the same page, writing to it by state — approved
     // by default, the count shown before sending.
     await expect(page.getByTestId("jury-messages-state-approved")).toBeChecked();
-    await expect(page.getByTestId("jury-messages-count")).toHaveText(/reaches [1-9]\d* judges?/i);
+    // Whom it reaches, by name — one must know whom one writes to.
+    await expect(page.getByTestId("jury-messages-count")).toHaveText(/^to [1-9]\d* judges?:/i);
+    await expect(page.getByTestId("jury-messages-recipients")).toContainText("Jule Richter");
     await page.getByTestId("jury-messages-state-approved").uncheck();
     await expect(page.getByTestId("jury-messages-send")).toBeDisabled();
+    await expect(page.getByTestId("jury-messages-count")).toHaveCount(0);
     await page.getByTestId("jury-messages-state-approved").check();
     await page.getByTestId("jury-messages-state-available").check();
     await page.getByTestId("jury-messages-subject").fill("Anreise");

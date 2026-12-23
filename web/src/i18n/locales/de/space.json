@@ -603,8 +603,7 @@
     "send": "An sie schreiben",
     "sent": "{mailed, plural, one {# Mail gesendet} other {# Mails gesendet}}.",
     "eventJuryStates": "An die Schiedsrichter mit einem dieser Stände",
-    "eventJuryNoState": "Mindestens einen Stand wählen.",
-    "eventJuryReaches": "{recipients, plural, =0 {Erreicht noch niemanden.} one {Erreicht # Schiedsrichter.} other {Erreicht # Schiedsrichter.}}",
+    "eventJuryReaches": "{recipients, plural, one {An # Schiedsrichter:} other {An # Schiedsrichter:}}",
     "eventJurySend": "An sie schreiben",
     "eventJurySent": "{mailed, plural, =0 {Niemand in diesen Ständen; keine Mail gesendet.} one {# Mail gesendet.} other {# Mails gesendet.}}",
     "todoTitle": "Zu tun",
@@ -625,7 +624,10 @@
     "messagesTitle": "Der Jury schreiben",
     "backToEvents": "Veranstaltungen",
     "noLicence": "keine Lizenz angegeben",
-    "eventOver": "Veranstaltung vorbei"
+    "eventOver": "Veranstaltung vorbei",
+    "eventJuryNobody": "Erreicht noch niemanden.",
+    "recipientsMore": "+ {count} weitere",
+    "recipientsFewer": "weniger zeigen"
   },
   "confidentiality": {
     "title": "Verpflichtung zur Vertraulichkeit",

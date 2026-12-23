@@ -567,7 +567,8 @@ class TestWritingToAJury:
     ):
         """JU-6: one mail to each judge in any of the states picked, approved by default —
         the column's sets; a judge out of the pool only as the jury they still are; never
-        one taken off, or a `jury` given another way. The count is shown before."""
+        one taken off, or a `jury` given another way. The count and the names are shown
+        before."""
         organizer = await _organizer(client, caplog)
         hamburg = ids.event(HAMBURG)
         staffed = await _staffed(client, caplog, organizer, hamburg)
@@ -588,7 +589,15 @@ class TestWritingToAJury:
         assert response.status_code == 200, response.text
         mailed = _mailed(caplog)
         assert response.json() == {"mailed": len(mailed)}
-        assert counted.json() == {"recipients": len(mailed)}
+        # Whom it reaches, not only how many: their names, in name order (one must know
+        # whom one writes to).
+        counted_body = counted.json()
+        assert counted_body["recipients"] == len(mailed)
+        people = counted_body["people"]
+        assert len(people) == len(mailed)
+        assert set(people[0]) == {"user_id", "name"} if people else True
+        names = [p["name"] for p in people]
+        assert names == sorted(names, key=str.casefold)
         assert len(mailed) == len(set(mailed)), "one mail each"
         assert {staffed[r] for r in reached} <= set(mailed)
         assert not {e for r, e in staffed.items() if r not in reached} & set(mailed)

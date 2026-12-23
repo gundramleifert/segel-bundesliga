@@ -188,8 +188,13 @@ Acceptance criteria:
   the event's jury is *approved* and written to — they are still its jury; their other
   requests went with them (JU-1), so they are in no other state. Nobody else: a `jury`
   given on the event some other way (Z-2) is not mine to write to.
-- **Before I send I see how many it reaches** (`GET /api/jury/events/{event_id}/recipients`,
-  the same `states`); after sending, how many were written to, none included.
+- **Before I send I see whom it reaches** (`GET /api/jury/events/{event_id}/recipients`,
+  the same `states`: how many, and their names in name order, one query) — one line,
+  "To 3 judges: Jule Richter, Malte Hansen, Svea Lorenz": up to four all named, from five
+  on the first three and "+ N more", unfolding in place and folding again (the owner,
+  2026-12-23: one must know whom one writes to, without it taking much room); nothing
+  while no state is ticked, "reaches nobody" at zero. After sending, how many were
+  written to, none included.
 - **Below the event's jury, on the event's page** in the jury office's *Events* (#91).
 - An event over may still be written to (a thank-you, the claims) — no longer a row of
   *Events*, its page (`/me/jury/events/<id>`) still holds the writing; an event that does not

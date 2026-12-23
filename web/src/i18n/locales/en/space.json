@@ -603,8 +603,7 @@
     "send": "Write to them",
     "sent": "{mailed, plural, one {# mail sent} other {# mails sent}}.",
     "eventJuryStates": "To the judges in any of these states",
-    "eventJuryNoState": "Pick at least one state.",
-    "eventJuryReaches": "{recipients, plural, =0 {Reaches nobody yet.} one {Reaches # judge.} other {Reaches # judges.}}",
+    "eventJuryReaches": "{recipients, plural, one {To # judge:} other {To # judges:}}",
     "eventJurySend": "Write to them",
     "eventJurySent": "{mailed, plural, =0 {Nobody in these states; no mail sent.} one {# mail sent.} other {# mails sent.}}",
     "todoTitle": "To do",
@@ -625,7 +624,10 @@
     "messagesTitle": "Write to the jury",
     "backToEvents": "Events",
     "noLicence": "no licence given",
-    "eventOver": "Event over"
+    "eventOver": "Event over",
+    "eventJuryNobody": "Reaches nobody yet.",
+    "recipientsMore": "+ {count} more",
+    "recipientsFewer": "show fewer"
   },
   "confidentiality": {
     "title": "Confidentiality undertaking",

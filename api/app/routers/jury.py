@@ -40,6 +40,7 @@ from app.schemas.jury import (
     MessageIn,
     MessageOut,
     MyJuryOut,
+    RecipientOut,
     RecipientsOut,
 )
 from app.services import grants, jury
@@ -280,15 +281,20 @@ async def _write(
 @router.get(
     "/events/{event_id}/recipients",
     response_model=RecipientsOut,
-    summary="Count whom a message to an event would reach",
+    summary="Whom a message to an event would reach",
 )
 async def count_event_recipients(
     event_id: int,
     states: list[JuryFilterState] = Query(default=DEFAULT_RECIPIENTS, min_length=1),
     session: AsyncSession = Depends(get_session),
 ) -> RecipientsOut:
-    """Story JU-6: the number of judges in any of these states, before writing."""
-    return RecipientsOut(recipients=await jury.count_at(session, event_id, states))
+    """Story JU-6: whom a message to these states would reach — how many, and their names
+    in name order — before writing."""
+    people = await jury.recipients_at(session, event_id, states)
+    return RecipientsOut(
+        recipients=len(people),
+        people=[RecipientOut(user_id=user_id, name=name) for user_id, name in people],
+    )
 
 
 @router.post(

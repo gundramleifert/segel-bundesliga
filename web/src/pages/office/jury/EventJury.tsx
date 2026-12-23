@@ -172,6 +172,50 @@ function EventJury({ eventId }: { eventId: number }) {
   );
 }
 
+/** Up to this many recipients are all named; from one more on, the first `FOLDED` and
+ *  "+ N more" — never "+ 1 more" (the owner, 2026-12-23). */
+const ALL_NAMED = 4;
+const FOLDED = 3;
+
+/** Whom a message reaches (JU-6), in one line: "To 3 judges: A, B, C" — one must know
+ *  whom one writes to. Beyond `ALL_NAMED`, the rest unfolds in place and folds again. */
+function Recipients({ people }: { people: readonly { user_id: number; name: string }[] | null }) {
+  const { t } = useTranslation("space");
+  const [unfolded, setUnfolded] = useState(false);
+  if (people === null) return <p className="text-sm text-muted" data-testid="jury-messages-count">…</p>;
+  if (!people.length) {
+    return (
+      <p className="text-sm text-muted" data-testid="jury-messages-count">
+        {t("jury.eventJuryNobody")}
+      </p>
+    );
+  }
+  const folds = people.length > ALL_NAMED;
+  const shown = folds && !unfolded ? people.slice(0, FOLDED) : people;
+  return (
+    <p className="text-sm text-muted" data-testid="jury-messages-count">
+      {t("jury.eventJuryReaches", { recipients: people.length })}{" "}
+      <span className="text-foreground" data-testid="jury-messages-recipients">
+        {shown.map((p) => p.name).join(", ")}
+      </span>
+      {folds && (
+        <>
+          {" "}
+          <button
+            type="button"
+            className="underline underline-offset-2 hover:text-foreground"
+            aria-expanded={unfolded}
+            onClick={() => setUnfolded((now) => !now)}
+            data-testid="jury-messages-more"
+          >
+            {unfolded ? t("jury.recipientsFewer") : t("jury.recipientsMore", { count: people.length - FOLDED })}
+          </button>
+        </>
+      )}
+    </p>
+  );
+}
+
 /** Writing to an event's judges (JU-6), below its jury: by their state there — approved
  *  by default; the server counts them before and finds them when sent. */
 function Messages({ eventId }: { eventId: number }) {
@@ -202,9 +246,7 @@ function Messages({ eventId }: { eventId: number }) {
           </label>
         ))}
       </fieldset>
-      <p className="text-sm text-muted" data-testid="jury-messages-count">
-        {states.length === 0 ? t("jury.eventJuryNoState") : count.data ? t("jury.eventJuryReaches", { ...count.data }) : "…"}
-      </p>
+      {states.length > 0 && <Recipients people={count.data?.people ?? null} />}
       <Field label={t("jury.subject")}>
         <input className={INPUT_CLASS} value={subject} onChange={(e) => setSubject(e.target.value)} data-testid="jury-messages-subject" />
       </Field>

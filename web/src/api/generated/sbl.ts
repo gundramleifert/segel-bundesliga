@@ -15398,8 +15398,9 @@ export const getCountEventRecipientsUrl = (eventId: number,
 }
 
 /**
- * Story JU-6: the number of judges in any of these states, before writing.
- * @summary Count whom a message to an event would reach
+ * Story JU-6: whom a message to these states would reach — how many, and their names
+ * in name order — before writing.
+ * @summary Whom a message to an event would reach
  */
 export const countEventRecipients = async (eventId: number,
     params?: CountEventRecipientsParams, options?: RequestInit): Promise<RecipientsOut> => {
@@ -15476,7 +15477,7 @@ export function useCountEventRecipients<TData = Awaited<ReturnType<typeof countE
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * @summary Count whom a message to an event would reach
+ * @summary Whom a message to an event would reach
  */
 
 export function useCountEventRecipients<TData = Awaited<ReturnType<typeof countEventRecipients>>, TError = ErrorType<ProblemDetails>>(

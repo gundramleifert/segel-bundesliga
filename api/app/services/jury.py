@@ -208,15 +208,18 @@ async def judges_at(
     return event, list(rows.scalars())
 
 
-async def count_at(session: AsyncSession, event_id: int, states: Iterable[JuryFilterState]) -> int:
-    """How many judges :func:`judges_at` would find — counted, not loaded."""
+async def recipients_at(
+    session: AsyncSession, event_id: int, states: Iterable[JuryFilterState]
+) -> list[tuple[int, str]]:
+    """Whom :func:`judges_at` would find — id and name only, in name order, one query
+    (JU-6: one must know whom one writes to)."""
     await get_or_404(session, Event, event_id)
-    return (
-        await session.scalar(
-            select(func.count()).select_from(User).where(_holding(event_id, states))
-        )
-        or 0
+    rows = await session.execute(
+        select(User.id, User.display_name)
+        .where(_holding(event_id, states))
+        .order_by(User.display_name, User.id)
     )
+    return [(user_id, name) for user_id, name in rows.all()]
 
 
 async def staffing(
