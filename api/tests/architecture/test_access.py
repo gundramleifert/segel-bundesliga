@@ -54,6 +54,7 @@ OPEN: dict[str, str] = {
     "GET /api/media": "public — the library's published pictures",
     "GET /api/media/{file_name}": "public — the served sizes, never the original",
     "GET /api/waiver": "the waiver's text, read before signing",
+    "GET /llms.txt": "public — the site described for AI assistants (B-26), published only",
     # Signing in — nobody is signed in yet.
     "GET /api/auth/providers": "sign-in",
     "POST /api/auth/register": "sign-in (SBL_ALLOW_REGISTRATION)",

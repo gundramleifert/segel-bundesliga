@@ -41,6 +41,7 @@ from app.routers import (
     guardians,
     invitations,
     jury,
+    llms,
     me,
     media,
     payments,
@@ -193,6 +194,7 @@ app.include_router(media.admin_router)
 app.include_router(media.import_router)
 app.include_router(media.public_router)
 app.include_router(feedback.router)
+app.include_router(llms.router)
 
 if settings.dev_login:
     # Development only: login without verification to try out roles.

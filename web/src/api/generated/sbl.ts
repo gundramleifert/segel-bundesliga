@@ -22212,6 +22212,108 @@ export const useMarkFeedback = <TError = ErrorType<ProblemDetails>,
       return useMutation(getMarkFeedbackMutationOptions(options), queryClient);
     }
 
+export const getGetLlmsTxtUrl = () => {
+
+
+
+
+  return `/llms.txt`
+}
+
+/**
+ * Published data only; markdown as llmstxt.org lays it out.
+ * @summary The site described for AI assistants (llmstxt.org)
+ */
+export const getLlmsTxt = async ( options?: RequestInit): Promise<string> => {
+
+  return http<string>(getGetLlmsTxtUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetLlmsTxtQueryKey = () => {
+    return [
+    `/llms.txt`
+    ] as const;
+    }
+
+
+export const getGetLlmsTxtQueryOptions = <TData = Awaited<ReturnType<typeof getLlmsTxt>>, TError = ErrorType<ProblemDetails>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLlmsTxt>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetLlmsTxtQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getLlmsTxt>>> = ({ signal }) => getLlmsTxt({ signal });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getLlmsTxt>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetLlmsTxtQueryResult = NonNullable<Awaited<ReturnType<typeof getLlmsTxt>>>
+export type GetLlmsTxtQueryError = ErrorType<ProblemDetails>
+
+
+export function useGetLlmsTxt<TData = Awaited<ReturnType<typeof getLlmsTxt>>, TError = ErrorType<ProblemDetails>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLlmsTxt>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getLlmsTxt>>,
+          TError,
+          Awaited<ReturnType<typeof getLlmsTxt>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetLlmsTxt<TData = Awaited<ReturnType<typeof getLlmsTxt>>, TError = ErrorType<ProblemDetails>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLlmsTxt>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getLlmsTxt>>,
+          TError,
+          Awaited<ReturnType<typeof getLlmsTxt>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetLlmsTxt<TData = Awaited<ReturnType<typeof getLlmsTxt>>, TError = ErrorType<ProblemDetails>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLlmsTxt>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary The site described for AI assistants (llmstxt.org)
+ */
+
+export function useGetLlmsTxt<TData = Awaited<ReturnType<typeof getLlmsTxt>>, TError = ErrorType<ProblemDetails>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLlmsTxt>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetLlmsTxtQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
 export const getListTestUsersUrl = () => {
 
 
