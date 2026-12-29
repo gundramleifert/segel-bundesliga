@@ -16,9 +16,10 @@ things differ underneath and are handled here, not at the callers:
   pass through the API either way; there are no presigned links to a private file.
 * **Asking whether a file exists is a network request on S3.** A club's crest is looked
   up on every serialized club (``ClubOut``), so the S3 backend keeps what it learned
-  about each key — written, deleted, or asked — for ``SBL_S3_CACHE_SECONDS``. The API is
-  one process (``app/live.py``), so its own writes are always current; the timeout only
-  bounds how long a change made *outside* it goes unseen.
+  about each key — written, deleted, or asked — for ``SBL_S3_CACHE_SECONDS``. A process's
+  own writes are always current, and it tells the other API processes (``on_change``,
+  wired to the live relay in ``app/main.py``), which :meth:`S3Storage.forget` the key; the
+  timeout only bounds how long a change made *outside* the API goes unseen.
 
 The calls are synchronous like the disk calls they replaced; a route that serves a file
 does it through :func:`respond`, which runs them off the event loop.
@@ -29,6 +30,7 @@ from __future__ import annotations
 import asyncio
 import threading
 import time
+from collections.abc import Callable
 from functools import cache
 from pathlib import Path
 from typing import NamedTuple, Protocol
@@ -157,6 +159,9 @@ class S3Storage:
         self.region = region
         self.cache_seconds = cache_seconds
         self._known: dict[str, _Known] = {}
+        #: Called with each key this process wrote or deleted — the other API processes
+        #: forget what they knew of it (``app/main.py``). May be called from any thread.
+        self.on_change: Callable[[str], None] | None = None
         self._lock = threading.Lock()
         self._bucket_ready = False
         self._bucket_lock = threading.Lock()
@@ -167,6 +172,15 @@ class S3Storage:
     def _remember(self, key: str, stamp: int | None) -> None:
         with self._lock:
             self._known[key] = _Known(stamp, time.monotonic() + self.cache_seconds)
+
+    def _changed(self, key: str) -> None:
+        if self.on_change is not None:
+            self.on_change(key)
+
+    def forget(self, key: str) -> None:
+        """Another process changed ``key``: ask the store next time."""
+        with self._lock:
+            self._known.pop(key, None)
 
     def _missing(self, error: Exception) -> bool:
         code = getattr(error, "response", {}).get("Error", {}).get("Code", "")
@@ -214,6 +228,7 @@ class S3Storage:
         self.ensure_bucket()
         self.client.put_object(Bucket=self.bucket, Key=self._key(key), Body=data)
         self._remember(key, int(time.time()))
+        self._changed(key)
 
     def get(self, key: str) -> bytes | None:
         from botocore.exceptions import ClientError
@@ -259,6 +274,7 @@ class S3Storage:
             if not self._missing(error):
                 raise
         self._remember(key, None)
+        self._changed(key)
 
     def keys(self, prefix: str) -> list[str]:
         from botocore.exceptions import ClientError

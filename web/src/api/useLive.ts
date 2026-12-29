@@ -23,11 +23,11 @@
  */
 import { useEffect, useRef, useState } from "react";
 
-import { useInvalidate } from "./useApi";
+import { type InvalidateTarget, useInvalidate } from "./useApi";
 
 export type LiveState = "live" | "reconnecting" | "off";
 
-type Target = readonly unknown[] | string;
+type Target = InvalidateTarget;
 
 /** Failed connects in a row before the hook stops trusting the stream and polls instead. */
 const FAILURES_BEFORE_POLLING = 3;
