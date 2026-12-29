@@ -40,7 +40,8 @@ async function newestMail(request: APIRequestContext, email: string, since: Date
         text = (await (await request.get(`${MAILPIT}/api/v1/message/${fresh.ID}`)).json()).Text as string;
         return true;
       },
-      { message: `a mail to ${email}`, timeout: 20_000 },
+      // 60 s: staging's Mailpit, reached through an SSH tunnel, can lag under a run.
+      { message: `a mail to ${email}`, timeout: 60_000 },
     )
     .toBe(true);
   return text;

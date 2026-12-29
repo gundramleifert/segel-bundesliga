@@ -30,6 +30,12 @@ trap 'ssh -S "$SOCKET" -O exit "$SERVER" 2>/dev/null || true' EXIT
 curl -sf -o /dev/null "http://127.0.0.1:$LOCAL_PORT/mail/api/v1/info" \
   || { echo "staging's Mailpit does not answer — docs/deploy-server.md § Staging's mailbox" >&2; exit 1; }
 
+# The mailbox keeps every run's mails, and past a few hundred the journeys' lookups time
+# out (2026-12-23: 554 mails, J-5 and J-8 red with their mail in the box). Each run starts
+# with the test addresses' mails gone — only `@example.com`; a tester's real mail stays.
+curl -sf -o /dev/null -X DELETE "http://127.0.0.1:$LOCAL_PORT/mail/api/v1/search?query=to:example.com" \
+  || echo "could not clear the test mails in staging's Mailpit — walking on" >&2
+
 # Without the fake (profile `sapfake` off) J-10 skips itself, saying so; the rest walk on.
 curl -sf -o /dev/null "http://127.0.0.1:$LOCAL_SAP_PORT/gwt/status" \
   || echo "staging's SAP fake does not answer — J-10 will be skipped (docs/deploy-server.md § Staging's SAP Sailing)" >&2
