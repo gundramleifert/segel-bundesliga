@@ -7,7 +7,7 @@
  */
 import i18n from "../i18n";
 import { type ProblemDetail, describeProblem, isProblem, problemCode } from "./problems";
-import { getToken } from "./session";
+import { getToken, setToken } from "./session";
 
 export class ApiError extends Error {
   // No constructor shorthand: this project builds with `erasableSyntaxOnly`.
@@ -81,6 +81,11 @@ export async function http<T>(url: string, init: RequestInit = {}): Promise<T> {
   if (token) headers.set("Authorization", `Bearer ${token}`);
 
   const response = await fetch(url, { ...init, headers });
+  // A 401 to a request that carried a token means the token is dead (expired, or its
+  // account gone): forget it, or every page asks again with it and the console fills with
+  // 401s while the site shows "Sign in" anyway. A guest route never answers 401 for a bad
+  // token — it treats the caller as a guest — so this only fires on a signed-in route.
+  if (response.status === 401 && token && getToken() === token) setToken(null);
   if (!response.ok) throw await apiError(response);
 
   // 204 and an empty body: `response.json()` throws on both, and several endpoints here
