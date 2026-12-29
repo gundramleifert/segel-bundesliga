@@ -678,6 +678,17 @@
       "jury": "Jurybüro",
       "editorial": "Nachrichten, Presse und Bilder",
       "me": "Mein Bereich"
-    }
+    },
+    "fromApp": "aus der App angemeldet"
+  },
+  "consent": {
+    "title": "Anmeldung für eine KI-App",
+    "signInFirst": "Eine KI-App möchte auf dieser Website als Sie arbeiten. Melden Sie sich zuerst an; dann entscheiden Sie, was sie darf.",
+    "asks": "{client} möchte als Sie handeln",
+    "actsAsYou": "Sie liest – und ändert, wenn Sie Schreiben erlauben –, was Sie dürfen, mit Ihren Rechten; wo Sie abgewiesen würden, wird auch sie abgewiesen.",
+    "sendsBackTo": "Ihre Antwort geht zurück an {host}.",
+    "revokeLater": "Sie steht unter Ich › Zugangstokens, wo Sie sie jederzeit widerrufen können.",
+    "allow": "Erlauben",
+    "deny": "Ablehnen"
   }
 }

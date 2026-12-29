@@ -33,6 +33,7 @@ class EntityType(StrEnum):
     PERSONAL_DOCUMENT = "personal_document"
     PERSON = "person"
     CLUB = "club"
+    PERSONAL_TOKEN = "personal_token"
 
 
 def audit(

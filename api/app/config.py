@@ -90,6 +90,8 @@ class Settings(BaseSettings):
     # In-process — per API process, forgotten at a restart.
     mcp_rate_per_second: float = 10
     mcp_burst: int = 60
+    # OAuth client registrations per client address an hour, per API process (Story S-11).
+    mcp_registrations_per_hour: int = 20
 
     # Development aid: issues access tokens without verification (app/routers/dev.py).
     # Intentionally a separate setting and not tied to debug — it must never be active

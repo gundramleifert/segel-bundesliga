@@ -678,6 +678,17 @@
       "jury": "Jury office",
       "editorial": "News, press and pictures",
       "me": "My space"
-    }
+    },
+    "fromApp": "signed in from the app"
+  },
+  "consent": {
+    "title": "Sign in for an AI app",
+    "signInFirst": "An AI app asks to work on this site as you. Sign in first; then you decide what it may.",
+    "asks": "{client} asks to act as you",
+    "actsAsYou": "It will read — and, if you allow writing, change — what you may, with your rights; it is refused wherever you would be.",
+    "sendsBackTo": "Your answer goes back to {host}.",
+    "revokeLater": "It is listed under Me › Access tokens, where you can revoke it at any time.",
+    "allow": "Allow",
+    "deny": "Deny"
   }
 }

@@ -80,7 +80,7 @@ export function Account() {
  * backend deliberately never reveals whether an address already has an account, so the
  * "check your email" step reads the same either way.
  */
-function SignIn() {
+export function SignIn() {
   const { t } = useTranslation("account");
   const [mode, setMode] = useState<"password" | "signin" | "register">("signin");
   const [registrationOffered, setRegistrationOffered] = useState(false);

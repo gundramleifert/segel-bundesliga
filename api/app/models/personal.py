@@ -108,6 +108,16 @@ class TokenScope(StrEnum):
     """Everything the person may do, but the excluded operations (``app/mcp.py``)."""
 
 
+class OAuthClient(Base, TimestampMixin):
+    """An AI app registered to sign people in to the MCP endpoints (Story S-11, RFC 7591):
+    its registration as the MCP SDK keeps it (``OAuthClientInformationFull``)."""
+
+    __tablename__ = "oauth_client"
+
+    client_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    info: Mapped[dict] = mapped_column(JSON)
+
+
 class PersonalToken(Base, TimestampMixin):
     """A key a person gives an AI assistant to act with their rights on the MCP endpoint
     (Story S-11). Like an import key (``ImportKey``) only its SHA-256 is kept and the token
@@ -117,9 +127,7 @@ class PersonalToken(Base, TimestampMixin):
     __tablename__ = "personal_token"
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    user_id: Mapped[int] = mapped_column(
-        ForeignKey("app_user.id", ondelete="CASCADE"), index=True
-    )
+    user_id: Mapped[int] = mapped_column(ForeignKey("app_user.id", ondelete="CASCADE"), index=True)
     name: Mapped[str] = mapped_column(String(120))
     scope: Mapped[str] = mapped_column(String(16))
     token_hash: Mapped[str] = mapped_column(String(64), unique=True)
@@ -129,3 +137,19 @@ class PersonalToken(Base, TimestampMixin):
     # The MCP areas it may be used on (``app/mcp_areas.py``); ``None``: every one, and the
     # whole set at ``/api/mcp``.
     areas: Mapped[list[str] | None] = mapped_column(JSON, default=None)
+    # A grant made by signing in from an AI app (OAuth, ``app/services/oauth.py``): its
+    # client, the endpoint asked for (RFC 8707), the refresh token's hash, and the access
+    # token's own short life within ``expires_at``. Until the code is exchanged, the code's
+    # hash, its PKCE challenge, the redirect it was asked for and its deadline.
+    client_id: Mapped[str | None] = mapped_column(
+        ForeignKey("oauth_client.client_id", ondelete="CASCADE"), index=True, default=None
+    )
+    resource: Mapped[str | None] = mapped_column(String(500), default=None)
+    refresh_hash: Mapped[str | None] = mapped_column(String(64), unique=True, default=None)
+    access_expires_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), default=None
+    )
+    code_hash: Mapped[str | None] = mapped_column(String(64), unique=True, default=None)
+    code_challenge: Mapped[str | None] = mapped_column(String(128), default=None)
+    redirect_uri: Mapped[str | None] = mapped_column(String(500), default=None)
+    code_expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), default=None)

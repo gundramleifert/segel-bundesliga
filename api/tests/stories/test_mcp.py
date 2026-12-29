@@ -69,10 +69,16 @@ async def tools(client, token: str | None = None, area: str | None = None) -> li
     return [tool["name"] for tool in answer.json()["result"]["tools"]]
 
 
-async def call(client, name: str, arguments: dict | None = None, token: str | None = None):
+async def call(
+    client,
+    name: str,
+    arguments: dict | None = None,
+    token: str | None = None,
+    area: str | None = None,
+):
     """A tool's result — ``isError`` set when it was refused — or the JSON-RPC error."""
     answer = await rpc(
-        client, "tools/call", {"name": name, "arguments": arguments or {}}, token=token
+        client, "tools/call", {"name": name, "arguments": arguments or {}}, token=token, area=area
     )
     assert answer.status_code == 200, answer.text
     body = answer.json()
@@ -169,7 +175,7 @@ class TestAccessTokens:
         async with SessionLocal() as session:
             await session.execute(
                 update(PersonalToken)
-                .where(PersonalToken.token_hash == personal_tokens._hash(token))
+                .where(PersonalToken.token_hash == personal_tokens.digest(token))
                 .values(expires_at=utcnow() - timedelta(seconds=1))
             )
             await session.commit()
@@ -301,6 +307,8 @@ DOCUMENTED_EXCLUSIONS = {
     "list_my_tokens",
     "create_my_token",
     "revoke_my_token",
+    "get_oauth_request",
+    "decide_oauth_request",
     # money: the SEPA file, the GiroCode, marking paid
     "create_payment_run",
     "download_payment_run_sepa",
@@ -468,14 +476,11 @@ class TestAreas:
             assert made.status_code == 422, made.text
             assert made.json()["type"] == "/errors/token-area-unknown"
 
-    async def test_a_guest_on_an_area_sees_its_public_tools(self, client, endpoint):
-        """B-26: without a token an area lists the public tools it holds — none on the
-        league office's."""
-        areas = area_operations(app.openapi(), mcp.reachable(app.openapi()))
-        assert (
-            set(await tools(client, area="editorial")) == set(mcp.PUBLIC_TOOLS) & areas["editorial"]
-        )
-        assert await tools(client, area="office") == []
+    async def test_a_guest_on_an_area_is_asked_to_sign_in(self, client, endpoint):
+        """S-11, B-26: an area is for a person — a guest gets a 401 there (so that an OAuth
+        client signs in, ``test_mcp_oauth.py``); the public reading is ``/api/mcp``'s."""
+        for area in area_keys():
+            assert (await rpc(client, "tools/list", area=area)).status_code == 401, area
 
 
 class TestPublicMcp:

@@ -124,6 +124,26 @@ OPEN_APPS: dict[str, str] = {
         )
         for area in (None, *area_keys())
     },
+    # Signing in from an AI app (S-11): OAuth's own endpoints and the metadata, open by the
+    # protocol — the client authenticates by its registration and PKCE, the person on the
+    # site's consent page.
+    **{
+        path: "OAuth 2.1 authorization server metadata (RFC 8414)"
+        for path in (
+            "/.well-known/oauth-authorization-server",
+            "/.well-known/oauth-authorization-server/api/oauth",
+        )
+    },
+    **{
+        f"/.well-known/oauth-protected-resource{mcp_path_of(area)}": (
+            "an MCP endpoint's protected-resource metadata (RFC 9728)"
+        )
+        for area in (None, *area_keys())
+    },
+    "/api/oauth/authorize": "OAuth: sends the person to the site's consent page",
+    "/api/oauth/token": "OAuth: a code or refresh token, checked by PKCE and its client",
+    "/api/oauth/register": "OAuth: dynamic client registration (RFC 7591), rate-limited",
+    "/api/oauth/revoke": "OAuth: revocation (RFC 7009) by the token's own client",
 }
 
 

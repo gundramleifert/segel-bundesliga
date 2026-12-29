@@ -102,6 +102,7 @@ import type {
   GetClubLogoParams,
   GetClubParams,
   GetLeagueSeasonParams,
+  GetOauthRequestParams,
   GetPersonParams,
   GetPersonPhotoParams,
   GuardianOut,
@@ -166,6 +167,9 @@ import type {
   NetworkProbeOut,
   NetworkProbeParams,
   NoteBody,
+  OAuthAnswer,
+  OAuthDecision,
+  OAuthRequestOut,
   OidcLogin,
   PageCandidateOut,
   PageClubAdminOut,
@@ -14564,6 +14568,205 @@ export const useRevokeMyToken = <TError = ErrorType<ProblemDetails>,
         TContext
       > => {
       return useMutation(getRevokeMyTokenMutationOptions(options), queryClient);
+    }
+
+export const getGetOauthRequestUrl = (params: GetOauthRequestParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/oauth/consent?${stringifiedParams}` : `/api/oauth/consent`
+}
+
+/**
+ * What an AI app asks for, to show before the person decides.
+ * @summary A sign-in request
+ */
+export const getOauthRequest = async (params: GetOauthRequestParams, options?: RequestInit): Promise<OAuthRequestOut> => {
+
+  return http<OAuthRequestOut>(getGetOauthRequestUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetOauthRequestQueryKey = (params?: GetOauthRequestParams,) => {
+    return [
+    `/api/oauth/consent`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetOauthRequestQueryOptions = <TData = Awaited<ReturnType<typeof getOauthRequest>>, TError = ErrorType<ProblemDetails>>(params: GetOauthRequestParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOauthRequest>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetOauthRequestQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getOauthRequest>>> = ({ signal }) => getOauthRequest(params, { signal });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getOauthRequest>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetOauthRequestQueryResult = NonNullable<Awaited<ReturnType<typeof getOauthRequest>>>
+export type GetOauthRequestQueryError = ErrorType<ProblemDetails>
+
+
+export function useGetOauthRequest<TData = Awaited<ReturnType<typeof getOauthRequest>>, TError = ErrorType<ProblemDetails>>(
+ params: GetOauthRequestParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOauthRequest>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getOauthRequest>>,
+          TError,
+          Awaited<ReturnType<typeof getOauthRequest>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetOauthRequest<TData = Awaited<ReturnType<typeof getOauthRequest>>, TError = ErrorType<ProblemDetails>>(
+ params: GetOauthRequestParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOauthRequest>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getOauthRequest>>,
+          TError,
+          Awaited<ReturnType<typeof getOauthRequest>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetOauthRequest<TData = Awaited<ReturnType<typeof getOauthRequest>>, TError = ErrorType<ProblemDetails>>(
+ params: GetOauthRequestParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOauthRequest>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary A sign-in request
+ */
+
+export function useGetOauthRequest<TData = Awaited<ReturnType<typeof getOauthRequest>>, TError = ErrorType<ProblemDetails>>(
+ params: GetOauthRequestParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOauthRequest>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetOauthRequestQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getDecideOauthRequestUrl = () => {
+
+
+
+
+  return `/api/oauth/consent`
+}
+
+/**
+ * *Allow* makes the grant — an access token of the person's — and answers the app's
+ * address with a code; *Deny* answers it with ``access_denied``.
+ * @summary Answer a sign-in request
+ */
+export const decideOauthRequest = async (oAuthDecision: OAuthDecision, options?: RequestInit): Promise<OAuthAnswer> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return http<OAuthAnswer>(getDecideOauthRequestUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(oAuthDecision)
+  }
+);}
+
+
+
+
+
+export const getDecideOauthRequestMutationKey = () => ['decideOauthRequest'] as const;
+
+export const getDecideOauthRequestMutationOptions = <TError = ErrorType<ProblemDetails>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof decideOauthRequest>>, TError,DecideOauthRequestMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof decideOauthRequest>>, TError,DecideOauthRequestMutationVariables, TContext> => {
+
+const mutationKey = getDecideOauthRequestMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof decideOauthRequest>>, DecideOauthRequestMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  decideOauthRequest(data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DecideOauthRequestMutationResult = NonNullable<Awaited<ReturnType<typeof decideOauthRequest>>>
+    export type DecideOauthRequestMutationBody = BodyType<OAuthDecision>
+    export type DecideOauthRequestMutationError = ErrorType<ProblemDetails>
+    export type DecideOauthRequestMutationVariables = {data: BodyType<OAuthDecision>}
+
+    /**
+ * @summary Answer a sign-in request
+ */
+export const useDecideOauthRequest = <TError = ErrorType<ProblemDetails>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof decideOauthRequest>>, TError,DecideOauthRequestMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof decideOauthRequest>>,
+        TError,
+        DecideOauthRequestMutationVariables,
+        TContext
+      > => {
+      return useMutation(getDecideOauthRequestMutationOptions(options), queryClient);
     }
 
 export const getMyContextsUrl = () => {

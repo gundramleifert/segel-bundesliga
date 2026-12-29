@@ -31,6 +31,9 @@ class PersonalTokenOut(BaseModel):
     areas: list[str] | None = Field(
         default=None, description="The MCP areas it may be used on; none: all of them."
     )
+    signed_in_from_app: bool = Field(
+        default=False, description="Granted by signing in from an AI app (OAuth); named by it."
+    )
     expired: bool
     created_at: datetime
 
@@ -59,6 +62,7 @@ def _out(row) -> PersonalTokenOut:
         prefix=row.prefix,
         expires_at=row.expires_at,
         areas=row.areas,
+        signed_in_from_app=row.client_id is not None,
         expired=row.expires_at <= utcnow(),
         created_at=row.created_at,
     )

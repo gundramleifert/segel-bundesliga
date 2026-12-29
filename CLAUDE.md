@@ -192,7 +192,9 @@ check is the rule** — change the code, not the list.
 in-process as the token's person; tools = operations minus `EXCLUDED`, a named list shown
 plus `find_operations`/`describe_operation`/`call_operation`; a token is never a REST
 session; one endpoint per area, the areas only in `workspace.json` `areas`, every endpoint
-from one `mcp.build`; feature `mcp` (`tests/stories/test_mcp.py`, `docs/decisions.md` § MCP).
+from one `mcp.build`; OAuth 2.1 sign-in from AI apps (`app/services/oauth.py`, the MCP SDK's
+routes) yields the same token row; feature `mcp` (`tests/stories/test_mcp.py`,
+`test_mcp_oauth.py`, `docs/decisions.md` § MCP).
 
 **Guests**: public endpoints use `optional_user`; an invalid token is a guest, not an error.
 Public endpoints show published data only and answer 404 for a draft.

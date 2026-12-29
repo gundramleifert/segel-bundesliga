@@ -5,8 +5,14 @@ import { defineConfig } from "vite";
 // One port per stack. `scripts/dev-stack.sh --workers N` runs N of everything so that a
 // parallel e2e run has no shared database; each web server proxies to its own backend.
 const API = { target: `http://127.0.0.1:${process.env.SBL_API_PORT ?? 8000}`, changeOrigin: true };
-// `/llms.txt` too: the API generates it from its data (Story B-26), as Caddy routes it.
-const API_PROXY = { "/api": API, "/llms.txt": API };
+// `/llms.txt` too: the API generates it from its data (Story B-26), and the OAuth metadata
+// of the MCP endpoints (Story S-11) — as Caddy routes them.
+const API_PROXY = {
+  "/api": API,
+  "/llms.txt": API,
+  "/.well-known/oauth-authorization-server": API,
+  "/.well-known/oauth-protected-resource": API,
+};
 
 // The development tools in a *built* bundle (`web/src/dev/devTools.ts`) are asked for with
 // `VITE_DEV_TOOLS=true`. The public test instance on Render needs them, and Render's

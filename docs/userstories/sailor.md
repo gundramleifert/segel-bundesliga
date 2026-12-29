@@ -918,6 +918,29 @@ Acceptance criteria:
   not hold, or on `/api/mcp` while limited, it is refused (403 `token-area-refused`).
   After making a token, the page shows the ready `claude mcp add` line for each endpoint
   it may use.
+- **Signing in from an AI app (OAuth 2.1)** (decided by the owner 2026-12-30), so that
+  claude.ai, the Claude apps or another connector-based client connect without a pasted
+  token. The site is its own authorization server, per the MCP authorization spec:
+  protected-resource metadata per endpoint (RFC 9728,
+  `/.well-known/oauth-protected-resource/api/mcp[/<area>]`, named in the 401's
+  `WWW-Authenticate: Bearer resource_metadata=…`), authorization-server metadata (RFC 8414,
+  issuer `/api/oauth`), dynamic client registration (RFC 7591; redirect addresses https or
+  loopback, matched exactly; registration rate-limited), the authorization code with
+  **PKCE S256 only**, the `resource` parameter (RFC 8707) naming the endpoint the grant is
+  for, refresh tokens that rotate on every use, and revocation. The protocol's checks are
+  the MCP SDK's (`mcp.server.auth`), not ours.
+- Signing in there is **the site's own sign-in** (the e-mail code, or the password where it
+  is open) — no second way in; then a **consent page** names the client and where it
+  sends me back, says that it will act as me, and lets me choose read or read and write,
+  the areas (the requested endpoint's preselected) and the expiry; *Allow* or *Deny*.
+- **The grant is an access token like the others**: the same row, the same check, the
+  same scope and areas, listed under *Me › Access tokens* with the client's name and
+  revoked there — which ends its refresh token too. An access token from OAuth lives an
+  hour and is renewed with the refresh token, within the expiry I chose. Granting and
+  revoking are in the audit log.
+- An **area endpoint asks for sign-in** (401 with the metadata) when called without a
+  token, so that an OAuth client starts there; `/api/mcp` stays open to guests for the
+  public reading (Story B-26).
 - An **r token** sees only reading tools; `find_operations` finds only reading
   operations, and every writing operation is refused — by the MCP layer, and again by the
   route (`token-read-only`) should one get through.
@@ -936,7 +959,8 @@ Acceptance criteria:
 Tests: `api/tests/stories/test_mcp.py::TestAccessTokens`, `web/tests/test_legal_features.ts`,
 `api/tests/stories/test_mcp.py::TestMcpWithMyRights`,
 `api/tests/stories/test_mcp.py::TestWhatIsReachable`,
-`api/tests/stories/test_mcp.py::TestAreas`, `e2e/access-tokens.spec.ts`
+`api/tests/stories/test_mcp.py::TestAreas`, `api/tests/stories/test_mcp_oauth.py`,
+`e2e/access-tokens.spec.ts`, `e2e/mcp-oauth.spec.ts`
 
 ### B-18 ◐ The help for what I do
 As **someone signed in** — a sailor, a team manager, an organizer, a race officer, a

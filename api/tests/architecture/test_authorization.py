@@ -245,6 +245,14 @@ POLICY: dict[str, Row] = {
     "PUT /api/me/bank-account": Row(SIGNED_IN, json={"holder": "x", "iban": CLUB_IBAN}),
     "DELETE /api/me/bank-account": Row(SIGNED_IN),
     # My access tokens: mine alone, always the one asking (S-11).
+    # Story S-11: the consent step of signing in from an AI app — the person signed in; the
+    # signed request it needs is built by OAuth's /authorize, not by the world.
+    "GET /api/oauth/consent": Row(SIGNED_IN, refusals_only=True),
+    "POST /api/oauth/consent": Row(
+        SIGNED_IN,
+        refusals_only=True,
+        json={"request": "x", "allow": False, "expires_on": "{token_expiry}"},
+    ),
     "GET /api/me/tokens": Row(SIGNED_IN),
     "POST /api/me/tokens": Row(
         SIGNED_IN, json={"name": "x", "scope": "read", "expires_on": "{token_expiry}"}

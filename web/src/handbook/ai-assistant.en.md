@@ -73,6 +73,20 @@ claude mcp add --transport http <name> https://<this site>/api/mcp --header "Aut
 The assistant sees a few tools for the frequent jobs — events, standings, news, the notice
 board, squads, lineups, results — and finds everything else with *find_operations*.
 
+### Connect claude.ai {#ai-assistant-claude-ai}
+
+claude.ai and the Claude apps sign in themselves — no token to copy.
+
+1. In claude.ai: *Settings* › *Connectors* › *Add custom connector*.
+2. Address: this site's address, then `/api/mcp/` and an area (see above) — e.g.
+   `/api/mcp/race`.
+3. *Connect*: this site opens. Sign in as always.
+4. The page names the app and what it asks for. Choose *Read only* or *Read and write*,
+   the areas, *Valid until* — then *Allow*.
+
+The connection is listed under [*Me* › *Access tokens*](place:profile.tokens) as "signed
+in from the app"; *Revoke* ends it.
+
 ### What a token never does {#ai-assistant-never}
 
 | | |

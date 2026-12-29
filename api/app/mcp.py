@@ -57,7 +57,10 @@ from fastmcp.server.auth import AccessToken, require_scopes
 from fastmcp.server.context import Context
 from fastmcp.server.dependencies import get_access_token, get_http_request
 from fastmcp.server.middleware import Middleware, MiddlewareContext
-from fastmcp.server.middleware.rate_limiting import RateLimitingMiddleware
+from fastmcp.server.middleware.rate_limiting import (
+    RateLimitingMiddleware,
+    TokenBucketRateLimiter,
+)
 from fastmcp.server.providers.openapi import MCPType, OpenAPIProvider, RouteMap
 from fastmcp.server.transforms.search import (
     BM25SearchTransform,
@@ -65,16 +68,25 @@ from fastmcp.server.transforms.search import (
 )
 from fastmcp.tools.base import Tool, ToolResult
 from mcp.server.auth.middleware.bearer_auth import AuthenticatedUser
+from mcp.server.auth.routes import (
+    REGISTRATION_PATH,
+    build_resource_metadata_url,
+    create_auth_routes,
+    create_protected_resource_routes,
+)
+from mcp.server.auth.settings import ClientRegistrationOptions, RevocationOptions
 from mcp.types import TextContent
+from pydantic import AnyHttpUrl
 from starlette.authentication import AuthCredentials
 from starlette.responses import JSONResponse
+from starlette.routing import Route
 
 from app.config import settings
 from app.db import SessionLocal
 from app.mcp_areas import area_operations
 from app.models import TokenScope
 from app.problems import CONTENT_TYPE
-from app.services import personal_tokens
+from app.services import oauth, personal_tokens
 from app.services.personal_tokens import READING_METHODS, Holder
 
 #: Where the endpoint is mounted.
@@ -103,6 +115,8 @@ EXCLUDED: dict[str, str] = {
     "list_my_tokens": "a token never manages tokens",
     "create_my_token": "a token never manages tokens",
     "revoke_my_token": "a token never manages tokens",
+    "get_oauth_request": "a token never grants tokens (OAuth's consent is the person's)",
+    "decide_oauth_request": "a token never grants tokens (OAuth's consent is the person's)",
     # Money that leaves the bank: the SEPA file and marking a payment paid.
     "create_payment_run": "creates a SEPA file (money)",
     "download_payment_run_sepa": "hands out the SEPA file (money)",
@@ -251,10 +265,9 @@ class _Tokens:
                 async with SessionLocal() as session:
                     holder = await personal_tokens.valid(session, token=secret.strip())
             if holder is None:
-                refusal = _problem(
-                    401, "token-invalid", "Invalid access token.", **{"WWW-Authenticate": "Bearer"}
+                return await self._challenge("token-invalid", "Invalid access token.")(
+                    scope, receive, send
                 )
-                return await refusal(scope, receive, send)
             if holder.areas is not None and self.area not in holder.areas:
                 refusal = _problem(403, "token-area-refused", "This token does not hold this area.")
                 return await refusal(scope, receive, send)
@@ -272,7 +285,23 @@ class _Tokens:
             )
             scope["user"] = AuthenticatedUser(token)
             scope["auth"] = AuthCredentials(scopes)
+        elif self.area is not None:
+            # An area is for a person: a guest is asked to sign in, so that an OAuth client
+            # starts there (the public reading is the whole set's).
+            return await self._challenge("token-missing", "Sign in to use this area.")(
+                scope, receive, send
+            )
         return await self.app(scope, receive, send)
+
+    def _challenge(self, code: str, title: str) -> JSONResponse:
+        """A 401 naming where to sign in (RFC 9728: the endpoint's resource metadata)."""
+        metadata = build_resource_metadata_url(AnyHttpUrl(oauth.site() + path_of(self.area)))
+        return _problem(
+            401,
+            code,
+            title,
+            **{"WWW-Authenticate": f'Bearer error="invalid_token", resource_metadata="{metadata}"'},
+        )
 
 
 def _client_key(_: MiddlewareContext) -> str:
@@ -441,6 +470,63 @@ def build(app, only: frozenset[str], limiter: Middleware) -> FastMCP:
 
 def path_of(area: str | None) -> str:
     return PATH if area is None else f"{PATH}/{area}"
+
+
+class _Registrations:
+    """ASGI middleware before OAuth's client registration: a few per client address an
+    hour (``SBL_MCP_REGISTRATIONS_PER_HOUR``), counted per API process."""
+
+    def __init__(self, app):
+        self.app = app
+        self.buckets: dict[str, TokenBucketRateLimiter] = {}
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] == "http" and scope["method"] == "POST":
+            allowed = settings.mcp_registrations_per_hour
+            client = scope.get("client") or ("unknown", 0)
+            key = f"{client[0]}:{allowed}"
+            if len(self.buckets) > 10_000:
+                self.buckets.clear()
+            bucket = self.buckets.setdefault(
+                key, TokenBucketRateLimiter(capacity=allowed, refill_rate=allowed / 3600)
+            )
+            if not await bucket.consume():
+                refusal = JSONResponse(
+                    {"error": "slow_down", "error_description": "Too many registrations."},
+                    status_code=429,
+                )
+                return await refusal(scope, receive, send)
+        return await self.app(scope, receive, send)
+
+
+def oauth_routes() -> list[Route]:
+    """Signing in from an AI app (``app/services/oauth.py``): the MCP SDK's authorization
+    server routes under :data:`oauth.ISSUER_PATH` — their metadata at RFC 8414's address
+    for that issuer, and at the bare one for clients that look only there — and every
+    endpoint's protected-resource metadata (RFC 9728)."""
+    issuer = AnyHttpUrl(oauth.issuer())
+    routes = []
+    for route in create_auth_routes(
+        oauth.SiteAuthorization(),
+        issuer,
+        client_registration_options=ClientRegistrationOptions(
+            enabled=True, valid_scopes=oauth.SCOPES, default_scopes=oauth.SCOPES
+        ),
+        revocation_options=RevocationOptions(enabled=True),
+    ):
+        if route.path.startswith("/.well-known/"):
+            paths = [route.path + oauth.ISSUER_PATH, route.path]
+        else:
+            paths = [oauth.ISSUER_PATH + route.path]
+        endpoint = route.endpoint
+        if route.path == REGISTRATION_PATH:
+            endpoint = _Registrations(endpoint)
+        routes += [Route(path, endpoint=endpoint, methods=route.methods) for path in paths]
+    for url in oauth.endpoint_urls():
+        routes += create_protected_resource_routes(
+            AnyHttpUrl(url), [issuer], oauth.SCOPES, resource_name=settings.mail_from_name
+        )
+    return routes
 
 
 def endpoints(app) -> dict[str | None, _Tokens]:

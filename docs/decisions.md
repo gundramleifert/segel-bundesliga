@@ -702,6 +702,26 @@ writing from the start (Story S-11); without a token it reads what the public pa
   service routes (`/`, `/health`, `/llms.txt`) joined the exclusions: no area is theirs.
   Stateless HTTP needs no affinity between the processes.
 
+- **Signing in from an AI app: OAuth 2.1, the grant an access token** (the owner,
+  2026-12-30), so that claude.ai, the Claude apps and other connector clients connect
+  without a pasted token. The site is its own authorization server (issuer `/api/oauth`);
+  the protocol — metadata (RFC 8414, RFC 9728), registration (RFC 7591), PKCE S256, the
+  code's and refresh token's checks, revocation (RFC 7009) — is the MCP SDK's
+  `mcp.server.auth` routes, our `app/services/oauth.py` only their storage and the consent
+  step. Sign-in is the site's own (e-mail code or password), consent a page of the SPA
+  (`/oauth/consent`); the authorization request travels to it signed (a ten-minute JWT
+  with its own audience, never a session). **The grant is a `personal_token` row** — the
+  same check (`personal_tokens.valid`), scope and areas, listed and revoked under *Me ›
+  Access tokens*; OAuth adds its client, the endpoint asked for (RFC 8707), the refresh
+  token's hash, the access token's hour, and the code (a hash on the row, cleared when
+  exchanged — used once). Every refresh replaces both secrets; revoking, either way, deletes
+  the row and with it the refresh token. Making and ending a token are audited.
+  Registration: redirect addresses https or loopback, matched exactly; 20 an hour per client
+  address, per process. **Area endpoints answer a guest 401** with the resource metadata —
+  an OAuth client starts only on a 401 — while `/api/mcp` keeps the guests' public reading;
+  so an AI app signs in to an area, not to the whole set. Caddy and the Vite proxy route
+  `/.well-known/oauth-*` to the API.
+
 ### Payments and the jury switched off, for now
 
 Decided 2026-12-01 by the owner: expense claims, deciding and paying them, payment runs, the

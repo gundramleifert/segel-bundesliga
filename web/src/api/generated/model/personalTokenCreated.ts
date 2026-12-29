@@ -16,6 +16,8 @@ export interface PersonalTokenCreated {
   expires_at: string;
   /** The MCP areas it may be used on; none: all of them. */
   areas?: string[] | null;
+  /** Granted by signing in from an AI app (OAuth); named by it. */
+  signed_in_from_app?: boolean;
   expired: boolean;
   created_at: string;
   /** The token itself — answered this once, never again. */

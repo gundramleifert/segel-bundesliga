@@ -29,3 +29,10 @@ export function claudeCodeCommand(token: string, origin: string = window.locatio
 export function endpointsOf(areas: readonly string[] | null | undefined): McpEndpoint[] {
   return areas ? MCP_AREAS.filter((area) => areas.includes(area)) : [null, ...MCP_AREAS];
 }
+
+/** A day `days` from today, as a date input holds it — a token's default expiry. */
+export function inDays(days: number): string {
+  const day = new Date();
+  day.setDate(day.getDate() + days);
+  return day.toISOString().slice(0, 10);
+}

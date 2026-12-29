@@ -75,6 +75,21 @@ Der Assistent sieht wenige Werkzeuge für die häufigen Aufgaben – Veranstaltu
 Nachrichten, Aushänge, Kader, Aufstellungen, Ergebnisse – und findet alles andere mit
 *find_operations*.
 
+### claude.ai verbinden {#ai-assistant-claude-ai}
+
+claude.ai und die Claude-Apps melden sich selbst an – kein Token zum Kopieren.
+
+1. In claude.ai: *Einstellungen* › *Konnektoren* › *Benutzerdefinierten Konnektor
+   hinzufügen*.
+2. Adresse: die Adresse dieser Website, dann `/api/mcp/` und ein Bereich (siehe oben) –
+   z. B. `/api/mcp/race`.
+3. *Verbinden*: Diese Website öffnet sich. Melden Sie sich wie immer an.
+4. Die Seite nennt die App und was sie möchte. Wählen Sie *Nur lesen* oder *Lesen und
+   schreiben*, die Bereiche, *Gültig bis* – dann *Erlauben*.
+
+Die Verbindung steht unter [*Ich* › *Zugangstokens*](place:profile.tokens) als „aus der App
+angemeldet“; *Widerrufen* beendet sie.
+
 ### Was ein Token nie tut {#ai-assistant-never}
 
 | | |

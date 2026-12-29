@@ -25,6 +25,15 @@
 		reverse_proxy api:8000
 	}
 
+	# Signing in from an AI app (Story S-11, OAuth 2.1): the authorization server's and the
+	# MCP endpoints' metadata live at RFC 8414's and RFC 9728's addresses, outside /api.
+	handle /.well-known/oauth-authorization-server* {
+		reverse_proxy api:8000
+	}
+	handle /.well-known/oauth-protected-resource* {
+		reverse_proxy api:8000
+	}
+
 	# Which installation this is and what it runs, for the SPA (web/src/lib/environment.ts):
 	# this container's SBL_ENVIRONMENT (staging sets it and gets a red top bar), SBL_VERSION
 	# and SBL_COMMIT (deploy.sh writes them to .env), and SBL_FEATURES — the parts switched on

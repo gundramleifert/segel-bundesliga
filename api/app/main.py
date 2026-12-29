@@ -46,6 +46,7 @@ from app.routers import (
     llms,
     me,
     media,
+    oauth,
     payments,
     people,
     personal,
@@ -191,6 +192,7 @@ app.include_router(waivers.router)
 app.include_router(guardians.router)
 app.include_router(personal.router)
 app.include_router(tokens.router)
+app.include_router(oauth.router)
 app.include_router(me.router)
 app.include_router(confidentiality.router)
 app.include_router(jury.router)
@@ -278,3 +280,6 @@ mcp_endpoints = mcp.endpoints(app) if settings.feature_on("mcp") else {}
 for area, endpoint in mcp_endpoints.items():
     # A route, not a mount: a mount answers `/api/mcp` with a redirect to `/api/mcp/`.
     app.add_route(mcp.path_of(area), endpoint, include_in_schema=False)
+if mcp_endpoints:
+    # Signing in from an AI app (OAuth 2.1): the authorization server and the metadata.
+    app.router.routes.extend(mcp.oauth_routes())
