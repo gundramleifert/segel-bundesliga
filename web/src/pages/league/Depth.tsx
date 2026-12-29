@@ -33,7 +33,8 @@ import {
 } from "../../content";
 import { formatDate, locationText } from "../../lib/format";
 import { newsArticle } from "../../lib/jsonLd";
-import { currentAct, href } from "../../lib/site";
+import { currentAct, href, seasonStarted } from "../../lib/site";
+import { EnteredTeams, SeasonActs } from "./PreSeason";
 import { RichText } from "../../components/RichText";
 import { ArticleView } from "./ArticleView";
 import { Documents } from "./act/NoticeBoard";
@@ -51,10 +52,29 @@ export function StandingsPage() {
   return (
     <LeagueGate>
       {(data) => {
-        const { league, season, year } = data;
+        const { league, season, acts, year } = data;
+        // Before the first race only the season: no table of zeros (Story B-14).
+        const before = season.series.length > 0 && !seasonStarted(season);
         return (
-          <DepthPage league={league} title={t("pages.standings")} kicker={kickerOf(data)}>
-            {season.series.length ? (
+          <DepthPage
+            league={league}
+            title={before && year ? t("chapters.seasonOf", { year }) : t("pages.standings")}
+            kicker={kickerOf(data)}
+          >
+            {before ? (
+              <div data-testid="site-pre-season">
+                <TextCard className="mb-6">{t("preSeason.note")}</TextCard>
+                {/* Where the table will be: the clubs entered so far. */}
+                <Block title={t("preSeason.clubs")}>
+                  <EnteredTeams series={season.series} events={season.events} wide />
+                </Block>
+                {acts.length > 0 && (
+                  <Block title={t("season.matchdays", { term: league.event_term })}>
+                    <SeasonActs league={league} acts={acts} year={year} titled={false} />
+                  </Block>
+                )}
+              </div>
+            ) : season.series.length ? (
               // One division under the other: with a column per act, two tables side by
               // side left each too narrow to read.
               <>

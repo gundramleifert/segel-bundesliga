@@ -135,10 +135,28 @@ class SeriesOut(BaseModel):
     )
 
 
+class SeasonTeamOut(BaseModel):
+    """A team entered so far in a series: its club, its number (a club's second team in
+    an act is 2), its name."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    club_id: int
+    number: int
+    name: str
+
+
 class SeasonSeriesOut(SeriesOut):
     """A series on its league's page, with the clubs registered (accepted) for it."""
 
     clubs: list[ClubOut] = []
+    #: Whether a race of the series has started (`event_readiness.racing_started`, per
+    #: act) — computed, never stored. Until then the page shows the season, not a table
+    #: (Story B-14, 2026-12-29).
+    racing_started: bool = False
+    #: The teams entered so far, by club and number (`series.entered_teams`) — before the
+    #: first race the page lists them under their clubs.
+    teams: list[SeasonTeamOut] = []
 
 
 class VenueOut(BaseModel):

@@ -63,6 +63,30 @@ class TestLeagueSeason:
         names = [club["name"] for club in season["clubs"]]
         assert names == sorted(names)
 
+    async def test_before_the_first_race_only_the_season_is_shown(self, client, pre_season, season):
+        """B-14: each series says whether racing has started — the page shows the season,
+        not a table, until it has (2026-12-29)."""
+        before = (await client.get(f"/api/leagues/{pre_season.league}")).json()
+        assert [s["slug"] for s in before["series"]] == [pre_season.label]
+        assert before["series"][0]["racing_started"] is False
+        # The season itself is all there: its acts with their hosts, its entered clubs.
+        assert [e["id"] for e in before["events"]] == pre_season.acts
+        assert all(e["host_club"] for e in before["events"])
+        assert {c["id"] for c in before["series"][0]["clubs"]} == set(pre_season.clubs)
+        # The teams entered so far: one per club, and a club's second team in an act too
+        # — the page names it under its club.
+        teams = before["series"][0]["teams"]
+        first = pre_season.clubs[0]
+        assert sorted(t["number"] for t in teams if t["club_id"] == first) == [1, 2]
+        assert {t["club_id"] for t in teams} == set(pre_season.clubs)
+        assert len(teams) == len(pre_season.clubs) + 1
+
+        # A season with one act sailed has started — however many are still planned.
+        practice = (await client.get("/api/leagues/practice")).json()
+        started = {s["slug"]: s["racing_started"] for s in practice["series"]}
+        assert started[season.label] is True
+        assert (await client.get("/api/leagues/2-liga")).json()["series"][0]["racing_started"]
+
     async def test_an_unknown_league_is_not_found(self, client):
         response = await client.get("/api/leagues/no-such-league")
         assert response.status_code == 404

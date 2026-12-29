@@ -210,6 +210,7 @@ import type {
   PostOut,
   PostUpdate,
   PracticeSeasonParams,
+  PreSeasonOut,
   ProblemDetails,
   ProvidersOut,
   PublishResult,
@@ -23273,6 +23274,83 @@ export const usePracticeSeason = <TError = ErrorType<ProblemDetails>,
         TContext
       > => {
       return useMutation(getPracticeSeasonMutationOptions(options), queryClient);
+    }
+
+export const getPracticePreSeasonUrl = () => {
+
+
+
+
+  return `/api/dev/pre-season`
+}
+
+/**
+ * The browser suite's ``preSeason`` fixture (`e2e/fixtures.ts`): a league whose
+ * published season has acts and entered clubs and no race started (Story B-14). Built on
+ * the first call, read on every later one; development only.
+ * @summary A season before its first race
+ */
+export const practicePreSeason = async ( options?: RequestInit): Promise<PreSeasonOut> => {
+
+  return http<PreSeasonOut>(getPracticePreSeasonUrl(),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getPracticePreSeasonMutationKey = () => ['practicePreSeason'] as const;
+
+export const getPracticePreSeasonMutationOptions = <TError = ErrorType<ProblemDetails>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof practicePreSeason>>, TError,void, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof practicePreSeason>>, TError,void, TContext> => {
+
+const mutationKey = getPracticePreSeasonMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof practicePreSeason>>, void> = () => {
+
+
+          return  practicePreSeason()
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PracticePreSeasonMutationResult = NonNullable<Awaited<ReturnType<typeof practicePreSeason>>>
+
+    export type PracticePreSeasonMutationError = ErrorType<ProblemDetails>
+
+
+    /**
+ * @summary A season before its first race
+ */
+export const usePracticePreSeason = <TError = ErrorType<ProblemDetails>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof practicePreSeason>>, TError,void, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof practicePreSeason>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getPracticePreSeasonMutationOptions(options), queryClient);
     }
 
 export const getIndexUrl = () => {
