@@ -311,6 +311,10 @@ said "WebSocket with SSE as fallback" and is corrected):
   event that is, and a result changes the series table *because* it changes that event.
   The series page therefore listens on its running event — or the next planned one, so it
   hears the start — and refetches its own table.
+- **A change refetches what it changed, nothing more** (issue #100). An act page refetches
+  its event and the one league year the act sits in (`web/src/lib/site.ts::eventLiveTargets`)
+  — never every league: N spectators times every league per result stalled the API on a
+  matchday. No source names a bare `/api/leagues/` prefix (`web/tests/test_live_targets.ts`).
 
 What's done: the transport. `GET /api/live?topic=event:{id}` streams `change` frames
 (`api/app/live.py`, `routers/public.py`); a result, the draw and all six event transitions
@@ -322,6 +326,7 @@ the static site's `/api/*` rewrite does not buffer the stream.
 
 Tests: `api/tests/unit/test_live_hub.py`,
 `api/tests/stories/test_live_updates.py`,
+`web/tests/test_live_targets.ts`,
 `e2e/live.spec.ts::B-5: as a spectator I follow live updates`
 
 ### B-20 ● Watch the race in SAP Sailing's viewer on the act's page
