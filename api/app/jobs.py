@@ -5,9 +5,11 @@ This carries exactly the load it's meant for — an event organizer occasionally
 a pairing list.
 
 **The cost, stated openly:** Jobs live only as long as the server process. A restart
-mid-optimization loses it, and with multiple uvicorn workers each would only see its own jobs.
-As long as the server runs as a single process, this is properly dimensioned; once that
-changes, state belongs in the database — then this file is where that happens.
+mid-optimization loses it, and with several uvicorn workers — the Compose stack runs
+``SBL_API_WORKERS`` of them (issue #100) — each sees only its own jobs, so asking another
+worker about a job finds nothing. That is fine as long as only the dev routes and the
+tracking emulator (on ice) start jobs, neither of them on Compose; a job a production page
+needs puts its state in the database — then this file is where that happens.
 """
 
 from __future__ import annotations

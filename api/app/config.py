@@ -109,6 +109,10 @@ class Settings(BaseSettings):
     sap_poll_seconds: int = 20
     # How often expired login codes and old audit rows are deleted (B-9); 0 turns it off (tests).
     retention_purge_hours: int = 24
+    # How long a public answer many visitors ask for at once — a league's year — is kept in
+    # each API process (issue #100, `app/cache.py`); keyed by the data's version, so a change
+    # shows at once; the window bounds only a write in another process. 0 turns it off.
+    public_cache_seconds: float = 5.0
     otp_max_attempts: int = 5
 
     # Accounts normally arise through creation or import, not through login.

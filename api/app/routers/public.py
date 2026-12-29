@@ -24,6 +24,8 @@ from sqlalchemy.orm import selectinload
 
 from app import authz
 from app.auth import current_user, optional_user
+from app.cache import ShortCache
+from app.config import settings
 from app.crests import crest_key
 from app.db import get_session
 from app.filters import ClubFilter, PublicEventFilter
@@ -161,18 +163,35 @@ async def list_leagues(session: AsyncSession = Depends(get_session)) -> list[Lea
     return list((await session.execute(stmt)).scalars())
 
 
+#: A league's year, serialized, for a few seconds — every open act page asks for it after
+#: each result of a matchday (issue #100). The answer is the same for everyone who asks:
+#: no user, no language, published data only.
+_league_seasons: ShortCache[bytes] = ShortCache(lambda: settings.public_cache_seconds)
+
+
 @router.get("/leagues/{slug}", response_model=LeagueSeason, summary="One year of a league")
 async def get_league_season(
     slug: str,
     year: int | None = Query(default=None, description="Year; otherwise the league's current one"),
     session: AsyncSession = Depends(get_session),
-) -> LeagueSeason:
+) -> Response:
     """A league's series of one year and their events — what `/dsbl` is built from.
 
     Addressed by **slug**, unlike the rest of this router: the league's path is the
     public URL (`docs/site-structure.md`), stable across years, and the slug is data an
     admin chooses once. Published series and events only, as everywhere here.
+
+    Answered from a short cache keyed by the data's version (`app/cache.py`): many asking
+    at once cost one computation, and a change is never served stale.
     """
+
+    async def compute() -> bytes:
+        return (await _league_season(session, slug, year)).model_dump_json().encode()
+
+    return Response(await _league_seasons.get((slug, year), compute), media_type="application/json")
+
+
+async def _league_season(session: AsyncSession, slug: str, year: int | None) -> LeagueSeason:
     league = (await session.execute(select(League).where(League.slug == slug))).scalar_one_or_none()
     if league is None:
         raise Problem(404, "league-not-found", f"League {slug} not found.", league=slug)
