@@ -222,5 +222,12 @@
     "previous": "Previous photo",
     "next": "Next photo",
     "position": "{at} of {count}"
+  },
+  "preSeason": {
+    "note": "The standings appear with the first race. Until then: the clubs entered so far, and the season's dates and venues.",
+    "entered": "Entered so far: {count}",
+    "enteredOf": "Entered so far: {count} of {total}",
+    "clubs": "Clubs",
+    "noClubs": "No club has entered yet."
   }
 }

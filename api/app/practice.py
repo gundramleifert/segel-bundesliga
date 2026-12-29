@@ -41,6 +41,7 @@ from app.models import (
     Series,
     Team,
     TeamMembership,
+    Venue,
 )
 from app.models.racing import BOAT_COLORS
 from app.pairing.catalog import load_entry, shuffle_pairing
@@ -294,3 +295,135 @@ async def draw(session: AsyncSession, event: Event) -> None:
     )
     pairing = shuffle_pairing(load_entry(len(entries), BOATS, FLIGHTS), seed=event.matchday)
     await publish_pairing(session, event, PairingDraft.from_import(pairing, list(entries)))
+
+
+#: The pre-season league (Story B-14): a season set up and published, no race sailed.
+PRE_LEAGUE = "practice-pre"
+PRE_LABEL = f"practice-pre-{YEAR}"
+#: Its two acts: (first day, the host club's slug) — planned, drawn by nobody.
+PRE_ACTS = [(date(YEAR, 8, 14), "dtyc"), (date(YEAR, 9, 11), "kyc-sh")]
+#: Each act's field — more than have entered so far.
+PRE_TEAM_COUNT = 12
+
+
+@dataclass
+class PreSeason:
+    """A published season before its first race: its league's slug, series and acts."""
+
+    league: str
+    label: str
+    series: int
+    acts: list[int]
+    clubs: list[int]
+
+
+async def pre_season(session: AsyncSession) -> PreSeason:
+    """A league whose season is published — acts with dates, venues and hosts, six clubs
+    entered so far of a field of twelve, the first with a second team in act 1 — and not
+    one race started: what a league page shows before the first start
+    (Story B-14). Its own league, so no other test's season is touched. Built on the first
+    call, read on every later one. Commits."""
+    series = (
+        await session.execute(select(Series).where(Series.slug == PRE_LABEL))
+    ).scalar_one_or_none()
+    if series is None:
+        series = await _build_pre_season(session)
+        await session.commit()
+    acts = list(
+        (
+            await session.execute(
+                select(Event.id).where(Event.series_id == series.id).order_by(Event.matchday)
+            )
+        ).scalars()
+    )
+    clubs = list(
+        (
+            await session.execute(
+                select(Team.club_id)
+                .where(Team.series_id == series.id, Team.event_id.is_(None))
+                .order_by(Team.id)
+            )
+        ).scalars()
+    )
+    return PreSeason(PRE_LEAGUE, PRE_LABEL, series.id, acts, clubs)
+
+
+async def _build_pre_season(session: AsyncSession) -> Series:
+    real = (
+        await session.execute(select(Series).where(Series.slug == f"dsbl-1-{YEAR}"))
+    ).scalar_one()
+    league = League(
+        slug=PRE_LEAGUE,
+        short_name="Pre-season",
+        name="Pre-season league",
+        tagline="A season set up and published, no race sailed — for the test suites.",
+        position=10,
+        # Not the practice league's word, so a test sees the league's own (Story B-22).
+        event_term=EventTerm.ACT,
+    )
+    session.add(league)
+    await session.flush()
+    series = Series(
+        slug=PRE_LABEL,
+        league_id=league.id,
+        name=f"Pre-season {YEAR}",
+        short_name="Pre-season",
+        year=YEAR,
+        level=1,
+        published=True,
+        scoring=real.scoring,
+    )
+    session.add(series)
+    await session.flush()
+    entered = select(Team.club_id).where(Team.series_id == real.id, Team.event_id.is_(None))
+    clubs = list(
+        (
+            await session.execute(
+                select(Club).where(Club.id.in_(entered)).order_by(Club.short_name).limit(6)
+            )
+        ).scalars()
+    )
+    session.add_all(Team(name=c.short_name, club_id=c.id, series_id=series.id) for c in clubs)
+    hosts = {
+        c.slug: c
+        for c in (
+            await session.execute(select(Club).where(Club.slug.in_([h for _, h in PRE_ACTS])))
+        ).scalars()
+    }
+    venues = list((await session.execute(select(Venue).order_by(Venue.id).limit(2))).scalars())
+    acts = []
+    for matchday, (day, host) in enumerate(PRE_ACTS, start=1):
+        act = Event(
+            slug=f"{PRE_LABEL}-act-{matchday}",
+            title=f"Pre-season act {matchday}",
+            matchday=matchday,
+            starts_on=day,
+            ends_on=day + timedelta(days=2),
+            status=EventStatus.PLANNED,
+            published=True,
+            # Room for more: registration is still open, six clubs have entered so far.
+            team_count=PRE_TEAM_COUNT,
+            teams_per_club=2,
+            boat_count=BOATS,
+            flight_count=FLIGHTS,
+            series_id=series.id,
+            host_club_id=hosts[host].id,
+            venue_id=venues[matchday - 1].id if len(venues) >= matchday else None,
+        )
+        session.add(act)
+        acts.append(act)
+    await session.flush()
+    # The first club enters a second team in the first act (Story VA-13).
+    first = clubs[0]
+    session.add_all(
+        Team(
+            name=f"{first.short_name}{'' if n == 1 else f' {n}'}",
+            number=n,
+            club_id=first.id,
+            series_id=series.id,
+            event_id=acts[0].id,
+        )
+        for n in (1, 2)
+    )
+    await session.flush()
+    return series

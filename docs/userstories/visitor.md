@@ -538,6 +538,21 @@ Acceptance criteria:
   **opens the page whenever no matchday is live**. ***About*** carries the league's text, its clubs and the link
   to the press centre. ***Archive*** lists the earlier years, each leading to that year's
   standings; with no earlier year it is left out.
+- **Before the first race of a season, only the season is shown** (the owner, 2026-12-29:
+  *"wenn noch kein Rennen lief, soll nur die Saison gezeigt werden"*). While no race of
+  the year's series has started — `event_readiness.racing_started`, the one answer, carried
+  on each series of `GET /api/leagues/{slug}` as `racing_started`, computed, never stored —
+  the *Season* chapter and `/:league/standings` show the season: its matchdays (in the
+  league's word) with their dates, venues and host clubs, and — where the table will be —
+  **the clubs entered so far** in each division (registration may still be open): each
+  with its crest, its name opening its page, in name order; a club with more than one
+  team names them under it (`teams` on each series). Headed *Entered so far: 7 of 12*
+  (*Bisher gemeldet*) — the count of teams, and the field when the acts name one; an empty
+  division reads *No club has entered yet*. It follows the entries as they come, with no
+  caching beyond the page's own. No table, no top five, no points: a table of eighteen
+  zeros says nothing a fan can use. With the
+  first race the standings take the season's place, as before. The association's home's
+  *Now* card shows no standings, so it stays as it is.
 - **A club's abbreviation in the top five opens its club's page**, with the club's name on
   hover — as in the full table (feedback of the league office, 2026-12-22).
 - **The league's page shows its current year**: the newest year of *its* series that is
@@ -606,6 +621,7 @@ Acceptance criteria:
   article says it is an example — it names real clubs.
 
 Tests: `api/tests/stories/test_league_pages.py::TestLeagueSeason`,
+`web/tests/test_season.ts`,
 `e2e/visitor.spec.ts::B-14: a league's page in chapters`
 
 ### B-15 ● The matchday page, its tabs in the URL
