@@ -44,6 +44,9 @@ x-api: &api
     # The parts switched on, the same list the web container reads: the API asks it for
     # `mcp` (Stories S-11, B-26) — empty, the MCP endpoint does not exist.
     SBL_FEATURES: ${SBL_FEATURES:-}
+    # API processes (api.Dockerfile, issue #100). Two: the machine has 4 GB for production
+    # and staging side by side, a worker takes ~150–250 MB; more in .env if it grows.
+    SBL_API_WORKERS: ${SBL_API_WORKERS:-2}
   depends_on: &api-depends
     db:
       condition: service_healthy

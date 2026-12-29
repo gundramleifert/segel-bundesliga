@@ -1,6 +1,7 @@
 import asyncio
 import logging
-from contextlib import AsyncExitStack, asynccontextmanager
+from contextlib import AsyncExitStack, asynccontextmanager, suppress
+from functools import partial
 
 from fastapi import FastAPI, Request
 from fastapi.encoders import jsonable_encoder
@@ -12,10 +13,11 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app import mcp
 from app.auth import requires_sign_in
+from app.background import run_once_across_processes
 from app.config import settings
-from app.db import SessionLocal
+from app.db import SessionLocal, asyncpg_dsn
 from app.jobs import jobs
-from app.live import hub
+from app.live import Relay, hub
 from app.problems import (
     CONTENT_TYPE,
     Operation,
@@ -56,34 +58,43 @@ from app.routers import (
     waivers,
 )
 from app.services import retention, sap_scoring
+from app.storage import S3Storage, storage
 from app.tracking.service import position_publisher
 
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
-    # The results of live events scored on SAP Sailing, fetched while the server runs
-    # (Story WL-5) — off with SBL_SAP_POLL_SECONDS=0, as in the tests.
-    polling = (
-        asyncio.create_task(sap_scoring.poll(SessionLocal))
-        if settings.sap_poll_seconds > 0
-        else None
-    )
-    purging = (
-        asyncio.create_task(retention.run(SessionLocal))
-        if settings.retention_purge_hours > 0
-        else None
+    # Every API process hears every other's changes (issue #100, `app/live.py`): the live
+    # relay over Postgres NOTIFY, and what the storage learned of a key it changed.
+    relay = Relay(hub, asyncpg_dsn())
+    await relay.start()
+    store = storage()
+    if isinstance(store, S3Storage):
+        store.on_change = lambda key: relay.send({"forget": key})
+        relay.on("forget", store.forget)
+    # The periodic loops, run by one process of however many (`app/background.py`): the
+    # results of live events scored on SAP Sailing (Story WL-5) — off with
+    # SBL_SAP_POLL_SECONDS=0, as in the tests — and the purge of expired rows (B-9).
+    loops = [
+        *([partial(sap_scoring.poll, SessionLocal)] if settings.sap_poll_seconds > 0 else []),
+        *([partial(retention.run, SessionLocal)] if settings.retention_purge_hours > 0 else []),
+    ]
+    background = (
+        asyncio.create_task(run_once_across_processes(asyncpg_dsn(), loops)) if loops else None
     )
     async with AsyncExitStack() as stack:
         if mcp_endpoint is not None:
             await stack.enter_async_context(mcp.running(mcp_endpoint))
         yield
-    for task in (polling, purging):
-        if task is not None:
-            task.cancel()
+    if background is not None:
+        background.cancel()
+        with suppress(asyncio.CancelledError):
+            await background
     # Cancel running optimizations cleanly instead of cutting them off mid-run, and end
     # every open live stream — otherwise the server waits on them before it stops.
     await jobs.shutdown()
     await position_publisher.shutdown()
+    await relay.stop()
     await hub.shutdown()
 
 

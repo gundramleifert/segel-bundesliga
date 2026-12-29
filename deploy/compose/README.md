@@ -10,7 +10,7 @@ HTTPS, updates, backups — is `docs/deploy-server.md`.
 |---|---|---|
 | `db` | `postgres:17.6-alpine` | The database (volume `db-data`) |
 | `db-setup` | built from `api.Dockerfile` | One-shot: `app.seed_test_setup --if-empty` — migrates, and seeds only an **empty** database (`api-init.sh`) |
-| `api` | built from `api.Dockerfile` | uvicorn, one process; starts after `db-setup` finished |
+| `api` | built from `api.Dockerfile` | uvicorn, `SBL_API_WORKERS` processes (2) — live changes relayed between them over Postgres NOTIFY, the periodic loops in the one holding an advisory lock (`app/live.py`, `app/background.py`); starts after `db-setup` finished |
 | `web` | built from `web.Dockerfile` | The Vite build served by Caddy, which proxies `/api` to `api` |
 | `storage` | `chrislusf/seaweedfs:3.97` | `weed server -s3`, the uploads' bucket (volume `storage-data`); only in the profile `seaweedfs` — leave it out for an outside S3 provider |
 

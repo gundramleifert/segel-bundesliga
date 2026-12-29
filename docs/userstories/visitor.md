@@ -303,14 +303,19 @@ said "WebSocket with SSE as fallback" and is corrected):
 - **Publish after commit, never inside the transaction.** A subscriber that refetches while
   the writer's transaction is still open reads the *old* standings and stays stale until the
   next race. This is the one trap in the feature.
-- **Fan-out in-process** (`api/app/live.py`), the same stated cost as `app/jobs.py`: one
-  uvicorn process. Bounded queues, a slow subscriber loses the oldest frames rather than
+- **Fan-out in each process, relayed between them** (`api/app/live.py`): the API runs
+  several uvicorn processes, and a change published in one reaches the streams held by
+  the others over Postgres `LISTEN/NOTIFY` (issue #100). Bounded queues, a slow subscriber loses the oldest frames rather than
   stalling the writer; a heartbeat comment every ~15 s keeps proxies from closing an idle
   stream. Never one poller per visitor against the data source.
 - **Live is an event.** The only topic is `event:{id}`: a series is never live, it has an
   event that is, and a result changes the series table *because* it changes that event.
   The series page therefore listens on its running event — or the next planned one, so it
   hears the start — and refetches its own table.
+- **A change refetches what it changed, nothing more** (issue #100). An act page refetches
+  its event and the one league year the act sits in (`web/src/lib/site.ts::eventLiveTargets`)
+  — never every league: N spectators times every league per result stalled the API on a
+  matchday. No source names a bare `/api/leagues/` prefix (`web/tests/test_live_targets.ts`).
 
 What's done: the transport. `GET /api/live?topic=event:{id}` streams `change` frames
 (`api/app/live.py`, `routers/public.py`); a result, the draw and all six event transitions
@@ -322,6 +327,9 @@ the static site's `/api/*` rewrite does not buffer the stream.
 
 Tests: `api/tests/unit/test_live_hub.py`,
 `api/tests/stories/test_live_updates.py`,
+`web/tests/test_live_targets.ts`,
+`api/tests/stories/test_league_pages.py::TestLeagueSeasonUnderLoad`,
+`api/tests/stories/test_several_processes.py`,
 `e2e/live.spec.ts::B-5: as a spectator I follow live updates`
 
 ### B-20 ● Watch the race in SAP Sailing's viewer on the act's page

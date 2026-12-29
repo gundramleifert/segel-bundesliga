@@ -11,3 +11,13 @@ SessionLocal = async_sessionmaker(engine, expire_on_commit=False, class_=AsyncSe
 async def get_session() -> AsyncIterator[AsyncSession]:
     async with SessionLocal() as session:
         yield session
+
+
+def asyncpg_dsn() -> str:
+    """The database URL as plain asyncpg takes it — for the connections that are no
+    session: the live relay's LISTEN and the background lock (``app/live.py``,
+    ``app/background.py``)."""
+    from sqlalchemy.engine import make_url
+
+    url = make_url(settings.database_url).set(drivername="postgresql")
+    return url.render_as_string(hide_password=False)
