@@ -83,6 +83,9 @@ class Hub:
         self._queues: dict[str, set[asyncio.Queue[Frame | None]]] = defaultdict(set)
         self._versions: dict[str, int] = defaultdict(int)
         self._queue_size = queue_size
+        #: Changes heard of, on any topic — part of ``app/cache.py::data_version``, so a
+        #: cached public answer never outlives a change the streams announce.
+        self.generation = 0
         #: Frames dropped because a subscriber fell behind. Observability, and the unit
         #: test's proof that a slow reader costs the writer nothing.
         self.dropped = 0
@@ -101,6 +104,7 @@ class Hub:
         """
         for topic in topics:
             self._versions[topic] += 1
+            self.generation += 1
             self._deliver(topic, change_frame(topic, self._versions[topic]))
 
     def send(self, topic: str, event: str, data: dict[str, object]) -> None:

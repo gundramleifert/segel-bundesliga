@@ -409,6 +409,28 @@ These points were deliberately decided this way; bypassing them costs a lot late
   `SapAttribution`. Tried against a local SAP: `deploy/sap-local/`.
 
 
+### A matchday's load: refetch little, compute once (2026-12-29, issue #100)
+
+On staging, a journey entering results drove ~270 `GET /api/leagues/<slug>` a minute, each
+0.3–0.6 s of Python, and the one API process stalled the site for everyone. The owner
+decided all three remedies:
+
+- **A live change refetches what it changed** — the event's queries and the one league
+  year its act sits in (`web/src/lib/site.ts::eventLiveTargets`), never the prefix
+  `/api/leagues/`, which every open act page turned into a refetch of every league the
+  frame holds. `web/tests/test_live_targets.ts` applies the targets to a query client and
+  checks no source names a bare league prefix.
+- **A league's year is cached briefly in each process** (`app/cache.py::ShortCache`,
+  `SBL_PUBLIC_CACHE_SECONDS`, 5 s; 0 off). Keyed by league, year and the **data's
+  version** — this process's committed writes (a SQLAlchemy `after_commit` that saw a
+  flush or DML) and the live hub's changes heard — so a change shows at once; the window
+  bounds only what the version cannot see (another process's write that publishes nothing
+  live, a crest replaced on storage). **Single-flight**: concurrent misses await one
+  computation; if the request computing it goes away, a waiter takes over. The answer is
+  the same for everyone (no user, no language, published only), cached as its JSON bytes.
+  Points stay computed, never stored: the cache holds an answer for seconds, keyed by the
+  data it was computed from.
+
 ### A row opens a page, not a card inside its card (2026-12-23)
 
 The jury office's events and a club's squads and event entries opened in place: the row's
