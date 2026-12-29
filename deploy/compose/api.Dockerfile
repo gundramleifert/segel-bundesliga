@@ -37,5 +37,8 @@ EXPOSE 8000
 HEALTHCHECK --interval=10s --timeout=3s --start-period=20s --retries=5 \
   CMD curl -fsS http://127.0.0.1:8000/health || exit 1
 
-# One process: the live hub and the job runner are in-process (app/live.py, app/jobs.py).
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--proxy-headers", "--forwarded-allow-ips", "*"]
+# SBL_API_WORKERS uvicorn processes (issue #100, compose.yaml sets it): a league's standings
+# are computed in Python, CPU-bound, so one process queues a matchday's spectators. The
+# processes hear each other's live changes over Postgres NOTIFY (app/live.py), and one of
+# them runs the periodic loops, the holder of an advisory lock (app/background.py).
+CMD ["sh", "-c", "exec uvicorn app.main:app --host 0.0.0.0 --port 8000 --proxy-headers --forwarded-allow-ips '*' --workers \"${SBL_API_WORKERS:-2}\""]

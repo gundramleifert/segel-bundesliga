@@ -283,8 +283,9 @@ These points were deliberately decided this way; bypassing them costs a lot late
   commit** (Story B-5, `api/app/live.py`). The browser invalidates the query keys it was
   given and refetches through the generated client — the stream never carries a second
   copy of a table, except boat positions. Publishing inside the transaction makes the
-  subscriber refetch the *old* data and stay stale; that is the one trap. The hub is
-  in-process, one uvicorn process, like `app/jobs.py`.
+  subscriber refetch the *old* data and stay stale; that is the one trap. Since issue #100
+  the API runs several processes and the hub relays each change to the others over
+  Postgres NOTIFY (below, *A matchday's load*).
 - **Races run one at a time, and one service owns their transitions**
   (`app/services/race_state.py`, Story WL-3). Recall and abandon **clear the race's
   entries** — that is what makes "unscored" true, because scoring reads `RaceEntry`, never
@@ -429,7 +430,32 @@ decided all three remedies:
   computation; if the request computing it goes away, a waiter takes over. The answer is
   the same for everyone (no user, no language, published only), cached as its JSON bytes.
   Points stay computed, never stored: the cache holds an answer for seconds, keyed by the
-  data it was computed from.
+  data it was computed from. The cache is per process, which is fine: each keys on its own
+  view of the version.
+- **Several API processes** — `SBL_API_WORKERS` uvicorn workers in `deploy/compose/` (2:
+  4 GB for production and staging side by side). Dev (`--reload`), `dev-stack.sh` and the
+  tests stay one process and need nothing new. What one process held for itself:
+  - **Live changes reach every process over Postgres `LISTEN/NOTIFY`** (`app/live.py::Relay`,
+    channel `sbl_live`) — no new service. `Hub.publish` delivers locally at once and queues
+    the change for the relay's one connection, which sends it with `pg_notify` and listens
+    for the others'; a message names its process, so its echo is ignored. Still after the
+    commit: what is relayed was published, and publishing follows `commit()`. A lost
+    connection reconnects and tells every local stream to refetch once (it cannot know
+    what it missed). Versions count per process; a browser that reconnects elsewhere
+    refetches once, which `useLive` does on every reopen anyway. Payloads of 7900 bytes or
+    more stay local (Postgres' limit; only boat positions could, on ice).
+  - **The periodic loops run once** (`app/background.py`): every process tries the
+    advisory lock `pg_try_advisory_lock`; the holder runs `sap_scoring.poll` and
+    `retention.run`, the others retry every 15 s and take over when the holder's
+    connection closes. Chosen over a dedicated runner container: no second service, no
+    second image to deploy, and a failover for free. Until a holder notices its
+    connection lost, another may run them too — seconds; both loops read afresh and write
+    idempotently.
+  - **The storage's knowledge of S3 keys** (`SBL_S3_CACHE_SECONDS`, 300 s) is per process:
+    a process that writes or deletes a key relays `forget`, so a crest uploaded in one
+    shows in the others at once.
+  - **`app/jobs.py` stays per process** — only the dev routes and the tracking emulator
+    (on ice) start jobs, never on Compose.
 
 ### A row opens a page, not a card inside its card (2026-12-23)
 

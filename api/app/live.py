@@ -26,10 +26,14 @@ they are enforced:
   while the writer's transaction is still open reads the *old* rows and stays stale until
   the next change. Routers therefore call :meth:`Hub.publish` on the line *after*
   ``await session.commit()``; nothing here can enforce that, so it is said here.
-* **The cost, stated openly** (the same as ``app/jobs.py``): the hub lives in one uvicorn
-  process. A second worker would have subscribers the first one's writes never reach. As
-  long as the server is one process this is properly dimensioned; when that changes, this
-  file is where Redis pub/sub or Postgres ``LISTEN/NOTIFY`` goes, and nothing else moves.
+* **Every API process hears every change** (issue #100). The server runs several uvicorn
+  workers (``SBL_API_WORKERS``), and a browser's stream sits in whichever one took it. So
+  :meth:`Hub.publish` delivers here at once and hands the change to the :class:`Relay`,
+  which sends it over Postgres ``NOTIFY`` on channel :data:`CHANNEL`; every other
+  process's relay ``LISTEN``s and delivers it to its own streams. No new service — the
+  database is already there. Still after the commit: the relay sends what was published,
+  and publishing comes after ``commit()``. Without a relay (tests, a script) the hub is
+  what it always was, one process's fan-out.
 
 A slow subscriber never stalls a writer: queues are bounded and the oldest frame is
 dropped — a ``change`` frame is idempotent (refetch once), so losing one to a newer one
@@ -40,13 +44,16 @@ closing a stream that happens to be quiet between races.
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import json
 import logging
 import math
 import time
+import uuid
 from collections import defaultdict
-from collections.abc import AsyncIterator, Awaitable, Callable
+from collections.abc import AsyncIterator, Awaitable, Callable, Iterable
 from dataclasses import dataclass
+from typing import Any
 
 logger = logging.getLogger(__name__)
 
@@ -86,6 +93,8 @@ class Hub:
         #: Changes heard of, on any topic — part of ``app/cache.py::data_version``, so a
         #: cached public answer never outlives a change the streams announce.
         self.generation = 0
+        #: Carries publishes to the other API processes; set while the server runs.
+        self.relay: Relay | None = None
         #: Frames dropped because a subscriber fell behind. Observability, and the unit
         #: test's proof that a slow reader costs the writer nothing.
         self.dropped = 0
@@ -98,10 +107,16 @@ class Hub:
         return len(self._queues.get(topic, ()))
 
     def publish(self, *topics: str) -> None:
-        """Something about each topic changed: bump its version, tell every listener.
+        """Something about each topic changed: bump its version, tell every listener —
+        here, and through the relay in every other API process.
 
         Call this **after** ``await session.commit()`` — see the module docstring.
         """
+        self._publish_here(topics)
+        if self.relay is not None:
+            self.relay.send({"publish": list(topics)})
+
+    def _publish_here(self, topics: Iterable[str]) -> None:
         for topic in topics:
             self._versions[topic] += 1
             self.generation += 1
@@ -110,6 +125,21 @@ class Hub:
     def send(self, topic: str, event: str, data: dict[str, object]) -> None:
         """A payload frame — boat positions. Leaves the version alone: nothing to refetch."""
         self._deliver(topic, Frame(event, data))
+        if self.relay is not None:
+            self.relay.send({"send": [topic, event, data]})
+
+    def receive(self, message: dict[str, Any]) -> None:
+        """What another process published or sent, from the relay: delivered here only."""
+        if "publish" in message:
+            self._publish_here(message["publish"])
+        elif "send" in message:
+            topic, event, data = message["send"]
+            self._deliver(topic, Frame(event, data))
+
+    def resync(self) -> None:
+        """The relay was cut off and may have missed changes: every topic with a listener
+        here gets a ``change`` — one refetch each, which costs less than a stale page."""
+        self._publish_here(list(self._queues))
 
     def _deliver(self, topic: str, frame: Frame | None) -> None:
         for queue in list(self._queues.get(topic, ())):
@@ -175,8 +205,9 @@ class Coalescer:
     more after the interval for everything that arrived meanwhile (the trailing edge, so
     the last batch is never left unpublished). The task ends when nothing is dirty.
 
-    The same single-process cost as the hub and ``app/jobs.py``. ``clock`` and ``sleep``
-    are injectable so a test drives time instead of waiting for it.
+    Per process: the positions a process ingests are published from it, and the relay
+    carries the frame to the others. ``clock`` and ``sleep`` are injectable so a test
+    drives time instead of waiting for it.
     """
 
     def __init__(
@@ -228,6 +259,138 @@ class Coalescer:
             task.cancel()
         await asyncio.gather(*tasks, return_exceptions=True)
         self._dirty.clear()
+
+
+#: The Postgres channel the API processes tell each other about changes on.
+CHANNEL = "sbl_live"
+#: Postgres refuses a NOTIFY payload of 8000 bytes or more.
+MAX_PAYLOAD = 7900
+#: Seconds before a lost relay connection is tried again.
+RECONNECT_SECONDS = 2.0
+
+
+class Relay:
+    """One API process's line to the others: Postgres ``LISTEN``/``NOTIFY`` on
+    :data:`CHANNEL` (issue #100).
+
+    One connection per process, opened by :meth:`start` in the server's lifespan, does
+    both: it listens, and a single sender task sends what :meth:`send` queued, in order.
+    A message carries the sending process's ``origin``, so a process ignores its own echo
+    — it already delivered locally. ``send`` may be called from any thread (a storage
+    write runs in one), so it only queues.
+
+    Handlers by kind: ``hub`` gets ``publish``/``send``; anything else registered with
+    :meth:`on` — the storage's ``forget`` — gets its value. When the connection drops, the
+    relay reconnects, and calls :meth:`Hub.resync`: what it missed meanwhile is unknown,
+    so every listened topic refetches once.
+    """
+
+    def __init__(
+        self,
+        hub: Hub,
+        dsn: str,
+        *,
+        reconnect_seconds: float = RECONNECT_SECONDS,
+    ) -> None:
+        self.hub = hub
+        self.origin = uuid.uuid4().hex
+        self._dsn = dsn
+        self._reconnect_seconds = reconnect_seconds
+        self._handlers: dict[str, Callable[[Any], None]] = {}
+        self._loop: asyncio.AbstractEventLoop | None = None
+        self._outbox: asyncio.Queue[str] | None = None
+        self._task: asyncio.Task[None] | None = None
+        self._pending: str | None = None
+        #: Set while the connection listens — for tests, and an orderly start.
+        self.listening = asyncio.Event()
+
+    def on(self, kind: str, handler: Callable[[Any], None]) -> None:
+        self._handlers[kind] = handler
+
+    def send(self, message: dict[str, Any]) -> None:
+        payload = json.dumps({"origin": self.origin, **message}, separators=(",", ":"))
+        if len(payload.encode()) > MAX_PAYLOAD:
+            logger.warning("live message too large for NOTIFY, not relayed: %s", payload[:80])
+            return
+        if self._loop is None or self._outbox is None:
+            return
+        self._loop.call_soon_threadsafe(self._outbox.put_nowait, payload)
+
+    async def start(self) -> None:
+        self._loop = asyncio.get_running_loop()
+        self._outbox = asyncio.Queue()
+        self.hub.relay = self
+        self._task = asyncio.create_task(self._run(), name="live-relay")
+
+    async def stop(self) -> None:
+        if self.hub.relay is self:
+            self.hub.relay = None
+        if self._task is not None:
+            self._task.cancel()
+            with contextlib.suppress(asyncio.CancelledError):
+                await self._task
+        self._task = None
+
+    def _received(self, _connection: object, _pid: int, _channel: str, payload: str) -> None:
+        try:
+            message = json.loads(payload)
+        except ValueError:
+            return
+        if message.pop("origin", None) == self.origin:
+            return
+        for kind, value in message.items():
+            if kind in ("publish", "send"):
+                self.hub.receive({kind: value})
+            elif (handler := self._handlers.get(kind)) is not None:
+                handler(value)
+
+    async def _run(self) -> None:
+        import asyncpg
+
+        first = True
+        while True:
+            connection = None
+            try:
+                connection = await asyncpg.connect(self._dsn)
+                lost = asyncio.Event()
+                connection.add_termination_listener(lambda _, lost=lost: lost.set())
+                await connection.add_listener(CHANNEL, self._received)
+                self.listening.set()
+                if not first:
+                    self.hub.resync()
+                first = False
+                await self._send_until(connection, lost)
+            except asyncio.CancelledError:
+                raise
+            except Exception:
+                logger.exception("live relay lost its connection; retrying")
+            finally:
+                self.listening.clear()
+                if connection is not None and not connection.is_closed():
+                    with contextlib.suppress(Exception):
+                        await connection.close()
+            await asyncio.sleep(self._reconnect_seconds)
+
+    async def _send_until(self, connection: Any, lost: asyncio.Event) -> None:
+        """Sends the outbox in order until the connection is lost. A message whose send
+        failed is kept and goes first on the next connection."""
+        assert self._outbox is not None
+        while not lost.is_set():
+            if self._pending is None:
+                getting = asyncio.ensure_future(self._outbox.get())
+                losing = asyncio.ensure_future(lost.wait())
+                try:
+                    await asyncio.wait({getting, losing}, return_when=asyncio.FIRST_COMPLETED)
+                finally:
+                    got = getting.done()
+                    losing.cancel()
+                    if not got:
+                        getting.cancel()
+                if not got:
+                    return
+                self._pending = getting.result()
+            await connection.execute("SELECT pg_notify($1, $2)", CHANNEL, self._pending)
+            self._pending = None
 
 
 def event_topic(event_id: int) -> str:

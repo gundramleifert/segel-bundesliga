@@ -120,7 +120,10 @@ check is the rule** — change the code, not the list.
 - Pairing lists come from the Java tool's catalog (`app/pairing/schedules/`), never
   computed here; boats and their colours belong to the Event; the PDF is drawn in Python
   with `Event.print_settings`.
-- Live updates are SSE version tokens, **published after the commit** (`app/live.py`).
+- Live updates are SSE version tokens, **published after the commit** (`app/live.py`),
+  relayed to every API process over Postgres NOTIFY; the periodic loops run in the one
+  holding an advisory lock (`app/background.py`). A public answer many ask for at once is
+  cached seconds, keyed by the data's version (`app/cache.py`).
 - Tracking: the tracker belongs to the boat; one course family; legs, passings and rank
   are derived, never stored (`default_pipeline()`).
 - **On ice since 2026-12-01: the on-the-water part** — race control (WL-1, WL-3) and
