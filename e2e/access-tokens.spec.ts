@@ -57,4 +57,34 @@ describeStory("S-11: an access token for an AI assistant, made and revoked in Me
     });
     expect(refused.status()).toBe(401);
   });
+
+  test("a token for one area shows that area's line alone and is refused on the others", async ({ page, request }, testInfo) => {
+    const email = `pat-area${Date.now()}${testInfo.project.name}@example.com`;
+    const made = await request.post("/api/auth/users", {
+      headers: await bearer(request, ADMIN),
+      data: { email, display_name: "Ava Area", roles: [] },
+    });
+    expect(made.ok(), await made.text()).toBeTruthy();
+
+    await signIn(page, email);
+    await page.goto("/me/profile/tokens");
+    await page.getByTestId("my-space-token-name").fill("Results only");
+    const areas = page.getByTestId("my-space-token-areas").locator('input[type="checkbox"]');
+    for (const box of await areas.all()) await box.uncheck();
+    await expect(page.getByTestId("my-space-token-create")).toBeDisabled();
+    await page.getByTestId("my-space-token-area-race").check();
+    await page.getByTestId("my-space-token-create").click();
+    const token = await page.getByTestId("my-space-token-secret").inputValue();
+    await expect(page.getByTestId("my-space-token-command-race")).toHaveValue(/\/api\/mcp\/race --header/);
+    await expect(page.getByTestId("my-space-token-command")).toHaveCount(0);
+    await expect(page.getByTestId("my-space-token-command-office")).toHaveCount(0);
+    await expectNoSidewaysScroll(page, testInfo);
+
+    const list = { jsonrpc: "2.0", id: 1, method: "tools/list", params: {} };
+    const ask = (path: string) =>
+      request.post(path, { headers: { ...MCP_HEADERS, Authorization: `Bearer ${token}` }, data: list });
+    expect((await ask("/api/mcp/race")).status()).toBe(200);
+    expect((await ask("/api/mcp/office")).status()).toBe(403);
+    expect((await ask("/api/mcp")).status()).toBe(403);
+  });
 });

@@ -28,6 +28,9 @@ class PersonalTokenOut(BaseModel):
     scope: TokenScope
     prefix: str = Field(description="The token's first characters, to tell tokens apart.")
     expires_at: datetime
+    areas: list[str] | None = Field(
+        default=None, description="The MCP areas it may be used on; none: all of them."
+    )
     expired: bool
     created_at: datetime
 
@@ -42,6 +45,10 @@ class PersonalTokenCreate(BaseModel):
     name: str = Field(min_length=1, max_length=120, description="What it is for.")
     scope: TokenScope
     expires_on: date = Field(description="Valid through this day (UTC); a year ahead at most.")
+    areas: list[str] | None = Field(
+        default=None,
+        description="Only these MCP areas (`workspace.json` `areas`); left out: all of them.",
+    )
 
 
 def _out(row) -> PersonalTokenOut:
@@ -51,6 +58,7 @@ def _out(row) -> PersonalTokenOut:
         scope=TokenScope(row.scope),
         prefix=row.prefix,
         expires_at=row.expires_at,
+        areas=row.areas,
         expired=row.expires_at <= utcnow(),
         created_at=row.created_at,
     )
@@ -78,7 +86,12 @@ async def create_my_token(
 ) -> PersonalTokenCreated:
     """The answer carries the token itself, the only time it is shown."""
     made = await personal_tokens.make(
-        session, acting, name=body.name, scope=body.scope, expires_on=body.expires_on
+        session,
+        acting,
+        name=body.name,
+        scope=body.scope,
+        expires_on=body.expires_on,
+        areas=body.areas,
     )
     return PersonalTokenCreated(**_out(made.row).model_dump(), token=made.token)
 

@@ -658,7 +658,7 @@
     "create": "Make token",
     "empty": "No access tokens yet.",
     "shownOnce": "The token for “{name}” — copy it now: it is shown only this once.",
-    "claudeCode": "Connect Claude Code with this line in a terminal:",
+    "claudeCode": "Connect Claude Code with one of these lines in a terminal — everything, or one area:",
     "copy": "Copy",
     "copied": "Copied",
     "done": "Done",
@@ -667,6 +667,17 @@
     "expired": "expired",
     "revoke": "Revoke",
     "revokeConfirm": "Revoke for good",
-    "revokeCancel": "Keep"
+    "revokeCancel": "Keep",
+    "areasLabel": "Areas",
+    "everything": "Everything (/api/mcp)",
+    "areas": {
+      "office": "League office",
+      "club": "Club administration",
+      "event": "Event organization",
+      "race": "Race committee and results",
+      "jury": "Jury office",
+      "editorial": "News, press and pictures",
+      "me": "My space"
+    }
   }
 }

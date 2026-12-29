@@ -211,6 +211,8 @@
   "token-expiry-too-far": "Ein Zugangstoken gilt höchstens ein Jahr.",
   "token-not-found": "Dieses Zugangstoken gibt es nicht (mehr).",
   "token-read-only": "Dieses Zugangstoken darf nur lesen.",
+  "token-area-refused": "Dieses Zugangstoken gilt nicht für diesen Bereich der Website.",
+  "token-area-unknown": "Diesen Bereich der Website gibt es nicht.",
   "media-context-both": "Ein Bild gehört zu einer Veranstaltung oder zu einer Serie, nicht zu beiden.",
   "media-url-invalid": "Diese Adresse lässt sich nicht holen — nur öffentliche Webadressen (http oder https).",
   "media-url-unreachable": "Das Bild ließ sich von dieser Adresse nicht holen.",

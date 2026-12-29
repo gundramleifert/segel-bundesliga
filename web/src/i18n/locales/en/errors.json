@@ -211,6 +211,8 @@
   "token-expiry-too-far": "An access token may run for a year at most.",
   "token-not-found": "There is no such access token (any more).",
   "token-read-only": "This access token may only read.",
+  "token-area-refused": "This access token does not hold this area of the site.",
+  "token-area-unknown": "There is no such area of the site.",
   "media-context-both": "A picture belongs to an event or to a series, not both.",
   "media-url-invalid": "That address cannot be fetched — only public web addresses (http or https).",
   "media-url-unreachable": "The picture could not be fetched from that address.",

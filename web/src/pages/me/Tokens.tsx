@@ -17,11 +17,12 @@ import { Field, Section } from "../../components/Form";
 import { Select } from "../../components/Select";
 import { INPUT_CLASS } from "../../lib/admin";
 import { formatDate } from "../../lib/format";
-import { claudeCodeCommand } from "../../lib/mcp";
+import { MCP_AREAS, claudeCodeCommand, endpointsOf, type McpEndpoint } from "../../lib/mcp";
 
 /** Story S-11: *Me › Access tokens* — the keys I give an AI assistant to act on the
- *  site's MCP endpoint with my rights: made with a name, a scope and an expiry date,
- *  shown once, listed by their first characters, revoked. */
+ *  site's MCP endpoints with my rights: made with a name, a scope, an expiry date and the
+ *  areas it may be used on, shown once with a line per endpoint, listed by their first
+ *  characters, revoked. */
 
 function inDays(days: number): string {
   const day = new Date();
@@ -57,6 +58,9 @@ function NewToken({ onMade }: { onMade: (made: PersonalTokenCreated) => void }) 
   const [name, setName] = useState("");
   const [scope, setScope] = useState<TokenScope>(TokenScope.read);
   const [expires, setExpires] = useState(inDays(30));
+  const [areas, setAreas] = useState<readonly string[]>(MCP_AREAS);
+  const toggle = (area: string) =>
+    setAreas((held) => (held.includes(area) ? held.filter((a) => a !== area) : MCP_AREAS.filter((a) => a === area || held.includes(a))));
   const create = useCreateMyToken({
     mutation: {
       onSuccess: (made) => {
@@ -72,7 +76,9 @@ function NewToken({ onMade }: { onMade: (made: PersonalTokenCreated) => void }) 
       data-testid="my-space-token-form"
       onSubmit={(e: FormEvent) => {
         e.preventDefault();
-        create.mutate({ data: { name: name.trim(), scope, expires_on: expires } });
+        // Every area ticked is no limit at all — the whole set included.
+        const limited = areas.length < MCP_AREAS.length ? [...areas] : undefined;
+        create.mutate({ data: { name: name.trim(), scope, expires_on: expires, areas: limited } });
       }}
     >
       <Field label={t("tokens.nameLabel")}>
@@ -102,7 +108,18 @@ function NewToken({ onMade }: { onMade: (made: PersonalTokenCreated) => void }) 
           data-testid="my-space-token-expires"
         />
       </Field>
-      <Button type="submit" isDisabled={create.isPending || !name.trim() || !expires} data-testid="my-space-token-create">
+      <fieldset className="sm:col-span-4" data-testid="my-space-token-areas">
+        <legend className="mb-1 text-sm font-medium">{t("tokens.areasLabel")}</legend>
+        <div className="flex flex-wrap gap-x-4 gap-y-1">
+          {MCP_AREAS.map((area) => (
+            <label key={area} className="flex items-center gap-1.5 text-sm">
+              <input type="checkbox" checked={areas.includes(area)} onChange={() => toggle(area)} data-testid={`my-space-token-area-${area}`} />
+              {t(`tokens.areas.${area}`)}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      <Button type="submit" isDisabled={create.isPending || !name.trim() || !expires || areas.length === 0} data-testid="my-space-token-create">
         {t("tokens.create")}
       </Button>
       {create.error && <ErrorMessage text={errorText(create.error)} testId="my-space-token-error" />}
@@ -110,31 +127,62 @@ function NewToken({ onMade }: { onMade: (made: PersonalTokenCreated) => void }) 
   );
 }
 
-/** The new token and the line that connects Claude Code with it — the only time it can be seen. */
+/** The new token and, per endpoint it may use, the line that connects Claude Code with
+ *  it — the only time it can be seen. */
 function ShownOnce({ made, onDone }: { made: PersonalTokenCreated; onDone: () => void }) {
   const { t } = useTranslation("space");
   const [copied, setCopied] = useState<string | null>(null);
   const copy = (what: string, value: string) => void navigator.clipboard?.writeText(value).then(() => setCopied(what));
-  const command = claudeCodeCommand(made.token);
   return (
     <div className="grid gap-2 rounded-md border border-warning/50 bg-warning-soft p-3 text-sm" data-testid="my-space-token-made">
       <p className="font-medium text-warning-soft-foreground">{t("tokens.shownOnce", { name: made.name })}</p>
-      <div className="flex flex-wrap items-center gap-2">
-        <input readOnly value={made.token} onFocus={(e) => e.target.select()} className={`${INPUT_CLASS} min-w-0 flex-1 font-mono text-xs`} data-testid="my-space-token-secret" />
-        <Button size="sm" onPress={() => copy("token", made.token)} data-testid="my-space-token-copy">
-          {copied === "token" ? t("tokens.copied") : t("tokens.copy")}
-        </Button>
-      </div>
+      <CopyLine value={made.token} what="token" copied={copied} onCopy={copy} testId="my-space-token-secret" />
       <p className="text-xs text-muted">{t("tokens.claudeCode")}</p>
-      <div className="flex flex-wrap items-center gap-2">
-        <input readOnly value={command} onFocus={(e) => e.target.select()} className={`${INPUT_CLASS} min-w-0 flex-1 font-mono text-xs`} data-testid="my-space-token-command" />
-        <Button size="sm" onPress={() => copy("command", command)} data-testid="my-space-token-copy-command">
-          {copied === "command" ? t("tokens.copied") : t("tokens.copy")}
-        </Button>
+      {endpointsOf(made.areas).map((area) => (
+        <div key={area ?? "all"} className="grid gap-1">
+          <span className="text-xs font-medium">{endpointLabel(t, area)}</span>
+          <CopyLine
+            value={claudeCodeCommand(made.token, undefined, area)}
+            what={area ?? "all"}
+            copied={copied}
+            onCopy={copy}
+            testId={area ? `my-space-token-command-${area}` : "my-space-token-command"}
+          />
+        </div>
+      ))}
+      <div>
         <Button size="sm" variant="ghost" onPress={onDone} data-testid="my-space-token-done">
           {t("tokens.done")}
         </Button>
       </div>
+    </div>
+  );
+}
+
+function endpointLabel(t: (key: string) => string, area: McpEndpoint): string {
+  return area ? t(`tokens.areas.${area}`) : t("tokens.everything");
+}
+
+function CopyLine({
+  value,
+  what,
+  copied,
+  onCopy,
+  testId,
+}: {
+  value: string;
+  what: string;
+  copied: string | null;
+  onCopy: (what: string, value: string) => void;
+  testId: string;
+}) {
+  const { t } = useTranslation("space");
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <input readOnly value={value} onFocus={(e) => e.target.select()} className={`${INPUT_CLASS} min-w-0 flex-1 font-mono text-xs`} data-testid={testId} />
+      <Button size="sm" onPress={() => onCopy(what, value)} data-testid={`${testId}-copy`}>
+        {copied === what ? t("tokens.copied") : t("tokens.copy")}
+      </Button>
     </div>
   );
 }
@@ -149,6 +197,7 @@ function TokenRow({ row }: { row: PersonalToken }) {
         <span className="font-medium">{row.name}</span> <span className="font-mono text-xs text-muted">{row.prefix}…</span>
         <span className="block text-xs text-muted">
           {t(`tokens.scopes.${row.scope}`)} · {t("tokens.validUntil", { date: formatDate(row.expires_at) })}
+          {row.areas && <> · {row.areas.map((area) => t(`tokens.areas.${area}`)).join(", ")}</>}
         </span>
       </span>
       <Badge tone={row.expired ? "muted" : "success"} testId={`my-space-token-${row.id}-state`}>

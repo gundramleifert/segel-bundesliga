@@ -658,7 +658,7 @@
     "create": "Token erstellen",
     "empty": "Noch keine Zugangstokens.",
     "shownOnce": "Das Token für „{name}“ – kopieren Sie es jetzt: Es wird nur dieses eine Mal angezeigt.",
-    "claudeCode": "Claude Code verbinden Sie mit dieser Zeile im Terminal:",
+    "claudeCode": "Verbinden Sie Claude Code mit einer dieser Zeilen im Terminal – alles oder ein Bereich:",
     "copy": "Kopieren",
     "copied": "Kopiert",
     "done": "Fertig",
@@ -667,6 +667,17 @@
     "expired": "abgelaufen",
     "revoke": "Widerrufen",
     "revokeConfirm": "Endgültig widerrufen",
-    "revokeCancel": "Behalten"
+    "revokeCancel": "Behalten",
+    "areasLabel": "Bereiche",
+    "everything": "Alles (/api/mcp)",
+    "areas": {
+      "office": "Ligabüro",
+      "club": "Vereinsverwaltung",
+      "event": "Veranstaltungsorganisation",
+      "race": "Wettfahrtleitung und Ergebnisse",
+      "jury": "Jurybüro",
+      "editorial": "Nachrichten, Presse und Bilder",
+      "me": "Mein Bereich"
+    }
   }
 }

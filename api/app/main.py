@@ -83,8 +83,8 @@ async def lifespan(_: FastAPI):
         asyncio.create_task(run_once_across_processes(asyncpg_dsn(), loops)) if loops else None
     )
     async with AsyncExitStack() as stack:
-        if mcp_endpoint is not None:
-            await stack.enter_async_context(mcp.running(mcp_endpoint))
+        for endpoint in mcp_endpoints.values():
+            await stack.enter_async_context(mcp.running(endpoint))
         yield
     if background is not None:
         background.cancel()
@@ -271,9 +271,10 @@ async def health() -> dict[str, str]:
     return {"status": "ok"}
 
 
-# Stories S-11, B-26: the MCP endpoint — last, since its tools are generated from every
-# route above. Off unless the installation switches on `mcp` (SBL_FEATURES).
-mcp_endpoint = mcp.http_app(mcp.build(app)) if settings.feature_on("mcp") else None
-if mcp_endpoint is not None:
+# Stories S-11, B-26: the MCP endpoints, the whole set and one per area — last, since
+# their tools are generated from every route above. Off unless the installation switches
+# on `mcp` (SBL_FEATURES).
+mcp_endpoints = mcp.endpoints(app) if settings.feature_on("mcp") else {}
+for area, endpoint in mcp_endpoints.items():
     # A route, not a mount: a mount answers `/api/mcp` with a redirect to `/api/mcp/`.
-    app.add_route(mcp.PATH, mcp_endpoint, include_in_schema=False)
+    app.add_route(mcp.path_of(area), endpoint, include_in_schema=False)

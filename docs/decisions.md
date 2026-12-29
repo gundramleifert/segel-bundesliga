@@ -689,6 +689,19 @@ writing from the start (Story S-11); without a token it reads what the public pa
   with `mcp` off in production the clubs' DPA reads as before; it is bumped — every club
   accepts again — in the change that switches `mcp` on in production.
 
+- **One endpoint per area** (the owner, 2026-12-29): `/api/mcp/<area>` for the league
+  office, club, event, race, jury, editorial and my space, beside `/api/mcp`. The areas
+  are written once, in `web/src/lib/workspace.json` (`areas`: the workspace sections an
+  area takes the routes of, plus path prefixes for what no section stands for), read by
+  `app/mcp_areas.py` and by the token page — no second list. Every endpoint is made by one
+  `mcp.build` from its set of operations: at most 40 are all listed, more and the curated
+  ones among them are, with the generic tools searching that set alone. One token check
+  (`_Tokens`, which also refuses a token outside its areas: `token-area-refused`), one
+  exclusion list, one rate limiter shared by all endpoints — per API process, so with
+  `SBL_API_WORKERS=2` a client may get up to twice the rate. The sign-in routes and the
+  service routes (`/`, `/health`, `/llms.txt`) joined the exclusions: no area is theirs.
+  Stateless HTTP needs no affinity between the processes.
+
 ### Payments and the jury switched off, for now
 
 Decided 2026-12-01 by the owner: expense claims, deciding and paying them, payment runs, the

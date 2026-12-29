@@ -17,4 +17,6 @@ export interface PersonalTokenCreate {
   scope: TokenScope;
   /** Valid through this day (UTC); a year ahead at most. */
   expires_on: string;
+  /** Only these MCP areas (`workspace.json` `areas`); left out: all of them. */
+  areas?: string[] | null;
 }

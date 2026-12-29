@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+from contextlib import AsyncExitStack
 from datetime import timedelta
 from uuid import uuid4
 
@@ -16,7 +17,8 @@ from sqlalchemy import select, update
 
 from app import mcp
 from app.db import SessionLocal
-from app.main import app, mcp_endpoint
+from app.main import app, mcp_endpoints
+from app.mcp_areas import area_keys, area_operations
 from app.models import AuditLog, PersonalToken, TokenScope
 from app.models.base import utcnow
 from app.services import personal_tokens
@@ -30,13 +32,15 @@ HEADERS = {"Accept": "application/json, text/event-stream", "Content-Type": "app
 
 @pytest.fixture(scope="session")
 async def endpoint():
-    """The endpoint's session manager, running for the whole run — it starts only once,
-    and is entered and left in one task of its own (anyio's cancel scopes insist)."""
+    """The endpoints' session managers, running for the whole run — each starts only once,
+    and all are entered and left in one task of their own (anyio's cancel scopes insist)."""
     stop = asyncio.Event()
     started = asyncio.Event()
 
     async def run():
-        async with mcp.running(mcp_endpoint):
+        async with AsyncExitStack() as stack:
+            for endpoint in mcp_endpoints.values():
+                await stack.enter_async_context(mcp.running(endpoint))
             started.set()
             await stop.wait()
 
@@ -47,14 +51,20 @@ async def endpoint():
     await task
 
 
-async def rpc(client, method: str, params: dict | None = None, token: str | None = None):
+async def rpc(
+    client,
+    method: str,
+    params: dict | None = None,
+    token: str | None = None,
+    area: str | None = None,
+):
     headers = HEADERS | ({"Authorization": f"Bearer {token}"} if token else {})
     message = {"jsonrpc": "2.0", "id": 1, "method": method, "params": params or {}}
-    return await client.post(mcp.PATH, headers=headers, json=message)
+    return await client.post(mcp.path_of(area), headers=headers, json=message)
 
 
-async def tools(client, token: str | None = None) -> list[str]:
-    answer = await rpc(client, "tools/list", token=token)
+async def tools(client, token: str | None = None, area: str | None = None) -> list[str]:
+    answer = await rpc(client, "tools/list", token=token, area=area)
     assert answer.status_code == 200, answer.text
     return [tool["name"] for tool in answer.json()["result"]["tools"]]
 
@@ -73,7 +83,9 @@ def text(result: dict) -> str:
     return json.dumps(result, ensure_ascii=False)
 
 
-async def token_of(client, headers, scope: TokenScope = TokenScope.READ_WRITE) -> str:
+async def token_of(
+    client, headers, scope: TokenScope = TokenScope.READ_WRITE, areas: list[str] | None = None
+) -> str:
     made = await client.post(
         "/api/me/tokens",
         headers=headers,
@@ -81,6 +93,7 @@ async def token_of(client, headers, scope: TokenScope = TokenScope.READ_WRITE) -
             "name": "Claude",
             "scope": scope.value,
             "expires_on": str(utcnow().date() + timedelta(days=30)),
+            **({"areas": areas} if areas is not None else {}),
         },
     )
     assert made.status_code == 201, made.text
@@ -294,6 +307,16 @@ DOCUMENTED_EXCLUSIONS = {
     "get_claim_girocode",
     "settle_payment_run",
     "pay_claim",
+    # signing in, and the service routes
+    "providers",
+    "register_account",
+    "email_request",
+    "email_verify",
+    "oidc_login",
+    "password_login",
+    "index",
+    "health",
+    "get_llms_txt",
 }
 
 
@@ -311,7 +334,8 @@ class TestWhatIsReachable:
         operations = {
             op["operationId"] for path in app.openapi()["paths"].values() for op in path.values()
         }
-        generated = {tool.name for tool in await mcp.operations(app).list_tools()}
+        whole = frozenset(mcp.reachable(app.openapi()))
+        generated = {tool.name for tool in await mcp.operations(app, whole).list_tools()}
         assert set(mcp.EXCLUDED) <= operations, set(mcp.EXCLUDED) - operations
         assert generated == operations - set(mcp.EXCLUDED), (
             f"reachable, not an operation: {sorted(generated - operations)}; "
@@ -335,22 +359,123 @@ class TestWhatIsReachable:
             "set_crew",
             "put_race_result",
             "invite_judges",
+            "answer_jury_request",
+            "write_tuple",
+            "submit_application",
         }
         assert set(await tools(client, await token_of(client, headers, TokenScope.READ))) == (
             set(mcp.DIRECT_TOOLS) - writing
         ) | set(mcp.GENERIC_TOOLS)
 
     async def test_find_reaches_an_operation_that_is_not_listed(self, client, caplog, endpoint):
-        """S-11: the waiver's routes are not listed, yet found and called."""
+        """S-11: my documents' routes are not listed, yet found and called."""
         token = await token_of(client, await signed_in(client, caplog))
-        found = await call(client, mcp.FIND, {"query": "my waivers"}, token=token)
-        assert "my_waivers" in text(found)
-        mine = await call(client, mcp.CALL, {"name": "my_waivers", "arguments": {}}, token=token)
+        found = await call(client, mcp.FIND, {"query": "my documents"}, token=token)
+        assert "list_my_documents" in text(found)
+        mine = await call(
+            client, mcp.CALL, {"name": "list_my_documents", "arguments": {}}, token=token
+        )
         assert not mine.get("isError"), text(mine)
         excluded = await call(
             client, mcp.CALL, {"name": "delete_my_account", "arguments": {}}, token=token
         )
         assert excluded["isError"]
+
+
+class TestAreas:
+    """S-11: one endpoint per area of the site, the areas written once in workspace.json."""
+
+    def test_every_reachable_operation_is_in_an_area(self):
+        """S-11: the areas are ``workspace.json``'s, in its order, and together they hold
+        every reachable operation — the whole set stays OpenAPI − ``EXCLUDED``."""
+        spec = app.openapi()
+        whole = mcp.reachable(spec)
+        areas = area_operations(spec, whole)
+        assert (
+            tuple(areas)
+            == area_keys()
+            == ("office", "club", "event", "race", "jury", "editorial", "me")
+        )
+        assert set().union(*areas.values()) == whole, whole - set().union(*areas.values())
+        assert set(mcp_endpoints) == {None, *area_keys()}
+
+    def test_each_area_holds_what_the_declaration_says(self):
+        """S-11: a section's route lands in its area (``sections``), a prefix brings what is
+        under it (``paths``), and nothing strays into an area that does not name it."""
+        areas = area_operations(app.openapi(), mcp.reachable(app.openapi()))
+        assert {"put_race_result", "get_admin_races", "start_race"} <= areas["race"]
+        assert {"create_post", "fetch_media", "list_posts"} <= areas["editorial"]
+        assert {"set_squad", "list_club_people", "set_crew"} <= areas["club"]
+        assert {"my_waivers", "get_my_jury", "list_my_claims"} <= areas["me"]
+        assert {"invite_judges", "approve_judge"} <= areas["jury"]
+        assert {"create_event", "pairing_from_catalog", "set_participants"} <= areas["event"]
+        assert {"write_tuple", "list_users", "create_club"} <= areas["office"]
+        assert "create_post" not in areas["race"] and "put_race_result" not in areas["editorial"]
+        assert "set_squad" not in areas["me"] and "write_tuple" not in areas["club"]
+
+    async def test_an_area_lists_all_its_operations_or_its_curated_ones(
+        self, client, caplog, endpoint
+    ):
+        """S-11: an area of at most ``ALL_DIRECT`` operations lists them all; a bigger one
+        its curated tools and the generic three, searching that area alone."""
+        token = await token_of(client, await signed_in(client, caplog))
+        areas = area_operations(app.openapi(), mcp.reachable(app.openapi()))
+        for area, only in areas.items():
+            listed = set(await tools(client, token, area))
+            if len(only) <= mcp.ALL_DIRECT:
+                assert listed - set(mcp.GENERIC_TOOLS) == only, area
+            else:
+                assert listed == (set(mcp.DIRECT_TOOLS) & only) | set(mcp.GENERIC_TOOLS), area
+        found = await call(client, mcp.FIND, {"query": "delete post"}, token=token)
+        assert "delete_post" in text(found)
+        # The race committee's endpoint searches its own operations alone.
+        answer = await rpc(
+            client,
+            "tools/call",
+            {"name": mcp.CALL, "arguments": {"name": "delete_post", "arguments": {"post_id": 1}}},
+            token=token,
+            area="race",
+        )
+        assert answer.json().get("error") or answer.json()["result"]["isError"]
+
+    async def test_a_token_limited_to_areas_is_refused_elsewhere(self, client, caplog, endpoint):
+        """S-11: a token made for the race area works there; on another area, and on the
+        whole set, it is refused (403 ``token-area-refused``)."""
+        headers = await signed_in(client, caplog)
+        token = await token_of(client, headers, areas=["race"])
+        assert "put_race_result" in await tools(client, token, "race")
+        for area in ("editorial", None):
+            refused = await rpc(client, "tools/list", token=token, area=area)
+            assert refused.status_code == 403, refused.text
+            assert refused.json()["type"] == "/errors/token-area-refused"
+        listed = (await client.get("/api/me/tokens", headers=headers)).json()
+        assert listed[0]["areas"] == ["race"]
+
+    async def test_an_unknown_area_is_refused_when_the_token_is_made(self, client, caplog):
+        """S-11: only the declared areas, and at least one."""
+        headers = await signed_in(client, caplog)
+        for areas in (["harbour"], []):
+            made = await client.post(
+                "/api/me/tokens",
+                headers=headers,
+                json={
+                    "name": "x",
+                    "scope": "read",
+                    "expires_on": str(utcnow().date()),
+                    "areas": areas,
+                },
+            )
+            assert made.status_code == 422, made.text
+            assert made.json()["type"] == "/errors/token-area-unknown"
+
+    async def test_a_guest_on_an_area_sees_its_public_tools(self, client, endpoint):
+        """B-26: without a token an area lists the public tools it holds — none on the
+        league office's."""
+        areas = area_operations(app.openapi(), mcp.reachable(app.openapi()))
+        assert (
+            set(await tools(client, area="editorial")) == set(mcp.PUBLIC_TOOLS) & areas["editorial"]
+        )
+        assert await tools(client, area="office") == []
 
 
 class TestPublicMcp:

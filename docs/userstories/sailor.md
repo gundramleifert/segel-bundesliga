@@ -891,7 +891,9 @@ Acceptance criteria:
   (`app/mcp.py::EXCLUDED`): the development routes; deleting my account; accepting the
   confidentiality undertaking or a club's DPA (a person's own declaration); setting or
   removing my password (a token never becomes the account); creating, downloading or
-  issuing a payment (the SEPA file, the GiroCode, marking a claim or a run paid). The
+  issuing a payment (the SEPA file, the GiroCode, marking a claim or a run paid);
+  signing in (a token holder is signed in already); the service routes (`/`, `/health`,
+  `/llms.txt`). The
   check: reachable operations = the OpenAPI operations minus exactly that list.
 - **Few tools, all operations** (decided 2026-12-23, the owner's concern that ~220 tool
   definitions fill an assistant's context): the tool list holds a **named, curated set**
@@ -899,13 +901,30 @@ Acceptance criteria:
   the notice board, squads, lineups, results, the jury office), plus `find_operations`
   (search the other operations by words, answers their parameters), `describe_operation`
   (one operation's full input schema) and `call_operation` (call one by name).
+- **One endpoint per area of the site as people know it** (decided by the owner
+  2026-12-29), beside `/api/mcp` with everything: `/api/mcp/office` (the league office),
+  `/api/mcp/club` (a club's administration), `/api/mcp/event` (set-up, entries, notice
+  board, draw), `/api/mcp/race` (the race committee: races and results), `/api/mcp/jury`
+  (the jury office), `/api/mcp/editorial` (news, press, pictures), `/api/mcp/me` (my
+  profile, waivers, documents, jury answers, claims). An assistant connected to one sees
+  only that area's operations — all of them as tools where they are at most 40, else the
+  area's curated tools and the three generic ones, searching that area alone.
+- **The areas come from data, written once**: `web/src/lib/workspace.json` — each area
+  takes the routes of the workspace sections it names, plus the path prefixes beside it
+  (`areas` there) for what no section stands for. The API builds the endpoints from it,
+  and *Access tokens* shows its lines from it. The check: every reachable operation is in
+  at least one area, and each area holds exactly what that file says.
+- A token may be **limited to areas** when made (default: all); used on an area it does
+  not hold, or on `/api/mcp` while limited, it is refused (403 `token-area-refused`).
+  After making a token, the page shows the ready `claude mcp add` line for each endpoint
+  it may use.
 - An **r token** sees only reading tools; `find_operations` finds only reading
   operations, and every writing operation is refused — by the MCP layer, and again by the
   route (`token-read-only`) should one get through.
 - **Writes made through MCP are marked** in the audit log: the actor is "<my address> via
   MCP".
-- **A rate limit per token** (in-process, per API process: a burst of 60 messages, then
-  10 a second; `SBL_MCP_RATE_PER_SECOND`, `SBL_MCP_BURST`); exceeding it answers an error,
+- **A rate limit per token** (in-process, shared by all endpoints, per API process — with
+  two processes up to twice that: a burst of 60 messages, then 10 a second; `SBL_MCP_RATE_PER_SECOND`, `SBL_MCP_BURST`); exceeding it answers an error,
   not a queue.
 - The feature is switched on per installation (`SBL_FEATURES` contains `mcp`): off, the
   endpoint does not exist and *Access tokens* is not offered.
@@ -916,7 +935,8 @@ Acceptance criteria:
 
 Tests: `api/tests/stories/test_mcp.py::TestAccessTokens`, `web/tests/test_legal_features.ts`,
 `api/tests/stories/test_mcp.py::TestMcpWithMyRights`,
-`api/tests/stories/test_mcp.py::TestWhatIsReachable`, `e2e/access-tokens.spec.ts`
+`api/tests/stories/test_mcp.py::TestWhatIsReachable`,
+`api/tests/stories/test_mcp.py::TestAreas`, `e2e/access-tokens.spec.ts`
 
 ### B-18 ◐ The help for what I do
 As **someone signed in** — a sailor, a team manager, an organizer, a race officer, a

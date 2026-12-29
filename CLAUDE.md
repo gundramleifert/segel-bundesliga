@@ -191,7 +191,8 @@ check is the rule** — change the code, not the list.
 **AI assistants (MCP)**: `/api/mcp` (`app/mcp.py`) — every tool is a real route called
 in-process as the token's person; tools = operations minus `EXCLUDED`, a named list shown
 plus `find_operations`/`describe_operation`/`call_operation`; a token is never a REST
-session; feature `mcp` (`tests/stories/test_mcp.py`, `docs/decisions.md` § MCP).
+session; one endpoint per area, the areas only in `workspace.json` `areas`, every endpoint
+from one `mcp.build`; feature `mcp` (`tests/stories/test_mcp.py`, `docs/decisions.md` § MCP).
 
 **Guests**: public endpoints use `optional_user`; an invalid token is a guest, not an error.
 Public endpoints show published data only and answer 404 for a draft.

@@ -10,7 +10,7 @@ from __future__ import annotations
 from datetime import date, datetime
 from enum import StrEnum
 
-from sqlalchemy import CheckConstraint, Date, DateTime, ForeignKey, String
+from sqlalchemy import JSON, CheckConstraint, Date, DateTime, ForeignKey, String
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.models.base import Base, TimestampMixin
@@ -126,3 +126,6 @@ class PersonalToken(Base, TimestampMixin):
     # The token's first characters, so the person can tell two tokens apart in the list.
     prefix: Mapped[str] = mapped_column(String(16))
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    # The MCP areas it may be used on (``app/mcp_areas.py``); ``None``: every one, and the
+    # whole set at ``/api/mcp``.
+    areas: Mapped[list[str] | None] = mapped_column(JSON, default=None)

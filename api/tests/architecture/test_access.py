@@ -18,6 +18,8 @@ from fastapi.routing import APIRoute, iter_route_contexts
 from starlette.routing import Route
 
 from app.main import app
+from app.mcp import path_of as mcp_path_of
+from app.mcp_areas import area_keys
 
 #: Method and path → why anyone may call it. "public" means published data only — the
 #: handler answers 404 for a draft (CLAUDE.md: publication decides who sees it).
@@ -114,10 +116,14 @@ OPEN_APPS: dict[str, str] = {
     "/docs": "the API's documentation",
     "/docs/oauth2-redirect": "the API's documentation",
     "/redoc": "the API's documentation",
-    "/api/mcp": (
-        "the MCP endpoint (S-11, B-26): a personal access token is the credential, looked "
-        "up on every message; without one only the public reading tools, called as a guest"
-    ),
+    **{
+        mcp_path_of(area): (
+            "an MCP endpoint (S-11, B-26), the whole set or one area's: a personal access "
+            "token is the credential, looked up on every message, refused on an area it "
+            "does not hold; without one only the public reading tools, called as a guest"
+        )
+        for area in (None, *area_keys())
+    },
 }
 
 

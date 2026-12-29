@@ -862,6 +862,9 @@ export const getGetLeagueSeasonUrl = (slug: string,
  * Addressed by **slug**, unlike the rest of this router: the league's path is the
  * public URL (`docs/site-structure.md`), stable across years, and the slug is data an
  * admin chooses once. Published series and events only, as everywhere here.
+ *
+ * Answered from a short cache keyed by the data's version (`app/cache.py`): many asking
+ * at once cost one computation, and a change is never served stale.
  * @summary One year of a league
  */
 export const getLeagueSeason = async (slug: string,

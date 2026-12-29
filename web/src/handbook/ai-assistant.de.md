@@ -24,15 +24,33 @@ was Sie ändern dürfen. Wo Sie abgewiesen würden, wird auch er abgewiesen. Kei
 1. *Für*: wofür es ist, z. B. „Claude auf meinem Laptop“.
 2. *Darf*: *Nur lesen* oder *Lesen und schreiben*.
 3. *Gültig bis*: höchstens ein Jahr im Voraus.
-4. Tippen Sie auf *Token erstellen* und kopieren Sie es sofort – es wird nur dieses eine Mal
+4. *Bereiche*: alle angehakt lassen oder nur die, die der Assistent braucht (siehe unten).
+5. Tippen Sie auf *Token erstellen* und kopieren Sie es sofort – es wird nur dieses eine Mal
    angezeigt.
 
 > **Vorsicht:** Wer das Token hat, handelt als Sie. Was der Assistent an seinen Anbieter
 > sendet, entscheiden Sie.
 
+### Welcher Bereich für welche Aufgabe {#ai-assistant-areas}
+
+Ein Assistent, der mit einem Bereich verbunden ist, sieht nur dessen Werkzeuge – weniger
+Auswahl, weniger Fehler. Ein auf Bereiche beschränktes Token gilt nur dort.
+
+| Bereich | Für |
+|---|---|
+| *Ligabüro* | Vereine, Serien, Personen, Konten, wer was darf |
+| *Vereinsverwaltung* | die Personen Ihres Vereins, Kader, Aufstellungen, Meldungen |
+| *Veranstaltungsorganisation* | Einrichtung einer Veranstaltung, Teilnehmer, Aushänge, Auslosung |
+| *Wettfahrtleitung und Ergebnisse* | Wettfahrten, Ergebnisse, Strafen, Aushänge am Tag |
+| *Jurybüro* | der Pool der Schiedsrichter, Anfragen an sie, die Jury einer Veranstaltung |
+| *Nachrichten, Presse und Bilder* | Beiträge, Pressemitteilungen, die Bildbibliothek |
+| *Mein Bereich* | Ihr Profil, Haftungsausschlüsse, Dokumente, Jury-Antworten, Abrechnungen |
+| *Alles* | alles auf einmal (`/api/mcp`) |
+
 ### Claude verbinden {#ai-assistant-connect}
 
-**Claude Code:** Der Kasten unter dem neuen Token enthält die Zeile für das Terminal:
+**Claude Code:** Der Kasten unter dem neuen Token enthält je Bereich eine Zeile für das
+Terminal:
 
 ```
 claude mcp add --transport http <name> https://<diese Website>/api/mcp --header "Authorization: Bearer <token>"

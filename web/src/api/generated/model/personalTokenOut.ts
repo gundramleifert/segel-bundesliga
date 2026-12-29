@@ -14,6 +14,8 @@ export interface PersonalTokenOut {
   /** The token's first characters, to tell tokens apart. */
   prefix: string;
   expires_at: string;
+  /** The MCP areas it may be used on; none: all of them. */
+  areas?: string[] | null;
   expired: boolean;
   created_at: string;
 }

@@ -30,6 +30,16 @@ assistant's context and blur its choice). ``tools/list`` shows
   (``require_scopes``), which FastMCP applies to the listing, the search catalog and
   every call alike.
 
+**One endpoint per area** (decided 2026-12-29): beside :data:`PATH` with everything,
+``/api/mcp/<area>`` for each area of ``app/mcp_areas.py`` (written in
+``web/src/lib/workspace.json``). Every endpoint — the whole set and each area — is built
+by the one :func:`build`, from its set of operations: at most :data:`ALL_DIRECT` of them
+are all listed as tools; more, and the curated :data:`DIRECT_TOOLS` among them are, with
+the generic tools searching that set alone. A token limited to areas is refused (403
+``token-area-refused``) on any other endpoint. One rate limiter serves them all — per API
+process: with ``SBL_API_WORKERS`` processes a client may get up to that many times the
+rate.
+
 **What is out**: :data:`EXCLUDED`, each with its reason. Everything else the API offers
 is reachable; ``tests/stories/test_mcp.py::TestWhatIsReachable`` holds the two lists
 against the OpenAPI document.
@@ -61,6 +71,7 @@ from starlette.responses import JSONResponse
 
 from app.config import settings
 from app.db import SessionLocal
+from app.mcp_areas import area_operations
 from app.models import TokenScope
 from app.problems import CONTENT_TYPE
 from app.services import personal_tokens
@@ -98,6 +109,18 @@ EXCLUDED: dict[str, str] = {
     "settle_payment_run": "marks a payment paid (money)",
     "pay_claim": "marks a payment paid (money)",
     "get_claim_girocode": "issues the transfer, though a GET (F-8; money)",
+    # Signing in: a token holder is signed in already, and a token never becomes another
+    # way into an account.
+    "providers": "signing in is done in the browser",
+    "register_account": "signing in is done in the browser",
+    "email_request": "signing in is done in the browser",
+    "email_verify": "signing in is done in the browser",
+    "oidc_login": "signing in is done in the browser",
+    "password_login": "signing in is done in the browser",
+    # The service routes: nothing of the site's data.
+    "index": "a service route",
+    "health": "a service route",
+    "get_llms_txt": "a service route (the site described for crawlers)",
 }
 
 #: What a guest's assistant sees (Story B-26): exactly what the public pages show, each
@@ -135,9 +158,25 @@ MEMBER_TOOLS: tuple[str, ...] = (
     "put_race_result",
     "list_jury_events",
     "invite_judges",
+    # So that each area's endpoint lists its frequent jobs (2026-12-29): my space, the
+    # league office, a club.
+    "my_waivers",
+    "get_my_person",
+    "get_my_jury",
+    "answer_jury_request",
+    "list_all_clubs",
+    "list_people",
+    "list_users",
+    "write_tuple",
+    "list_club_people",
+    "list_open_events",
+    "submit_application",
 )
 
 DIRECT_TOOLS: tuple[str, ...] = PUBLIC_TOOLS + MEMBER_TOOLS
+
+#: An endpoint with at most this many operations lists them all as tools.
+ALL_DIRECT = 40
 
 FIND = "find_operations"
 DESCRIBE = "describe_operation"
@@ -183,12 +222,23 @@ class _ForwardedSession(httpx2.Auth):
         yield request
 
 
-class _Tokens:
-    """ASGI middleware before the endpoint: a bearer token is looked up on every message;
-    unknown, expired or revoked is a 401 Problem, none is a guest."""
+def _problem(status: int, code: str, title: str, **headers: str) -> JSONResponse:
+    return JSONResponse(
+        {"type": f"/errors/{code}", "title": title, "status": status},
+        status_code=status,
+        media_type=CONTENT_TYPE,
+        headers=headers,
+    )
 
-    def __init__(self, app):
+
+class _Tokens:
+    """ASGI middleware before an endpoint: a bearer token is looked up on every message;
+    unknown, expired or revoked is a 401 Problem, one not holding this endpoint's area a
+    403, none is a guest. ``area`` is the endpoint's (``None``: the whole set)."""
+
+    def __init__(self, app, area: str | None):
         self.app = app
+        self.area = area
 
     async def __call__(self, scope, receive, send):
         if scope["type"] != "http":
@@ -201,17 +251,13 @@ class _Tokens:
                 async with SessionLocal() as session:
                     holder = await personal_tokens.valid(session, token=secret.strip())
             if holder is None:
-                response = JSONResponse(
-                    {
-                        "type": "/errors/token-invalid",
-                        "title": "Invalid access token.",
-                        "status": 401,
-                    },
-                    status_code=401,
-                    media_type=CONTENT_TYPE,
-                    headers={"WWW-Authenticate": "Bearer"},
+                refusal = _problem(
+                    401, "token-invalid", "Invalid access token.", **{"WWW-Authenticate": "Bearer"}
                 )
-                return await response(scope, receive, send)
+                return await refusal(scope, receive, send)
+            if holder.areas is not None and self.area not in holder.areas:
+                refusal = _problem(403, "token-area-refused", "This token does not hold this area.")
+                return await refusal(scope, receive, send)
             scopes = [READ, WRITE] if holder.scope == TokenScope.READ_WRITE else [READ]
             token = AccessToken(
                 token=secret,
@@ -244,10 +290,6 @@ def _client_key(_: MiddlewareContext) -> str:
 # ------------------------------------------------------------------ the tools
 
 
-def _route_map(route, mcp_type: MCPType) -> MCPType:
-    return MCPType.EXCLUDE if route.operation_id in EXCLUDED else MCPType.TOOL
-
-
 def _component(route, component) -> None:
     """Who may see and call each generated tool: anyone for a public one, a token for a
     reading one, a ``read_write`` token for a writing one."""
@@ -268,10 +310,10 @@ class _Operations(BM25SearchTransform):
     """FastMCP's search transform, renamed, with ``describe_operation`` beside it, and all
     three for token holders only (Story B-26: a guest has none)."""
 
-    def __init__(self) -> None:
+    def __init__(self, direct: Sequence[str]) -> None:
         super().__init__(
             max_results=8,
-            always_visible=list(DIRECT_TOOLS),
+            always_visible=list(direct),
             search_tool_name=FIND,
             call_tool_name=CALL,
             search_result_serializer=serialize_tools_for_output_markdown,
@@ -348,8 +390,18 @@ class _SapCredit(Middleware):
         )
 
 
-def operations(app) -> OpenAPIProvider:
-    """Every operation of ``app`` but the excluded ones, as tools calling it in-process.
+def reachable(spec: dict[str, Any]) -> set[str]:
+    """Every operation id of the OpenAPI ``spec`` but the excluded ones."""
+    return {
+        operation["operationId"]
+        for item in spec["paths"].values()
+        for operation in item.values()
+        if operation["operationId"] not in EXCLUDED
+    }
+
+
+def operations(app, only: frozenset[str]) -> OpenAPIProvider:
+    """The operations ``only`` of ``app``, as tools calling it in-process.
 
     What ``FastMCP.from_fastapi`` does, with a transport of our own: an exception inside
     a route answers 500 as on the wire, instead of reaching the assistant with its SQL."""
@@ -363,40 +415,59 @@ def operations(app) -> OpenAPIProvider:
         openapi_spec=app.openapi(),
         client=client,
         route_maps=[RouteMap(mcp_type=MCPType.TOOL)],
-        route_map_fn=_route_map,
+        route_map_fn=lambda route, _: (
+            MCPType.TOOL if route.operation_id in only else MCPType.EXCLUDE
+        ),
         mcp_component_fn=_component,
         forward_client_headers=False,
     )
 
 
-def build(app) -> FastMCP:
-    """The MCP server for ``app`` — built once its routes are all registered."""
+def build(app, only: frozenset[str], limiter: Middleware) -> FastMCP:
+    """The MCP server of the operations ``only`` — the whole set or one area's; the one way
+    every endpoint is made."""
+    direct = sorted(only) if len(only) <= ALL_DIRECT else [t for t in DIRECT_TOOLS if t in only]
     server = FastMCP(
         # The site's name from configuration, never from code (one code, several sites).
         name=settings.mail_from_name,
         instructions=_INSTRUCTIONS,
-        providers=[operations(app)],
+        providers=[operations(app, only)],
     )
-    server.add_transform(_Operations())
-    server.add_middleware(
-        RateLimitingMiddleware(
-            max_requests_per_second=settings.mcp_rate_per_second,
-            burst_capacity=settings.mcp_burst,
-            get_client_id=_client_key,
-        )
-    )
+    server.add_transform(_Operations(direct))
+    server.add_middleware(limiter)
     server.add_middleware(_SapCredit())
     return server
 
 
-def http_app(server: FastMCP):
-    """The endpoint as an ASGI app routed at :data:`PATH`: streamable HTTP, stateless
-    (every message stands alone, so a token is checked on each), answered as JSON."""
-    inner = server.http_app(path=PATH, stateless_http=True, json_response=True)
-    return _Tokens(inner)
+def path_of(area: str | None) -> str:
+    return PATH if area is None else f"{PATH}/{area}"
+
+
+def endpoints(app) -> dict[str | None, _Tokens]:
+    """Every endpoint — ``None`` the whole set, then each area's — as an ASGI app routed at
+    :func:`path_of` its key: streamable HTTP, stateless (every message stands alone, so a
+    token is checked on each), answered as JSON. Built once ``app``'s routes are all
+    registered."""
+    spec = app.openapi()
+    whole = frozenset(reachable(spec))
+    sets: dict[str | None, frozenset[str]] = {None: whole, **area_operations(spec, set(whole))}
+    limiter = RateLimitingMiddleware(
+        max_requests_per_second=settings.mcp_rate_per_second,
+        burst_capacity=settings.mcp_burst,
+        get_client_id=_client_key,
+    )
+    return {
+        area: _Tokens(
+            build(app, only, limiter).http_app(
+                path=path_of(area), stateless_http=True, json_response=True
+            ),
+            area,
+        )
+        for area, only in sets.items()
+    }
 
 
 def running(endpoint: _Tokens):
-    """The endpoint's lifespan — its session manager. Starlette runs no mounted app's
-    lifespan, so ``app/main.py``'s enters this one."""
+    """An endpoint's lifespan — its session manager. Starlette runs no added app's
+    lifespan, so ``app/main.py``'s enters each."""
     return endpoint.app.lifespan(endpoint.app)

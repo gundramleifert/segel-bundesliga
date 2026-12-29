@@ -23,6 +23,7 @@ from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import settings
+from app.mcp_areas import area_keys
 from app.models import PersonalToken, TokenScope
 from app.models.auth import User
 from app.models.base import utcnow
@@ -53,9 +54,23 @@ def _end_of(day) -> datetime:
     return datetime.combine(day, time.max, tzinfo=UTC)
 
 
-async def make(session: AsyncSession, user: User, *, name: str, scope: TokenScope, expires_on):
-    """A new token of ``user``'s, valid through the end of ``expires_on`` (UTC). Answered
-    with the token itself, the only time it exists outside the person's hands."""
+async def make(
+    session: AsyncSession,
+    user: User,
+    *,
+    name: str,
+    scope: TokenScope,
+    expires_on,
+    areas: list[str] | None = None,
+):
+    """A new token of ``user``'s, valid through the end of ``expires_on`` (UTC), on the MCP
+    ``areas`` named (``None``: all). Answered with the token itself, the only time it
+    exists outside the person's hands."""
+    if areas is not None:
+        known = area_keys()
+        if not areas or any(area not in known for area in areas):
+            raise Problem(422, "token-area-unknown", "Unknown area.", areas=areas)
+        areas = [area for area in known if area in areas]
     today = utcnow().date()
     if expires_on < today:
         raise Problem(422, "token-expiry-past", "The expiry date lies in the past.")
@@ -69,6 +84,7 @@ async def make(session: AsyncSession, user: User, *, name: str, scope: TokenScop
         token_hash=_hash(token),
         prefix=token[: len(TOKEN_PREFIX) + 4],
         expires_at=_end_of(expires_on),
+        areas=areas,
     )
     session.add(row)
     await session.commit()
@@ -111,6 +127,8 @@ class Holder(NamedTuple):
     user_id: int
     scope: TokenScope
     name: str
+    #: The MCP areas it may be used on; ``None``: all.
+    areas: tuple[str, ...] | None = None
 
 
 async def valid(session: AsyncSession, *, token: str | None = None, token_id: int | None = None):
@@ -132,7 +150,8 @@ async def valid(session: AsyncSession, *, token: str | None = None, token_id: in
     if row is None or not row[1]:
         return None
     found = row[0]
-    return Holder(found.id, found.user_id, TokenScope(found.scope), found.name)
+    areas = tuple(found.areas) if found.areas is not None else None
+    return Holder(found.id, found.user_id, TokenScope(found.scope), found.name, areas)
 
 
 def forwarded_session(holder: Holder) -> str:
