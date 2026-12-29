@@ -13,7 +13,7 @@ from datetime import UTC, datetime
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models import Series
+from app.models import Series, Team, TeamStatus
 
 
 async def current_year(
@@ -82,3 +82,28 @@ async def published_series_of_every_year(session: AsyncSession) -> list[Series]:
             )
         ).scalars()
     )
+
+
+async def entered_teams(session: AsyncSession, series_ids: list[int]) -> dict[int, list[Team]]:
+    """Series ID -> the teams entered so far (accepted): each club's registration, and a
+    club's second or later team in one of the acts once (Story B-14, VA-13) — what a
+    league's page lists before the first race. By club, then number."""
+    if not series_ids:
+        return {}
+    rows = (
+        await session.execute(
+            select(Team)
+            .where(
+                Team.series_id.in_(series_ids),
+                Team.status == TeamStatus.ACCEPTED,
+                # The registration, or a further team in an act; an act's first team is
+                # the registration again.
+                (Team.event_id.is_(None)) | (Team.number > 1),
+            )
+            .order_by(Team.club_id, Team.number, Team.id)
+        )
+    ).scalars()
+    teams: dict[int, dict[tuple[int, int], Team]] = {}
+    for team in rows:
+        teams.setdefault(team.series_id, {}).setdefault((team.club_id, team.number), team)
+    return {series_id: list(found.values()) for series_id, found in teams.items()}

@@ -92,6 +92,7 @@ from app.schemas.public import (
     PersonTeamOut,
     PictureOut,
     SeasonSeriesOut,
+    SeasonTeamOut,
     SeriesOut,
     SeriesStandingRow,
     SeriesTable,
@@ -109,6 +110,7 @@ from app.services import (
     sized,
 )
 from app.services.announcements import issuers_for
+from app.services.event_readiness import series_racing_started
 from app.services.lookup import get_or_404
 from app.services.pairing_service import TeamNotInPairing, stored_pairing
 from app.services.sap_scoring import (
@@ -118,6 +120,7 @@ from app.services.sap_scoring import (
     sap_stale,
     sap_viewer_url,
 )
+from app.services.series import entered_teams
 from app.services.standings import points_by_flight, race_flights
 from app.text import slugify
 
@@ -245,13 +248,17 @@ async def _league_season(session: AsyncSession, slug: str, year: int | None) -> 
         else []
     )
     clubs_of, every_club = await _registered_clubs(session, [s.id for s in series])
+    teams_of = await entered_teams(session, [s.id for s in series])
     return LeagueSeason(
         league=LeagueOut.model_validate(league),
         year=effective_year,
         years=years,
         series=[
             SeasonSeriesOut(
-                **SeriesOut.model_validate(s).model_dump(), clubs=clubs_of.get(s.id, [])
+                **SeriesOut.model_validate(s).model_dump(),
+                clubs=clubs_of.get(s.id, []),
+                racing_started=await series_racing_started(session, s.id),
+                teams=[SeasonTeamOut.model_validate(t) for t in teams_of.get(s.id, [])],
             )
             for s in series
         ],

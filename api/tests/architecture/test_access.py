@@ -74,6 +74,7 @@ OPEN: dict[str, str] = {
     "GET /api/dev/network-probe": "dev login only",
     "POST /api/dev/emulate": "dev login only",
     "POST /api/dev/season": "dev login only",
+    "POST /api/dev/pre-season": "dev login only",
 }
 
 

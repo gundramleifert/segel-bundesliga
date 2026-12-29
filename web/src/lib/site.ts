@@ -83,6 +83,13 @@ export const lastSailed = (acts: Act[]) => [...acts].reverse().find((a) => a.sta
 /** Whether racing has begun — the matchday page then opens on its results. */
 export const hasResults = (act: Act) => act.state === "live" || act.state === "done";
 
+/** Whether the year's season has begun: a race of one of its series has started — the
+ *  backend's one answer (`racing_started`, `event_readiness.racing_started` per act),
+ *  never guessed here from states or dates. Until then a league shows the season, not a
+ *  table (Story B-14, 2026-12-29). */
+export const seasonStarted = (season: Pick<LeagueSeason, "series">) =>
+  season.series.some((s) => s.racing_started === true);
+
 /** What an act page refetches when its event's stream says something changed (Story B-5):
  *  the event's own queries — the prefixes end in a slash, "/api/events/1" would also match
  *  12 — and the one league year it sits in, because the act's state, its badge and the Now
