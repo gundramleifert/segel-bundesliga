@@ -252,8 +252,17 @@ async def _boats(session: AsyncSession, event: Event, specs: list[BoatSpec]) -> 
     return boats
 
 
-async def clear_pairing(session: AsyncSession, event_id: int) -> None:
-    """Clears the old list — from the entries upwards, so no foreign key breaks.
+class Cleared(NamedTuple):
+    """What clearing a draw removed."""
+
+    flights: int
+    races: int
+    entries: int
+
+
+async def clear_pairing(session: AsyncSession, event_id: int) -> Cleared:
+    """Clears the old list — from the entries upwards, so no foreign key breaks — and
+    answers how much went.
 
     The boats stay: they belong to the event, not to the draw.
     """
@@ -261,7 +270,8 @@ async def clear_pairing(session: AsyncSession, event_id: int) -> None:
         select(Race.id).join(Flight, Race.flight_id == Flight.id).where(Flight.event_id == event_id)
     ).scalar_subquery()
 
-    await session.execute(delete(RaceEntry).where(RaceEntry.race_id.in_(race_ids)))
-    await session.execute(delete(Race).where(Race.id.in_(race_ids)))
-    await session.execute(delete(Flight).where(Flight.event_id == event_id))
+    entries = await session.execute(delete(RaceEntry).where(RaceEntry.race_id.in_(race_ids)))
+    races = await session.execute(delete(Race).where(Race.id.in_(race_ids)))
+    flights = await session.execute(delete(Flight).where(Flight.event_id == event_id))
     await session.flush()
+    return Cleared(flights.rowcount, races.rowcount, entries.rowcount)

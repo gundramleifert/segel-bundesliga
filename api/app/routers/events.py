@@ -897,6 +897,7 @@ async def set_participants(
     event_id: int,
     request: ParticipantSetRequest,
     session: AsyncSession = Depends(get_session),
+    acting: User = Depends(current_user),
 ) -> list[ParticipantOut]:
     """Sets the clubs entering this event.
 
@@ -912,7 +913,7 @@ async def set_participants(
     """
     event = await _event(session, event_id)
     clubs = {club.id: club for club in await _clubs(session, request.clubs)}
-    await registrations.set_event_clubs(session, event, clubs, request.clubs)
+    await registrations.set_event_clubs(session, event, clubs, request.clubs, acting)
 
     await session.commit()
     return await _participants_out(session, event.id)

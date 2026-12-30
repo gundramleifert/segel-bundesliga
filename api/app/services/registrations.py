@@ -56,7 +56,10 @@ class RegistrationHasResults(Exception):
 
 
 async def sync_registrations(
-    session: AsyncSession, existing: Iterable[Team], desired: Iterable[Registration]
+    session: AsyncSession,
+    existing: Iterable[Team],
+    desired: Iterable[Registration],
+    acting: User,
 ) -> None:
     """Makes ``existing`` (series-level teams) match ``desired``, then flushes.
 
@@ -77,7 +80,7 @@ async def sync_registrations(
         # Without series registration, no entry in its events.
         assert team.series_id is not None
         for entry in await _entries_in_series(session, team.series_id, team.club_id):
-            await field_changing(session, entry.event_id)
+            await field_changing(session, entry.event_id, acting)
             await session.delete(entry)
         await session.delete(team)
 
@@ -92,10 +95,12 @@ async def sync_registrations(
         if key not in have
     )
     await session.flush()
-    await backfill_event_entries(session, {r.series_id for r in wanted.values()})
+    await backfill_event_entries(session, {r.series_id for r in wanted.values()}, acting)
 
 
-async def backfill_event_entries(session: AsyncSession, series_ids: Iterable[int]) -> None:
+async def backfill_event_entries(
+    session: AsyncSession, series_ids: Iterable[int], acting: User
+) -> None:
     """Enter each series' registered clubs in its unraced events.
 
     Normally the same clubs enter every event of a series; a club that joins later
@@ -118,17 +123,34 @@ async def backfill_event_entries(session: AsyncSession, series_ids: Iterable[int
         if await racing_started(session, event.id):
             continue
         if await adopt_series_registrations(session, event):
-            await clear_pairing(session, event.id)
+            await _clear_draw(session, event.id, acting)
 
 
-async def field_changing(session: AsyncSession, event_id: int | None) -> None:
+async def field_changing(session: AsyncSession, event_id: int | None, acting: User) -> None:
     """Who sails this event is about to change: refused once racing started, and the
     draw — made for the old field — cleared before it. A series row (no event) has no
     draw of its own."""
     if event_id is None:
         return
     await require_editable_configuration(session, event_id)
-    await clear_pairing(session, event_id)
+    await _clear_draw(session, event_id, acting)
+
+
+async def _clear_draw(session: AsyncSession, event_id: int, acting: User) -> None:
+    """The draw cleared because the field changed — in the audit log when there was one
+    (Story VA-8, found on production 2026-12-30): one row per act, since a field changes
+    one entry at a time and only the first finds a draw."""
+    cleared = await clear_pairing(session, event_id)
+    if any(cleared):
+        audit(
+            session,
+            EntityType.EVENT,
+            event_id,
+            "pairing_cleared",
+            acting,
+            reason="field_changed",
+            **cleared._asdict(),
+        )
 
 
 async def _entries_in_series(session: AsyncSession, series_id: int, club_id: int) -> list[Team]:
@@ -146,7 +168,11 @@ async def _entries_in_series(session: AsyncSession, series_id: int, club_id: int
 
 
 async def set_event_clubs(
-    session: AsyncSession, event: Event, clubs: dict[int, Club], club_ids: list[int]
+    session: AsyncSession,
+    event: Event,
+    clubs: dict[int, Club],
+    club_ids: list[int],
+    acting: User,
 ) -> None:
     """The event's field as an organizer lists it: a club as many teams as its id is
     listed (Story VA-13); a team taken away is the highest-numbered. A listed club's
@@ -171,7 +197,7 @@ async def set_event_clubs(
     accept = [team for team in keep if team.status != TeamStatus.ACCEPTED]
     if not (drop or add or accept):
         return
-    await field_changing(session, event.id)
+    await field_changing(session, event.id, acting)
     for team in accept:
         team.status = TeamStatus.ACCEPTED
     for team in drop:
@@ -193,7 +219,7 @@ async def decide(
                 "This participation cannot be revoked: race results already exist.",
             )
     if (team.status == TeamStatus.ACCEPTED) != (status == TeamStatus.ACCEPTED):
-        await field_changing(session, team.event_id)
+        await field_changing(session, team.event_id, acting)
     previous = team.status
     team.status = status
     team.decision_note = note

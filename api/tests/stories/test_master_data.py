@@ -6,7 +6,7 @@ Clubs are master data — they appear later in the choice of host for an event.
 from sqlalchemy import delete, select
 
 from app.db import SessionLocal
-from app.models import Team
+from app.models import AuditLog, Team
 from app.models.auth import Role
 from tests.pages import all_items
 from tests.stories.test_login_and_roles import login_as, make_user
@@ -71,6 +71,43 @@ class TestClubCreation:
         second = await client.post("/api/admin/clubs", headers=headers, json=data)
         assert second.status_code == 409
         assert second.json()["type"] == "/errors/slug-taken"
+
+    async def test_a_change_of_a_club_is_in_the_audit_log(self, client, caplog):
+        """Story A-1 (found on production 2026-12-30): a PATCH writes one ``club_updated``
+        row — who, and each changed field's old and new value; one that changes nothing
+        writes none."""
+        headers = await as_role(client, caplog, "sd7@example.com", Role.ADMIN)
+        created = await client.post(
+            "/api/admin/clubs",
+            headers=headers,
+            json={"name": "Audited Club", "short_name": "AUDC", "city": "Kiel"},
+        )
+        club_id = created.json()["id"]
+
+        async def rows():
+            async with SessionLocal() as session:
+                return (
+                    await session.scalars(
+                        select(AuditLog)
+                        .where(AuditLog.entity_type == "club", AuditLog.entity_id == club_id)
+                        .order_by(AuditLog.id)
+                    )
+                ).all()
+
+        changed = await client.patch(
+            f"/api/admin/clubs/{club_id}",
+            headers=headers,
+            json={"name": "Audited Club e. V.", "city": "Kiel"},
+        )
+        assert changed.status_code == 200, changed.text
+        (row,) = await rows()
+        assert (row.action, row.actor) == ("club_updated", "sd7@example.com")
+        assert row.payload == {"name": {"old": "Audited Club", "new": "Audited Club e. V."}}
+
+        same = await client.patch(
+            f"/api/admin/clubs/{club_id}", headers=headers, json={"city": "Kiel"}
+        )
+        assert same.status_code == 200 and len(await rows()) == 1
 
     async def test_a_new_abbreviation_reaches_the_tables(self, client, caplog, ids):
         """Story A-1: a team is named with its club's abbreviation when it is entered, and
