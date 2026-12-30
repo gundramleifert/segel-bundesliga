@@ -6,9 +6,11 @@ import { Loading } from "../../components/Blocks";
 import { Stack } from "../../components/Layouts";
 import { LEGACY_TAB_SECTION } from "../../lib/workspace";
 import { AccountInfo, DeleteAccount, SailorProfile, SignInMethods } from "./Profile";
+import { Confidentiality } from "./Confidentiality";
 import { MyClubs } from "./MyClubs";
 import { MyJury } from "./MyJury";
 import { BankTab, ClaimsTab, DocumentsTab } from "./Papers";
+import { TokensTab } from "./Tokens";
 import { Wards, Waivers } from "./Waivers";
 import { useMySpace } from "./shared";
 import { WorkspaceFrame, type WorkspaceSection } from "./Workspace";
@@ -51,6 +53,7 @@ export function MeFrame({ active, overview }: { active?: string; overview?: Reac
       key: "account",
       render: () => (
         <Stack gap={4} testId="me-profile">
+          <Confidentiality />
           <AccountInfo account={account} />
           <SignInMethods account={account} onChanged={() => invalidate("/api/auth/me")} />
           <SailorProfile />
@@ -65,6 +68,8 @@ export function MeFrame({ active, overview }: { active?: string; overview?: Reac
     },
     { key: "documents", render: () => <DocumentsTab /> },
     { key: "bank", render: () => <BankTab /> },
+    // Story S-11: the keys I give an AI assistant (feature `mcp`).
+    { key: "tokens", render: () => <TokensTab /> },
     {
       key: "waivers",
       // Mine (S-1), then my children's (S-8) — a parent with no sailor record of their

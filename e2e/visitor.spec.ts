@@ -25,9 +25,8 @@ const PLANNED_ACT = "/practice/2026/act-3"; // practice-1-2026-act-3, season.pla
 const LIVE_ACT_RESULTS = "/practice/2026/act-2/results"; // practice-1-2026-act-2, season.live
 const STANDINGS = "/1-liga/standings";
 
-// The pictures behind a page are the library's (Story R-3): Sven Jürgensen's, which every
-// stack's seed brings from the versioned cache (`api/app/seed_data/pictures/`) — four of
-// them the 1. Liga's. Never the board's portraits: they are no regatta's pictures.
+// The pictures behind a page are the library's (Story R-3): the test pictures every
+// stack's seed draws (`api/app/seed_media.py`) — four of them the 1. Liga's. Never the board's portraits: they are no regatta's pictures.
 const UNLEAGUED_SERIES = "/series/4"; // scl-2026, in no league
 
 /** Every public page, with the testid that means "this page has its data".
@@ -312,15 +311,16 @@ describeStory("B-13: one row of navigation names the leagues", () => {
     }
   }
 
-  test("the row names the association and every league, and the home page one name", async ({ page, season }) => {
+  test("the row names the association and every league, and the home page one name", async ({ page, season, preSeason }) => {
     await page.goto("/");
     // One page, one name — counted only once the page has loaded (docs/gotchas/: a
     // strict-mode locator checked straight after `goto` passes before the duplicate shows).
     await expect(page.getByTestId("site-home-now")).toBeVisible();
     await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
 
-    // "Practice" only once a test built the practice season (`season`) — never a real site.
-    const names = ["Association", "1. Liga", "2. Liga", "Junioren", "DSL-Pokal", "Practice"];
+    // "Practice" and "Pre-season" only once a test built them (`season`, `preSeason`) —
+    // never a real site.
+    const names = ["Association", "1. Liga", "2. Liga", "Junioren", "DSL-Pokal", "Practice", "Pre-season"];
     if ((page.viewportSize()?.width ?? 0) < 768) {
       await expect(page.getByTestId("site-leagues")).toBeHidden();
       await expect(page.getByTestId("site-menu").locator("summary")).toContainText("Association");
@@ -571,6 +571,47 @@ describeStory("B-14: a league's page in chapters", () => {
     await expect(page.getByTestId("site-about-clubs").getByRole("listitem").first()).toBeVisible();
   });
 
+  test("before the first race only the season: its acts and teams, no standings", async ({ page, preSeason }) => {
+    // A published season, two planned acts, six clubs entered, not one race started.
+    await page.goto(`/${preSeason.league}`);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(/^Season \d{4}$/);
+    const chapter = page.getByTestId("site-chapter-standings");
+    await expect(chapter.getByTestId("site-pre-season")).toBeVisible();
+    // No table, no top five, no points.
+    await expect(chapter.locator('[data-testid^="site-top-five-"]')).toHaveCount(0);
+    await expect(chapter.getByTestId("site-standings-split")).toHaveCount(0);
+    // The acts in the league's word, with dates and their hosts; the teams entered.
+    const acts = chapter.getByTestId("site-pre-season-acts").getByRole("listitem");
+    await expect(acts).toHaveCount(preSeason.acts.length);
+    await expect(acts.first()).toContainText("Act 1");
+    await expect(acts.first().locator('[data-testid^="site-host-link-"]')).toBeVisible();
+    // Where the table will be: the clubs entered so far, with crests, in name order, each
+    // opening its page — and a club's second team named under it.
+    const teams = chapter.getByTestId(`site-pre-season-teams-${preSeason.label}`);
+    await expect(teams.getByTestId(`site-pre-season-count-${preSeason.label}`)).toHaveText(
+      `Entered so far: ${preSeason.clubs.length + 1} of 12`,
+    );
+    const clubs = teams.locator(":scope > ul > li");
+    await expect(clubs).toHaveCount(preSeason.clubs.length);
+    const names = await clubs.locator("a span.font-medium").allTextContents();
+    expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b, "de")));
+    await expect(clubs.first().getByRole("link")).toHaveAttribute("href", /\/clubs\/\d+$/);
+    await expect(teams.getByTestId(`site-pre-season-club-${preSeason.clubs[0]}-teams`).getByRole("listitem")).toHaveText([
+      /^\S+$/,
+      /^\S+ 2$/,
+    ]);
+    await page.getByTestId("site-chapter-standings-more").click();
+    await expect(page).toHaveURL(new RegExp(`/${preSeason.league}/season$`));
+
+    // The standings page says the same: the season, and no table until the first race.
+    await page.goto(`/${preSeason.league}/standings`);
+    await expect(page.getByTestId("site-pre-season")).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(/^Season \d{4}$/);
+    await expect(page.getByTestId("site-pre-season-acts").getByRole("listitem")).toHaveCount(preSeason.acts.length);
+    await expect(page.getByTestId("site-standings")).toHaveCount(0);
+    await expect(page.locator('[data-testid^="site-table-"]')).toHaveCount(0);
+  });
+
   test("the chapters scroll from the keyboard", async ({ page }) => {
     await page.goto("/1-liga");
     await expect(page.getByTestId("site-chapter-standings")).toBeVisible();
@@ -588,9 +629,13 @@ describeStory("B-14: a league's page in chapters", () => {
     expect((await dots.boundingBox())!.width).toBeLessThan(64);
   });
 
-  test("a tap on a dot scrolls there, and leaves the address and the history alone", async ({ page }) => {
-    await page.goto("/1-liga");
-    await expect(page.getByTestId("site-chapter-standings")).toBeVisible();
+  test("a tap on a dot scrolls there, and leaves the address and the history alone", async ({ page, season }) => {
+    // The practice league, whose act 2 is live: its Results chapter and the first five
+    // above News get their data after the tap — the case that landed 12 px short on a
+    // phone (2026-12-22, when another spec had left a 1. Liga act live).
+    await practiceLists(page, true);
+    await page.goto("/practice");
+    await expect(page.getByTestId("site-chapter-results")).toBeVisible();
     const before = await page.evaluate(() => history.length);
     await page.locator('[data-dot="news"]').click();
     await expect(page.locator('[data-dot="news"]')).toHaveAttribute("aria-current", "true");

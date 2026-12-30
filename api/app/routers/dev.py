@@ -330,3 +330,28 @@ async def practice_season(
         squads={str(k): v for k, v in built.squads.items()},
         registrations={str(k): v for k, v in built.registrations.items()},
     )
+
+
+class PreSeasonOut(BaseModel):
+    """The pre-season's league and ids (`app.practice.PreSeason`)."""
+
+    league: str
+    label: str
+    series: int
+    acts: list[int]
+    clubs: list[int]
+
+
+@router.post("/pre-season", response_model=PreSeasonOut, summary="A season before its first race")
+async def practice_pre_season(session: AsyncSession = Depends(get_session)) -> PreSeasonOut:
+    """The browser suite's ``preSeason`` fixture (`e2e/fixtures.ts`): a league whose
+    published season has acts and entered clubs and no race started (Story B-14). Built on
+    the first call, read on every later one; development only."""
+    built = await practice.pre_season(session)
+    return PreSeasonOut(
+        league=built.league,
+        label=built.label,
+        series=built.series,
+        acts=built.acts,
+        clubs=built.clubs,
+    )

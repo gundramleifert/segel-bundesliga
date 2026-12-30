@@ -149,7 +149,9 @@ export function EventClubsEditor({
           min={1}
           max={event.team_count}
           value={perClubText}
-          disabled={frozen}
+          // Not while a save is on its way: its success puts the stored number back, and
+          // what was typed in the meantime would be lost unseen.
+          disabled={frozen || busy}
           onChange={(e) => setChosenPerClub(e.target.value)}
           data-testid={`${testId}-teams-per-club`}
         />
@@ -182,6 +184,7 @@ export function EventClubsEditor({
                       <Select
                         size="inline"
                         value={String(teamsOf(clubId))}
+                        disabled={busy}
                         onChange={(e) => setCount(clubId, Number(e.target.value))}
                         testId={`${testId}-team-count-${clubId}`}
                       >

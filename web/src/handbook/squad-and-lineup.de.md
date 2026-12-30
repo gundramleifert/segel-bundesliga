@@ -44,7 +44,8 @@ segelt. Aufnehmen lassen sich nur Mitglieder Ihres Vereins; alle anderen sind au
 
 Ihr Verein ist für die Serie gemeldet.
 
-1. [*Ihr Verein* › *Kader*](place:club.series): *Kader* in der Zeile der Serie.
+1. [*Ihr Verein* › *Kader*](place:club.series): Klicken Sie die Zeile der Serie — ihr Kader
+   öffnet sich auf einer eigenen Seite (*← Kader* führt zurück).
 2. Klicken Sie Personen unter *Verfügbar* ① an; sie wandern nach *Ausgewählt*.
 3. Wählen Sie neben jedem Namen *Steuermann*, *Crew* oder *Reserve* ②.
 4. Drücken Sie *Kader speichern* ③.
@@ -73,7 +74,8 @@ bei einer Veranstaltung ohne Serie unter [*die Veranstaltung* › *Allgemein*](p
 Der Kader ist gemeldet.
 
 1. [*Ihr Verein* › *Veranstaltungen & Crews*](place:club.events): eine Zeile je Team, das
-   Ihr Verein gemeldet hat, *Aufstellung*.
+   Ihr Verein gemeldet hat; klicken Sie sie — die Seite der Veranstaltung öffnet sich mit
+   der Aufstellung.
 2. Verschieben Sie Personen aus dem Kader ① nach *Ausgewählt*; passen Sie die *Rolle bei der
    Veranstaltung* ② an.
 3. Drücken Sie *Aufstellung speichern* ③.

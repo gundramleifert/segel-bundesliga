@@ -234,5 +234,12 @@
     "all": "Alle",
     "empty": "Noch keine Neuigkeiten gesammelt.",
     "older": "Ältere Neuigkeiten"
+  },
+  "preSeason": {
+    "note": "Die Tabelle erscheint mit der ersten Wettfahrt. Bis dahin: die bisher gemeldeten Vereine und die Termine und Reviere der Saison.",
+    "entered": "Bisher gemeldet: {count}",
+    "enteredOf": "Bisher gemeldet: {count} von {total}",
+    "clubs": "Vereine",
+    "noClubs": "Noch hat sich kein Verein gemeldet."
   }
 }

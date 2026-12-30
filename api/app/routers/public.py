@@ -24,10 +24,12 @@ from sqlalchemy.orm import selectinload
 
 from app import authz
 from app.auth import current_user, optional_user
+from app.cache import ShortCache
+from app.config import settings
 from app.crests import crest_key
 from app.db import get_session
 from app.filters import ClubFilter, PublicEventFilter
-from app.listing import ListDepends
+from app.listing import ListDepends, announce_order
 from app.live import hub
 from app.models import (
     AnnouncementIssuer,
@@ -54,7 +56,7 @@ from app.pagination import (
     Page,
     PageInput,
     PageParams,
-    page_of,
+    empty_page,
     paginate,
 )
 from app.pairing.pdf import render_pdf
@@ -90,6 +92,7 @@ from app.schemas.public import (
     PersonTeamOut,
     PictureOut,
     SeasonSeriesOut,
+    SeasonTeamOut,
     SeriesOut,
     SeriesStandingRow,
     SeriesTable,
@@ -107,6 +110,7 @@ from app.services import (
     sized,
 )
 from app.services.announcements import issuers_for
+from app.services.event_readiness import series_racing_started
 from app.services.lookup import get_or_404
 from app.services.pairing_service import TeamNotInPairing, stored_pairing
 from app.services.sap_scoring import (
@@ -116,6 +120,7 @@ from app.services.sap_scoring import (
     sap_stale,
     sap_viewer_url,
 )
+from app.services.series import entered_teams
 from app.services.standings import points_by_flight, race_flights
 from app.text import slugify
 
@@ -161,18 +166,35 @@ async def list_leagues(session: AsyncSession = Depends(get_session)) -> list[Lea
     return list((await session.execute(stmt)).scalars())
 
 
+#: A league's year, serialized, for a few seconds — every open act page asks for it after
+#: each result of a matchday (issue #100). The answer is the same for everyone who asks:
+#: no user, no language, published data only.
+_league_seasons: ShortCache[bytes] = ShortCache(lambda: settings.public_cache_seconds)
+
+
 @router.get("/leagues/{slug}", response_model=LeagueSeason, summary="One year of a league")
 async def get_league_season(
     slug: str,
     year: int | None = Query(default=None, description="Year; otherwise the league's current one"),
     session: AsyncSession = Depends(get_session),
-) -> LeagueSeason:
+) -> Response:
     """A league's series of one year and their events — what `/dsbl` is built from.
 
     Addressed by **slug**, unlike the rest of this router: the league's path is the
     public URL (`docs/site-structure.md`), stable across years, and the slug is data an
     admin chooses once. Published series and events only, as everywhere here.
+
+    Answered from a short cache keyed by the data's version (`app/cache.py`): many asking
+    at once cost one computation, and a change is never served stale.
     """
+
+    async def compute() -> bytes:
+        return (await _league_season(session, slug, year)).model_dump_json().encode()
+
+    return Response(await _league_seasons.get((slug, year), compute), media_type="application/json")
+
+
+async def _league_season(session: AsyncSession, slug: str, year: int | None) -> LeagueSeason:
     league = (await session.execute(select(League).where(League.slug == slug))).scalar_one_or_none()
     if league is None:
         raise Problem(404, "league-not-found", f"League {slug} not found.", league=slug)
@@ -225,29 +247,34 @@ async def get_league_season(
         if series
         else []
     )
-    clubs_of = await _registered_clubs(session, [s.id for s in series])
-    every_club = {club.id: club for clubs in clubs_of.values() for club in clubs}
+    clubs_of, every_club = await _registered_clubs(session, [s.id for s in series])
+    teams_of = await entered_teams(session, [s.id for s in series])
     return LeagueSeason(
         league=LeagueOut.model_validate(league),
         year=effective_year,
         years=years,
         series=[
             SeasonSeriesOut(
-                **SeriesOut.model_validate(s).model_dump(), clubs=clubs_of.get(s.id, [])
+                **SeriesOut.model_validate(s).model_dump(),
+                clubs=clubs_of.get(s.id, []),
+                racing_started=await series_racing_started(session, s.id),
+                teams=[SeasonTeamOut.model_validate(t) for t in teams_of.get(s.id, [])],
             )
             for s in series
         ],
         events=[_event_out(e) for e in events],
-        clubs=sorted(every_club.values(), key=lambda club: (club.name, club.id)),
+        clubs=every_club,
     )
 
 
 async def _registered_clubs(
     session: AsyncSession, series_ids: list[int]
-) -> dict[int, list[ClubOut]]:
-    """Series ID -> the clubs registered and accepted for it, by name (Story B-14)."""
+) -> tuple[dict[int, list[ClubOut]], list[ClubOut]]:
+    """Series ID -> the clubs registered and accepted for it, by name (Story B-14) — and
+    every one of them once, in the same order: one query, so the database's name order
+    holds across the series too."""
     if not series_ids:
-        return {}
+        return {}, []
     rows = (
         await session.execute(
             select(Team.series_id, Club)
@@ -261,9 +288,11 @@ async def _registered_clubs(
         )
     ).all()
     clubs: dict[int, list[ClubOut]] = {}
+    every: dict[int, ClubOut] = {}
     for series_id, club in rows:
-        clubs.setdefault(series_id, []).append(ClubOut.model_validate(club))
-    return clubs
+        out = every.setdefault(club.id, ClubOut.model_validate(club))
+        clubs.setdefault(series_id, []).append(out)
+    return clubs, list(every.values())
 
 
 # -------------------------------------------------------------------------- Series
@@ -484,14 +513,18 @@ async def list_clubs(
             year if year is not None else await current_year(session, published_only=True)
         )
         if effective_year is None:
-            return page_of([], 0, params)
+            return empty_page(params)
         registered = registered.where(Series.year == effective_year)
 
     # `IN`, not a join and `DISTINCT`: a club registered in two series would otherwise come
     # twice, and Postgres cannot `DISTINCT` a row holding a JSON column (`expense_policy`).
     stmt = select(Club).where(Club.id.in_(registered))
-    clubs, total = await paginate(session, filters.sort(filters.filter(stmt)), params)
-    return page_of([ClubOut.model_validate(club) for club in clubs], total, params)
+    return await paginate(
+        session,
+        filters.sort(filters.filter(stmt)),
+        params,
+        transformer=lambda clubs: [ClubOut.model_validate(club) for club in clubs],
+    )
 
 
 @router.get(
@@ -855,8 +888,12 @@ async def list_events(
         stmt = stmt.where(Event.series_id == series)
     elif year is not None:
         stmt = stmt.join(Series, Event.series_id == Series.id).where(Series.year == year)
-    events, total = await paginate(session, filters.sort(filters.filter(stmt)), params)
-    return page_of([_event_out(e) for e in events], total, params)
+    return await paginate(
+        session,
+        filters.sort(filters.filter(stmt)),
+        params,
+        transformer=lambda events: [_event_out(e) for e in events],
+    )
 
 
 @router.get("/events/{event_id}", response_model=EventDetail)
@@ -982,20 +1019,20 @@ async def get_event_crew(
             select(EventCrew, Person)
             .join(Person, EventCrew.person_id == Person.id)
             .where(EventCrew.event_id == event.id)
+            .order_by(*announce_order(EventCrew.role))
         )
     ).all()
 
     crew_by_team: dict[int, list[MemberOut]] = {}
     for crew, person in rows:
         crew_by_team.setdefault(crew.team_id, []).append(MemberOut.of(person, crew.role))
-    for members in crew_by_team.values():
-        members.sort(key=MemberOut.announce_order)
 
     return EventCrewList(
         event=_event_out(event),
         teams=[
             TeamCrewOut(team=team, crew=crew_by_team.get(team.id, []))
-            for team in sorted(teams.values(), key=lambda t: t.name)
+            # The entries come in name order (`participation.event_entries`).
+            for team in teams.values()
         ],
     )
 
@@ -1273,14 +1310,13 @@ async def _squad(session: AsyncSession, team_ids: list[int]) -> dict[int, list[M
             select(TeamMembership, Person)
             .join(Person, TeamMembership.person_id == Person.id)
             .where(TeamMembership.team_id.in_(team_ids))
+            .order_by(*announce_order(TeamMembership.role))
         )
     ).all()
 
     by_team: dict[int, list[MemberOut]] = {}
     for membership, person in rows:
         by_team.setdefault(membership.team_id, []).append(MemberOut.of(person, membership.role))
-    for members in by_team.values():
-        members.sort(key=MemberOut.announce_order)
     return by_team
 
 
@@ -1321,7 +1357,7 @@ async def _events_by_team(
             .join(Person, EventCrew.person_id == Person.id)
             .join(Team, EventCrew.team_id == Team.id)
             .where(Team.club_id == club_id)
-            .order_by(Team.number)
+            .order_by(Team.number, *announce_order(EventCrew.role))
         )
     ).all()
 
@@ -1333,9 +1369,6 @@ async def _events_by_team(
         crews.setdefault(team.id, ClubCrewOut(team_id=team.id, team_name=team.name)).members.append(
             MemberOut.of(person, crew.role)
         )
-    for crews in crews_by_event.values():
-        for entry in crews.values():
-            entry.members.sort(key=MemberOut.announce_order)
 
     return {
         team_id: [

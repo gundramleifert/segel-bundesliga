@@ -1,7 +1,7 @@
 ---
 id: site-feeds
 type: guide
-order: 270
+order: 290
 audience: [administration]
 stories: [R-5, B-25]
 journey: null

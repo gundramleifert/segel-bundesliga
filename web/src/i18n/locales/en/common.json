@@ -43,6 +43,11 @@
     "en": "English",
     "de": "Deutsch"
   },
+  "searchSelect": {
+    "placeholder": "Search …",
+    "label": "Search {what}",
+    "more": "{count, plural, one {# more} other {# more}} — type to narrow"
+  },
   "transferList": {
     "filterPlaceholder": "Filter …",
     "available": "Available ({count})",
@@ -73,7 +78,8 @@
     "privacy": "Privacy",
     "signIn": "Sign in",
     "office": "League office",
-    "needs": "{count, plural, one {# thing needs you} other {# things need you}}"
+    "needs": "{count, plural, one {# thing needs you} other {# things need you}}",
+    "jury": "Jury office"
   },
   "pager": {
     "range": "{first}–{last} of {total}",

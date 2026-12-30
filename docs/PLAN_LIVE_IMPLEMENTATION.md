@@ -33,7 +33,8 @@ So of Story B-5's three views, two (live daily and live season standings) are tr
 work — the numbers are already right the moment someone reloads. The third ("which race is
 running") is a one-endpoint gap in race control, not a live-data gap.
 
-Deployment shape that matters (`deploy/compose/`): one uvicorn process; the site is a
+Deployment shape that matters (`deploy/compose/`): `SBL_API_WORKERS` uvicorn processes
+(since issue #100; one before); the site is a
 **static SPA behind Caddy, which proxies `/api`** to the API service.
 
 ---
@@ -121,8 +122,8 @@ Numbered so stories can cite them.
    next race. (This is the single trap in the whole feature; it will become a gotcha if
    anyone forgets it.)
 4. **Fan-out in-process**, `api/app/live.py`, a `Hub` of `topic → set[asyncio.Queue]`, with
-   the same stated cost as `app/jobs.py`: one uvicorn process. When there are two workers,
-   that file is where Redis pub/sub or Postgres `LISTEN/NOTIFY` goes. Bounded queues,
+   a `Relay` over Postgres `LISTEN/NOTIFY` carrying each change to the other uvicorn
+   workers (built for issue #100, 2026-12-29). Bounded queues,
    drop-oldest, heartbeat comment every ~15 s (proxies kill idle streams).
 5. **The tracker belongs to the boat, not the team.** One phone per boat of the event
    (`Event.boat_count` of them); who sails boat 3 in race 17 is what `RaceEntry` already says. This is the biggest

@@ -9,6 +9,7 @@ import { Async } from "../../components/Async";
 import { Crest } from "../../components/Crest";
 import { StandingsTable } from "../../components/StandingsTable";
 import { Card, CardRow, Columns, MediaCard, Panel, TagChips, TextCard, tone } from "../../components/site/Cards";
+import { JsonLd } from "../../components/JsonLd";
 import { Block, DepthPage, Expand, PageLoading } from "../../components/site/Frame";
 import { ErrorMessage, Loading } from "../../components/Blocks";
 import { YouTubePlayer } from "../../components/site/Media";
@@ -28,8 +29,10 @@ import {
   type TableMarks,
 } from "../../content";
 import { formatDate, locationText } from "../../lib/format";
-import { currentAct, href } from "../../lib/site";
+import { newsArticle } from "../../lib/jsonLd";
+import { currentAct, href, seasonStarted } from "../../lib/site";
 import { useSite } from "../../lib/useSite";
+import { EnteredTeams, SeasonActs } from "./PreSeason";
 import { RichText } from "../../components/RichText";
 import { ArticleView } from "./ArticleView";
 import { Documents } from "./act/NoticeBoard";
@@ -47,10 +50,29 @@ export function StandingsPage() {
   return (
     <LeagueGate>
       {(data) => {
-        const { league, season, year } = data;
+        const { league, season, acts, year } = data;
+        // Before the first race only the season: no table of zeros (Story B-14).
+        const before = season.series.length > 0 && !seasonStarted(season);
         return (
-          <DepthPage league={league} title={t("pages.standings")} kicker={kickerOf(data)}>
-            {season.series.length ? (
+          <DepthPage
+            league={league}
+            title={before && year ? t("chapters.seasonOf", { year }) : t("pages.standings")}
+            kicker={kickerOf(data)}
+          >
+            {before ? (
+              <div data-testid="site-pre-season">
+                <TextCard className="mb-6">{t("preSeason.note")}</TextCard>
+                {/* Where the table will be: the clubs entered so far. */}
+                <Block title={t("preSeason.clubs")}>
+                  <EnteredTeams series={season.series} events={season.events} wide />
+                </Block>
+                {acts.length > 0 && (
+                  <Block title={t("season.matchdays", { term: league.event_term })}>
+                    <SeasonActs league={league} acts={acts} year={year} titled={false} />
+                  </Block>
+                )}
+              </div>
+            ) : season.series.length ? (
               // One division under the other: with a column per act, two tables side by
               // side left each too narrow to read.
               <>
@@ -361,6 +383,7 @@ export function AssociationArticlePage() {
 function Article({ league }: { league: LeagueSeason["league"] | null }) {
   const { t } = useTranslation("site");
   const { slug } = useParams();
+  const site = useSite();
   const { data: post, loading, error, notFound } = useArticle(slug);
   const article = post ? articleOf(post) : null;
   const more = (useNews(league?.slug).data ?? []).filter((n) => n.slug !== slug).slice(0, 3);
@@ -381,6 +404,10 @@ function Article({ league }: { league: LeagueSeason["league"] | null }) {
       photo={article.photo}
       subnav={league ? undefined : false}
     >
+      <JsonLd
+        data={newsArticle(post, window.location.origin + href.article(league ? league.slug : homeOf(article), post.slug), site?.name ?? "")}
+        testId="site-article-json-ld"
+      />
       <ArticleView post={post} />
       <p className="-mt-6 mb-12 text-center">
         <Link to={back} className={`font-medium ${tone.link}`} data-testid="site-article-back">

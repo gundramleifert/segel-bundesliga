@@ -22,8 +22,10 @@ Everything shared lives in `web/src/components/`. A component never imports from
 | `LinkCard.tsx` | `LinkCard` |
 | `Tip.tsx` | `Tip` — the tooltip, in place of `title` |
 | `Form.tsx` | `Section`, `Field`, `Message` |
+| `RowLink.tsx` | `RowLink` — a list's row that opens a page of its own inside the section (the whole card the link, `→`); `BackLink` — that page's first line, back to the list |
 | `TransferList.tsx` | `TransferList` — the two-pane "move it across" picker |
-| `ClubSelector.tsx` | `ClubSelector` — `TransferList` for clubs |
+| `SearchSelect.tsx` | `SearchSelect` + `useSearchTerm` — a dropdown over a list that grows: a search box asking the server, the first page of matches, "N more" |
+| `ClubSelector.tsx` | `ClubSelector` — `TransferList` for clubs out of a given list (an event's candidates), filtered as typed; `SiteClubSelector` — every club on the site, searched and paged on the server (#87) |
 | `LineupPanel.tsx` | `LineupPanel` — a matchday's crew from the squad, with roles (Story V-2) |
 | `Tabs.tsx` | `TabbedView` |
 | `Steps.tsx` | `Steps` — where you are in a short, ordered sequence (Story VA-6) |
@@ -42,6 +44,7 @@ Everything shared lives in `web/src/components/`. A component never imports from
 | `MediaPicker.tsx` | `MediaPicker` — the picture library where a picture is wanted (the editor, a post's own picture): pick, upload, fetch from a web address, drop; hands the library entry to `onPick` (Story R-2) |
 | `MediaContextSelect.tsx` | `MediaContextSelect` — an event or a series (or none) for a picture, series with their events under them |
 | `Lightbox.tsx` | `Lightbox` — pictures full screen, one at a time (Story R-3): previous/next by button, swipe or arrow keys, Escape closes; the page behind does not scroll and the focus stays inside. Controlled — the gallery holds the index (`null` is closed) |
+| `ConfirmDialog.tsx` | `ConfirmDialog` — a step that changes what someone else holds asks first in a modal: the question naming who and what, the consequence, *Cancel* and the action; controlled, one per list (taking a judge off, withdrawing a request) |
 | `ConfirmButton.tsx` | `ConfirmButton` — an action that cannot be taken back asks once more, in place: prompt, the real button, a way out |
 | `CrestEditor.tsx` | `CrestEditor` — a club's crest, edited from the crest itself (Story V-3); the admin club list, the club's page in my space, and the public club page's header (`size="lg"`, Story V-11) |
 | `EditPen.tsx` | `EditPen` — the pen in the corner of the card it edits, shown on hover or focus (always on a touch screen), rendered only for whoever may edit (Story V-11); `PenIcon`, the pen itself, which `CrestEditor` draws too. Never a separate *Edit* button beside the thing |
@@ -229,14 +232,18 @@ linked, survives a reload, and the Back button steps between tabs. It owns the r
 tabindex, the arrow keys, and the horizontal scroll guard — the parts that get dropped
 when a strip is copied.
 
-**Who sees which section of the workspace is declared in `lib/workspace.ts`** (Story
-Z-10), not in the page: `WORKSPACE` lists every context's groups and sections, each with
-the relations that show it (`Relation.x` from the generated client, or `SAILOR`), and
+**Who sees which section of the workspace is declared in `lib/workspace.json`** (Story
+Z-10), not in the page — data, read by `lib/workspace.ts` and by the backend's check: every
+context's groups and sections, each with the relations that show it (`for`, a relation or
+a `holders` name such as `ORGANIZERS`) and the routes it stands for (`routes`, POLICY keys
+of `api/tests/architecture/test_authorization.py`, which holds them against who is shown
+the section). `WORKSPACE` is that declaration with each `for` expanded, and
 `sidebar(kind, relations)` / `hasSection` answer the sidebar's and the guards' question;
 `switcherEntries` builds the context switcher from `GET /api/me/contexts`, `sectionPath`
 gives every section its address. The help's places (`handbook/places.ts`, Story B-18) read
 the same declarations to decide whether a reader gets a link or plain words — so a new
-section, or a changed `for`, is declared in that file first, never only in the screen.
+section, or a changed `for`, is declared in that file first — with its routes — never only
+in the screen.
 
 ### `WorkspaceFrame` — a page of My space
 
@@ -252,6 +259,14 @@ context's overview. Specs open a section with `openSection(page, kind, key)` fro
 by `space:workspace.sectionLabels.<kind>.<key>`, not by the page's `label` — so a new
 section needs its words there too, in both languages (`web/tests/test_workspace.ts`
 fails without them).
+
+**A row of a section's list opens a page of its own inside the section**, never in place
+(decided 2026-12-23: the owner did not want a card inside a card) — a club's squad
+`/me/club/7/squads/12`, an event entry's crew `/me/club/7/crews/40`, the jury office's
+event `/me/jury/events/5`. The route is `…/:section/:item`; the page gives that section's
+`WorkspaceSection` an `item` (its name), and the frame puts it in the breadcrumb after the
+section, whose crumb then leads back. The page itself is flat: a `BackLink`, its heading,
+then its blocks (`Section`, `SquadPanel`, `LineupPanel`) side by side, none inside another.
 
 A club, series or event page builds on `ContextFrame` (`pages/me/ContextFrame.tsx`), which
 finds the context, adds its *Overview* (to-dos, state, and whatever the page passes as
@@ -331,9 +346,31 @@ Two things it cannot do for you, both easy to forget:
 * **Reset the offset when a filter or search term changes.** Page 4 of the previous search
   says nothing about this one, and an offset past the end answers empty.
 
-A screen that does *not* page — a client-side filter over the list, or a count taken from
-it — asks for `WHOLE_LIST` rows and reads them with `useAsyncRows`
-(`api/useApi.ts`), which hands back the rows and hides the envelope.
+A list that grows — clubs, series, events, people — is **never** asked for whole and
+narrowed, sorted or picked from in the browser: that stops silently at its hundredth row
+(#90). It is paged (`Pager`) or searched on the server (`SearchSelect`). Only a list
+bounded by its subject (the judges asked for one event) may ask for `WHOLE_LIST` rows,
+each such use named with its reason in `web/scripts/check-lists.mjs`, which refuses any
+other (`pnpm check:lists`, in `scripts/check.sh`).
+
+### `SearchSelect` — a dropdown over a list that grows
+
+```tsx
+const search = useSearchTerm();                       // the box's text, debounced into q
+const found = useListAllSeries({ q: search.q, limit: PAGE_SIZE },
+  { query: { placeholderData: keepPreviousData } });
+<SearchSelect search={search} options={(found.data?.items ?? []).map(...)}
+              total={found.data?.total} value={id} onChange={setId}
+              none="—" label={t("…")} testId="…" />
+```
+
+A search box over a `Select`: the server answers the first page for the term, in its
+order; "12 more — type to narrow" under it when it found more than it sent. Options may
+carry a `group` (an `<optgroup>`, drawn in the server's order — `MediaContextSelect`
+puts each event under its series). The chosen option stays when a later search no longer
+finds it; an existing value nobody picked here comes as `chosen` — read it by id
+(`useListAllSeries({ id })`). The select keeps `testId`, so `selectOption` works as on any
+`Select`; the box is `${testId}-search`.
 
 ### `DataTable` — the one table
 
@@ -402,6 +439,17 @@ with `Tip`s. Both style the text with `.rich-text` (`index.css`), so the editor 
 the page will. The editor is the module's default export, loaded with `React.lazy`:
 TipTap is a few hundred kilobytes no reader needs. A toolbar control added there needs its
 element added to the server's allowlist, or it is dropped on save.
+
+### `JsonLd` — schema.org structured data in a public page
+
+`<JsonLd data={…} />` puts one schema.org thing into the page as
+`<script type="application/ld+json">` (Story B-26), so a search engine or an AI assistant
+reads the event, the organisation or the article without parsing the layout. The thing is
+built by a pure function in `lib/jsonLd.ts` from what the page already loaded — no request
+of its own: `sportsEvent` (an act or event page: name, dates, venue, the host club as
+organizer, `eventStatus`), `sportsOrganization` (the home page: the site and its leagues),
+`newsArticle` (a post). `<` is escaped so no text can end the script. The shapes are
+`web/tests/test_json_ld.ts`; a new kind of page gets its builder there and a case there.
 
 ## Adding to this
 

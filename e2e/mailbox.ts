@@ -43,7 +43,8 @@ export async function newestMessage(request: APIRequestContext, email: string, s
         message = (await (await request.get(`${MAILPIT}/api/v1/message/${fresh.ID}`)).json()) as MailMessage;
         return true;
       },
-      { message: `a mail to ${email}`, timeout: 20_000 },
+      // 60 s: staging's Mailpit, reached through an SSH tunnel, can lag under a run.
+      { message: `a mail to ${email}`, timeout: 60_000 },
     )
     .toBe(true);
   return message!;
@@ -77,6 +78,20 @@ export async function tokenByMail(request: APIRequestContext, email: string, nam
   const verified = await request.post("/api/auth/email/verify", { data: { email, code } });
   expect(verified.ok(), await verified.text()).toBeTruthy();
   return ((await verified.json()) as { access_token: string }).access_token;
+}
+
+/** Accepts the confidentiality undertaking for the account behind `token` if it is asked of
+ * it (Story A-18) — as a new site admin does once: on staging the league office the journeys
+ * act as (`SBL_ADMIN_EMAILS`) is a fresh admin on every copy of production. Nothing when it
+ * is not asked or already accepted (the seeded `admin@`). */
+export async function acceptConfidentialityIfAsked(request: APIRequestContext, token: string): Promise<void> {
+  const headers = { Authorization: `Bearer ${token}` };
+  const state = await request.get("/api/me/confidentiality", { headers });
+  expect(state.ok(), await state.text()).toBeTruthy();
+  const { version, required, accepted } = (await state.json()) as { version: string; required: boolean; accepted: boolean };
+  if (!required || accepted) return;
+  const accept = await request.post("/api/me/confidentiality", { headers, data: { version } });
+  expect(accept.status(), await accept.text()).toBe(201);
 }
 
 /** `Authorization` headers for `email`, signed in by mail (`tokenByMail`) — the staging-safe

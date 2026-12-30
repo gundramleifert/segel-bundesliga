@@ -146,6 +146,8 @@ web_lane() {
   step "web colours"     bash -c 'cd web && pnpm check:colours'
   # A PNG screenshot or JPEG portrait is several times the WebP it could be (Story B-23).
   step "web pictures"    bash -c 'cd web && pnpm check:pictures'
+  # A list asked for whole and narrowed in the browser stops at its hundredth row (#90).
+  step "web lists"       bash -c 'cd web && pnpm check:lists'
   step "web lint"        bash -c 'cd web && pnpm lint'
   step "web build"       bash -c 'cd web && pnpm build'
   step "spec typecheck"  pnpm typecheck

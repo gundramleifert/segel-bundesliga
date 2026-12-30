@@ -83,7 +83,7 @@ class ContextRelation(StrEnum):
     RACE_OFFICER = "race_officer"
     JURY = "jury"
     HELPER = "helper"
-    # Site only: opens the league office's Jury section (Story JU-1).
+    # Site only: opens the jury office (Story JU-1, #91).
     JURY_ORGANIZER = "jury_organizer"
     # Site only: opens the league office's Feedback section (Story A-15).
     FEEDBACK_RECEIVER = "feedback_receiver"
@@ -120,6 +120,7 @@ class NeedCode(StrEnum):
     MEMBERSHIP_REQUESTED = "membership_requested"
     INVITATION_EXPIRED = "invitation_expired"
     DPA_MISSING = "dpa_missing"
+    CONFIDENTIALITY_MISSING = "confidentiality_missing"
     JURY_INVITED = "jury_invited"
 
 
@@ -134,6 +135,7 @@ class Section(StrEnum):
     CLAIMS = "claims"
     DOCUMENTS = "documents"
     BANK = "bank"
+    TOKENS = "tokens"
     CHILDREN = "children"
     JURY = "jury"
     # Club (its `people` is the event's key too, below)
@@ -177,6 +179,9 @@ class Section(StrEnum):
     PAGES = "pages"  # the site's own pages (Story R-4)
     FEEDS = "feeds"  # the feeds of other sites, gathered on a page (Story R-5)
     SITE = "site"  # what the site is, its settings row (Story A-16)
+    # The jury office (#91) — its `events` is the series' key above
+    POOL = "pool"
+    SEASON = "season"
 
 
 class Severity(StrEnum):
@@ -217,6 +222,7 @@ SECTION_OF: dict[tuple[str, NeedCode], Section] = {
     ("club", NeedCode.MEMBERSHIP_REQUESTED): Section.PEOPLE,
     ("club", NeedCode.INVITATION_EXPIRED): Section.PEOPLE,
     ("club", NeedCode.DPA_MISSING): Section.PEOPLE,
+    ("me", NeedCode.CONFIDENTIALITY_MISSING): Section.ACCOUNT,
     ("me", NeedCode.JURY_INVITED): Section.JURY,
 }
 
@@ -238,6 +244,7 @@ WAITED_ON = {
     NeedCode.MEMBERSHIP_REQUESTED,
     NeedCode.INVITATION_EXPIRED,
     NeedCode.DPA_MISSING,
+    NeedCode.CONFIDENTIALITY_MISSING,
     NeedCode.JURY_INVITED,
 }
 #: A race day this close makes what it needs *now*; this close, *soon*.
@@ -440,7 +447,11 @@ async def my_space(session: AsyncSession, user: User) -> MySpace:
 
     site_relations: set[ContextRelation] = set()
     me_relations: list[ContextRelation] = []
+    unbound = 0
     for relation, obj in authz.tuples(user):
+        if not authz.in_effect(user, relation, obj):
+            unbound += 1  # Story A-18: not in effect until the undertaking is accepted
+            continue
         if obj.type is ObjectType.SITE and relation == ContextRelation.JUDGE:
             me_relations.append(ContextRelation.JUDGE)
         elif obj.type is ObjectType.SITE and relation in ContextRelation.__members__.values():
@@ -471,6 +482,7 @@ async def my_space(session: AsyncSession, user: User) -> MySpace:
     await _series(session, user, contexts, loaded)
 
     me = Needs("me")
+    me.add(NeedCode.CONFIDENTIALITY_MISSING, min(unbound, 1))
     me.add(NeedCode.CLAIM_REJECTED, rejected)
     me.add(NeedCode.DOCUMENTS_EXPIRED, await _expired_documents(session, user))
     me.add(NeedCode.WARD_WAIVER, await _ward_waivers(session, user, required))

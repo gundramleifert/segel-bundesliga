@@ -20,7 +20,7 @@ are two leagues now, each a top-level entry like on deutsche-segelbundesliga.de,
 |---|---|---|
 | **1. Liga** — 1. Segel-Bundesliga | `/1-liga` | one series a year: 18 clubs, 6 matchdays |
 | **2. Liga** — 2. Segel-Bundesliga | `/2-liga` | one series a year: 18 clubs, 5 matchdays, sailed at the 1. Liga's venues and weekends |
-| **Junioren** — Deutsche Junioren Segel-Liga | `/junioren-liga` | one series a year, AK16–AK21 |
+| **Junioren** — Deutsche Junioren Segel-Liga | `/junioren-liga` | one series a year, AK16–AK23 (AK21 until 2026) |
 | **DSL-Pokal** | `/dsl-pokal` | one event a year, autumn |
 | the association, Deutsche Segel-Liga e.V. | `/` | its own pages |
 
@@ -77,7 +77,7 @@ flowchart TD
 
 | Chapter | Preview | Its page |
 |---|---|---|
-| **Season 2026** (the current year; *Standings* when there is none) | the top five and the year's matchdays; the page's title | `/:league/standings` |
+| **Season 2026** (the current year; *Standings* when there is none) | the top five and the year's matchdays; the page's title. **Before the first race** (no series' `racing_started`): the clubs entered so far (crests, names, further teams under their club; *Entered so far: n of m*) and the matchdays with dates, venues and hosts — no table, no points (2026-12-29) | `/:league/standings` (before the first race: `/:league/season`) |
 | **Results** | only while a matchday is live: the act, venue, host; links to live map and notice board | the act's results |
 | **News** | three headlines | `/:league/news` |
 | **Media** | what there is to watch | `/:league/media` |
@@ -95,7 +95,7 @@ here), *About* (history, board, member clubs → `/about`).
 
 | URL | Content | Expands in place |
 |---|---|---|
-| `/:league/standings` | the full table of each division, one under the other, a column per act; promotion, relegation and requalification marked; archive by year | — |
+| `/:league/standings` | the full table of each division, one under the other, a column per act; promotion, relegation and requalification marked; archive by year. Before the season's first race it is titled *Season 2026* and shows the clubs entered so far where the table will be, then the matchdays (dates, venue, host); no table | — |
 | `/:league/season` | every matchday: dates, venue, host, divisions, state; calendar file | a matchday → its details and links into its tabs |
 | `/:league/notice-board` | the **season's** documents: rules, notice of race, boats, entry | each group of documents |
 | `/:league/clubs` | the clubs of each division | — |
@@ -178,10 +178,10 @@ snapping into place and the depth frames A band, B sheet, C split were removed.
   the pages' backgrounds and slideshows are the league's library pictures
   (`useBackdrops`), and with none the page has a plain background — pictures may be
   deleted at any time without breaking a page. No picture is linked from another site.
-- **Seeded pictures are Sven Jürgensen's only**, credited "Foto: Sven Jürgensen" — never
-  DSBL GmbH's press pictures — and copied **into the library, never into this
-  repository**, which is public: `app/seed_media.py` lists them (none yet), the seed
-  downloads them into `api/.seed-cache/` (git-ignored).
+- **No photograph in this repository** (decided 2026-12-22, EUPL): a fresh installation's
+  seed draws test pictures (`app/seed_media.py`, credited "Testbild"). The association's
+  own pictures — Sven Jürgensen's, never DSBL GmbH's press pictures — are in production's
+  library only, stored there once; staging copies them.
 - **The league's other website is not pointed to** (decided 2026-10-23): no link, no
   credit line, no "rewritten from". Its news were rewritten in our own words; its YouTube
   videos were embedded, and taken off the site on 2026-11-18.

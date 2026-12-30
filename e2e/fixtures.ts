@@ -42,8 +42,13 @@ async function practiceSeason(request: APIRequestContext, level: 1 | 2): Promise
  *  with `SBL_E2E_PROFILE=club` (`playwright.config.ts`); every other spec only without. */
 export const PROFILE: "association" | "club" = process.env.SBL_E2E_PROFILE === "club" ? "club" : "association";
 
+/** A season before its first race (`app/practice.py::pre_season`): its own league, a
+ *  published series with two planned acts (dates, venue, host) and six clubs entered, and
+ *  not one race started (Story B-14). */
+export type PreSeason = { league: string; label: string; series: number; acts: number[]; clubs: number[] };
+
 export const test = base.extend<
-  { allureNoStory: void; season: Season; season2: Season },
+  { allureNoStory: void; season: Season; season2: Season; preSeason: PreSeason },
   { stackBaseURL: string }
 >({
   /** The 1. Liga's clubs' practice season. */
@@ -53,6 +58,11 @@ export const test = base.extend<
   /** The 2. Liga's — the test club ASVW's; its planned act is ASVW's to host. */
   season2: async ({ request }, use) => {
     await use(await practiceSeason(request, 2));
+  },
+  preSeason: async ({ request }, use) => {
+    const response = await request.post("/api/dev/pre-season");
+    if (!response.ok()) throw new Error(`pre-season: ${response.status()} ${await response.text()}`);
+    await use((await response.json()) as PreSeason);
   },
   // A test in no story group ("Foundations") lands in Allure's "(no story)" group, the
   // same one the backend's story-less tests go to — rather than loose at the report's root.

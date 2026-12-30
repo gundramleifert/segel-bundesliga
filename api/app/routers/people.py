@@ -34,7 +34,7 @@ from app.auth import current_user, optional_user
 from app.authz import ObjectRef
 from app.db import get_session
 from app.filters import PersonFilter
-from app.listing import ListDepends
+from app.listing import ListDepends, announce_order
 from app.models import (
     Club,
     Event,
@@ -51,7 +51,6 @@ from app.pagination import (
     Page,
     PageInput,
     PageParams,
-    page_of,
     paginate,
 )
 from app.problems import Problem
@@ -262,11 +261,9 @@ async def list_people(
     """
     _can_manage_master_data(acting)
 
-    people, total = await paginate(session, filters.sort(filters.filter(select(Person))), params)
-    registrations = await _registrations_by_person(session, [s.id for s in people])
-
-    return page_of(
-        [
+    async def page(people):
+        registrations = await _registrations_by_person(session, [s.id for s in people])
+        return [
             PersonAdminOut.model_validate(person).model_copy(
                 update={
                     "squads": len(registrations.get(person.id, [])),
@@ -274,10 +271,10 @@ async def list_people(
                 }
             )
             for person in people
-        ],
-        total,
-        params,
-    )
+        ]
+
+    stmt = filters.sort(filters.filter(select(Person)))
+    return await paginate(session, stmt, params, transformer=page)
 
 
 async def _registrations_by_person(
@@ -966,12 +963,10 @@ async def _squad_out(session: AsyncSession, team: Team, acting: User) -> SquadOu
             select(TeamMembership, Person)
             .join(Person, TeamMembership.person_id == Person.id)
             .where(TeamMembership.team_id == team.id)
+            .order_by(*announce_order(TeamMembership.role))
         )
     ).all()
-    members = sorted(
-        (MemberOut.of(person, membership.role) for membership, person in rows),
-        key=MemberOut.announce_order,
-    )
+    members = [MemberOut.of(person, membership.role) for membership, person in rows]
     return SquadOut(
         team_id=team.id,
         club_id=team.club_id,

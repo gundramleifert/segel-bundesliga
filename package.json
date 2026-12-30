@@ -1,6 +1,7 @@
 {
   "name": "sbl",
   "private": true,
+  "license": "EUPL-1.2",
   "type": "module",
   "scripts": {
     "e2e": "playwright test",

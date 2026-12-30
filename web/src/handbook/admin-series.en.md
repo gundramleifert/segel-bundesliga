@@ -67,12 +67,11 @@ The manager finds the series in the context switcher, under *Organize* and *Seri
 | [*Dates & publication*](place:series.dates) | *First day*, *Last day*; *Publish*, *Unpublish*; *Description* |
 | [*Squad size & scoring*](place:series.scoring) | *Squad minimum*, *Squad maximum*; the scoring has no screen |
 | [*Events*](place:series.events) | every event of the series, drafts too; each opens the event's context, where they organize it. A new one: [*New event*](place:admin.new-event) ([create an event](#create-event-wizard)) |
-| *Race committee & jury* | shown, but only the series' *Admin* names people there |
 
 | Role on a series | |
 |---|---|
 | *Race officer*, *Jury* | that role at each of its events |
-| *Admin* | every role; names the series' people — also at *Race committee & jury* |
+| *Admin* | every role; names the series' people at *Race committee & jury*, a section only the admin has |
 
 ✕ *Remove* takes a role away. See [roles](#roles-list).
 

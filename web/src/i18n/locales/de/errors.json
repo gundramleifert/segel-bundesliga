@@ -207,6 +207,15 @@
   "media-too-large": "Das Bild ist zu groß (höchstens 25 MB).",
   "media-in-use": "Ein Beitrag zeigt dieses Bild noch. Bitte zuerst dort herausnehmen.",
   "import-key-invalid": "Dieser Upload-Link gilt nicht (mehr). Bitte bei der Redaktion einen neuen anfragen.",
+  "token-expiry-past": "Das Ablaufdatum liegt in der Vergangenheit.",
+  "token-expiry-too-far": "Ein Zugangstoken gilt höchstens ein Jahr.",
+  "token-not-found": "Dieses Zugangstoken gibt es nicht (mehr).",
+  "token-read-only": "Dieses Zugangstoken darf nur lesen.",
+  "oauth-request-invalid": "Die Anmeldeanfrage ist ungültig oder abgelaufen. Beginnen Sie erneut in der App.",
+  "oauth-area-not-requested": "Die gewählten Bereiche lassen den aus, den die App angefragt hat.",
+  "token-missing": "Melden Sie sich an, um diesen Bereich zu nutzen.",
+  "token-area-refused": "Dieses Zugangstoken gilt nicht für diesen Bereich der Website.",
+  "token-area-unknown": "Diesen Bereich der Website gibt es nicht.",
   "media-context-both": "Ein Bild gehört zu einer Veranstaltung oder zu einer Serie, nicht zu beiden.",
   "media-url-invalid": "Diese Adresse lässt sich nicht holen — nur öffentliche Webadressen (http oder https).",
   "media-url-unreachable": "Das Bild ließ sich von dieser Adresse nicht holen.",
@@ -258,6 +267,7 @@
   "dpa-version-outdated": "Inzwischen gilt eine neuere Fassung des Vertrags. Bitte lies sie und nimm sie an.",
   "not-a-judge": "Nur Schiedsrichter aus dem Pool können angefragt, angeschrieben oder in eine Jury gesetzt werden.",
   "jury-event-closed": "Diese Veranstaltung ist vorbei; ihre Jury wird hier nicht mehr besetzt.",
+  "jury-request-approved": "Dieser Schiedsrichter ist in der Jury der Veranstaltung: Trage ihn stattdessen aus.",
   "jury-already-approved": "Du bist in der Jury dieser Veranstaltung. Bitte den Jury-Obmann, dich auszutragen.",
   "jury-request-not-found": "Diese Jury-Anfrage gibt es nicht.",
   "jury-filter-invalid": "Dieser Jury-Filter ist ungültig.",
@@ -275,5 +285,8 @@
   "site-page-parent-loop": "Eine Seite kann nicht unter sich selbst oder eine ihrer eigenen Seiten gehängt werden.",
   "site-page-is-legal": "Diese Seite ist das Impressum oder die Datenschutzerklärung der Website: Sie kann nicht zurückgezogen oder gelöscht werden. Benennen Sie zuerst in den Einstellungen der Website eine andere Seite.",
   "site-legal-page-draft": "Impressum und Datenschutzerklärung müssen veröffentlichte Seiten sein.",
-  "old-address-not-found": "Diese Adresse gibt es nicht."
+  "old-address-not-found": "Diese Adresse gibt es nicht.",
+  "confidentiality-required": "Deine Rolle als Admin der Website gilt erst, wenn du die Verpflichtung zur Vertraulichkeit angenommen hast — unter Mein Bereich, Konto.",
+  "confidentiality-forbidden": "Die Verpflichtung zur Vertraulichkeit nimmt nur an, wer Admin der Website ist.",
+  "confidentiality-version-outdated": "Inzwischen gilt eine neuere Fassung der Verpflichtung. Bitte lies sie und nimm sie an."
 }

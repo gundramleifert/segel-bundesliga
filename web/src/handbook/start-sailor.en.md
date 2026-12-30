@@ -33,6 +33,7 @@ account is for what is yours: your liability waiver, your profile, your club.
   ([your sections](#my-space-pages)).
 - Upload your licences once: [documents](#profile-documents). Save your
   [bank account](#profile-bank) before you file an expense claim.
+- Let an AI assistant work with your rights: [access tokens](#ai-assistant-token).
 
 ### Where this fits {#start-sailor-journeys}
 

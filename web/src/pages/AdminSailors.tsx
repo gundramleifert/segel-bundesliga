@@ -9,7 +9,8 @@ import {
   useListPeople,
 } from "../api/generated/sbl";
 import type { PersonAdmin, SeriesAdmin } from "../api/types";
-import { WHOLE_LIST, useAsync, useAsyncRows } from "../api/useApi";
+import { PAGE_SIZE, useAsync, useAsyncRows } from "../api/useApi";
+import { SearchSelect, useSearchTerm } from "../components/SearchSelect";
 import { DataTable } from "../components/DataTable";
 import { TABLE_FEATURES } from "../lib/table";
 import { useListParams, type ListParams } from "../lib/listParams";
@@ -128,11 +129,15 @@ type SailorPage = { items: PersonAdmin[]; total: number; limit: number; offset: 
 
 function Squad() {
   const { t } = useTranslation("admin");
-  // A selector, so the whole list rather than a page.
-  const seriesList = useAsyncRows(useListAllSeries({ limit: WHOLE_LIST }));
+  // A selector over a list that grows every year: searched on the server (#90).
+  const search = useSearchTerm();
+  const seriesList = useAsync(
+    useListAllSeries({ q: search.q, limit: PAGE_SIZE }, { query: { placeholderData: keepPreviousData } }),
+  );
   const [seriesId, setSeriesId] = useState<number | null>(null);
-
-  const series = seriesList.data?.find((s) => s.id === seriesId) ?? null;
+  // The chosen one by its id, fresh after every change to its squads.
+  const chosen = useAsyncRows(useListAllSeries({ id: seriesId ?? undefined }, { query: { enabled: seriesId !== null } }));
+  const series = seriesId !== null ? (chosen.data?.[0] ?? null) : null;
 
   return (
     <Section
@@ -144,18 +149,17 @@ function Squad() {
 
       {seriesList.data && (
         <Field label={t("squad.seriesLabel")}>
-          <Select
-            value={seriesId ?? ""}
-            onChange={(e) => setSeriesId(e.target.value ? Number(e.target.value) : null)}
+          <SearchSelect
+            search={search}
+            options={seriesList.data.items.map((s) => ({ value: String(s.id), label: s.name }))}
+            total={seriesList.data.total}
+            value={seriesId === null ? "" : String(seriesId)}
+            chosen={series && { value: String(series.id), label: series.name }}
+            onChange={(value) => setSeriesId(value ? Number(value) : null)}
+            none={t("squad.seriesNone")}
+            label={t("squad.seriesLabel")}
             testId="admin-squad-series-select"
-          >
-            <option value="">{t("squad.seriesNone")}</option>
-            {seriesList.data.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.name}
-              </option>
-            ))}
-          </Select>
+          />
         </Field>
       )}
 

@@ -8,6 +8,7 @@ import { Account } from "./pages/Account";
 import { Invitation } from "./pages/Invitation";
 import { LegalNotice, Privacy } from "./pages/LegalNotice";
 import { PathFallback } from "./pages/site/PathFallback";
+import { OAuthConsent } from "./pages/OAuthConsent";
 import { Sailor } from "./pages/Sailor";
 import { LiveNow } from "./pages/LiveNow";
 import { RaceControl } from "./pages/RaceControl";
@@ -22,6 +23,7 @@ import { Club } from "./pages/Club";
 import { Clubs } from "./pages/Clubs";
 import { ClubPage } from "./pages/me/ClubPage";
 import { AdminRedirect, OfficePage } from "./pages/office/Office";
+import { JuryOfficePage } from "./pages/office/jury/JuryOffice";
 import { OFFICE_SECTIONS } from "./lib/workspace";
 import { EventPage as MyEventPage } from "./pages/me/EventPage";
 import { ProfilePage } from "./pages/me/Me";
@@ -123,8 +125,13 @@ export default function App() {
         <Route path="me" element={<MeIndex />} />
         <Route path="me/profile/:section?" element={<ProfilePage />} />
         <Route path="me/club/:id/:section?" element={<ClubPage />} />
+        {/* A page inside a club's section: one squad, one event entry's crew. */}
+        <Route path="me/club/:id/:section/:item" element={<ClubPage />} />
         <Route path="me/series/:id/:section?" element={<MySeriesPage />} />
         <Route path="me/event/:id/:section?" element={<MyEventPage />} />
+        {/* Stories JU-1…JU-6, #91: the jury office, an event a page inside *Events*. */}
+        <Route path="me/jury/:section?" element={<JuryOfficePage />} />
+        <Route path="me/jury/:section/:item" element={<JuryOfficePage />} />
         {/* Creating without an office (Story A-11): an organizer of a series or a club an
             event (VA-6, A-6), a series' or an event's editor a post (R-1) — the office's
             pages, leading back to My space. */}
@@ -166,6 +173,8 @@ export default function App() {
         {/* Story B-18: the handbook, pages from web/src/handbook/. */}
         <Route path="help" element={<HelpLanding />} />
         <Route path="help/:page" element={<HelpPageView />} />
+        {/* Story S-11: an AI app's sign-in asks the person here (OAuth's consent). */}
+        <Route path="oauth/consent" element={<OAuthConsent />} />
         {/* The former "standings" paths, from when the site presented a single league
             rather than several series — kept as redirects because they were the real URLs
             of a deployed build.

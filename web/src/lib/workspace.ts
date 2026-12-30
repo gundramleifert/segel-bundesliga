@@ -1,16 +1,23 @@
 import { ContextRelation, Relation, Role, type MyContext, type Todo } from "../api/types";
 import type { Section as SectionKey } from "../api/generated/model/section";
 import { featureOn, type Feature } from "./features";
+import declaration from "./workspace.json";
 
 /** Story Z-10: the signed-in workspace — its contexts, their groups and sections, and who
  *  has each (`docs/PLAN_NAVIGATION.md` §2–§3, issue #30).
  *
- * **Declared once, read three times.** The sidebar builds itself from these declarations,
+ * **Declared once, as data, read four times** (`workspace.json`). The sidebar builds itself
+ * from these declarations,
  * the routes' guards ask the same question before showing a section, and the handbook's
  * places (`handbook/places.ts`, Story B-18) decide from the very same ones whether a reader
  * gets a link or plain words. A second copy of these rules would drift, and a link that
  * ends on a section the reader does not have is worse than none (Story A-12's rule). Here
  * only the *keys* and the *relations*; labels, icons and panels stay with the screens.
+ * The fourth reader is the backend's check (`api/tests/architecture/test_authorization.py`):
+ * beside each `for` the data names the routes the section stands for, and the check asks
+ * every person of its world for their relations and holds each section shown against
+ * those routes' who-may rows — data, so a new kind or section is covered without a line
+ * there (#37).
  *
  * **The model decides, never a role.** A section is there when I hold one of its `for`
  * relations on the object — `relations` as `GET /api/me/contexts` reports them for a
@@ -39,156 +46,65 @@ export type SectionRule = {
 /** A group of sections; `null` is the ungrouped head of the list — the *Overview*. */
 export type GroupDecl = {
   readonly key: string | null;
-  /** Keyed by the API's `Section` (review 7.2): a key the backend does not know — the
-   *  one a to-do links to — does not compile. */
-  readonly sections: Readonly<Partial<Record<SectionKey, SectionRule>>>;
+  readonly sections: Readonly<Record<string, SectionRule>>;
 };
+
+/** The holders a section names by an upper-case name (`ORGANIZERS`), from the data. */
+const HOLDERS = declaration.holders as Readonly<Record<string, readonly Holding[]>>;
+
+/** A `for` as the data writes it — relations and names of `HOLDERS` — as relations. */
+function expand(names: readonly string[]): Holding[] {
+  return names.flatMap((name) => HOLDERS[name] ?? [name as Holding]);
+}
 
 /** The organizers of a club, a series or an event: its `admin` and its `manager` (for an
  *  event the model adds the series', the host club's and the site's race committee —
  *  they arrive here already as `manager`). */
-export const ORGANIZERS = [Relation.admin, Relation.manager] as const satisfies readonly Holding[];
+export const ORGANIZERS = HOLDERS.ORGANIZERS;
 
-const ME_GROUPS = [
-  { key: null, sections: { overview: {} } },
-  {
-    key: "me",
-    sections: { account: {}, clubs: {}, waivers: {}, claims: { feature: "payments" }, documents: {}, bank: { feature: "payments" } },
-  },
-  { key: "children", sections: { children: { for: [Relation.guardian] } } },
-  // Every post and picture of every regatta I write about (Story R-1, decided 2026-10-25).
-  { key: "editorial", sections: { news: { for: [Relation.editor] }, media: { for: [Relation.editor] } } },
-  // A judge of the league's pool: my licences and my requests (Stories JU-2, JU-4).
-  { key: "jury", sections: { jury: { for: [ContextRelation.judge], feature: "jury" } } },
-] as const satisfies readonly GroupDecl[];
+/** An event's race committee: enters results, runs races, keeps the trackers — its
+ *  `race_officer`, held on it, its series or the site, and its `admin` (CLAUDE.md, the
+ *  permission table) — never an organizer as such (#37). Also the door to the full-screen
+ *  race control inside *Race control*, whose day's start and close the organizers share. */
+export const RACE_COMMITTEE = HOLDERS.RACE_COMMITTEE;
 
-/** The club's purse: its treasurer and its admin — not its manager, the team manager, who
- *  runs squads and crews (decided 2026-10-26). */
-const CLUB_MONEY: readonly Holding[] = [Relation.admin, Relation.treasurer];
-const CLUB_GROUPS = [
-  { key: null, sections: { overview: {} } },
-  {
-    key: "people",
-    sections: {
-      // One list of the club's people (#45): the organizers' whole list, a member's roster.
-      people: { for: [Relation.member, ...ORGANIZERS] },
-      minors: { for: ORGANIZERS },
-      waivers: { for: ORGANIZERS },
-    },
-  },
-  {
-    key: "racing",
-    sections: {
-      squads: { for: [Relation.member, ...ORGANIZERS] },
-      crews: { for: [Relation.member, ...ORGANIZERS] },
-      // The events the club hosts are its leadership's — not the team manager's (review 4.1).
-      hosting: { for: [Relation.admin] },
-    },
-  },
-  {
-    key: "money",
-    sections: {
-      "my-claims": { for: [Relation.member], feature: "payments" },
-      "decide-claims": { for: CLUB_MONEY, feature: "payments" },
-      "payment-runs": { for: CLUB_MONEY, feature: "payments" },
-      "bank-account": { for: CLUB_MONEY, feature: "payments" },
-    },
-  },
-  { key: "club", sections: { "club-page": { for: [Relation.admin] } } },
-] as const satisfies readonly GroupDecl[];
+/** Who works in the jury office (#91, decided 2026-12-22): the site's jury organizer, and
+ *  its admin, who is one by the model (Story JU-1) — no chief umpire, nobody per event. */
+const JURY_ORGANIZERS = HOLDERS.JURY_ORGANIZERS;
 
-const SERIES_GROUPS = [
-  { key: null, sections: { overview: {} } },
-  { key: "sailing", sections: { team: { for: [SAILOR] } } },
-  { key: "series", sections: { events: {}, standings: {} } },
-  { key: "organize", sections: { registrations: { for: ORGANIZERS }, dates: { for: ORGANIZERS }, scoring: { for: ORGANIZERS } } },
-  { key: "officials", sections: { officials: { for: ORGANIZERS } } },
-  { key: "editorial", sections: { news: { for: [Relation.editor] } } },
-] as const satisfies readonly GroupDecl[];
+type Declared = typeof declaration.kinds;
 
-const RACE_DAY: readonly Holding[] = [...ORGANIZERS, Relation.race_officer];
-const EVENT_GROUPS = [
-  { key: null, sections: { overview: {} } },
-  { key: "sailing", sections: { crew: { for: [SAILOR] } } },
-  {
-    key: "setup",
-    sections: {
-      general: { for: ORGANIZERS },
-      clubs: { for: ORGANIZERS },
-      boats: { for: ORGANIZERS },
-      pairing: { for: ORGANIZERS },
-      scoring: { for: ORGANIZERS },
-      publication: { for: ORGANIZERS },
-      people: { for: ORGANIZERS },
-    },
-  },
-  {
-    key: "raceday",
-    sections: {
-      "check-in": { for: RACE_DAY },
-      "race-control": { for: RACE_DAY },
-      results: { for: RACE_DAY },
-      trackers: { for: RACE_DAY },
-      "notice-board": { for: [...RACE_DAY, Relation.jury] },
-    },
-  },
-  {
-    key: "money",
-    sections: {
-      // Those who work the event file claims on it (Story F-2); sailing is not work.
-      "my-claims": {
-        for: [Relation.manager, Relation.race_officer, Relation.jury, Relation.helper, Relation.treasurer],
-        feature: "payments",
-      },
-      "decide-claims": { for: [...ORGANIZERS, Relation.treasurer], feature: "payments" },
-    },
-  },
-  { key: "editorial", sections: { news: { for: [Relation.editor] } } },
-] as const satisfies readonly GroupDecl[];
-
-/** The league office: the site's own work, by the site's relations (Story Z-10, §3). */
-const OFFICE_GROUPS = [
-  { key: null, sections: { overview: {} } },
-  {
-    key: "office",
-    sections: {
-      clubs: { for: [Relation.admin] },
-      series: { for: [Relation.admin] },
-      events: { for: [Relation.admin, Relation.race_officer] },
-      people: { for: [Relation.admin] },
-      accounts: { for: [Relation.admin] },
-      news: { for: [Relation.admin, Relation.editor] },
-      media: { for: [Relation.admin, Relation.editor] },
-      // The site's own pages (Story R-4) and what the site is (A-16).
-      pages: { for: [Relation.admin, Relation.editor] },
-      // The feeds of other sites, gathered on one of the site's pages (R-5).
-      feeds: { for: [Relation.admin, Relation.editor] },
-      site: { for: [Relation.admin] },
-      imports: { for: [Relation.admin] },
-      // The pool of judges and every event's jury (Stories JU-1, JU-3, JU-5).
-      jury: { for: [Relation.admin, ContextRelation.jury_organizer], feature: "jury" },
-      // What people sent with Feedback (Stories S-9, A-15).
-      feedback: { for: [Relation.admin, ContextRelation.feedback_receiver] },
-    },
-  },
-] as const satisfies readonly GroupDecl[];
-
-export const WORKSPACE = {
-  me: ME_GROUPS,
-  office: OFFICE_GROUPS,
-  club: CLUB_GROUPS,
-  series: SERIES_GROUPS,
-  event: EVENT_GROUPS,
-} as const;
+/** Every context's groups and sections, from `workspace.json` — the one declaration the
+ *  sidebar, the guards, the handbook and the backend's check read (#37). Its section keys
+ *  are the types' (`Section<"club">`); each rule's `for` is expanded to relations. */
+export const WORKSPACE = Object.fromEntries(
+  Object.entries(declaration.kinds).map(([kind, groups]) => [
+    kind,
+    (groups as readonly { key: string | null; sections: Record<string, { for?: string[]; feature?: string }> }[]).map((g) => ({
+      key: g.key,
+      sections: Object.fromEntries(
+        Object.entries(g.sections).map(([key, rule]) => [
+          key,
+          { ...(rule.for ? { for: expand(rule.for) } : {}), ...(rule.feature ? { feature: rule.feature as Feature } : {}) },
+        ]),
+      ),
+    })),
+  ]),
+) as unknown as Declared;
 
 export type WorkspaceKind = keyof typeof WORKSPACE;
 
 /** Every section the league office declares, overview included — App.tsx spells out a
  *  route for each. */
-export const OFFICE_SECTIONS: readonly string[] = OFFICE_GROUPS.flatMap((g) => Object.keys(g.sections));
+export const OFFICE_SECTIONS: readonly string[] = WORKSPACE.office.flatMap((g) => Object.keys(g.sections));
 type SectionsOf<G> = G extends readonly (infer D)[] ? (D extends { sections: infer S } ? keyof S & string : never) : never;
 /** The section keys of one context — `Section<"club">` is `"overview" | "members" | …`. */
 export type Section<K extends WorkspaceKind> = SectionsOf<(typeof WORKSPACE)[K]>;
+
+/** Keyed by the API's `Section` (review 7.2): a key in `workspace.json` the backend does
+ *  not know — the one a to-do links to — does not compile. */
+const KNOWN_SECTIONS: readonly SectionKey[] = [] as { [K in WorkspaceKind]: Section<K> }[WorkspaceKind][];
+void KNOWN_SECTIONS;
 
 /** Whether a section with this rule is there for someone holding `relations`. */
 export function sectionVisible(rule: SectionRule, relations: readonly string[]): boolean {
@@ -244,11 +160,23 @@ export function hasSection(kind: WorkspaceKind, section: string, relations: read
   return sectionsFor(kind, relations).includes(section);
 }
 
+/** Whether the site's relations open the league office: work beyond its overview — a jury
+ *  organizer alone has none since #91. The switcher, the user menu, `/office` and the
+ *  handbook ask this one question. */
+export function hasLeagueOffice(site: readonly string[]): boolean {
+  return sectionsFor("office", site).some((s) => s !== "overview");
+}
+
+/** Whether the site's relations open the jury office (#91). */
+export function hasJuryOffice(site: readonly string[]): boolean {
+  return sectionsFor("jury", site).length > 0;
+}
+
 // ---------------------------------------------------------------- the switcher
 
-/** A context, named by kind and id — `{ kind: "club", id: 7 }`; *Me* and the league
- *  office have no id. */
-export type ContextRef = { kind: "me" | "office" } | { kind: "club" | "series" | "event"; id: number };
+/** A context, named by kind and id — `{ kind: "club", id: 7 }`; *Me*, the league office
+ *  and the jury office have no id. */
+export type ContextRef = { kind: "me" | "office" | "jury" } | { kind: "club" | "series" | "event"; id: number };
 
 /** One line of the context switcher. */
 export type SwitcherEntry = {
@@ -300,7 +228,13 @@ export function switcherEntries(input: SwitcherInput): Switcher {
     context: c,
   });
   const head: SwitcherEntry[] = [{ ref: { kind: "me" }, relations: [], waiting: input.meWaiting ?? 0, past: false }];
-  if (input.site?.length) head.push({ ref: { kind: "office" }, relations: input.site, waiting: 0, past: false });
+  // The league office with work there — a jury organizer alone has none since #91 — and
+  // the jury office for its organizers: each by its own declaration.
+  const site = input.site ?? [];
+  if (hasLeagueOffice(site)) head.push({ ref: { kind: "office" }, relations: site, waiting: 0, past: false });
+  if (hasJuryOffice(site)) {
+    head.push({ ref: { kind: "jury" }, relations: site.filter((r) => JURY_ORGANIZERS.includes(r as Holding)), waiting: 0, past: false });
+  }
 
   const byName = (a: MyContext, b: MyContext) => a.name.localeCompare(b.name);
   const of = (kind: MyContext["kind"]) => input.contexts.filter((c) => c.kind === kind);
@@ -334,7 +268,8 @@ function compareTuples(a: number[], b: number[]): number {
 
 /** Where a section of a context lives (§7): `/me` is *Me › Overview*, my own sections are
  *  under `/me/profile/`, a club's, series' or event's under `/me/<kind>/:id/`, its
- *  overview being the bare address; the league office's under `/office/`. */
+ *  overview being the bare address; the league office's under `/office/`; the jury
+ *  office's under `/me/jury/` (#91). */
 /** Sections that took another's place: *Members* and *Sailors* are the club's *People*
  *  since #45. Their old addresses lead there. */
 export const RENAMED_SECTIONS: Partial<Record<WorkspaceKind, Record<string, string>>> = {
@@ -358,6 +293,7 @@ export function needPath(ref: ContextRef, need: { code: string; section: string 
 export function sectionPath(ref: ContextRef, section = "overview"): string {
   if (!("id" in ref)) {
     if (ref.kind === "office") return section === "overview" ? "/office" : `/office/${section}`;
+    if (ref.kind === "jury") return section === "overview" ? "/me/jury" : `/me/jury/${section}`;
     return section === "overview" ? "/me" : `/me/profile/${section}`;
   }
   const base = `/me/${ref.kind}/${ref.id}`;
@@ -484,7 +420,7 @@ function safeStorage(): Storage | undefined {
 function isRef(x: unknown): x is ContextRef {
   if (!x || typeof x !== "object") return false;
   const r = x as { kind?: unknown; id?: unknown };
-  if (r.kind === "me" || r.kind === "office") return true;
+  if (r.kind === "me" || r.kind === "office" || r.kind === "jury") return true;
   return (r.kind === "club" || r.kind === "series" || r.kind === "event") && typeof r.id === "number";
 }
 

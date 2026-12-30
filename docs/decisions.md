@@ -227,12 +227,25 @@ These points were deliberately decided this way; bypassing them costs a lot late
   confirming they may sign for the club; until then the club's side answers
   `dpa-required` — every new club-side write calls `dpa.ensure`. The league office (site
   `admin`) acts for the association and is never held up.
-- **A list is narrowed on the server, never in the browser** (Story A-13, decided
-  2026-10-25): every paged list's search, sort and filters are one `ListFilter` class in
-  `app/filters.py` (on `fastapi-filter`, rules in `app/listing.py`), taken with
-  `ListDepends(...)` and applied as `filters.sort(filters.filter(stmt))` before
-  `paginate`. A screen showing "this series' events" asks for them; a page of everything
-  filtered client-side stops at the page's end without a word.
+- **The site's `admin` takes effect only once its holder accepted the confidentiality
+  undertaking** (Story A-18, issue #84, decided 2026-12-22): the DPA promises that everyone
+  with access to the clubs' data is bound to confidentiality (Art. 28(3)(b) GDPR), and the
+  site's admin reaches every club's people, waivers, claims and documents. The gate is one
+  place, `authz.in_effect`, where a written tuple is resolved — so every right *from* the
+  site's admin follows, and `CONFIDENTIAL` names the bound site relations (a later one joins
+  by one line). A 403 of a request refused only for want of it answers
+  `confidentiality-required`, whatever the route words its refusal as (a per-request mark
+  read by the Problem handler). The undertaking is per account and version
+  (`CONFIDENTIALITY_VERSION`), stored and logged; seeded and test admins have accepted
+  (the seed, `tests/accounts.py`), never a bypass in `app/authz.py`. A club's admins and
+  treasurers are the club's people: the club binds them.
+- **A list is narrowed, sorted and paged in the database, never in the browser** (Story
+  A-13, decided 2026-10-25, carried through 2026-12-23 — § Lists below): every paged
+  list's search, sort and filters are one `ListFilter` class in `app/filters.py` (on
+  `fastapi-filter`, rules in `app/listing.py`), taken with `ListDepends(...)` and applied
+  as `filters.sort(filters.filter(stmt))` before `paginate` (on `fastapi-pagination`). A
+  screen showing "this series' events" asks for them; a page of everything filtered
+  client-side stops at the page's end without a word.
 - **"Mine" has one answer, and my space is assembled from it** (Stories Z-8, S-7,
   `app/services/contexts.py`, `web/src/pages/me/`). `GET /api/me/contexts` lists every
   club, series and event a person is part of: a relation held **directly** on it, or
@@ -270,8 +283,9 @@ These points were deliberately decided this way; bypassing them costs a lot late
   commit** (Story B-5, `api/app/live.py`). The browser invalidates the query keys it was
   given and refetches through the generated client — the stream never carries a second
   copy of a table, except boat positions. Publishing inside the transaction makes the
-  subscriber refetch the *old* data and stay stale; that is the one trap. The hub is
-  in-process, one uvicorn process, like `app/jobs.py`.
+  subscriber refetch the *old* data and stay stale; that is the one trap. Since issue #100
+  the API runs several processes and the hub relays each change to the others over
+  Postgres NOTIFY (below, *A matchday's load*).
 - **Races run one at a time, and one service owns their transitions**
   (`app/services/race_state.py`, Story WL-3). Recall and abandon **clear the race's
   entries** — that is what makes "unscored" true, because scoring reads `RaceEntry`, never
@@ -396,6 +410,115 @@ These points were deliberately decided this way; bypassing them costs a lot late
   `SapAttribution`. Tried against a local SAP: `deploy/sap-local/`.
 
 
+### A matchday's load: refetch little, compute once (2026-12-29, issue #100)
+
+On staging, a journey entering results drove ~270 `GET /api/leagues/<slug>` a minute, each
+0.3–0.6 s of Python, and the one API process stalled the site for everyone. The owner
+decided all three remedies:
+
+- **A live change refetches what it changed** — the event's queries and the one league
+  year its act sits in (`web/src/lib/site.ts::eventLiveTargets`), never the prefix
+  `/api/leagues/`, which every open act page turned into a refetch of every league the
+  frame holds. `web/tests/test_live_targets.ts` applies the targets to a query client and
+  checks no source names a bare league prefix.
+- **A league's year is cached briefly in each process** (`app/cache.py::ShortCache`,
+  `SBL_PUBLIC_CACHE_SECONDS`, 5 s; 0 off). Keyed by league, year and the **data's
+  version** — this process's committed writes (a SQLAlchemy `after_commit` that saw a
+  flush or DML) and the live hub's changes heard — so a change shows at once; the window
+  bounds only what the version cannot see (another process's write that publishes nothing
+  live, a crest replaced on storage). **Single-flight**: concurrent misses await one
+  computation; if the request computing it goes away, a waiter takes over. The answer is
+  the same for everyone (no user, no language, published only), cached as its JSON bytes.
+  Points stay computed, never stored: the cache holds an answer for seconds, keyed by the
+  data it was computed from. The cache is per process, which is fine: each keys on its own
+  view of the version.
+- **Several API processes** — `SBL_API_WORKERS` uvicorn workers in `deploy/compose/` (2:
+  4 GB for production and staging side by side). Dev (`--reload`), `dev-stack.sh` and the
+  tests stay one process and need nothing new. What one process held for itself:
+  - **Live changes reach every process over Postgres `LISTEN/NOTIFY`** (`app/live.py::Relay`,
+    channel `sbl_live`) — no new service. `Hub.publish` delivers locally at once and queues
+    the change for the relay's one connection, which sends it with `pg_notify` and listens
+    for the others'; a message names its process, so its echo is ignored. Still after the
+    commit: what is relayed was published, and publishing follows `commit()`. A lost
+    connection reconnects and tells every local stream to refetch once (it cannot know
+    what it missed). Versions count per process; a browser that reconnects elsewhere
+    refetches once, which `useLive` does on every reopen anyway. Payloads of 7900 bytes or
+    more stay local (Postgres' limit; only boat positions could, on ice).
+  - **The periodic loops run once** (`app/background.py`): every process tries the
+    advisory lock `pg_try_advisory_lock`; the holder runs `sap_scoring.poll` and
+    `retention.run`, the others retry every 15 s and take over when the holder's
+    connection closes. Chosen over a dedicated runner container: no second service, no
+    second image to deploy, and a failover for free. Until a holder notices its
+    connection lost, another may run them too — seconds; both loops read afresh and write
+    idempotently.
+  - **The storage's knowledge of S3 keys** (`SBL_S3_CACHE_SECONDS`, 300 s) is per process:
+    a process that writes or deletes a key relays `forget`, so a crest uploaded in one
+    shows in the others at once.
+  - **`app/jobs.py` stays per process** — only the dev routes and the tracking emulator
+    (on ice) start jobs, never on Compose.
+
+### A row opens a page, not a card inside its card (2026-12-23)
+
+The jury office's events and a club's squads and event entries opened in place: the row's
+card grew the panel, itself a card, below its heading (`?event=`, `?team=`). The owner,
+looking at it on staging: rather a new page, and not card in card — and the jury picked
+the way a club's squad is. So each row is a link to a page inside its section
+(`/me/jury/events/<id>`, `/me/club/<id>/squads/<team>`, `/me/club/<id>/crews/<event>`),
+named in the breadcrumb, with a back link; the old query addresses were dropped, not
+redirected (the owner: old URLs need not keep working). The jury's picker is
+`TransferList`: moving a judge right *asks* them; moving back takes an approved judge
+off, and withdraws anyone else's request — the row deleted, **no mail** (the owner: a
+request must be withdrawable; automatic mails as few as possible).
+
+### Lists: the database narrows, sorts and pages them (2026-12-23)
+
+The owner's word on PR #95: sorting and filtering go all the way down to the database,
+paging thought along with them, on the FastAPI standard where there is one.
+
+**The libraries.** Two packages are the FastAPI ecosystem's answer, and both are used:
+
+- **`fastapi-filter`** (already since 2026-10-25) — typed filter fields as query
+  parameters, Django-style operators, `order_by`, the dependency. Kept, with
+  `app/listing.py`'s three rules on top (only a declared column sorts, refused with
+  `unknown-sort-column`; a blank search is no search; filters with a meaning of their own).
+- **`fastapi-pagination`** (adopted now, replacing the hand-written `Page`/`paginate`) —
+  maintained (0.17, 2026), Pydantic 2, SQLAlchemy 2.0 async (`apaginate` over an
+  `AsyncSession` and a `Select`), and its limit-offset page is exactly the envelope we had
+  built: `{items, total, limit, offset}`. `app/pagination.py` subclasses it as `Page`
+  (so the OpenAPI schemas and the generated client keep their `PageClubAdminOut` names —
+  nothing in `web/` changed shape) with our numbers (25 by default, 100 at most), and
+  wraps `apaginate` once: `unique=False` (our statements load collections by `selectin`)
+  and a transformer that may answer a coroutine (the library tells a sync transformer
+  from an async one by the function, so `lambda rows: _compose(session, rows)` would reach
+  the page unawaited). The count runs over the same statement, ordering stripped, as ours
+  did. Errors stay ours: a wrong `limit` is FastAPI's 422, a wrong sort our `Problem`.
+  `optional_user` is untouched — paging knows nothing of who asks. Cursor paging the
+  library also offers is not used: no list here is long or live enough to need it, and
+  "page 3 of 7" is what the screens show.
+
+**The order.** Until now only `ListFilter` sorted by the ICU root collation, written
+into its `ORDER BY` (`lower(col) COLLATE "und-x-icu"`, #47); about twenty other queries
+and a dozen Python `sorted(..., key=name)` still ordered by the server's collation or by
+bytes (`Über` after `zander`). Now the collation is the column's: every text column a list
+sorts by is `reading(n)` (`app/models/base.py`, migration `0010_reading_collation`), so a
+plain `ORDER BY` is a reader's order on every server, and `text_order` is gone. Deterministic
+ICU, not a nondeterministic (case-insensitive) collation: Postgres 17 cannot `LIKE` under
+a nondeterministic one, and case only breaks ties at ICU's third level anyway. A crew is
+ordered in SQL too (`listing.announce_order`: helm, crew, substitute, then name).
+
+**The checks.** `test_rules.py::test_a_text_column_sorts_as_a_reader_reads` — every
+string column in an `order_by` anywhere in `app/`, and in every `ListFilter`'s sort, is
+collated for reading (code columns — a status, a role — listed by name);
+`test_a_list_is_not_sorted_by_name_in_python` — no `sorted`/`.sort` keyed on a name;
+`test_migrations.py::test_the_database_collates_what_the_models_collate` — Alembic's
+comparison does not see collations, so a model given `reading(…)` without its migration
+fails there. In the browser, `web/scripts/check-lists.mjs` (`pnpm check:lists`) refuses
+`WHOLE_LIST` and any `limit` above a page, except the lists bounded by their subject it
+names with their reason. The screens that broke it — the office's clubs and series, the
+account form's pickers, the picture library's regatta select, the squad's series, a
+series' and a club's events — are paged (`Pager`) or searched on the server
+(`SearchSelect`); a single object is read by its `id` filter, not found in a whole list.
+
 ### Migrations chain from the live site on
 
 Until 2026-11-19 the schema was one initial migration, regenerated on every model change,
@@ -463,6 +586,29 @@ also" leave other pages out; one opened by its address names its audience and sh
 content. The pages are still bundled into the public JavaScript — this is about what the
 screen offers, not a secret (`web/src/lib/helpAudiences.ts`, `web/tests/test_help_audiences.ts`).
 
+### A section shown is a section served
+
+Decided 2026-12-22 (issue #37). The sidebar (`web/src/lib/workspace.ts`) and the routes
+were each right on their own and still disagreed: a manager saw an event's *People*, a
+series' *Race committee & jury*, an event's *Results* and *Trackers* and the door to the
+race control screen, and got a 403 behind each. Where they disagree, CLAUDE.md's
+permission table decides which side moves: *See, write and delete tuples on an object —
+its admin* and *Enter results, run races, trackers — race_officer* say the backend was
+right, so the sidebar narrowed — *People* and *Race committee & jury* for `admin`,
+*Results* and *Trackers* for `admin`/`race_officer` (`RACE_COMMITTEE`). *Race control*
+stays with every organizer, who start and close the day there; only its door to the
+full-screen screen is the race committee's. The check: `test_authorization.py::
+test_a_section_shown_is_a_section_served` asks every person of the authorization world for
+their relations as the sidebar does, reads the declaration, and holds each section's
+routes against their who-may rows; a section declared with `for` and no routes fails
+`test_every_section_with_a_for_names_its_routes`. Since 2026-12-23 (PR #95) the
+declaration is **data**, `web/src/lib/workspace.json`, with each section's routes next to
+its `for` — `workspace.ts` imports it, the Python test loads it — so every kind is covered,
+*Me*, the league office and the jury office included, instead of a regex over TypeScript
+and a list of club/series/event routes kept beside it. Its section keys are still checked
+against the API's `Section` at compile time; its relation and feature names by
+`web/tests/test_workspace.ts`.
+
 ### On ice: the on-the-water part
 
 Decided 2026-12-01 by the owner: the site builds nothing more of the part that happens on
@@ -476,6 +622,108 @@ in each module) and `test.skip` in `e2e/race-control.spec.ts` — and come back 
 that line. Not on ice: result entry (WL-2) and penalties (WL-4), which serve events scored
 without SAP; live results for visitors (B-5), fed by SAP's results too; the imports (A-14).
 `docs/PLAN_LIVE_IMPLEMENTATION.md` is the plan to resume from.
+
+### An AI assistant works with a person's rights: the MCP endpoint (2026-12-23)
+
+Decided 2026-12-23 by the owner (issue #97, its comments): an AI assistant can fill the
+site completely, each call with **the rights of the person it acts for**, reading and
+writing from the start (Story S-11); without a token it reads what the public pages show
+(Story B-26).
+
+- **FastMCP, generated, not hand-written** (`app/mcp.py`): FastMCP's OpenAPI provider
+  (what `FastMCP.from_fastapi` builds, with our own httpx2 client so a route's exception
+  answers 500 instead of reaching the assistant with its SQL) turns every operation into a
+  tool named by its operation id, and **every tool calls the real route in-process**. So
+  authz, the who-may rows and the Problems apply unchanged; the MCP layer adds no
+  permission. Hand-written tools would always lag behind ~230 operations.
+- **The caller's identity reaches the route as a forwarded session.** FastMCP strips
+  `Authorization` from what it forwards (`get_http_headers`), and passing the token
+  through would make it a REST credential. Instead an ASGI middleware before the endpoint
+  looks the token up on every message and puts it into the request scope as FastMCP's
+  `AccessToken`; an `httpx2.Auth` on the in-process client mints a JWT of a minute naming
+  the token (`personal_tokens.forwarded_session`), which `current_user` checks again —
+  revoked since, it is refused; `read` scope and a writing method, `token-read-only`; and
+  it marks the account so `audit()` writes "<address> via MCP". The forwarded session never
+  leaves the process.
+- **A token is accepted on the MCP endpoint only**, never as a session on the REST API
+  (the default the issue proposed): the browser's session stays the only REST credential,
+  and what a token may do is decided in one place. Tokens are `sbl_pat_…`, stored as
+  SHA-256 (high entropy: no slow hash needed), with a name, a scope (`read`,
+  `read_write`) and an expiry of at most a year; revoking deletes the row. The token routes
+  are not reachable through a token.
+- **Few tools, all operations.** ~230 tool definitions would fill an assistant's context
+  and blur its choice (the owner's concern). `tools/list` shows a named, reviewed list —
+  `PUBLIC_TOOLS` and `MEMBER_TOOLS`, 27 — plus three generic tools. FastMCP has this
+  pattern natively: its `BM25SearchTransform` keeps pinned tools listed and replaces the
+  rest by a search tool and a call proxy, both renamed here `find_operations` and
+  `call_operation`; `describe_operation` (one operation's full JSON schema) is ours,
+  because the search's markdown spells out only one level of a body. Each tool carries a
+  FastMCP `auth` check (`require_scopes("read")` for reading, `("write")` for writing,
+  none for a public one), which FastMCP applies alike to the listing, the search catalog
+  and every call — so an `r` token neither sees, finds nor calls a writing operation, and a
+  guest sees the public tools and no generic one.
+- **Excluded for good** (`EXCLUDED`, each with its reason, held to the story's list by
+  `test_mcp.py`): the development routes; deleting the account; accepting the
+  confidentiality undertaking or a club's DPA; **setting or removing the password** — a
+  token that could set one would become the account and reach everything excluded;
+  **the token routes**; the SEPA file (making and downloading a run), marking paid (a
+  claim, a run) and the GiroCode (a GET that issues the transfer, F-8). Taking a payment
+  back (`unpay_claim`, `fail_payment`) stays reachable for the treasurer.
+- **Rate limit** in-process, FastMCP's token bucket per token or per client address
+  (`SBL_MCP_RATE_PER_SECOND`, `SBL_MCP_BURST`; 10/s, burst 60): per API process,
+  forgotten at a restart. A call through `call_operation` counts its inner messages too.
+- **Stateless streamable HTTP, answered as JSON**, at `/api/mcp` as a route (a mount would
+  redirect `/api/mcp` to `/api/mcp/`); its session manager runs in the app's lifespan.
+- **Switched on per installation**: `mcp` in `SBL_FEATURES`, which the API container now
+  reads too (`settings.feature_on`): off, the endpoint is not routed and *Me › Access
+  tokens* is not offered.
+- Uploads (a picture, a document) take the file as a string argument through FastMCP's
+  multipart support — an assistant can hardly send binary; `fetch_media` (a picture from a
+  web address) is the way for pictures. Composite tools for the big jobs (issue #97 stage
+  3) are not built.
+- **The legal texts and `/llms.txt` follow the switch** (the owner, 2026-12-23): a legal
+  text claims only what the site does, so the privacy policy's section on access tokens
+  and the DPA's two lines on them carry `"feature": "mcp"` in `legal.json` and are shown
+  only while `mcp` is on (`lib/legal.ts::shownSections`, `web/tests/test_legal_features.ts`);
+  `/llms.txt` names the endpoint likewise. **`DPA_VERSION` is not bumped** for those lines:
+  with `mcp` off in production the clubs' DPA reads as before; it is bumped — every club
+  accepts again — in the change that switches `mcp` on in production.
+
+- **One endpoint per area** (the owner, 2026-12-29): `/api/mcp/<area>` for the league
+  office, club, event, race, jury, editorial and my space, beside `/api/mcp`. The areas
+  are written once, in `web/src/lib/workspace.json` (`areas`: the workspace sections an
+  area takes the routes of, plus path prefixes for what no section stands for), read by
+  `app/mcp_areas.py` and by the token page — no second list. Every endpoint is made by one
+  `mcp.build` from its set of operations: an area lists every one of its operations as a
+  tool and has no generic tools (the owner, 2026-12-30 — an area is small enough, and an
+  assistant there should not have to search); the whole set lists the curated ones and the
+  generic tools. The development routes are excluded by their path, `/api/dev`
+  (`EXCLUDED_PATHS`), so a new one needs no line. One token check
+  (`_Tokens`, which also refuses a token outside its areas: `token-area-refused`), one
+  exclusion list, one rate limiter shared by all endpoints — per API process, so with
+  `SBL_API_WORKERS=2` a client may get up to twice the rate. The sign-in routes and the
+  service routes (`/`, `/health`, `/llms.txt`) joined the exclusions: no area is theirs.
+  Stateless HTTP needs no affinity between the processes.
+
+- **Signing in from an AI app: OAuth 2.1, the grant an access token** (the owner,
+  2026-12-30), so that claude.ai, the Claude apps and other connector clients connect
+  without a pasted token. The site is its own authorization server (issuer `/api/oauth`);
+  the protocol — metadata (RFC 8414, RFC 9728), registration (RFC 7591), PKCE S256, the
+  code's and refresh token's checks, revocation (RFC 7009) — is the MCP SDK's
+  `mcp.server.auth` routes, our `app/services/oauth.py` only their storage and the consent
+  step. Sign-in is the site's own (e-mail code or password), consent a page of the SPA
+  (`/oauth/consent`); the authorization request travels to it signed (a ten-minute JWT
+  with its own audience, never a session). **The grant is a `personal_token` row** — the
+  same check (`personal_tokens.valid`), scope and areas, listed and revoked under *Me ›
+  Access tokens*; OAuth adds its client, the endpoint asked for (RFC 8707), the refresh
+  token's hash, the access token's hour, and the code (a hash on the row, cleared when
+  exchanged — used once). Every refresh replaces both secrets; revoking, either way, deletes
+  the row and with it the refresh token. Making and ending a token are audited.
+  Registration: redirect addresses https or loopback, matched exactly; 20 an hour per client
+  address, per process. **Area endpoints answer a guest 401** with the resource metadata —
+  an OAuth client starts only on a 401 — while `/api/mcp` keeps the guests' public reading;
+  so an AI app signs in to an area, not to the whole set. Caddy and the Vite proxy route
+  `/.well-known/oauth-*` to the API.
 
 ### Payments and the jury switched off, for now
 
@@ -491,7 +739,7 @@ the treasurer's help; the API is unchanged. Switching it on: `SBL_FEATURES=payme
 installation's `.env`, then `compose.sh up -d web`.
 
 The jury likewise (same day): the league's pool of judges, the requests and every event's
-jury (JU-1…JU-5) — the office's and my space's *Jury*, and `jury_organizer`, `judge` and
+jury (JU-1…JU-6) — the jury office (#91) and my space's *Jury*, and `jury_organizer`, `judge` and
 `jury` among the roles to grant. `SBL_FEATURES=payments,jury` switches both on.
 
 ### A fake SAP Sailing for staging and the browser walks
@@ -544,7 +792,7 @@ otherwise. German declines a name ("der Deutschen Segel-Liga"), a club's name ca
 declined by a template, so a German sentence names the site in quotes or after a noun
 (*auf die Website „Deutsche Segel-Liga“*) — a genitive column for one grammatical case
 was the alternative. The association's home texts, board and the leagues' texts are rows
-(`site_settings.about`, `league.about`, migration `0010_site_about`, word for word), in the
+(`site_settings.about`, `league.about`, migration `0013_site_about`, word for word), in the
 two languages they were shown in — presentation stays in the components. The data
 processing agreement names the processor once, from the row's name, and says *the
 processor* everywhere else: smaller than a page, which has one language while the DPA has

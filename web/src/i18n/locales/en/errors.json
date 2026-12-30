@@ -207,6 +207,15 @@
   "media-too-large": "The picture is too large (at most 25 MB).",
   "media-in-use": "A post still shows this picture. Take it out of the post first.",
   "import-key-invalid": "This upload link is not valid (any more). Ask editorial for a new one.",
+  "token-expiry-past": "The expiry date lies in the past.",
+  "token-expiry-too-far": "An access token may run for a year at most.",
+  "token-not-found": "There is no such access token (any more).",
+  "token-read-only": "This access token may only read.",
+  "oauth-request-invalid": "The sign-in request is invalid or has expired. Start again from the app.",
+  "oauth-area-not-requested": "The areas you chose leave out the one the app asked for.",
+  "token-missing": "Sign in to use this area.",
+  "token-area-refused": "This access token does not hold this area of the site.",
+  "token-area-unknown": "There is no such area of the site.",
   "media-context-both": "A picture belongs to an event or to a series, not both.",
   "media-url-invalid": "That address cannot be fetched — only public web addresses (http or https).",
   "media-url-unreachable": "The picture could not be fetched from that address.",
@@ -258,6 +267,7 @@
   "dpa-version-outdated": "A newer version of the agreement is in force. Please read and accept it.",
   "not-a-judge": "Only judges from the pool can be asked, written to or put on a jury.",
   "jury-event-closed": "This event is over; its jury is no longer staffed here.",
+  "jury-request-approved": "This judge is on the event's jury: take them off instead.",
   "jury-already-approved": "You are on this event's jury. Ask the jury organizer to take you off.",
   "jury-request-not-found": "There is no such jury request.",
   "jury-filter-invalid": "This jury filter is not valid.",
@@ -275,5 +285,8 @@
   "site-page-parent-loop": "A page cannot be placed under itself or one of its own pages.",
   "site-page-is-legal": "This page is the site's legal notice or privacy policy: it cannot be unpublished or deleted. Name another page in the site's settings first.",
   "site-legal-page-draft": "The legal notice and the privacy policy must be published pages.",
-  "old-address-not-found": "This address does not exist."
+  "old-address-not-found": "This address does not exist.",
+  "confidentiality-required": "Your role as the site's admin takes effect once you have accepted the confidentiality undertaking — under My space, Account.",
+  "confidentiality-forbidden": "Only the site's admin accepts the confidentiality undertaking.",
+  "confidentiality-version-outdated": "A newer version of the undertaking is in force. Please read and accept it."
 }

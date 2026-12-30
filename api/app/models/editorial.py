@@ -19,7 +19,7 @@ from sqlalchemy import (
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from app.models.base import Base, TimestampMixin
+from app.models.base import Base, TimestampMixin, reading
 
 if TYPE_CHECKING:
     from app.models.competition import Event, League, Series
@@ -61,7 +61,7 @@ class Post(Base, TimestampMixin):
     id: Mapped[int] = mapped_column(primary_key=True)
     kind: Mapped[str] = mapped_column(String(16), default=PostKind.NEWS, index=True)
     slug: Mapped[str] = mapped_column(String(120), unique=True, index=True)
-    title: Mapped[str] = mapped_column(String(200))
+    title: Mapped[str] = mapped_column(reading(200))
     # The date shown — editorial's, not the row's creation time.
     published_on: Mapped[date] = mapped_column(Date)
     # The lead of an article, the teaser on its card. A release has none.

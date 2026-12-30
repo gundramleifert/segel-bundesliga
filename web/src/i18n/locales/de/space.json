@@ -229,7 +229,8 @@
     "membership_requested": "{count, plural, one {1 Person möchte aufgenommen werden} other {# Personen möchten aufgenommen werden}}",
     "invitation_expired": "{count, plural, one {1 Einladung ungeöffnet abgelaufen} other {# Einladungen ungeöffnet abgelaufen}}",
     "dpa_missing": "Auftragsverarbeitungsvertrag annehmen",
-    "jury_invited": "{count, plural, one {Eine Jury-Anfrage beantworten} other {# Jury-Anfragen beantworten}}"
+    "jury_invited": "{count, plural, one {Eine Jury-Anfrage beantworten} other {# Jury-Anfragen beantworten}}",
+    "confidentiality_missing": "Verschwiegenheit bestätigen"
   },
   "overview": {
     "me": "Ich",
@@ -288,7 +289,8 @@
       "office": "Ligabüro",
       "club": "Verein",
       "series": "Serie",
-      "event": "Veranstaltung"
+      "event": "Veranstaltung",
+      "jury": "Jurybüro"
     },
     "groups": {
       "me": "Ich",
@@ -324,6 +326,7 @@
         "claims": "Meine Abrechnungen",
         "documents": "Dokumente",
         "bank": "Bankverbindung",
+        "tokens": "Zugangstokens",
         "children": "Meine Kinder",
         "news": "News",
         "media": "Bilder",
@@ -342,7 +345,6 @@
         "feeds": "Feeds",
         "site": "Website",
         "imports": "Importe",
-        "jury": "Jury",
         "feedback": "Feedback"
       },
       "club": {
@@ -388,6 +390,12 @@
         "my-claims": "Meine Abrechnungen",
         "decide-claims": "Abrechnungen entscheiden",
         "news": "Nachrichten & Bilder"
+      },
+      "jury": {
+        "overview": "Übersicht",
+        "events": "Veranstaltungen",
+        "pool": "Schiedsrichter-Pool",
+        "season": "Saison"
       }
     },
     "search": {
@@ -597,6 +605,93 @@
     "subject": "Betreff",
     "text": "Nachricht",
     "send": "An sie schreiben",
-    "sent": "{mailed, plural, one {# Mail gesendet} other {# Mails gesendet}}."
+    "sent": "{mailed, plural, one {# Mail gesendet} other {# Mails gesendet}}.",
+    "eventJuryStates": "An die Schiedsrichter mit einem dieser Stände",
+    "eventJuryReaches": "{recipients, plural, one {An # Schiedsrichter:} other {An # Schiedsrichter:}}",
+    "eventJurySend": "An sie schreiben",
+    "eventJurySent": "{mailed, plural, =0 {Niemand in diesen Ständen; keine Mail gesendet.} one {# Mail gesendet.} other {# Mails gesendet.}}",
+    "todoTitle": "Zu tun",
+    "todoNothing": "Nichts wartet: Jede Veranstaltung hat einen bestätigten Schiedsrichter, jede Antwort ist entschieden.",
+    "todoAvailable": "{event}: {count, plural, one {# Schiedsrichter kann — bestätigen oder nicht} other {# Schiedsrichter können — bestätigen oder nicht}}",
+    "todoUnanswered": "{event}: {count, plural, one {# Anfrage noch nicht beantwortet} other {# Anfragen noch nicht beantwortet}}",
+    "todoNobody": "{event}: noch kein Schiedsrichter bestätigt",
+    "eventsEmpty": "Keine Veranstaltung zu besetzen — alle sind vorbei.",
+    "eventsHint": "Jede Veranstaltung, die nicht vorbei ist, Entwürfe eingeschlossen, die nächste zuerst. Öffne eine, um ihre Jury aus dem Pool zu wählen, Schiedsrichter zu bestätigen und ihnen zu schreiben.",
+    "staffingLine": "{approved} bestätigt · {available} verfügbar · {invited} angefragt · {declined} abgesagt",
+    "poolHint": "Alle, die du für eine Veranstaltung anfragen kannst. Füge ein Konto hinzu oder nimm einen Schiedsrichter heraus: Seine offenen Anfragen gehen, eine Jury, in der er sitzt, bleibt.",
+    "seasonHint": "Der Pool mit den Veranstaltungen, die du als Spalten wählst: Filtere nach dem Stand jeder Veranstaltung, kreuze Schiedsrichter an und frage sie für alle gezeigten Veranstaltungen auf einmal an oder schreibe ihnen.",
+    "eventNotListed": "Diese Veranstaltung ist vorbei: Sie wird hier nicht mehr besetzt, ihren Schiedsrichtern kannst du aber noch schreiben.",
+    "messagesHint": "Schreibe den Schiedsrichtern dieser Veranstaltung nach ihrem Stand hier — eine Erinnerung, eine Änderung, den Anreiseplan.",
+    "eventJuryTitle": "Jury",
+    "eventJuryHint": "Links die Schiedsrichter aus dem Pool, die noch nicht angefragt sind; rechts alle Angefragten mit ihrer Antwort. Wer nach rechts kommt, wird angefragt — eine Mail mit der Notiz oben; bestätige, wer kann, und bestätigt sind sie die Jury der Veranstaltung.",
+    "askSearch": "Schiedsrichter aus dem Pool suchen, noch nicht angefragt",
+    "messagesTitle": "Der Jury schreiben",
+    "backToEvents": "Veranstaltungen",
+    "noLicence": "keine Lizenz angegeben",
+    "eventOver": "Veranstaltung vorbei",
+    "eventJuryNobody": "Erreicht noch niemanden.",
+    "recipientsMore": "+ {count} weitere",
+    "recipientsFewer": "weniger zeigen",
+    "takeOffQuestion": "{judge} aus der Jury von {event} austragen?",
+    "takeOffConsequence": "Er verliert die Rechte der Jury dieser Veranstaltung — ihre Bekanntmachungstafel, Abrechnungen darauf; seine Antwort bleibt. Er bekommt keine Mail.",
+    "withdrawQuestion": "Die Anfrage an {judge} für {event} zurückziehen?",
+    "withdrawConsequence": "Sie verschwindet unter seinem Ich › Jury, und er kann wieder angefragt werden. Er bekommt keine Mail.",
+    "withdraw": "Zurückziehen"
+  },
+  "confidentiality": {
+    "title": "Verpflichtung zur Vertraulichkeit",
+    "why": "Als Admin der Website siehst du die Daten aller Vereine und ihrer Mitglieder. Die Rolle gilt erst, wenn du diese Verpflichtung angenommen hast; bis dahin kannst du alles andere wie bisher.",
+    "version": "Fassung {version}",
+    "accept": "Verpflichtung annehmen",
+    "accepted": "Verpflichtung zur Vertraulichkeit, Fassung {version}: angenommen am {date}.",
+    "read": "Text lesen",
+    "hide": "Text ausblenden"
+  },
+  "tokens": {
+    "title": "Zugangstokens",
+    "intro": "Mit einem Token arbeitet ein KI-Assistent – Claude oder ein anderer MCP-Client – mit Ihren Rechten auf dieser Seite: Er liest, was Sie lesen dürfen, und ändert mit „Lesen und schreiben“, was Sie ändern dürfen. Wo Sie abgewiesen würden, wird auch er abgewiesen. Was der Assistent an seinen Anbieter sendet, entscheiden Sie. Widerrufen Sie ein Token, sobald Sie es nicht mehr brauchen.",
+    "nameLabel": "Für",
+    "namePlaceholder": "Claude auf meinem Laptop",
+    "scopeLabel": "Darf",
+    "scopes": {
+      "read": "Nur lesen",
+      "read_write": "Lesen und schreiben"
+    },
+    "expiresLabel": "Gültig bis",
+    "create": "Token erstellen",
+    "empty": "Noch keine Zugangstokens.",
+    "shownOnce": "Das Token für „{name}“ – kopieren Sie es jetzt: Es wird nur dieses eine Mal angezeigt.",
+    "claudeCode": "Verbinden Sie Claude Code mit einer dieser Zeilen im Terminal – alles oder ein Bereich:",
+    "copy": "Kopieren",
+    "copied": "Kopiert",
+    "done": "Fertig",
+    "validUntil": "gültig bis {date}",
+    "active": "aktiv",
+    "expired": "abgelaufen",
+    "revoke": "Widerrufen",
+    "revokeConfirm": "Endgültig widerrufen",
+    "revokeCancel": "Behalten",
+    "areasLabel": "Bereiche",
+    "everything": "Alles (/api/mcp)",
+    "areas": {
+      "office": "Ligabüro",
+      "club": "Vereinsverwaltung",
+      "event": "Veranstaltungsorganisation",
+      "race": "Wettfahrtleitung und Ergebnisse",
+      "jury": "Jurybüro",
+      "editorial": "Nachrichten, Presse und Bilder",
+      "me": "Mein Bereich"
+    },
+    "fromApp": "aus der App angemeldet"
+  },
+  "consent": {
+    "title": "Anmeldung für eine KI-App",
+    "signInFirst": "Eine KI-App möchte auf dieser Website als Sie arbeiten. Melden Sie sich zuerst an; dann entscheiden Sie, was sie darf.",
+    "asks": "{client} möchte als Sie handeln",
+    "actsAsYou": "Sie liest – und ändert, wenn Sie Schreiben erlauben –, was Sie dürfen, mit Ihren Rechten; wo Sie abgewiesen würden, wird auch sie abgewiesen.",
+    "sendsBackTo": "Ihre Antwort geht zurück an {host}.",
+    "revokeLater": "Sie steht unter Ich › Zugangstokens, wo Sie sie jederzeit widerrufen können.",
+    "allow": "Erlauben",
+    "deny": "Ablehnen"
   }
 }

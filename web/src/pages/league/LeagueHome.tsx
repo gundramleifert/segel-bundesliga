@@ -18,7 +18,8 @@ import {
   type Video,
 } from "../../content";
 import { formatDate, locationText } from "../../lib/format";
-import { href, type Act } from "../../lib/site";
+import { href, seasonStarted, type Act } from "../../lib/site";
+import { EnteredTeams, SeasonActs } from "./PreSeason";
 import { Dotted, HostedBy, LeagueGate, StateBadge, actDates, useActName, useActTitle, type LeagueYear } from "./shared";
 
 /** `/:league` — the league's page in chapters, each a preview ending in its own page
@@ -44,6 +45,8 @@ function Chapters({ league, season, acts, year }: LeagueYear) {
   const earlier = season.years.filter((y) => y !== year);
   const several = season.series.length > 1;
   const l = league.slug;
+  // Before the first race only the season: its matchdays and its teams, no table (B-14).
+  const started = seasonStarted(season);
 
   const fives = season.series.map((s) => <TopFive key={s.id} series={s} label={several ? s.name : undefined} />);
   const table = !season.series.length ? (
@@ -94,9 +97,21 @@ function Chapters({ league, season, acts, year }: LeagueYear) {
       // The year's table and its matchdays: "Season 2026" says both.
       label: year ? t("chapters.seasonOf", { year }) : t("chapters.standings"),
       title: year ? t("chapters.seasonOf", { year }) : t("chapters.standings"),
-      more: { to: href.standings(l), label: t("standings.more") },
-      // The table on the left, the year's matchdays beside it.
-      body: acts.length ? (
+      more: started || !season.series.length
+        ? { to: href.standings(l), label: t("standings.more") }
+        : { to: href.season(l), label: t("season.more") },
+      // The table on the left, the year's matchdays beside it — before the first race,
+      // the teams entered and the matchdays with their venues and hosts instead.
+      body: !started && season.series.length ? (
+        acts.length ? (
+          <Columns testId="site-pre-season">
+            <EnteredTeams series={season.series} events={season.events} />
+            <SeasonActs league={league} acts={acts} year={year} />
+          </Columns>
+        ) : (
+          <div data-testid="site-pre-season"><EnteredTeams series={season.series} events={season.events} /></div>
+        )
+      ) : acts.length ? (
         <Columns testId="site-standings-split">
           {table}
           <SeasonStrip league={l} acts={acts} year={year} />

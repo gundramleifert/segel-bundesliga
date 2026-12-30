@@ -18,7 +18,8 @@ import {
 import { ObjectType } from "../api/generated/model/objectType";
 import type { Relation } from "../api/generated/model/relation";
 import type { Account } from "../api/types";
-import { WHOLE_LIST, useAsync, useAsyncRows, useInvalidate } from "../api/useApi";
+import { PAGE_SIZE, useAsync, useInvalidate } from "../api/useApi";
+import { SearchSelect, useSearchTerm } from "../components/SearchSelect";
 import { DataTable } from "../components/DataTable";
 import { TABLE_FEATURES } from "../lib/table";
 import { useListParams, type ListParams } from "../lib/listParams";
@@ -301,9 +302,6 @@ function TupleForm({
 }) {
   const { t } = useTranslation("admin");
   const model = useAsync(useGetModel());
-  const clubs = useAsyncRows(useListAllClubs({ limit: WHOLE_LIST }));
-  const series = useAsync(useListAllSeries({ limit: WHOLE_LIST }));
-  const events = useAsync(useListAllEvents({ limit: WHOLE_LIST }));
   const write = useWriteTuple({ mutation: { onSuccess: onDone } });
   const [failed, setFailed] = useState<unknown>(null);
 
@@ -318,14 +316,21 @@ function TupleForm({
   const relations = offeredRelations(types.find((entry) => entry.type === objectType)?.relations ?? []);
   const chosen = relation && relations.includes(relation) ? relation : relations[0];
 
-  const objects: { id: number; label: string }[] =
+  // The object is searched on the server — the one list of the type picked (#90).
+  const search = useSearchTerm();
+  const page = { q: search.q, limit: PAGE_SIZE };
+  const only = (type: ObjectType) => ({ query: { enabled: objectType === type, placeholderData: keepPreviousData } });
+  const clubs = useListAllClubs(page, only(ObjectType.club));
+  const series = useListAllSeries(page, only(ObjectType.series));
+  const events = useListAllEvents(page, only(ObjectType.event));
+  const found =
     objectType === ObjectType.club
-      ? (clubs.data ?? []).map((c) => ({ id: c.id, label: c.name }))
+      ? { total: clubs.data?.total, options: (clubs.data?.items ?? []).map((c) => ({ value: String(c.id), label: c.name })) }
       : objectType === ObjectType.series
-        ? (series.data?.items ?? []).map((s) => ({ id: s.id, label: s.name }))
+        ? { total: series.data?.total, options: (series.data?.items ?? []).map((s) => ({ value: String(s.id), label: s.name })) }
         : objectType === ObjectType.event
-          ? (events.data?.items ?? []).map((e) => ({ id: e.id, label: e.title }))
-          : [];
+          ? { total: events.data?.total, options: (events.data?.items ?? []).map((e) => ({ value: String(e.id), label: e.title })) }
+          : { total: 0, options: [] };
   const needsObject = objectType !== ObjectType.site;
   const ready = Boolean(chosen) && (!needsObject || objectId !== "");
 
@@ -350,7 +355,7 @@ function TupleForm({
         {t("accounts.tupleTypeLabel")}
         <Select
           value={objectType}
-          onChange={(e) => { setObjectType(e.target.value as ObjectType); setObjectId(""); }}
+          onChange={(e) => { setObjectType(e.target.value as ObjectType); setObjectId(""); search.setText(""); }}
           testId={`admin-accounts-tuple-type-${id}`}
         >
           {types.map((entry) => (
@@ -375,16 +380,17 @@ function TupleForm({
       {needsObject && (
         <label className="flex flex-col text-xs text-muted">
           {t("accounts.tupleObjectLabel")}
-          <Select
-            value={objectId}
-            onChange={(e) => setObjectId(e.target.value ? Number(e.target.value) : "")}
+          <SearchSelect
+            search={search}
+            options={found.options}
+            total={found.total}
+            value={String(objectId)}
+            onChange={(value) => setObjectId(value ? Number(value) : "")}
+            none="—"
+            label={t("accounts.tupleObjectLabel")}
+            size="inline"
             testId={`admin-accounts-tuple-object-${id}`}
-          >
-            <option value="">—</option>
-            {objects.map((o) => (
-              <option key={o.id} value={o.id}>{o.label}</option>
-            ))}
-          </Select>
+          />
         </label>
       )}
       <Button

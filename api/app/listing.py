@@ -6,8 +6,8 @@ Every paged list declares a :class:`ListFilter` subclass: its search (``q``), it
 lists every one of them as a query parameter, the generated client knows them by name and
 type, and a wrong type is a 422 at validation. The route takes it with
 ``filters: EventFilter = ListDepends(EventFilter)`` and runs
-``filters.sort(filters.filter(stmt))`` before :func:`app.pagination.paginate`, which only
-counts and cuts.
+``filters.sort(filters.filter(stmt))`` before :func:`app.pagination.paginate`, which
+counts and cuts in the database.
 
 `fastapi-filter` brings the typed fields, the Django-style operators (``starts_on__gte``,
 ``status__in`` as ``?status__in=live,final``) and the dependency that turns a query string
@@ -23,9 +23,10 @@ looser:
 * **A filter with a meaning of its own** — "a series' posts, its events' too" — is a
   method ``where_<field>(value)`` returning its clause, or ``None`` for "no filter"; the
   library's own operators handle the rest.
-* **Text sorts regardless of case** — ``lower()`` of a string column, so the order does
-  not hang on the database's collation: a byte-wise one puts every lowercase name after
-  ``Z``, which no reader expects (#47).
+* **Text sorts as a reader reads it** — not here but on the column: every string column a
+  list sorts by is declared ``reading(…)`` (`app.models.base`), the ICU root collation,
+  so a plain ``ORDER BY`` is the same on every server (#47) — this list's and every other
+  query's (`tests/architecture/test_rules.py::test_a_text_column_sorts_as_a_reader_reads`).
 * **The default order is the tie-break**, appended after the requested sort, so equal rows
   never wander between pages.
 """
@@ -38,12 +39,21 @@ from typing import Any, ClassVar
 from fastapi_filter import FilterDepends
 from fastapi_filter.contrib.sqlalchemy import Filter
 from pydantic import ValidationInfo, field_validator
-from sqlalchemy import Select, String, func
+from sqlalchemy import Select, case
 
 from app.pagination import apply_search
 from app.problems import Problem
 
-__all__ = ["ListDepends", "ListFilter"]
+__all__ = ["ListDepends", "ListFilter", "announce_order"]
+
+
+def announce_order(role: Any) -> tuple[Any, ...]:
+    """A crew or squad as it is announced — helm, crew, substitute — then by name: the
+    ``ORDER BY`` of a query over ``Person`` and the row holding ``role``."""
+    from app.models.org import CrewRole, Person
+
+    rank = case({CrewRole.HELM: 0, CrewRole.CREW: 1, CrewRole.SUBSTITUTE: 2}, value=role, else_=3)
+    return rank, Person.last_name, Person.first_name, Person.id
 
 
 def ListDepends(filter_class: type[ListFilter]):
@@ -117,7 +127,5 @@ class ListFilter(Filter):
         order = []
         for name in self.ordering_values or []:
             column = self.Constants.sortable[name.strip().lstrip("+-")]
-            if isinstance(getattr(column, "type", None), String):
-                column = func.lower(column)
             order.append(column.desc() if name.strip().startswith("-") else column.asc())
         return query.order_by(*order, *self.Constants.default_order)

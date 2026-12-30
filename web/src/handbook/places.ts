@@ -2,6 +2,7 @@ import { useMyContexts } from "../api/generated/sbl";
 import type { MyContext } from "../api/types";
 import { useAccount } from "../api/useApi";
 import {
+  hasLeagueOffice,
   hasSection,
   mayCreate,
   sectionPath,
@@ -38,6 +39,7 @@ export type PlaceDef =
   | { path: "/me/series/:id"; section: Section<"series"> }
   | { path: "/me/event/:id"; section: Section<"event"> }
   | { path: "/office"; section?: Section<"office"> }
+  | { path: "/me/jury"; section?: Section<"jury"> }
   | { path: `/office/${OfficeArea}/new` };
 
 export const PLACES = {
@@ -46,6 +48,7 @@ export const PLACES = {
   "profile.account": { path: "/me/profile", section: "account" },
   "profile.documents": { path: "/me/profile", section: "documents" },
   "profile.bank": { path: "/me/profile", section: "bank" },
+  "profile.tokens": { path: "/me/profile", section: "tokens" },
   "profile.waivers": { path: "/me/profile", section: "waivers" },
   "profile.claims": { path: "/me/profile", section: "claims" },
   "profile.clubs": { path: "/me/profile", section: "clubs" },
@@ -100,6 +103,11 @@ export const PLACES = {
   "admin.new-series": { path: "/office/series/new" },
   "admin.new-event": { path: "/office/events/new" },
   "admin.new-page": { path: "/office/pages/new" },
+  // The jury office (#91) — its organizers' (the site's jury organizer and admin).
+  "jury": { path: "/me/jury" },
+  "jury.events": { path: "/me/jury", section: "events" },
+  "jury.pool": { path: "/me/jury", section: "pool" },
+  "jury.season": { path: "/me/jury", section: "season" },
 } as const satisfies Record<string, PlaceDef>;
 
 export type PlaceId = keyof typeof PLACES;
@@ -132,8 +140,12 @@ export function resolvePlace(
   if (path === "/me/profile") return [{ key: path, to: sectionPath({ kind: "me" }, def.section) }];
   if (path === "/office") {
     const section = "section" in def ? def.section : undefined;
-    if (!office.length || (section && !hasSection("office", section, office))) return [];
+    if (!hasLeagueOffice(office) || (section && !hasSection("office", section, office))) return [];
     return [{ key: path, to: sectionPath({ kind: "office" }, section) }];
+  }
+  if (path === "/me/jury") {
+    const section = ("section" in def && def.section) || "overview";
+    return hasSection("jury", section, office) ? [{ key: path, to: sectionPath({ kind: "jury" }, section) }] : [];
   }
   const creation = /^\/office\/(\w+)\/new$/.exec(path);
   if (creation) {
@@ -159,7 +171,7 @@ export function usePlace(id: string): PlaceState {
   const { account, loading, hasRole } = useAccount();
   const known = isPlaceId(id);
   const def: PlaceDef | undefined = known ? PLACES[id] : undefined;
-  const needsContexts = Boolean(def && /^\/me\/\w+\/:id$|^\/office/.test(def.path));
+  const needsContexts = Boolean(def && /^\/me\/\w+\/:id$|^\/office|^\/me\/jury/.test(def.path));
   const contexts = useMyContexts({
     query: { enabled: Boolean(account) && needsContexts, staleTime: 5 * 60_000, refetchOnWindowFocus: false },
   });

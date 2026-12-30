@@ -7,6 +7,7 @@
  */
 import type { ClubOut } from './clubOut';
 import type { EventTerm } from './eventTerm';
+import type { SeasonTeamOut } from './seasonTeamOut';
 
 /**
  * A series on its league's page, with the clubs registered (accepted) for it.
@@ -27,4 +28,6 @@ export interface SeasonSeriesOut {
   description?: string | null;
   event_term?: EventTerm;
   clubs?: ClubOut[];
+  racing_started?: boolean;
+  teams?: SeasonTeamOut[];
 }

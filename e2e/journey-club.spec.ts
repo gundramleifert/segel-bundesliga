@@ -92,6 +92,7 @@ describeJourney("J-2: a new club gets going and runs itself", () => {
       await add.click();
       await office.getByTestId(`admin-accounts-tuple-type-${userId}`).selectOption("club");
       await office.getByTestId(`admin-accounts-tuple-relation-${userId}`).selectOption("admin");
+      await office.getByTestId(`admin-accounts-tuple-object-${userId}-search`).fill(CLUB.name);
       await office.getByTestId(`admin-accounts-tuple-object-${userId}`).selectOption(String(clubId));
       await office.getByTestId(`admin-accounts-tuple-submit-${userId}`).click();
       await expect(office.getByTestId(`admin-accounts-tuples-${userId}`)).toContainText(CLUB.name);

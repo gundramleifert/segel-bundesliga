@@ -8,7 +8,7 @@ API client is generated (``scripts/gen-api-client.sh``).
 from __future__ import annotations
 
 from datetime import date, datetime
-from typing import Any, Literal, NamedTuple
+from typing import Any, Literal
 
 from pydantic import (
     AliasChoices,
@@ -138,10 +138,28 @@ class SeriesOut(BaseModel):
     )
 
 
+class SeasonTeamOut(BaseModel):
+    """A team entered so far in a series: its club, its number (a club's second team in
+    an act is 2), its name."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    club_id: int
+    number: int
+    name: str
+
+
 class SeasonSeriesOut(SeriesOut):
     """A series on its league's page, with the clubs registered (accepted) for it."""
 
     clubs: list[ClubOut] = []
+    #: Whether a race of the series has started (`event_readiness.racing_started`, per
+    #: act) — computed, never stored. Until then the page shows the season, not a table
+    #: (Story B-14, 2026-12-29).
+    racing_started: bool = False
+    #: The teams entered so far, by club and number (`series.entered_teams`) — before the
+    #: first race the page lists them under their clubs.
+    teams: list[SeasonTeamOut] = []
 
 
 class VenueOut(BaseModel):
@@ -188,22 +206,6 @@ class MemberOut(BaseModel):
             role=role,
             profile_public=person.profile_public,
         )
-
-    def announce_order(self) -> AnnounceOrder:
-        """Sort key: helm, crew, substitute — the order a crew is announced — then name."""
-        return AnnounceOrder(
-            ROLE_ORDER.get(self.role, len(ROLE_ORDER)), self.last_name, self.first_name
-        )
-
-
-class AnnounceOrder(NamedTuple):
-    role_rank: int
-    last_name: str
-    first_name: str
-
-
-# Helm first, then crew, then substitute — the order a crew is announced.
-ROLE_ORDER: dict[str, int] = {CrewRole.HELM: 0, CrewRole.CREW: 1, CrewRole.SUBSTITUTE: 2}
 
 
 class ClubMemberOut(BaseModel):

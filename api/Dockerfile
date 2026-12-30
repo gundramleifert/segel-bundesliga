@@ -37,9 +37,8 @@ RUN cp render.env .env
 
 EXPOSE 8000
 
-# On start: reset the database to the seed — the 2026 season as sailed, and the press
-# pictures, downloaded from SmugMug (app/seed_media.py; one that cannot be fetched is left
-# out) — then `publish_preview` publishes the 1. Liga 2027, the preview of branch
+# On start: reset the database to the seed — the 2026 season as sailed, and the test
+# pictures the seed draws (app/seed_media.py) — then `publish_preview` publishes the 1. Liga 2027, the preview of branch
 # `vorschau`. Hosts inject $PORT; default to 8000 when run directly.
 CMD ["sh", "-c", "python -m app.seed_test_setup --reset \
   && python -c 'import asyncio; from app.seed import publish_preview; asyncio.run(publish_preview())' \

@@ -6,6 +6,7 @@ import { describeStory, expect, test } from "./fixtures";
 
 import { expectNoSidewaysScroll, listedSections, openSection, openSwitcher, openUserMenu } from "./layout";
 import { bearer, managedClub, signIn } from "./session";
+import { newClub } from "./staging-people";
 
 /** Story VA-9: running an event, in a real browser.
  *
@@ -486,9 +487,9 @@ describeStory("A-11/Z-10: the league office, a section per area", () => {
       "accounts",
       "news",
       "media",
-      "jury",
       "feedback",
     ]);
+    // The jury tools have an office of their own (#91), not a section here.
 
     // An unknown section opens the office's overview instead of erroring.
     await page.goto("/office/nonsense");
@@ -605,6 +606,33 @@ describeStory("A-13: every long list pages, sorts and searches — in the URL", 
   });
 });
 
+describeStory("A-6: the club picker searches every club, not the first hundred", () => {
+  test("a club past the hundredth is found by typing and picked", async ({ page, request }) => {
+    // #87: the picker loaded one page of clubs (the server's cap, 100) and filtered it in
+    // the browser, so a club after the hundredth could not be picked. 101 clubs whose
+    // names sort after every other: the last one is past the hundredth however many the
+    // stack already holds.
+    const admin = await bearer(request, ADMIN);
+    const stamp = `${Date.now()}`.slice(-7);
+    let last = 0;
+    for (let n = 1; n <= 101; n++) {
+      last = (await newClub(request, admin, `Zz Picker ${String(n).padStart(3, "0")} ${stamp}`, `ZP${n}x${stamp}`)).id;
+    }
+
+    await signIn(page, ADMIN);
+    await page.goto("/office/series/new");
+    const picker = "admin-series-clubs-select";
+    await page.getByTestId(`${picker}-filter-input`).fill(`Zz Picker 101 ${stamp}`);
+    await page.getByTestId(`${picker}-available-${last}`).click();
+    await expect(page.getByTestId(`${picker}-selected-${last}`)).toBeVisible();
+
+    // The chosen club keeps its row when the search moves on to something else.
+    await page.getByTestId(`${picker}-filter-input`).fill("nothing matches this");
+    await expect(page.getByTestId(`${picker}-available-empty`)).toBeVisible();
+    await expect(page.getByTestId(`${picker}-selected-${last}`)).toContainText(`Zz Picker 101 ${stamp}`);
+  });
+});
+
 describeStory("Z-2: access is a relation tuple, written and deleted one at a time", () => {
   test("a race officer for one event is granted from the Accounts tab and revoked again", async ({
     page,
@@ -712,7 +740,9 @@ describeStory("V-12/V-4/VA-6: a team manager manages their own squad", () => {
     // The club's entry with a squad: the practice season's — the real 2026 registrations
     // have none.
     await expect(page.getByTestId(`my-club-team-size-${teamId}`)).toHaveText(/^[1-9]/);
-    await page.getByTestId(`my-club-team-toggle-${teamId}`).click();
+    // The squad is a page of its own inside *Squads*.
+    await page.getByTestId(`my-club-team-open-${teamId}`).click();
+    await expect(page).toHaveURL(new RegExp(`/me/club/${clubId}/squads/${teamId}$`));
     await expect(page.getByTestId("admin-squad-management")).toBeVisible();
     await expect(page.getByTestId("admin-squad-panes-selected-list")).toBeVisible();
 
@@ -730,7 +760,7 @@ describeStory("V-12/V-4/VA-6: a team manager manages their own squad", () => {
     const selected = page.getByTestId("admin-squad-panes-selected-list").getByRole("listitem");
     const squad = (await (
       await page.request.get(
-        `/api/admin/teams/${new URL(page.url()).searchParams.get("team")}/members`,
+        `/api/admin/teams/${teamId}/members`,
         { headers: await bearer(page.request, ADMIN) },
       )
     ).json()) as { series_id: number; squad_max: number; members: unknown[] };
@@ -815,6 +845,8 @@ describeStory("A-1/V-3: clubs and their crests", () => {
     // Back on the tab, the new club is in the list.
     await page.getByTestId("admin-clubs-back-button").click();
     await expect(page).toHaveURL(/\/office\/clubs$/);
+    // A page of every club, in name order: the new one is found by the server's search.
+    await page.getByTestId("admin-clubs-search-input").fill(name);
     const row = page
       .getByTestId("admin-clubs-list")
       .getByRole("listitem")
@@ -849,6 +881,7 @@ describeStory("VA-8: a series is published the same way", () => {
     await expect(page.getByTestId("admin-series-create-message-success")).toBeVisible();
     await page.getByTestId("admin-series-back-button").click();
     await expect(page).toHaveURL(/\/office\/series$/);
+    await page.getByTestId("admin-series-search-input").fill(name);
 
     const row = page
       .getByTestId("admin-series-list")

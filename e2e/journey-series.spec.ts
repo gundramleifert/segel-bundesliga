@@ -76,6 +76,7 @@ describeJourney("J-4: An organizer sets up a series", () => {
       const id = ((await response.json()) as { id: number }).id;
 
       await office.getByTestId("admin-series-back-button").click();
+      await office.getByTestId("admin-series-search-input").fill(SERIES);
       await expect(office.getByTestId(`admin-series-row-${id}`)).toBeVisible();
       await expect(office.getByTestId(`admin-series-publication-${id}`)).toHaveText(/draft/i);
       await office.getByTestId(`admin-series-edit-button-${id}`).click();

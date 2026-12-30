@@ -28,7 +28,6 @@ from app.pagination import (
     Page,
     PageInput,
     PageParams,
-    page_of,
     paginate,
 )
 from app.problems import Problem
@@ -155,8 +154,9 @@ async def list_all_series(
         if not reach:
             raise forbidden("this", [Relation.ADMIN])
         stmt = stmt.where(Series.id.in_(reach))
-    series, total = await paginate(session, filters.sort(stmt), params)
-    return page_of(await _compose(session, series), total, params)
+    return await paginate(
+        session, filters.sort(stmt), params, transformer=lambda rows: _compose(session, rows)
+    )
 
 
 async def _compose(session: AsyncSession, series: list[Series]) -> list[SeriesAdminOut]:

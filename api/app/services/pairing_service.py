@@ -112,7 +112,14 @@ async def stored_pairing(
     if not rows or not boats:
         return None
 
-    teams = sorted({team.id: team for _, _, _, team in rows}.values(), key=lambda t: (t.name, t.id))
+    entered = {team.id for _, _, _, team in rows}
+    teams = list(
+        (
+            await session.execute(
+                select(Team).where(Team.id.in_(entered)).order_by(Team.name, Team.id)
+            )
+        ).scalars()
+    )
     index_by_team = {team.id: index for index, team in enumerate(teams)}
     boat_number = {boat.id: boat.number for boat in boats}
 

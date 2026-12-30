@@ -9,6 +9,7 @@ import type { EventStatus } from './eventStatus';
 
 export type ListAllEventsParams = {
 q?: string | null;
+id?: number | null;
 series_id?: number | null;
 host_club_id?: number | null;
 status?: EventStatus | null;

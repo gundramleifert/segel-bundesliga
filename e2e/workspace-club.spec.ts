@@ -92,9 +92,11 @@ describeStory("Z-10: the series is organized in its own context", () => {
     await expect(page).toHaveURL(new RegExp(`/me/series/${series}`));
 
     const sections = await listedSections(page, "series");
-    for (const section of ["events", "standings", "registrations", "dates", "scoring", "officials"]) {
+    for (const section of ["events", "standings", "registrations", "dates", "scoring"]) {
       expect(sections, `the manager has ${section}`).toContain(section);
     }
+    // Who holds a role on the series is its admin's to see (#37), not its manager's.
+    expect(sections, "the manager has no officials").not.toContain("officials");
     await page.keyboard.press("Escape");
 
     await openSection(page, "series", "registrations");

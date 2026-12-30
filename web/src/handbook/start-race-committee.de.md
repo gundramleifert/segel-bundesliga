@@ -22,6 +22,8 @@ unter *Kontext wechseln*; läuft eine, führt *Jetzt live* auf [*Ich* ›
 - **Jury** – entscheidet über Proteste; die Wettfahrtleitung trägt die Entscheidungen ein,
   denn die Jury hat keinen Eingabebildschirm.
 - **Helfer** – arbeiten bei der Veranstaltung mit, ohne Wettfahrt-Bildschirm.
+- **Jury-Obmann** – besetzt die Jury jeder Veranstaltung aus dem Schiedsrichter-Pool,
+  im [Jurybüro](#jury-office).
 
 ### Bei der Veranstaltung {#start-race-committee-day}
 

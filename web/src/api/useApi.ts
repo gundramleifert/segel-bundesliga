@@ -1,4 +1,4 @@
-import { useQueryClient } from "@tanstack/react-query";
+import { type QueryClient, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -37,13 +37,14 @@ export function useAsync<Q extends QueryLike>(query: Q): AsyncState<Payload<Q>> 
   };
 }
 
-/** How many rows to ask for when a screen genuinely needs the whole list.
+/** How many rows to ask for when a list is bounded by its own subject — the judges asked
+ *  for one event — and a screen groups or counts all of it.
  *
- * Story A-13 caps a page at `MAX_LIMIT` (100, `api/app/pagination.py`). A screen that
- * filters client-side, or counts something out of the list, needs every row rather than a
- * page of them — and this is the honest ceiling on that: past a hundred, such a screen has
- * to let the server filter or count for it. It is deliberately a named constant, so those
- * screens say what they are doing instead of passing a bare `100`.
+ * Story A-13 caps a page at `MAX_LIMIT` (100, `api/app/pagination.py`). **Not** for a list
+ * that grows with the site — clubs, series, events, people: those are paged (`Pager`,
+ * `useListParams`) or searched on the server (`SearchSelect`), because a whole list
+ * narrowed in the browser silently stops at its hundredth row (#90). Every use is named
+ * with its reason in `web/scripts/check-lists.mjs`, which refuses any other.
  */
 export const WHOLE_LIST = 100;
 
@@ -57,8 +58,8 @@ export const PAGE_SIZE = 25;
 
 /** The rows of a paged answer, for a screen that wants the list and not the envelope.
  *
- *     const clubs = useAsyncRows(useListAllClubs({ limit: WHOLE_LIST }));
- *     clubs.data?.map(...)    // ClubAdminOut[], exactly as before A-13
+ *     const series = useAsyncRows(useListAllSeries({ id: seriesId }));
+ *     series.data?.[0]        // SeriesAdminOut, not the envelope
  *
  * A screen that actually pages reads the envelope instead and hands it to `Pager`; this is
  * for the other kind, where `{ items, total, limit, offset }` would only cost every line
@@ -124,24 +125,32 @@ export function errorText(error: unknown, fallback?: string): string {
  *   club until the tab is reloaded. A prefix that ends in an id needs its trailing slash:
  *   `"/api/events/1"` also matches `/api/events/12`, `"/api/events/1/"` does not.
  */
+/** What `useInvalidate` and `useLive` take: a generated query key (matched as a key
+ *  prefix, so `getGetLeagueSeasonQueryKey("1-liga")` covers every year of that league), or
+ *  a path prefix string matched against the key's path. */
+export type InvalidateTarget = readonly unknown[] | string;
+
+/** Marks the queries the targets name as stale; the ones on screen refetch. */
+export function invalidateTargets(client: QueryClient, targets: readonly InvalidateTarget[]) {
+  for (const target of targets) {
+    if (typeof target === "string") {
+      void client.invalidateQueries({
+        predicate: (query) => {
+          const path = query.queryKey[0];
+          return typeof path === "string" && path.startsWith(target);
+        },
+      });
+    } else {
+      void client.invalidateQueries({ queryKey: target });
+    }
+  }
+}
+
 export function useInvalidate() {
   const client = useQueryClient();
   // Stable, so a callback built on it can sit in a memo's dependencies without
   // rebuilding it every render.
-  return useCallback((...targets: (readonly unknown[] | string)[]) => {
-    for (const target of targets) {
-      if (typeof target === "string") {
-        void client.invalidateQueries({
-          predicate: (query) => {
-            const path = query.queryKey[0];
-            return typeof path === "string" && path.startsWith(target);
-          },
-        });
-      } else {
-        void client.invalidateQueries({ queryKey: target });
-      }
-    }
-  }, [client]);
+  return useCallback((...targets: InvalidateTarget[]) => invalidateTargets(client, targets), [client]);
 }
 
 /** Whether someone is currently signed in. Reacts to sign-in/out in the same tab.

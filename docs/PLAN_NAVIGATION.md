@@ -131,7 +131,7 @@ A hosted event is *not* edited here: *Hosting* lists them and opens the event's 
 | Series | **Events** — its acts, each opening the event's context | all |
 | | **Standings** (links to the public table) | all |
 | Organize | **Clubs & registrations** · **Dates & publication** · **Squad size & scoring** | organizers |
-| Officials | **Race committee & jury** of the series | organizers |
+| Officials | **Race committee & jury** of the series | its `admin` — tuples are the object's admin's (#37) |
 | Editorial | **News & pictures** for the series | `editor` |
 
 ### Event
@@ -141,9 +141,10 @@ A hosted event is *not* edited here: *Hosting* lists them and opens the event's 
 | — | **Overview** — readiness reasons (VA-8), what waits | everyone with a relation |
 | Sailing | **My crew** | `sailor` |
 | Set up | **General** · **Clubs** · **Boats** · **Pairing list** · **Publication** | organizers |
-| | **People** — officials and helpers | organizers |
+| | **People** — officials and helpers | its `admin` — tuples are the object's admin's (#37) |
 | Race day | **Check-in** — crews and waivers | organizers, `race_officer` |
-| | **Race control** · **Results** · **Trackers** | organizers, `race_officer` |
+| | **Race control** — the day's start and close; the door to the full-screen race control only for `admin`, `race_officer` | organizers, `race_officer` |
+| | **Results** · **Trackers** | `admin`, `race_officer` — the race committee (#37) |
 | | **Notice board** — announcements | organizers, `race_officer`, `jury` |
 | Money | **My claims** on this event | its `manager`, `race_officer`, `jury`, `helper`, `treasurer` held directly |
 | | **Decide claims** | the event's `manager`, the host club's `manager`, `treasurer` |
@@ -253,7 +254,7 @@ existing ones are.
 | Parent, no club | Me | Me: *My children* only — no empty contexts |
 | Team manager, ASVW (G. Voigt) | Me · ASVW · (series/events they sail in) | ASVW: everything but *Club page*; *Hosting* lists Act 3 → its context |
 | Club admin + treasurer | Me · ASVW | one *Money* group with all four pages |
-| Event manager of Act 3 (orga@) | Me · Act 3 | Act 3: Set up, Race day, Money (both), no Editorial |
+| Event manager of Act 3 (orga@) | Me · Act 3 | Act 3: Set up but *People*, Race day but *Results* (no door to the race control screen), Money (both), no Editorial (#37) |
 | Race officer at Act 2, jury at Act 3 | Me · Act 2 · Act 3 | Act 2: Race day + My claims; Act 3: Notice board + My claims |
 | Series manager (Junioren) | Me · Junioren 2026 · Junioren 2027 (draft) | events via *Events*, then under Recent |
 | Series editor (presse@) | Me · 2. Liga 2026 | Series: Overview, Events, Standings, **News & pictures** — nothing to organize |

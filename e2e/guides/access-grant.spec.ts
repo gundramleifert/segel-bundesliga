@@ -132,7 +132,10 @@ guide(
         { which: ui("admin", "accounts.tupleObjectLabel") },
       ),
       tid(`admin-accounts-tuple-object-${person.id}`),
-      () => page.getByTestId(`admin-accounts-tuple-object-${person.id}`).selectOption({ label: club }),
+      async () => {
+        await page.getByTestId(`admin-accounts-tuple-object-${person.id}-search`).fill(club);
+        await page.getByTestId(`admin-accounts-tuple-object-${person.id}`).selectOption({ label: club });
+      },
     );
     await step(
       say((l) => `*${l.grant}*.`, { grant: ui("admin", "accounts.tupleButton") }),

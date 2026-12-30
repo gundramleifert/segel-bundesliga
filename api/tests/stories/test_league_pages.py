@@ -3,6 +3,11 @@
 Each test describes what someone wants to achieve — not what function is called.
 """
 
+import asyncio
+
+import pytest
+from sqlalchemy import update
+
 from app.db import SessionLocal
 from app.models import League
 from tests.stories.test_create_event import admin
@@ -57,6 +62,30 @@ class TestLeagueSeason:
         assert {club["id"] for club in season["clubs"]} == series_clubs
         names = [club["name"] for club in season["clubs"]]
         assert names == sorted(names)
+
+    async def test_before_the_first_race_only_the_season_is_shown(self, client, pre_season, season):
+        """B-14: each series says whether racing has started — the page shows the season,
+        not a table, until it has (2026-12-29)."""
+        before = (await client.get(f"/api/leagues/{pre_season.league}")).json()
+        assert [s["slug"] for s in before["series"]] == [pre_season.label]
+        assert before["series"][0]["racing_started"] is False
+        # The season itself is all there: its acts with their hosts, its entered clubs.
+        assert [e["id"] for e in before["events"]] == pre_season.acts
+        assert all(e["host_club"] for e in before["events"])
+        assert {c["id"] for c in before["series"][0]["clubs"]} == set(pre_season.clubs)
+        # The teams entered so far: one per club, and a club's second team in an act too
+        # — the page names it under its club.
+        teams = before["series"][0]["teams"]
+        first = pre_season.clubs[0]
+        assert sorted(t["number"] for t in teams if t["club_id"] == first) == [1, 2]
+        assert {t["club_id"] for t in teams} == set(pre_season.clubs)
+        assert len(teams) == len(pre_season.clubs) + 1
+
+        # A season with one act sailed has started — however many are still planned.
+        practice = (await client.get("/api/leagues/practice")).json()
+        started = {s["slug"]: s["racing_started"] for s in practice["series"]}
+        assert started[season.label] is True
+        assert (await client.get("/api/leagues/2-liga")).json()["series"][0]["racing_started"]
 
     async def test_an_unknown_league_is_not_found(self, client):
         response = await client.get("/api/leagues/no-such-league")
@@ -146,3 +175,68 @@ class TestEventTerm:
             id=1, slug="club-cup", name="Club Cup", short_name="Cup", league=None
         )
         assert SeriesOut.model_validate(series, from_attributes=True).event_term == "name"
+
+
+@pytest.fixture
+def computations(monkeypatch):
+    """The league years computed during the test, from an empty cache."""
+    from app.routers import public
+
+    public._league_seasons.clear()
+    real = public._league_season
+    calls = []
+
+    async def counted(session, slug, year):
+        calls.append((slug, year))
+        await asyncio.sleep(0.05)  # long enough for every concurrent ask to arrive meanwhile
+        return await real(session, slug, year)
+
+    monkeypatch.setattr(public, "_league_season", counted)
+    return calls
+
+
+class TestLeagueSeasonUnderLoad:
+    """As a spectator on a matchday, I want the site to answer while everyone follows the
+    results — Story B-5, issue #100: every open act page asks for its league's year after
+    each result, and that answer is computed, never stored."""
+
+    async def test_many_asking_at_once_cost_one_computation(self, client, computations):
+        """B-5: twenty concurrent asks for a league's year compute it once, and every one
+        gets the same answer."""
+        responses = await asyncio.gather(
+            *(client.get("/api/leagues/1-liga", params={"year": 2026}) for _ in range(20))
+        )
+        assert {r.status_code for r in responses} == {200}
+        assert len({r.content for r in responses}) == 1
+        assert computations == [("1-liga", 2026)]
+
+    async def test_a_committed_change_shows_at_once(self, client, computations):
+        """B-5: a committed change is answered by the next ask, not after the window."""
+        before = (await client.get("/api/leagues/1-liga")).json()
+        name = before["league"]["name"]
+        await client.get("/api/leagues/1-liga")
+        assert len(computations) == 1, "asked again without a change: the cached answer"
+        try:
+            async with SessionLocal() as session:
+                await session.execute(
+                    update(League).where(League.slug == "1-liga").values(name="Renamed")
+                )
+                await session.commit()
+            after = (await client.get("/api/leagues/1-liga")).json()
+            assert after["league"]["name"] == "Renamed"
+        finally:
+            async with SessionLocal() as session:
+                await session.execute(
+                    update(League).where(League.slug == "1-liga").values(name=name)
+                )
+                await session.commit()
+
+    async def test_a_change_announced_live_shows_at_once(self, client, computations):
+        """B-5: a change the live hub hears of — this process's, or another API process's
+        received over NOTIFY — moves the version too: the next ask computes afresh."""
+        from app.live import event_topic, hub
+
+        await client.get("/api/leagues/1-liga")
+        hub.publish(event_topic(0))
+        await client.get("/api/leagues/1-liga")
+        assert len(computations) == 2

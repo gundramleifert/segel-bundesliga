@@ -41,6 +41,8 @@ type Person = {
   who: string | ((request: APIRequestContext) => Promise<string>);
   /** The site relations they hold — the league office's sections; absent, no office. */
   office?: string[];
+  /** The jury office's sections, for its organizers (#91). */
+  jury?: string[];
   /** Me's sections. */
   me?: string[];
   /** Every context of theirs in the switcher, with its relations as chips, and the
@@ -48,7 +50,8 @@ type Person = {
   contexts: { ref: Ref; relations: string[]; sections: string[] }[];
 };
 
-const ME = ["overview", "account", "clubs", "waivers", "claims", "documents", "bank"];
+// `tokens`: Me › Access tokens (Story S-11), while the `mcp` feature is on — as on every e2e stack.
+const ME = ["overview", "account", "clubs", "waivers", "claims", "documents", "bank", "tokens"];
 const ASVW: Ref = "club:asvw";
 // The test series: `serie@` manages it, `presse@` writes about it (`app/seed_users.py`).
 const LIGA2: Ref = "series:dsbl-2-2026";
@@ -60,7 +63,8 @@ const ACT2: Ref = `event:${PRACTICE}-act-2`;
 const ACT3: Ref = `event:${PRACTICE}-act-3`;
 // ASVW hosts it, and the event cast holds its relations there (`app/seed_users.py`).
 const WARNEMUENDE: Ref = "event:dsbl-1-2027-warnemuende";
-const SERIES_ORGANIZER = ["overview", "events", "standings", "registrations", "dates", "scoring", "officials"];
+// Not *Race committee & jury*: who holds what on the series is its admin's (#37).
+const SERIES_ORGANIZER = ["overview", "events", "standings", "registrations", "dates", "scoring"];
 
 /** An adult of ASVW who sails the 2. Liga's practice season and is in its acts' crews —
  *  §5's first row. Its squad's people are made by `app/practice.py`, adults all. */
@@ -135,10 +139,11 @@ const PEOPLE: Person[] = [
       {
         ref: WARNEMUENDE,
         relations: ["manager"],
-        // Set up, Race day, Money (both) — no Editorial.
+        // Set up, Race day, Money (both) — no Editorial; not the event's People (its
+        // admin's) nor Results (the race committee's, #37).
         sections: [
-          "overview", "general", "clubs", "boats", "pairing", "scoring", "publication", "people",
-          "check-in", "race-control", "results", "notice-board", "my-claims", "decide-claims",
+          "overview", "general", "clubs", "boats", "pairing", "scoring", "publication",
+          "check-in", "race-control", "notice-board", "my-claims", "decide-claims",
         ],
       },
     ],
@@ -209,7 +214,9 @@ const PEOPLE: Person[] = [
     row: "Site admin",
     who: "admin@sbl.example.com",
     // Complete, but for Imports, which has no screen (run from the command line).
-    office: ["overview", "clubs", "series", "events", "people", "accounts", "news", "media", "jury", "feedback"],
+    office: ["overview", "clubs", "series", "events", "people", "accounts", "news", "media", "feedback"],
+    // A jury organizer by the model: the jury office of its own (#91).
+    jury: ["overview", "events", "pool", "season"],
     contexts: [],
   },
   {
@@ -260,7 +267,7 @@ describeStory("Z-10: what real people see — the plan's §5, per seeded account
       await page.goto("/me");
 
       // The switcher: Me, the league office with a site relation, then exactly theirs.
-      const expected = ["me", ...(person.office ? ["office"] : []), ...person.contexts.map((c) => entry(c.ref).key)];
+      const expected = ["me", ...(person.office ? ["office"] : []), ...(person.jury ? ["jury"] : []), ...person.contexts.map((c) => entry(c.ref).key)];
       expect((await switcherEntries(page)).sort()).toEqual(expected.sort());
       for (const c of person.contexts) {
         const { key } = entry(c.ref);
@@ -277,7 +284,10 @@ describeStory("Z-10: what real people see — the plan's §5, per seeded account
       await page.keyboard.press("Escape");
 
       // Each context, opened from the switcher, with exactly its sections.
-      const opened = [...(person.office ? [{ key: "office", kind: "office", sections: person.office }] : [])];
+      const opened = [
+        ...(person.office ? [{ key: "office", kind: "office", sections: person.office }] : []),
+        ...(person.jury ? [{ key: "jury", kind: "jury", sections: person.jury }] : []),
+      ];
       for (const c of person.contexts) opened.push({ ...entry(c.ref), sections: c.sections });
       for (const c of opened) {
         await openSwitcher(page);

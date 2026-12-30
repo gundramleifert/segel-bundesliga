@@ -1,7 +1,10 @@
 import { describe, expect, test } from "vitest";
 
-import { Relation, Role, type MyContext, type Todo } from "../src/api/types";
+import { ContextRelation, Relation, Role, type MyContext, type Todo } from "../src/api/types";
+import declaration from "../src/lib/workspace.json";
 import { PLACES, resolvePlace } from "../src/handbook/places";
+import { juryEventPath } from "../src/lib/jury";
+import { clubEventPath, clubTeamPath } from "../src/lib/club";
 import de from "../src/i18n/locales/de/space.json";
 import en from "../src/i18n/locales/en/space.json";
 import {
@@ -53,7 +56,7 @@ describe("Story Z-10: the sections each person of §5 has", () => {
 
   test("a parent with no club: Me with My children, and nothing else in the switcher", () => {
     expect(sectionsFor("me", [Relation.guardian])).toEqual([
-      "overview", "account", "clubs", "waivers", "claims", "documents", "bank", "children",
+      "overview", "account", "clubs", "waivers", "claims", "documents", "bank", "tokens", "children",
     ]);
     expect(sectionsFor("me", [])).not.toContain("children");
     const s = switcherEntries({ contexts: [], today: TODAY });
@@ -88,6 +91,13 @@ describe("Story Z-10: the sections each person of §5 has", () => {
     expect(groups.map((g) => g.key)).toEqual([null, "setup", "raceday", "money"]);
     expect(sectionsFor("event", [Relation.manager])).not.toContain("news");
     expect(groups.find((g) => g.key === "money")?.sections).toEqual(["my-claims", "decide-claims"]);
+    // Issue #37: the event's tuples are its admin's, results and trackers its race
+    // committee's — a manager starts and closes the day, nothing the server refuses.
+    expect(groups.find((g) => g.key === "setup")?.sections).toEqual([
+      "general", "clubs", "boats", "pairing", "scoring", "publication",
+    ]);
+    expect(groups.find((g) => g.key === "raceday")?.sections).toEqual(["check-in", "race-control", "notice-board"]);
+    expect(sectionsFor("event", [Relation.admin])).toEqual(expect.arrayContaining(["people", "results", "trackers"]));
   });
 
   test("race officer at act 2, jury at act 3", () => {
@@ -102,8 +112,10 @@ describe("Story Z-10: the sections each person of §5 has", () => {
 
   test("the series manager of the Junioren-Liga: organizing, and the series in the switcher by year", () => {
     expect(sectionsFor("series", [Relation.manager])).toEqual([
-      "overview", "events", "standings", "registrations", "dates", "scoring", "officials",
+      "overview", "events", "standings", "registrations", "dates", "scoring",
     ]);
+    // Who holds what on the series is its admin's (#37).
+    expect(sectionsFor("series", [Relation.admin])).toContain("officials");
     const s = switcherEntries({
       contexts: [
         context("series", 12, "Junioren-Segelliga 2027", { relations: [Relation.manager], year: 2027, published: false }),
@@ -127,16 +139,30 @@ describe("Story Z-10: the sections each person of §5 has", () => {
   test("the site admin: the league office complete", () => {
     expect(sectionsFor("office", [Relation.admin])).toEqual([
       "overview", "clubs", "series", "events", "people", "accounts", "news", "media", "pages", "feeds", "site", "imports",
-      "jury",
       "feedback",
     ]);
     expect(sectionsFor("office", [Relation.race_officer])).toEqual(["overview", "events"]);
   });
 
-  test("Story JU-1: the jury organizer has the office's Jury, a judge Me › Jury", () => {
-    expect(sectionsFor("office", [Relation.jury_organizer])).toEqual(["overview", "jury"]);
+  test("Story JU-1: the jury organizer has the jury office, a judge Me › Jury (#91)", () => {
+    // Each event opens in place inside *Events*, as a club's teams do — no context of its own.
+    expect(sectionsFor("jury", [Relation.jury_organizer])).toEqual(["overview", "events", "pool", "season"]);
+    expect(Object.keys(WORKSPACE)).not.toContain("jury-event");
+    // The site's admin is a jury organizer by the model; nobody else is.
+    expect(sectionsFor("jury", [Relation.admin])).toEqual(["overview", "events", "pool", "season"]);
+    expect(sectionsFor("jury", [Relation.editor, Relation.race_officer, Relation.feedback_receiver, Relation.jury])).toEqual([]);
+    // The league office has no Jury any more: a jury organizer alone has nothing there.
+    expect(sectionsFor("office", [Relation.jury_organizer])).toEqual(["overview"]);
     expect(hasSection("me", "jury", [Relation.judge])).toBe(true);
     expect(hasSection("me", "jury", [])).toBe(false);
+  });
+
+  test("Story JU-1: the switcher offers the jury office to its organizer, the league office only with work there (#91)", () => {
+    const head = (site: Relation[]) => switcherEntries({ contexts: [], site, today: TODAY }).head;
+    expect(head([Relation.jury_organizer]).map((e) => e.ref.kind)).toEqual(["me", "jury"]);
+    expect(head([Relation.jury_organizer])[1].relations).toEqual([Relation.jury_organizer]);
+    expect(head([Relation.admin]).map((e) => e.ref.kind)).toEqual(["me", "office", "jury"]);
+    expect(head([Relation.editor]).map((e) => e.ref.kind)).toEqual(["me", "office"]);
   });
 
   test("Story A-15: a feedback receiver has the office's Feedback alone", () => {
@@ -179,7 +205,7 @@ describe("Story Z-10: the switcher", () => {
   const s = switcherEntries({ contexts, site: [Relation.admin], meWaiting: 1, today: TODAY });
 
   test("Me, the league office, clubs by name, series current year first, events next first and past folded", () => {
-    expect(s.head.map((e) => [e.ref.kind, e.waiting])).toEqual([["me", 1], ["office", 0]]);
+    expect(s.head.map((e) => [e.ref.kind, e.waiting])).toEqual([["me", 1], ["office", 0], ["jury", 0]]);
     expect(s.clubs.map((e) => e.context?.name)).toEqual(["ASVW", "NRV"]);
     expect(s.series.map((e) => e.context?.year)).toEqual([2026, 2025]);
     expect(s.events.map((e) => [e.context?.id, e.past])).toEqual([[2, false], [3, false], [1, true]]);
@@ -254,6 +280,14 @@ describe("Story Z-10: addresses and the sections a screen has", () => {
     expect(sectionPath({ kind: "club", id: 7 }, "minors")).toBe("/me/club/7/minors");
     expect(sectionPath({ kind: "office" }, "clubs")).toBe("/office/clubs");
     expect(sectionPath({ kind: "office" })).toBe("/office");
+    // The jury office (#91): its own sections under /me/jury, an event a page inside *Events*.
+    expect(sectionPath({ kind: "jury" })).toBe("/me/jury");
+    expect(sectionPath({ kind: "jury" }, "season")).toBe("/me/jury/season");
+    expect(juryEventPath(5)).toBe("/me/jury/events/5");
+    // A club's squad and event entry are pages inside their sections, not rows opening in
+    // place (decided 2026-12-23).
+    expect(clubTeamPath(7, 12)).toBe("/me/club/7/squads/12");
+    expect(clubEventPath(7, "40-2")).toBe("/me/club/7/crews/40-2");
   });
 
   test("a declared section without a panel is not listed, and a group left with one loses its heading", () => {
@@ -438,6 +472,11 @@ describe("Story A-11: the league office (#32)", () => {
   test("the help's places of the office lead only to a section the reader has", () => {
     expect(resolvePlace(PLACES["admin.clubs"], none, [], [Relation.admin])).toEqual([{ key: "/office", to: "/office/clubs" }]);
     expect(resolvePlace(PLACES["admin.clubs"], none, [], [Relation.editor])).toEqual([]);
+    // The jury office's places (#91): for its organizers, nobody else.
+    expect(resolvePlace(PLACES["jury.season"], none, [], [Relation.jury_organizer])).toEqual([{ key: "/me/jury", to: "/me/jury/season" }]);
+    expect(resolvePlace(PLACES["jury"], none, [], [Relation.admin])).toEqual([{ key: "/me/jury", to: "/me/jury" }]);
+    expect(resolvePlace(PLACES["jury.events"], none, [], [Relation.jury_organizer])).toEqual([{ key: "/me/jury", to: "/me/jury/events" }]);
+    expect(resolvePlace(PLACES["jury.pool"], none, [], [Relation.editor])).toEqual([]);
     expect(resolvePlace(PLACES["admin.news"], none, [], [Relation.editor])).toEqual([{ key: "/office", to: "/office/news" }]);
     // A summary role is no site relation: without `office`, no office.
     expect(resolvePlace(PLACES["admin"], roles(Role.admin), [], [])).toEqual([]);
@@ -459,5 +498,28 @@ describe("#45: the club's People — one list, where the to-dos land filtered", 
     );
     expect(needPath(club, { code: "membership_requested", section: "people" })).toBe("/me/club/7/people?status=requested");
     expect(needPath(club, { code: "claims", section: "decide-claims" })).toBe("/me/club/7/decide-claims");
+  });
+});
+
+describe("Story Z-10: the declaration is data both sides read (#37)", () => {
+  const known = new Set<string>([...Object.values(Relation), ...Object.values(ContextRelation)]);
+  const holders = Object.keys(declaration.holders);
+  const rules = Object.values(declaration.kinds).flatMap((groups) =>
+    (groups as { sections: Record<string, { for?: string[]; feature?: string; routes?: string[]; parts?: { for: string[] }[] }> }[])
+      .flatMap((g) => Object.entries(g.sections)),
+  );
+
+  test("every `for` names a relation or a holders group, and every feature is one", () => {
+    for (const [key, rule] of rules) {
+      for (const name of [...(rule.for ?? []), ...(rule.parts ?? []).flatMap((p) => p.for)]) {
+        expect(known.has(name) || holders.includes(name), `${key}: ${name}`).toBe(true);
+      }
+      if (rule.feature) expect(["payments", "jury", "mcp"], key).toContain(rule.feature);
+    }
+    for (const list of Object.values(declaration.holders)) for (const name of list) expect(known.has(name), name).toBe(true);
+  });
+
+  test("a section for some names its routes, so the backend can hold them against their who-may rows", () => {
+    for (const [key, rule] of rules) if (rule.for) expect(rule.routes, key).toBeDefined();
   });
 });

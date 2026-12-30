@@ -17,7 +17,7 @@ from app.filters import FeedbackFilter
 from app.listing import ListDepends
 from app.models import FEEDBACK_MAX_LENGTH, Feedback, FeedbackCategory
 from app.models.auth import Relation, User
-from app.pagination import Page, PageInput, PageParams, page_of, paginate
+from app.pagination import Page, PageInput, PageParams, paginate
 from app.problems import Problem
 from app.services import feedback
 
@@ -130,8 +130,10 @@ async def list_feedback(
     session: AsyncSession = Depends(get_session),
 ) -> Page[FeedbackOut]:
     """Story A-15: newest first, filtered by kind and handled on the server."""
-    rows, total = await paginate(session, filters.sort(filters.filter(feedback.listing())), params)
-    return page_of([FeedbackOut.of(row) for row in rows], total, params)
+    stmt = filters.sort(filters.filter(feedback.listing()))
+    return await paginate(
+        session, stmt, params, transformer=lambda rows: [FeedbackOut.of(row) for row in rows]
+    )
 
 
 @router.patch(

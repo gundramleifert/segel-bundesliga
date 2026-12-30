@@ -1,4 +1,5 @@
-"""A person's own space (Stories S-5, S-6): their documents and their bank account.
+"""A person's own space (Stories S-5, S-6, S-11): their documents, their bank account and
+the access tokens they give an AI assistant.
 
 Both hang off the **account**, not the person record: a helper or a jury member may never
 have sailed in a result, and still has a boat licence and costs to be paid back.
@@ -6,10 +7,10 @@ have sailed in a result, and still has a boat licence and costs to be paid back.
 
 from __future__ import annotations
 
-from datetime import date
+from datetime import date, datetime
 from enum import StrEnum
 
-from sqlalchemy import CheckConstraint, Date, ForeignKey, String
+from sqlalchemy import JSON, CheckConstraint, Date, DateTime, ForeignKey, String
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.models.base import Base, TimestampMixin
@@ -95,3 +96,60 @@ class BankAccount(Base, TimestampMixin):
     # Compact form, validated by schwifty (country length, check digits, bank code).
     iban: Mapped[str] = mapped_column(String(34))
     bic: Mapped[str | None] = mapped_column(String(11), default=None)
+
+
+class TokenScope(StrEnum):
+    """What a personal access token may do (Story S-11, decided 2026-12-23)."""
+
+    READ = "read"
+    """Every reading operation the person may make — refused every writing one."""
+
+    READ_WRITE = "read_write"
+    """Everything the person may do, but the excluded operations (``app/mcp.py``)."""
+
+
+class OAuthClient(Base, TimestampMixin):
+    """An AI app registered to sign people in to the MCP endpoints (Story S-11, RFC 7591):
+    its registration as the MCP SDK keeps it (``OAuthClientInformationFull``)."""
+
+    __tablename__ = "oauth_client"
+
+    client_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    info: Mapped[dict] = mapped_column(JSON)
+
+
+class PersonalToken(Base, TimestampMixin):
+    """A key a person gives an AI assistant to act with their rights on the MCP endpoint
+    (Story S-11). Like an import key (``ImportKey``) only its SHA-256 is kept and the token
+    itself is answered once; unlike one it belongs to a person, who alone lists and
+    revokes it — revoking deletes the row, so the next call is refused."""
+
+    __tablename__ = "personal_token"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("app_user.id", ondelete="CASCADE"), index=True)
+    name: Mapped[str] = mapped_column(String(120))
+    scope: Mapped[str] = mapped_column(String(16))
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True)
+    # The token's first characters, so the person can tell two tokens apart in the list.
+    prefix: Mapped[str] = mapped_column(String(16))
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    # The MCP areas it may be used on (``app/mcp_areas.py``); ``None``: every one, and the
+    # whole set at ``/api/mcp``.
+    areas: Mapped[list[str] | None] = mapped_column(JSON, default=None)
+    # A grant made by signing in from an AI app (OAuth, ``app/services/oauth.py``): its
+    # client, the endpoint asked for (RFC 8707), the refresh token's hash, and the access
+    # token's own short life within ``expires_at``. Until the code is exchanged, the code's
+    # hash, its PKCE challenge, the redirect it was asked for and its deadline.
+    client_id: Mapped[str | None] = mapped_column(
+        ForeignKey("oauth_client.client_id", ondelete="CASCADE"), index=True, default=None
+    )
+    resource: Mapped[str | None] = mapped_column(String(500), default=None)
+    refresh_hash: Mapped[str | None] = mapped_column(String(64), unique=True, default=None)
+    access_expires_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), default=None
+    )
+    code_hash: Mapped[str | None] = mapped_column(String(64), unique=True, default=None)
+    code_challenge: Mapped[str | None] = mapped_column(String(128), default=None)
+    redirect_uri: Mapped[str | None] = mapped_column(String(500), default=None)
+    code_expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), default=None)

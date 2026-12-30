@@ -9,8 +9,13 @@ import type { JudgeOut } from './judgeOut';
 
 export interface PageJudgeOut {
   items: JudgeOut[];
-  /** Rows matching the filter, not rows on this page */
+  /**
+     * Rows matching the filter, not rows on this page
+     * @minimum 0
+     */
   total: number;
+  /** @minimum 1 */
   limit: number;
+  /** @minimum 0 */
   offset: number;
 }

@@ -9,8 +9,13 @@ import type { JuryEventOut } from './juryEventOut';
 
 export interface PageJuryEventOut {
   items: JuryEventOut[];
-  /** Rows matching the filter, not rows on this page */
+  /**
+     * Rows matching the filter, not rows on this page
+     * @minimum 0
+     */
   total: number;
+  /** @minimum 1 */
   limit: number;
+  /** @minimum 0 */
   offset: number;
 }

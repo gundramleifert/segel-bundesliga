@@ -234,5 +234,12 @@
     "all": "All",
     "empty": "No news gathered yet.",
     "older": "Older news"
+  },
+  "preSeason": {
+    "note": "The standings appear with the first race. Until then: the clubs entered so far, and the season's dates and venues.",
+    "entered": "Entered so far: {count}",
+    "enteredOf": "Entered so far: {count} of {total}",
+    "clubs": "Clubs",
+    "noClubs": "No club has entered yet."
   }
 }

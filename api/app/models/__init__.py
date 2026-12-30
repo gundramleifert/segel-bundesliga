@@ -31,7 +31,15 @@ from app.models.finance import (
     PaymentState,
     PaymentStatus,
 )
-from app.models.jury import JudgeLicence, JudgeLicenceHolding, JuryRequest, JuryState
+from app.models.jury import (
+    DEFAULT_RECIPIENTS,
+    JudgeLicence,
+    JudgeLicenceHolding,
+    JuryFilterState,
+    JuryRequest,
+    JuryState,
+    jury_holders,
+)
 from app.models.org import (
     Club,
     ClubDpa,
@@ -48,7 +56,10 @@ from app.models.personal import (
     PERSONAL_DOCUMENT_MAX_BYTES,
     BankAccount,
     DocumentKind,
+    OAuthClient,
     PersonalDocument,
+    PersonalToken,
+    TokenScope,
 )
 from app.models.racing import (
     Boat,
@@ -76,7 +87,10 @@ __all__ = [
     "JudgeLicence",
     "JudgeLicenceHolding",
     "JuryRequest",
+    "DEFAULT_RECIPIENTS",
+    "JuryFilterState",
     "JuryState",
+    "jury_holders",
     "MembershipStatus",
     "ImportKey",
     "MediaItem",
@@ -90,6 +104,9 @@ __all__ = [
     "DocumentKind",
     "PERSONAL_DOCUMENT_MAX_BYTES",
     "PersonalDocument",
+    "OAuthClient",
+    "PersonalToken",
+    "TokenScope",
     "PaymentStatus",
     "PaymentState",
     "PaymentMethod",

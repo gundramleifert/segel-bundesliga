@@ -81,6 +81,19 @@ class Settings(BaseSettings):
     jwt_secret: str = ""
     jwt_lifetime_minutes: int = 720
 
+    # Parts of the site switched on per installation, comma-separated — the same
+    # `SBL_FEATURES` the web container reads (web/src/lib/features.ts). Unset, as in
+    # development and the tests: everything is on; set, only what it names. The API asks it
+    # for `mcp` (Story S-11): off, the MCP endpoint does not exist.
+    features: str | None = None
+    # The MCP endpoint's rate limit per token, or per client address without one (Stories
+    # S-11, B-26): a bucket of `mcp_burst` messages, refilled at `mcp_rate_per_second`.
+    # In-process — per API process, forgotten at a restart.
+    mcp_rate_per_second: float = 10
+    mcp_burst: int = 60
+    # OAuth client registrations per client address an hour, per API process (Story S-11).
+    mcp_registrations_per_hour: int = 20
+
     # Development aid: issues access tokens without verification (app/routers/dev.py).
     # Intentionally a separate setting and not tied to debug — it must never be active
     # accidentally in a reachable environment.
@@ -112,6 +125,10 @@ class Settings(BaseSettings):
     retention_purge_hours: int = 24
     # How often the feeds of other sites are fetched (R-5); 0 turns that off (tests, e2e).
     feed_poll_minutes: int = 60
+    # How long a public answer many visitors ask for at once — a league's year — is kept in
+    # each API process (issue #100, `app/cache.py`); keyed by the data's version, so a change
+    # shows at once; the window bounds only a write in another process. 0 turns it off.
+    public_cache_seconds: float = 5.0
     otp_max_attempts: int = 5
 
     # Accounts normally arise through creation or import, not through login.
@@ -169,6 +186,12 @@ class Settings(BaseSettings):
     def mail_sender(self) -> str:
         """The address mails are sent from: `SBL_MAIL_FROM`, else ``website@`` the host."""
         return self.mail_from or f"website@{self.site_host}"
+
+    def feature_on(self, feature: str) -> bool:
+        """Whether a part of the site is switched on (``features`` above)."""
+        if self.features is None:
+            return True
+        return feature in {f.strip() for f in self.features.split(",")}
 
 
 settings = Settings()

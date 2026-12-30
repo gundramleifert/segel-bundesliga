@@ -139,10 +139,10 @@ External APIs are never called live in tests; recorded fixtures live under `api/
 ## Contributing
 
 Work is tracked as [GitHub issues](https://github.com/gundramleifert/segel-bundesliga/issues)
-and reaches `main` only through a pull request: **issue → branch → PR → merge → staging →
-stakeholder review → close**. Staging runs `main`; an issue is done when its stakeholder
-accepts it there,
-so a PR refers to its issue and never closes it.
+and reaches `main` through a pull request: **issue → branch → PR → merge → staging →
+stakeholder review → close**; the smallest fixes may go straight to `main`. Staging runs
+a release candidate of `main` (`scripts/deploy.py staging`); an issue is done when its
+stakeholder accepts it there, so a PR refers to its issue and never closes it.
 
 ```bash
 gh issue view 42                                   # 1. read the issue
@@ -152,7 +152,7 @@ gh issue develop 42 --name 42-short-slug --checkout   # 2. branch, linked to the
 scripts/check.sh                                   # 3. everything must be green
 git push -u origin HEAD
 gh pr create --base main                           # 4. body starts with "Refs #42", not "Closes"
-gh pr merge --squash --delete-branch               # 5. merge → staging runs it
+gh pr merge --merge --delete-branch                # 5. merge commit, never squash; on the owner's word
 gh issue edit 42 --add-label in-stakeholder-review # 6. once it is live: label + comment
 gh issue comment 42                                #    (where to look, what to try)
 gh issue close 42 --comment "Accepted on staging"  # 7. accepted → close
@@ -181,8 +181,27 @@ One issue per branch and per PR; anything else found along the way becomes a new
 
 The site runs as one Docker Compose stack — Postgres, the API, the SPA behind Caddy,
 SeaweedFS for the uploads (`deploy/compose/`, runbook in `docs/deploy-server.md`). Prod
-and staging are two such stacks; staging publishes the demo series and has dev login on.
+and staging are two such stacks; staging runs on a copy of production's data, sends no
+mail (its own Mailpit) and has dev login off, like production. `scripts/deploy.py staging
+X.Y.Z` deploys a release candidate there; `scripts/deploy.py prod` releases the same commit.
 
 ## Status and license
 
-Active work in progress, not yet in production. No license has been chosen yet.
+In production at https://deutsche-segelliga.de since 2026-11-19.
+
+**The code is licensed under the [European Union Public Licence v. 1.2](LICENSE)**
+(EUPL-1.2, decided 2026-12-22). The EUPL is available in all official EU languages with
+equal legal value, German included: https://interoperable-europe.ec.europa.eu/collection/eupl/eupl-text-eupl-12.
+Whoever changes the code and offers it to others — also as a hosted service — must make
+their changes available under the EUPL (or a licence it names as compatible).
+
+**Not licensed — content, not code** (all rights stay with their holders):
+
+- the name *Deutsche Segel-Liga*, its logo and crests (`web/public/brand/`, clubs' crests);
+- photographs (`web/public/media/`, the board's portraits). The repository holds no
+  other photograph: a fresh installation's seed draws test pictures; the association's
+  pictures live in its own installation's library only;
+- the association's texts, news, results and other data the seed loads
+  (`api/app/seed_data/`, `api/app/seed_posts.py`, `web/src/content/`).
+
+A site built from this code shows its own name, logo and content (`docs/PLAN_CLUB_INSTALLATIONS.md`).

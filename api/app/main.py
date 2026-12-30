@@ -1,6 +1,7 @@
 import asyncio
 import logging
-from contextlib import asynccontextmanager
+from contextlib import AsyncExitStack, asynccontextmanager, suppress
+from functools import partial
 
 from fastapi import FastAPI, Request
 from fastapi.encoders import jsonable_encoder
@@ -10,11 +11,13 @@ from fastapi.responses import JSONResponse
 from fastapi.routing import APIRoute, iter_route_contexts
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
+from app import mcp
 from app.auth import requires_sign_in
+from app.background import run_once_across_processes
 from app.config import settings
-from app.db import SessionLocal
+from app.db import SessionLocal, asyncpg_dsn
 from app.jobs import jobs
-from app.live import hub
+from app.live import Relay, hub
 from app.problems import (
     CONTENT_TYPE,
     Operation,
@@ -30,6 +33,7 @@ from app.routers import (
     auth,
     club_members,
     clubs,
+    confidentiality,
     crew,
     dev,
     dpa,
@@ -40,8 +44,10 @@ from app.routers import (
     guardians,
     invitations,
     jury,
+    llms,
     me,
     media,
+    oauth,
     payments,
     people,
     personal,
@@ -50,42 +56,51 @@ from app.routers import (
     sap,
     series,
     site,
+    tokens,
     tracking,
     waivers,
 )
 from app.services import feeds as gathering_feeds
 from app.services import retention, sap_scoring
+from app.storage import S3Storage, storage
 from app.tracking.service import position_publisher
 
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
-    # The results of live events scored on SAP Sailing, fetched while the server runs
-    # (Story WL-5) — off with SBL_SAP_POLL_SECONDS=0, as in the tests.
-    polling = (
-        asyncio.create_task(sap_scoring.poll(SessionLocal))
-        if settings.sap_poll_seconds > 0
-        else None
+    # Every API process hears every other's changes (issue #100, `app/live.py`): the live
+    # relay over Postgres NOTIFY, and what the storage learned of a key it changed.
+    relay = Relay(hub, asyncpg_dsn())
+    await relay.start()
+    store = storage()
+    if isinstance(store, S3Storage):
+        store.on_change = lambda key: relay.send({"forget": key})
+        relay.on("forget", store.forget)
+    # The periodic loops, run by one process of however many (`app/background.py`): the
+    # results of live events scored on SAP Sailing (Story WL-5) — off with
+    # SBL_SAP_POLL_SECONDS=0, as in the tests — the purge of expired rows (B-9), and the
+    # feeds of other sites, every hour (Story R-5) — off with SBL_FEED_POLL_MINUTES=0.
+    loops = [
+        *([partial(sap_scoring.poll, SessionLocal)] if settings.sap_poll_seconds > 0 else []),
+        *([partial(retention.run, SessionLocal)] if settings.retention_purge_hours > 0 else []),
+        *([partial(gathering_feeds.poll, SessionLocal)] if settings.feed_poll_minutes > 0 else []),
+    ]
+    background = (
+        asyncio.create_task(run_once_across_processes(asyncpg_dsn(), loops)) if loops else None
     )
-    purging = (
-        asyncio.create_task(retention.run(SessionLocal))
-        if settings.retention_purge_hours > 0
-        else None
-    )
-    # The feeds of other sites, every hour (Story R-5) — off with SBL_FEED_POLL_MINUTES=0.
-    gathering = (
-        asyncio.create_task(gathering_feeds.poll(SessionLocal))
-        if settings.feed_poll_minutes > 0
-        else None
-    )
-    yield
-    for task in (polling, purging, gathering):
-        if task is not None:
-            task.cancel()
+    async with AsyncExitStack() as stack:
+        for endpoint in mcp_endpoints.values():
+            await stack.enter_async_context(mcp.running(endpoint))
+        yield
+    if background is not None:
+        background.cancel()
+        with suppress(asyncio.CancelledError):
+            await background
     # Cancel running optimizations cleanly instead of cutting them off mid-run, and end
     # every open live stream — otherwise the server waits on them before it stops.
     await jobs.shutdown()
     await position_publisher.shutdown()
+    await relay.stop()
     await hub.shutdown()
 
 
@@ -182,7 +197,10 @@ app.include_router(people.router)
 app.include_router(waivers.router)
 app.include_router(guardians.router)
 app.include_router(personal.router)
+app.include_router(tokens.router)
+app.include_router(oauth.router)
 app.include_router(me.router)
+app.include_router(confidentiality.router)
 app.include_router(jury.router)
 app.include_router(jury.me_router)
 app.include_router(expenses.router)
@@ -199,6 +217,7 @@ app.include_router(site.router)
 app.include_router(site.admin_router)
 app.include_router(feeds.router)
 app.include_router(feeds.admin_router)
+app.include_router(llms.router)
 
 if settings.dev_login:
     # Development only: login without verification to try out roles.
@@ -262,3 +281,15 @@ async def index() -> dict[str, object]:
 @app.get("/health", tags=["operations"])
 async def health() -> dict[str, str]:
     return {"status": "ok"}
+
+
+# Stories S-11, B-26: the MCP endpoints, the whole set and one per area — last, since
+# their tools are generated from every route above. Off unless the installation switches
+# on `mcp` (SBL_FEATURES).
+mcp_endpoints = mcp.endpoints(app) if settings.feature_on("mcp") else {}
+for area, endpoint in mcp_endpoints.items():
+    # A route, not a mount: a mount answers `/api/mcp` with a redirect to `/api/mcp/`.
+    app.add_route(mcp.path_of(area), endpoint, include_in_schema=False)
+if mcp_endpoints:
+    # Signing in from an AI app (OAuth 2.1): the authorization server and the metadata.
+    app.router.routes.extend(mcp.oauth_routes())

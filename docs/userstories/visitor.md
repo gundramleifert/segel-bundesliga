@@ -303,14 +303,19 @@ said "WebSocket with SSE as fallback" and is corrected):
 - **Publish after commit, never inside the transaction.** A subscriber that refetches while
   the writer's transaction is still open reads the *old* standings and stays stale until the
   next race. This is the one trap in the feature.
-- **Fan-out in-process** (`api/app/live.py`), the same stated cost as `app/jobs.py`: one
-  uvicorn process. Bounded queues, a slow subscriber loses the oldest frames rather than
+- **Fan-out in each process, relayed between them** (`api/app/live.py`): the API runs
+  several uvicorn processes, and a change published in one reaches the streams held by
+  the others over Postgres `LISTEN/NOTIFY` (issue #100). Bounded queues, a slow subscriber loses the oldest frames rather than
   stalling the writer; a heartbeat comment every ~15 s keeps proxies from closing an idle
   stream. Never one poller per visitor against the data source.
 - **Live is an event.** The only topic is `event:{id}`: a series is never live, it has an
   event that is, and a result changes the series table *because* it changes that event.
   The series page therefore listens on its running event — or the next planned one, so it
   hears the start — and refetches its own table.
+- **A change refetches what it changed, nothing more** (issue #100). An act page refetches
+  its event and the one league year the act sits in (`web/src/lib/site.ts::eventLiveTargets`)
+  — never every league: N spectators times every league per result stalled the API on a
+  matchday. No source names a bare `/api/leagues/` prefix (`web/tests/test_live_targets.ts`).
 
 What's done: the transport. `GET /api/live?topic=event:{id}` streams `change` frames
 (`api/app/live.py`, `routers/public.py`); a result, the draw and all six event transitions
@@ -322,6 +327,9 @@ the static site's `/api/*` rewrite does not buffer the stream.
 
 Tests: `api/tests/unit/test_live_hub.py`,
 `api/tests/stories/test_live_updates.py`,
+`web/tests/test_live_targets.ts`,
+`api/tests/stories/test_league_pages.py::TestLeagueSeasonUnderLoad`,
+`api/tests/stories/test_several_processes.py`,
 `e2e/live.spec.ts::B-5: as a spectator I follow live updates`
 
 ### B-20 ● Watch the race in SAP Sailing's viewer on the act's page
@@ -538,6 +546,21 @@ Acceptance criteria:
   **opens the page whenever no matchday is live**. ***About*** carries the league's text, its clubs and the link
   to the press centre. ***Archive*** lists the earlier years, each leading to that year's
   standings; with no earlier year it is left out.
+- **Before the first race of a season, only the season is shown** (the owner, 2026-12-29:
+  *"wenn noch kein Rennen lief, soll nur die Saison gezeigt werden"*). While no race of
+  the year's series has started — `event_readiness.racing_started`, the one answer, carried
+  on each series of `GET /api/leagues/{slug}` as `racing_started`, computed, never stored —
+  the *Season* chapter and `/:league/standings` show the season: its matchdays (in the
+  league's word) with their dates, venues and host clubs, and — where the table will be —
+  **the clubs entered so far** in each division (registration may still be open): each
+  with its crest, its name opening its page, in name order; a club with more than one
+  team names them under it (`teams` on each series). Headed *Entered so far: 7 of 12*
+  (*Bisher gemeldet*) — the count of teams, and the field when the acts name one; an empty
+  division reads *No club has entered yet*. It follows the entries as they come, with no
+  caching beyond the page's own. No table, no top five, no points: a table of eighteen
+  zeros says nothing a fan can use. With the
+  first race the standings take the season's place, as before. The association's home's
+  *Now* card shows no standings, so it stays as it is.
 - **A club's abbreviation in the top five opens its club's page**, with the club's name on
   hover — as in the full table (feedback of the league office, 2026-12-22).
 - **The league's page shows its current year**: the newest year of *its* series that is
@@ -606,6 +629,7 @@ Acceptance criteria:
   article says it is an example — it names real clubs.
 
 Tests: `api/tests/stories/test_league_pages.py::TestLeagueSeason`,
+`web/tests/test_season.ts`,
 `e2e/visitor.spec.ts::B-14: a league's page in chapters`
 
 ### B-15 ● The matchday page, its tabs in the URL
@@ -818,6 +842,41 @@ Acceptance criteria:
   asks for by format (`web/scripts/check-pictures.mjs`).
 
 Tests: `api/tests/stories/test_sized_pictures.py::TestPicturesInTheirSize`
+
+### B-26 ● An AI assistant reads the public site
+As a **visitor with an AI assistant** I want to **connect it to the site without an
+account**, so that **it can answer questions about series, standings, events, results and
+news from the source instead of guessing** (issue #97, the owner 2026-12-23).
+
+Acceptance criteria:
+- The MCP endpoint (`/api/mcp`) answers **without a token** too: then it lists only a
+  named set of **public reading tools** (`app/mcp.py::PUBLIC_TOOLS`) — leagues, series,
+  standings, events with their results and pairing list, the notice board's documents and
+  announcements, news — each one backed by a route that is open to everyone
+  (`test_access.py`), called as a guest: published data only, a draft is a 404 exactly as
+  on the public pages.
+- Without a token there is **no** `find_operations`, `describe_operation` or
+  `call_operation`; calling any other tool is refused.
+- Results from SAP Sailing are credited as on the public pages (B-21): a tool answer that
+  carries an event with `results_from_sap` ends with "Results powered by SAP Sailing
+  Analytics".
+- A rate limit per client address (the same as per token, in-process).
+- The privacy policy says that the public MCP serves only what the public pages show.
+- **`/llms.txt`** (the llmstxt.org format: `# name`, `> summary`, `##` sections of links)
+  tells an assistant what the site is and where to look — **generated from data**, never
+  written by hand: the site's name and address from the installation's configuration, its
+  leagues with a published series and their public pages (`docs/site-structure.md`), the
+  published series, the newest published news and press releases, the legal notice and the
+  privacy policy, and a section for AI assistants naming the MCP endpoint (where the
+  installation switched it on) and SAP Sailing's credit (where a published event carries
+  SAP's results). Nothing unpublished appears in it (decided 2026-12-23).
+- **Structured data**: the public pages carry schema.org JSON-LD drawn from what they
+  already load — `SportsOrganization` for the site (its name and leagues) on the home
+  page, `SportsEvent` for an act or event page (name, dates, venue, the host club as
+  organizer, `eventStatus`), `NewsArticle` for a post (`web/src/components/JsonLd.tsx`).
+
+Tests: `api/tests/stories/test_mcp.py::TestPublicMcp`,
+`api/tests/stories/test_llms_txt.py::TestLlmsTxt`, `web/tests/test_json_ld.ts`
 
 ### Z-1 ● Sign in with Google, Microsoft or a one-time code
 As a **user** I want to **use an identity provider of my choice** (Google, Microsoft,

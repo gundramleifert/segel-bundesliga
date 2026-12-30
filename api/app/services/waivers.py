@@ -667,6 +667,7 @@ async def squad_people(
             .join(Club, Team.club_id == Club.id)
             .where(Team.id.in_(squad_teams))
             .distinct()
+            .order_by(Person.last_name, Person.first_name, Person.id, Club.short_name)
         )
     ).all()
     return [(sid, first, last, club) for sid, first, last, club in rows]

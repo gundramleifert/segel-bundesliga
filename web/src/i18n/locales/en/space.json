@@ -229,7 +229,8 @@
     "membership_requested": "{count, plural, one {1 person asks to join} other {# people ask to join}}",
     "invitation_expired": "{count, plural, one {1 invitation lapsed unopened} other {# invitations lapsed unopened}}",
     "dpa_missing": "Accept the data processing agreement",
-    "jury_invited": "{count, plural, one {Answer a jury request} other {Answer # jury requests}}"
+    "jury_invited": "{count, plural, one {Answer a jury request} other {Answer # jury requests}}",
+    "confidentiality_missing": "Confirm confidentiality"
   },
   "overview": {
     "me": "Me",
@@ -288,7 +289,8 @@
       "office": "League office",
       "club": "Club",
       "series": "Series",
-      "event": "Event"
+      "event": "Event",
+      "jury": "Jury office"
     },
     "groups": {
       "me": "Me",
@@ -324,6 +326,7 @@
         "claims": "My claims",
         "documents": "Documents",
         "bank": "Bank account",
+        "tokens": "Access tokens",
         "children": "My children",
         "news": "News",
         "media": "Pictures",
@@ -342,7 +345,6 @@
         "feeds": "Feeds",
         "site": "Site",
         "imports": "Imports",
-        "jury": "Jury",
         "feedback": "Feedback"
       },
       "club": {
@@ -388,6 +390,12 @@
         "my-claims": "My claims",
         "decide-claims": "Decide claims",
         "news": "News & pictures"
+      },
+      "jury": {
+        "overview": "Overview",
+        "events": "Events",
+        "pool": "Pool of judges",
+        "season": "Season"
       }
     },
     "search": {
@@ -597,6 +605,93 @@
     "subject": "Subject",
     "text": "Message",
     "send": "Write to them",
-    "sent": "{mailed, plural, one {# mail sent} other {# mails sent}}."
+    "sent": "{mailed, plural, one {# mail sent} other {# mails sent}}.",
+    "eventJuryStates": "To the judges in any of these states",
+    "eventJuryReaches": "{recipients, plural, one {To # judge:} other {To # judges:}}",
+    "eventJurySend": "Write to them",
+    "eventJurySent": "{mailed, plural, =0 {Nobody in these states; no mail sent.} one {# mail sent.} other {# mails sent.}}",
+    "todoTitle": "To do",
+    "todoNothing": "Nothing waits: every event has a judge approved and every answer is decided.",
+    "todoAvailable": "{event}: {count, plural, one {# judge can — approve or not} other {# judges can — approve or not}}",
+    "todoUnanswered": "{event}: {count, plural, one {# request not answered yet} other {# requests not answered yet}}",
+    "todoNobody": "{event}: no judge approved yet",
+    "eventsEmpty": "No event to staff — every one is over.",
+    "eventsHint": "Every event not over, drafts included, the next first. Open one to pick its jury from the pool, approve judges and write to them.",
+    "staffingLine": "{approved} approved · {available} available · {invited} asked · {declined} declined",
+    "poolHint": "Everyone you may ask for an event. Add an account, or remove a judge: their open requests go, a jury they are on stays.",
+    "seasonHint": "The pool with the events you pick as columns: filter by each event's state, tick judges and ask them for every event shown at once, or write to them.",
+    "eventNotListed": "This event is over: it is no longer staffed here, but its judges can still be written to.",
+    "messagesHint": "Write to this event's judges by their state here — a reminder, a change, the arrival plan.",
+    "eventJuryTitle": "Jury",
+    "eventJuryHint": "Left, the pool's judges not asked yet; right, everyone asked, with their answer. Moving a judge right asks them — one mail with the note above; approve who can, and approved they are the event's jury.",
+    "askSearch": "Find a judge of the pool not asked yet",
+    "messagesTitle": "Write to the jury",
+    "backToEvents": "Events",
+    "noLicence": "no licence given",
+    "eventOver": "Event over",
+    "eventJuryNobody": "Reaches nobody yet.",
+    "recipientsMore": "+ {count} more",
+    "recipientsFewer": "show fewer",
+    "takeOffQuestion": "Take {judge} off {event}'s jury?",
+    "takeOffConsequence": "They lose the event's jury rights — its notice board, claims on it; their answer stays. No mail goes to them.",
+    "withdrawQuestion": "Withdraw the request to {judge} for {event}?",
+    "withdrawConsequence": "It is gone from their Me › Jury, and they can be asked again. No mail goes to them.",
+    "withdraw": "Withdraw"
+  },
+  "confidentiality": {
+    "title": "Confidentiality undertaking",
+    "why": "As the site's admin you see the data of every club and its members. The role takes effect once you have accepted this undertaking; until then everything else works as before.",
+    "version": "Version {version}",
+    "accept": "Accept the undertaking",
+    "accepted": "Confidentiality undertaking, version {version}: accepted on {date}.",
+    "read": "Read the text",
+    "hide": "Hide the text"
+  },
+  "tokens": {
+    "title": "Access tokens",
+    "intro": "A token lets an AI assistant — Claude, or any other MCP client — work on this site with your rights: read what you may read and, with read and write, change what you may change. It is refused wherever you would be. What the assistant sends to its provider is your decision. Revoke a token as soon as you no longer need it.",
+    "nameLabel": "For",
+    "namePlaceholder": "Claude on my laptop",
+    "scopeLabel": "May",
+    "scopes": {
+      "read": "Read only",
+      "read_write": "Read and write"
+    },
+    "expiresLabel": "Valid until",
+    "create": "Make token",
+    "empty": "No access tokens yet.",
+    "shownOnce": "The token for “{name}” — copy it now: it is shown only this once.",
+    "claudeCode": "Connect Claude Code with one of these lines in a terminal — everything, or one area:",
+    "copy": "Copy",
+    "copied": "Copied",
+    "done": "Done",
+    "validUntil": "valid until {date}",
+    "active": "active",
+    "expired": "expired",
+    "revoke": "Revoke",
+    "revokeConfirm": "Revoke for good",
+    "revokeCancel": "Keep",
+    "areasLabel": "Areas",
+    "everything": "Everything (/api/mcp)",
+    "areas": {
+      "office": "League office",
+      "club": "Club administration",
+      "event": "Event organization",
+      "race": "Race committee and results",
+      "jury": "Jury office",
+      "editorial": "News, press and pictures",
+      "me": "My space"
+    },
+    "fromApp": "signed in from the app"
+  },
+  "consent": {
+    "title": "Sign in for an AI app",
+    "signInFirst": "An AI app asks to work on this site as you. Sign in first; then you decide what it may.",
+    "asks": "{client} asks to act as you",
+    "actsAsYou": "It will read — and, if you allow writing, change — what you may, with your rights; it is refused wherever you would be.",
+    "sendsBackTo": "Your answer goes back to {host}.",
+    "revokeLater": "It is listed under Me › Access tokens, where you can revoke it at any time.",
+    "allow": "Allow",
+    "deny": "Deny"
   }
 }

@@ -14,6 +14,9 @@
 #   scripts/dev-stack.sh --keep         # leave the databases as they are
 #   scripts/dev-stack.sh --profile club # a club's site instead of the association's
 #   scripts/dev-stack.sh --slot 2       # ports +2000, own databases: beside another checkout's
+#   E2E_API_PORT=8200 E2E_WEB_PORT=5373 scripts/dev-stack.sh   # the association's ports by
+#                                       # hand, same databases (--slot moves those too); the
+#                                       # specs read E2E_WEB_PORT too (e2e/fixtures.ts)
 #
 # **Profiles.** The same code runs the association's site and the clubs'
 # (docs/club-site-architecture.md); what differs is the database. The default profile is the
@@ -57,7 +60,7 @@ while [[ $# -gt 0 ]]; do
 done
 
 case "$PROFILE" in
-  association) API_BASE=8000 WEB_BASE=5173 DB_PREFIX=sbl_e2e_ SAP_DEFAULT=8890 ;;
+  association) API_BASE="${E2E_API_PORT:-8000}" WEB_BASE="${E2E_WEB_PORT:-5173}" DB_PREFIX=sbl_e2e_ SAP_DEFAULT=8890 ;;
   club) API_BASE=8100 WEB_BASE=5273 DB_PREFIX=sbl_e2e_club_ SAP_DEFAULT=8891 ;;
   *) echo "unknown profile: $PROFILE (association or club)" >&2; exit 2 ;;
 esac

@@ -1,13 +1,17 @@
-"""Stories JU-1 to JU-5: the jury organizer keeps the league's pool of judges, asks them
-for events, and whom they approve is the event's jury.
+"""Stories JU-1 to JU-6: the jury organizer keeps the league's pool of judges, asks them
+for events, and whom they approve is the event's jury — written to in one step.
 
 Each test signs in fresh addresses (docs/gotchas: counts against seed rows); the events
 are the seed's 1. Liga 2027 drafts, still planned, and a 2026 act that is over. Without
 SBL_SMTP_HOST a mail goes to the log; the tests read who got one there.
 """
 
+from __future__ import annotations
+
 import logging
 from uuid import uuid4
+
+import pytest
 
 from app.models.auth import Grant, Relation
 from tests.accounts import account
@@ -279,6 +283,47 @@ class TestAsking:
         assert ids.event(KIEL) in listed
         assert ids.event(OVER) not in listed
 
+    async def test_each_event_offered_carries_its_staffing(self, client, caplog, ids):
+        """JU-3: every event offered says how many judges stand in each state there —
+        the jury office's overview reads it (#91)."""
+        organizer = await _organizer(client, caplog)
+        kiel = ids.event(KIEL)
+
+        async def staffing() -> dict[str, int]:
+            response = await client.get(
+                "/api/jury/events", headers=organizer, params={"limit": 100}
+            )
+            assert response.status_code == 200, response.text
+            return next(e for e in response.json()["items"] if e["id"] == kiel)["staffing"]
+
+        before = await staffing()
+        assert set(before) == {"invited", "available", "declined", "approved"}
+        a, _, judge_a = await _judge(client, caplog, organizer)
+        b, _, judge_b = await _judge(client, caplog, organizer)
+        c, _, _ = await _judge(client, caplog, organizer)
+        d, _, _ = await _judge(client, caplog, organizer)
+        await client.post(
+            "/api/jury/invitations",
+            headers=organizer,
+            json={"event_ids": [kiel], "user_ids": [a, b, c]},
+        )
+        await client.put(f"/api/me/jury/requests/{kiel}", headers=judge_a, json={"available": True})
+        await client.put(
+            f"/api/me/jury/requests/{kiel}", headers=judge_b, json={"available": False}
+        )
+        # Put on the jury without being asked: approved, too.
+        assert (
+            await client.put(f"/api/jury/events/{kiel}/judges/{d}", headers=organizer)
+        ).status_code == 200
+
+        after = await staffing()
+        assert {k: after[k] - before[k] for k in after} == {
+            "invited": 1,
+            "available": 1,
+            "declined": 1,
+            "approved": 1,
+        }
+
     async def test_the_organizer_writes_to_judges(self, client, caplog):
         """JU-3: a message to the judges ticked, one mail each — only to the pool."""
         organizer = await _organizer(client, caplog)
@@ -301,6 +346,63 @@ class TestAsking:
             json={"user_ids": [stranger], "subject": "x", "text": "y"},
         )
         assert _problem_code(response) == "not-a-judge"
+
+
+class TestWithdrawing:
+    async def test_a_request_not_approved_is_withdrawn_without_a_mail(self, client, caplog, ids):
+        """JU-3: the organizer withdraws a request that is not approved — asked, available
+        or declined: the row goes, the judge's Me › Jury no longer lists it, its to-do
+        goes with it, and nobody is mailed."""
+        organizer = await _organizer(client, caplog)
+        kiel = ids.event(KIEL)
+        asked, _, asked_headers = await _judge(client, caplog, organizer, "Asked")
+        answered, _, answered_headers = await _judge(client, caplog, organizer, "Declined")
+        await client.post(
+            "/api/jury/invitations",
+            headers=organizer,
+            json={"event_ids": [kiel], "user_ids": [asked, answered]},
+        )
+        await client.put(
+            f"/api/me/jury/requests/{kiel}", headers=answered_headers, json={"available": False}
+        )
+        assert await _todo(client, asked_headers, "me", "jury_invited") == 1
+
+        caplog.clear()
+        with caplog.at_level(logging.WARNING, logger="app.mail"):
+            for user_id in (asked, answered):
+                response = await client.delete(
+                    f"/api/jury/events/{kiel}/requests/{user_id}", headers=organizer
+                )
+                assert response.status_code == 204, response.text
+        assert _mailed(caplog) == []
+        for headers in (asked_headers, answered_headers):
+            assert (await _mine(client, headers))["requests"] == []
+        assert await _todo(client, asked_headers, "me", "jury_invited") == 0
+        # Not asked any more: the pool's "not asked" finds them again.
+        pool = await _pool(client, organizer, events=str(kiel), event=f"{kiel}:!asked")
+        assert {asked, answered} <= set(pool)
+
+    async def test_an_approved_judge_is_taken_off_instead(self, client, caplog, ids):
+        """JU-3, JU-5: an approved judge is not withdrawn but taken off; a request that does
+        not exist answers 404; nobody but the jury office withdraws."""
+        organizer = await _organizer(client, caplog)
+        kiel = ids.event(KIEL)
+        user_id, _, judge = await _judge(client, caplog, organizer)
+        await client.put(f"/api/jury/events/{kiel}/judges/{user_id}", headers=organizer)
+        response = await client.delete(
+            f"/api/jury/events/{kiel}/requests/{user_id}", headers=organizer
+        )
+        assert response.status_code == 409
+        assert _problem_code(response) == "jury-request-approved"
+
+        missing = await client.delete(
+            f"/api/jury/events/{ids.event(HAMBURG)}/requests/{user_id}", headers=organizer
+        )
+        assert missing.status_code == 404
+        assert _problem_code(missing) == "jury-request-not-found"
+
+        refused = await client.delete(f"/api/jury/events/{kiel}/requests/{user_id}", headers=judge)
+        assert refused.status_code == 403
 
 
 class TestAnswering:
@@ -413,3 +515,174 @@ class TestApproving:
             f"/api/jury/events/{ids.event(OVER)}/judges/{judge}", headers=organizer
         )
         assert _problem_code(response) == "jury-event-closed"
+
+
+async def _staffed(client, caplog, organizer, event: int) -> dict[str, str]:
+    """A judge in each state at the event, and some in none: their addresses by role."""
+    made = {}
+    for role in ("approved", "left_pool", "available", "invited", "declined", "taken_off", "gone"):
+        made[role] = await _judge(client, caplog, organizer)
+    user = {role: m[0] for role, m in made.items()}
+    await client.post(
+        "/api/jury/invitations",
+        headers=organizer,
+        json={
+            "event_ids": [event],
+            "user_ids": [user[r] for r in ("available", "invited", "declined", "gone")],
+        },
+    )
+    for role, available in (("available", True), ("declined", False)):
+        answered = await client.put(
+            f"/api/me/jury/requests/{event}", headers=made[role][2], json={"available": available}
+        )
+        assert answered.status_code == 200, answered.text
+    for role in ("approved", "left_pool", "taken_off"):
+        put = await client.put(f"/api/jury/events/{event}/judges/{user[role]}", headers=organizer)
+        assert put.status_code == 200, put.text
+    await client.delete(f"/api/jury/events/{event}/judges/{user['taken_off']}", headers=organizer)
+    # Out of the pool: the approval stays, the open request goes (JU-1).
+    for role in ("left_pool", "gone"):
+        await client.delete(f"/api/jury/judges/{user[role]}", headers=organizer)
+    other = _address("other-jury")
+    await account(other, Grant(relation=Relation.JURY, event_id=event))
+    return {**{role: m[1] for role, m in made.items()}, "other_jury": other}
+
+
+#: The states picked → whom of :func:`_staffed` they reach; everyone else is not written to.
+WRITTEN_TO = [
+    (["approved"], {"approved", "left_pool"}),
+    (["available"], {"available"}),
+    (["invited"], {"invited"}),
+    (["declined"], {"declined"}),
+    (["asked"], {"approved", "left_pool", "available", "invited", "declined"}),
+    (["available", "invited"], {"available", "invited"}),
+    (None, {"approved", "left_pool"}),
+]
+
+
+class TestWritingToAJury:
+    @pytest.mark.parametrize(("states", "reached"), WRITTEN_TO)
+    async def test_the_organizer_writes_to_the_event_judges_by_state(
+        self, client, caplog, ids, states, reached
+    ):
+        """JU-6: one mail to each judge in any of the states picked, approved by default —
+        the column's sets; a judge out of the pool only as the jury they still are; never
+        one taken off, or a `jury` given another way. The count and the names are shown
+        before."""
+        organizer = await _organizer(client, caplog)
+        hamburg = ids.event(HAMBURG)
+        staffed = await _staffed(client, caplog, organizer, hamburg)
+        query = {"states": states} if states else {}
+        counted = await client.get(
+            f"/api/jury/events/{hamburg}/recipients", headers=organizer, params=query
+        )
+        assert counted.status_code == 200, counted.text
+
+        body = {"subject": "Anreise", "text": "Treffen Freitag 18 Uhr am Hafen."}
+        caplog.clear()
+        with caplog.at_level(logging.WARNING, logger="app.mail"):
+            response = await client.post(
+                f"/api/jury/events/{hamburg}/messages",
+                headers=organizer,
+                json={**body, **query},
+            )
+        assert response.status_code == 200, response.text
+        mailed = _mailed(caplog)
+        assert response.json() == {"mailed": len(mailed)}
+        # Whom it reaches, not only how many: their names, in name order (one must know
+        # whom one writes to).
+        counted_body = counted.json()
+        assert counted_body["recipients"] == len(mailed)
+        people = counted_body["people"]
+        assert len(people) == len(mailed)
+        assert set(people[0]) == {"user_id", "name"} if people else True
+        names = [p["name"] for p in people]
+        assert names == sorted(names, key=str.casefold)
+        assert len(mailed) == len(set(mailed)), "one mail each"
+        assert {staffed[r] for r in reached} <= set(mailed)
+        assert not {e for r, e in staffed.items() if r not in reached} & set(mailed)
+
+    async def test_states_are_a_closed_set(self, client, caplog, ids):
+        """JU-6: a state the column does not show, or none, is refused."""
+        organizer = await _organizer(client, caplog)
+        url = f"/api/jury/events/{ids.event(HAMBURG)}/messages"
+        for states in (["everyone"], []):
+            response = await client.post(
+                url, headers=organizer, json={"subject": "x", "text": "y", "states": states}
+            )
+            assert response.status_code == 422, response.text
+
+    async def test_an_event_that_does_not_exist(self, client, caplog):
+        """JU-6: 404 for an event that does not exist."""
+        organizer = await _organizer(client, caplog)
+        response = await client.post(
+            "/api/jury/events/999999/messages",
+            headers=organizer,
+            json={"subject": "x", "text": "y"},
+        )
+        assert response.status_code == 404
+        assert _problem_code(response) == "event-not-found"
+        response = await client.get("/api/jury/events/999999/recipients", headers=organizer)
+        assert _problem_code(response) == "event-not-found"
+
+
+class FakeSMTP:
+    """An SMTP server that counts: every connection opened, and what went over each."""
+
+    opened: list[FakeSMTP] = []
+
+    def __init__(self, host, port, timeout=None, **_):
+        self.sent: list[str] = []
+        FakeSMTP.opened.append(self)
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *_):
+        return False
+
+    def send_message(self, message):
+        self.sent.append(message["To"])
+
+    def starttls(self, **_): ...
+    def login(self, *_): ...
+    def close(self): ...
+    def quit(self): ...
+
+
+class TestOneConnectionPerAction:
+    async def test_the_mails_of_one_step_go_over_one_connection(
+        self, client, caplog, ids, monkeypatch
+    ):
+        """JU-3, JU-6: asking or writing to twenty judges is one SMTP connection, not
+        twenty — each mail opened its own, 10–20 s in the request (PR #95)."""
+        from app import mail
+
+        organizer = await _organizer(client, caplog)
+        judges = [await _judge(client, caplog, organizer) for _ in range(3)]
+        user_ids = [user_id for user_id, _, _ in judges]
+        emails = sorted(email for _, email, _ in judges)
+
+        monkeypatch.setattr(mail.settings, "smtp_host", "smtp.example.com")
+        monkeypatch.setattr(mail.settings, "smtp_user", "")
+        monkeypatch.setattr(mail.settings, "smtp_ssl", False)
+        monkeypatch.setattr(mail.settings, "smtp_starttls", False)
+        monkeypatch.setattr(mail.smtplib, "SMTP", FakeSMTP)
+        FakeSMTP.opened = []
+
+        response = await client.post(
+            "/api/jury/messages",
+            headers=organizer,
+            json={"user_ids": user_ids, "subject": "Schulung", "text": "Am 3. März in Kiel."},
+        )
+        assert response.json() == {"mailed": 3}
+        assert [sorted(c.sent) for c in FakeSMTP.opened] == [emails]
+
+        FakeSMTP.opened = []
+        response = await client.post(
+            "/api/jury/invitations",
+            headers=organizer,
+            json={"event_ids": [ids.event(KIEL)], "user_ids": user_ids},
+        )
+        assert response.json()["mailed"] == 3
+        assert [sorted(c.sent) for c in FakeSMTP.opened] == [emails]

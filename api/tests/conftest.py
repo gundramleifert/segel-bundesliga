@@ -138,6 +138,17 @@ async def season_2(seeded):
         return await practice_season(session, level=2)
 
 
+@pytest.fixture(scope="session")
+async def pre_season(seeded):
+    """A published season with acts and entered clubs, and no race started
+    (`app.practice.pre_season`) — what a league page shows before the first start."""
+    from app.db import SessionLocal
+    from app.practice import pre_season as practice_pre_season
+
+    async with SessionLocal() as session:
+        return await practice_pre_season(session)
+
+
 @pytest.fixture
 async def client(seeded):
     from httpx import ASGITransport, AsyncClient

@@ -7,7 +7,9 @@ import { ChapterScroller, type ChapterSpec } from "../../components/site/Chapter
 import { Card, CardRow, Columns, MediaCard, TextCard, tone } from "../../components/site/Cards";
 import { Block, DepthPage, useLeagues } from "../../components/site/Frame";
 import { Img } from "../../components/site/Media";
+import { JsonLd } from "../../components/JsonLd";
 import { MEMBER_LEAGUES, boardPhoto, homeOf, useLocalized, useNews, useSiteAbout, type ArticleSummary } from "../../content";
+import { sportsOrganization } from "../../lib/jsonLd";
 import { actsOf, currentAct, href } from "../../lib/site";
 import { useSite } from "../../lib/useSite";
 import { NewsTiles } from "./LeagueHome";
@@ -139,7 +141,12 @@ export function AssociationHome() {
       ),
     },
   ];
-  return <ChapterScroller chapters={chapters} />;
+  return (
+    <>
+      <JsonLd data={sportsOrganization(site?.name ?? "", window.location.origin, leagues)} testId="site-home-json-ld" />
+      <ChapterScroller chapters={chapters} />
+    </>
+  );
 }
 
 /** `/about` — the association: history, board, member clubs. */

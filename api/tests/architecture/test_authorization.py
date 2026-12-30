@@ -24,8 +24,10 @@ A refusal is checked before any state: a route that answers a stranger "already 
 from __future__ import annotations
 
 import io
+import json
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, timedelta
+from pathlib import Path
 from uuid import uuid4
 
 import pytest
@@ -53,6 +55,9 @@ CLUB_ADMIN = "club_admin"
 TREASURER = "treasurer"
 OTHER_TREASURER = "other_treasurer"  # another club's treasurer
 SITE_ADMIN = "site_admin"
+#: Holds the site's admin, has not accepted the confidentiality undertaking (A-18): the
+#: role is not in effect, so every row only the site's admin is in refuses them.
+UNBOUND_ADMIN = "unbound_admin"
 # Around one live event of the practice season (``season.live``) and its series.
 EVENT_MANAGER = "event_manager"  # `manager` held on the event
 RACE_OFFICER = "race_officer"  # `race_officer` held on the event
@@ -79,6 +84,7 @@ EVERYONE = frozenset(
         TREASURER,
         OTHER_TREASURER,
         SITE_ADMIN,
+        UNBOUND_ADMIN,
         EVENT_MANAGER,
         RACE_OFFICER,
         JURY,
@@ -212,6 +218,12 @@ POLICY: dict[str, Row] = {
     # Whether it is in force: for everyone holding an office there (it gates their work).
     "GET /api/clubs/{club_id}/dpa": Row(ORGANIZERS | {TREASURER}),
     "POST /api/clubs/{club_id}/dpa": Row(CLUB_DOOR, json={"version": "x", "authorized": True}),
+    # The confidentiality undertaking (A-18): anyone asks about themselves; who holds the
+    # site's admin tuple accepts — in effect or not yet.
+    "GET /api/me/confidentiality": Row(SIGNED_IN),
+    "POST /api/me/confidentiality": Row(
+        frozenset({SITE_ADMIN, UNBOUND_ADMIN}), json={"version": "x"}
+    ),
     # My space: "mine" — a club context for who holds something on it (Z-8).
     "GET /api/me/contexts": Row(SIGNED_IN),
     "GET /api/me/contexts/{kind}/{object_id}": Row(
@@ -232,6 +244,20 @@ POLICY: dict[str, Row] = {
     "GET /api/me/bank-account": Row(SIGNED_IN),
     "PUT /api/me/bank-account": Row(SIGNED_IN, json={"holder": "x", "iban": CLUB_IBAN}),
     "DELETE /api/me/bank-account": Row(SIGNED_IN),
+    # My access tokens: mine alone, always the one asking (S-11).
+    # Story S-11: the consent step of signing in from an AI app — the person signed in; the
+    # signed request it needs is built by OAuth's /authorize, not by the world.
+    "GET /api/oauth/consent": Row(SIGNED_IN, refusals_only=True),
+    "POST /api/oauth/consent": Row(
+        SIGNED_IN,
+        refusals_only=True,
+        json={"request": "x", "allow": False, "expires_on": "{token_expiry}"},
+    ),
+    "GET /api/me/tokens": Row(SIGNED_IN),
+    "POST /api/me/tokens": Row(
+        SIGNED_IN, json={"name": "x", "scope": "read", "expires_on": "{token_expiry}"}
+    ),
+    "DELETE /api/me/tokens/{token_id}": Row(frozenset({MEMBER})),
     # Parents: linked by the child's club's organizers (V-13).
     "GET /api/clubs/{club_id}/guardians": Row(ORGANIZERS),
     "POST /api/people/{person_id}/guardians": Row(ORGANIZERS, json={"email": "{guardian_email}"}),
@@ -388,7 +414,7 @@ POLICY: dict[str, Row] = {
     ),
     "GET /api/admin/events/{event_id}/waivers": Row(EVENT_ORGS | RACE_COMMITTEE),
     "GET /api/clubs/{club_id}/waivers": Row(ORGANIZERS),
-    # ---------------------------------------------------------------------------- jury (JU-1…JU-5)
+    # ---------------------------------------------------------------------------- jury (JU-1…JU-6)
     "GET /api/jury/judges": Row(JURY_OFFICE),
     "GET /api/jury/candidates": Row(JURY_OFFICE),
     "POST /api/jury/judges": Row(JURY_OFFICE, json={"user_id": "{user_id}"}),
@@ -399,6 +425,13 @@ POLICY: dict[str, Row] = {
     ),
     "POST /api/jury/messages": Row(
         JURY_OFFICE, json={"user_ids": ["{judge_user_id}"], "subject": "x", "text": "x"}
+    ),
+    "GET /api/jury/events/{event_id}/recipients": Row(JURY_OFFICE),
+    "POST /api/jury/events/{event_id}/messages": Row(
+        JURY_OFFICE, json={"subject": "x", "text": "x"}
+    ),
+    "DELETE /api/jury/events/{event_id}/requests/{user_id}": Row(
+        JURY_OFFICE, ids=(("user_id", "judge_user_id"),)
     ),
     "PUT /api/jury/events/{event_id}/judges/{user_id}": Row(
         JURY_OFFICE, ids=(("user_id", "judge_user_id"),)
@@ -537,6 +570,13 @@ async def _world(client, caplog, season) -> World:
             OTHER_TREASURER, Grant(relation=Relation.TREASURER, club_id=w.other_club)
         ),
         SITE_ADMIN: await person(SITE_ADMIN, Grant(relation=Relation.ADMIN)),
+        UNBOUND_ADMIN: await login(
+            client,
+            caplog,
+            f"az-{UNBOUND_ADMIN}-{tag}@example.org",
+            Grant(relation=Relation.ADMIN),
+            confidentiality_accepted=False,
+        ),
     }
     live, series = {"event_id": season.live}, {"series_id": season.series}
     entrant_club = next(iter(season.squads))
@@ -710,6 +750,14 @@ async def _world(client, caplog, season) -> World:
         json={"url": f"https://example.com/az-{tag}/feed/", "label": "Az"},
     )
     assert feed.status_code == 201, feed.text
+    # The member's access token (S-11).
+    expiry = str(date.today() + timedelta(days=30))
+    token = await client.post(
+        "/api/me/tokens",
+        headers=member,
+        json={"name": "Az token", "scope": "read", "expires_on": expiry},
+    )
+    assert token.status_code == 201, token.text
 
     # A message sent with Feedback (S-9).
     sent = await client.post(
@@ -755,6 +803,8 @@ async def _world(client, caplog, season) -> World:
             "feedback_id": sent.json()["id"],
             "page_id": page.json()["id"],
             "feed_id": feed.json()["id"],
+            "token_id": token.json()["id"],
+            "token_expiry": expiry,
         },
     )
 
@@ -880,3 +930,115 @@ def test_every_route_of_a_covered_module_has_its_row():
 @pytest.mark.parametrize("key", sorted(POLICY))
 def test_a_row_names_only_known_people(key):
     assert POLICY[key].may <= EVERYONE
+
+
+# --------------------------------------------------------------------------- the sidebar (#37)
+#
+# The sidebar of every context (Story Z-10) lists a section for whoever holds one of its
+# ``for`` relations — and a section the server then refuses is worse than none. Issue #37
+# found four such sections, and nothing caught them: the declaration and the routes were
+# each right on their own. The declaration is data, `web/src/lib/workspace.json`, read by
+# the frontend and here: beside each ``for`` it names the routes the section stands for
+# (POLICY keys). Here the two meet: each person of the world asks for their relations
+# exactly as the frontend does — a club, a series or the live event by
+# ``GET /api/me/contexts/{kind}/{id}``, *Me*, the league office and the jury office from
+# ``GET /api/me/contexts`` — the declaration decides which sections they see, and every
+# route a shown section stands for must have them in its row of :data:`POLICY`, which the
+# tests above hold against the running app. A new kind or section is covered by its data.
+
+WORKSPACE_JSON = Path(__file__).resolve().parents[3] / "web" / "src" / "lib" / "workspace.json"
+
+#: The object each context kind is asked about in the world; the others are the signed-in
+#: person's own (*Me*) or the site's (the offices).
+CONTEXT_OF = {"club": "club_id", "series": "series_id", "event": "event_id"}
+
+
+@dataclass(frozen=True)
+class Shown:
+    """A section, or a part of one (``parts``), with whom it is shown to and what it calls."""
+
+    kind: str
+    section: str
+    holders: frozenset[str] | None
+    routes: tuple[str, ...]
+    within: frozenset[str] | None = None  # a part: the section's own holders first
+
+
+def _declaration() -> list[Shown]:
+    data = json.loads(WORKSPACE_JSON.read_text("utf-8"))
+    groups = data["holders"]
+
+    def expand(names: list[str]) -> frozenset[str]:
+        return frozenset(r for name in names for r in groups.get(name, [name]))
+
+    shown = []
+    for kind, declared in data["kinds"].items():
+        for group in declared:
+            for section, rule in group["sections"].items():
+                held = expand(rule["for"]) if "for" in rule else None
+                shown.append(Shown(kind, section, held, tuple(rule.get("routes", ()))))
+                for part in rule.get("parts", ()):
+                    shown.append(
+                        Shown(kind, section, expand(part["for"]), tuple(part["routes"]), held)
+                    )
+    return shown
+
+
+def test_every_section_with_a_for_names_its_routes():
+    """A section declared for some relations names the routes it stands for, each a row
+    of POLICY — so no section lands without saying what it calls."""
+    for item in _declaration():
+        for route in item.routes:
+            assert route in POLICY, f"{item.kind} › {item.section}: no POLICY row {route}"
+    unnamed = [
+        f"{kind} › {section}"
+        for kind, declared in json.loads(WORKSPACE_JSON.read_text("utf-8"))["kinds"].items()
+        for group in declared
+        for section, rule in group["sections"].items()
+        if "for" in rule and "routes" not in rule
+    ]
+    assert not unnamed, f"sections with a `for` and no `routes`: {unnamed}"
+
+
+async def _held(client, world, who: str) -> dict[str, set[str]]:
+    """Who holds what, per context kind, as the frontend asks for it."""
+    headers = world.headers[who]
+    held: dict[str, set[str]] = {}
+    mine = await client.get("/api/me/contexts", headers=headers)
+    if mine.status_code == 200:
+        space = mine.json()
+        site = set((space.get("office") or {}).get("relations", []))
+        held["office"] = held["jury"] = site
+        # As `pages/me/Me.tsx` composes *Me*'s: its own relations, and `editor` when
+        # any regatta is mine to write about.
+        editor = any("editor" in c["relations"] for c in space["contexts"])
+        held["me"] = set(space["me"]["relations"]) | ({"editor"} if editor else set())
+    for kind, id_name in CONTEXT_OF.items():
+        answer = await client.get(f"/api/me/contexts/{kind}/{world.ids[id_name]}", headers=headers)
+        if answer.status_code == 200:  # no context, no sidebar
+            held[kind] = set(answer.json()["relations"])
+    return held
+
+
+async def test_a_section_shown_is_a_section_served(client, matrix):
+    """Story Z-10, issue #37: whoever the sidebar shows a section is served by every route
+    the section stands for — never a 403 panel behind a link. Every kind the declaration
+    has, from its data."""
+    declared = _declaration()
+    assert {item.kind for item in declared} >= {*CONTEXT_OF, "me", "office", "jury"}
+    wrong = []
+    for who in sorted(SIGNED_IN):
+        held = await _held(client, matrix, who)
+        for item in declared:
+            relations = held.get(item.kind)
+            if not relations or item.holders is None or not relations & item.holders:
+                continue
+            if item.within is not None and not relations & item.within:
+                continue
+            for route in item.routes:
+                if who not in POLICY[route].may:
+                    wrong.append(
+                        f"  {item.kind} › {item.section} shown to {who} ({sorted(relations)}):"
+                        f" {route}"
+                    )
+    assert not wrong, "A section shown, its route refusing:\n" + "\n".join(wrong)

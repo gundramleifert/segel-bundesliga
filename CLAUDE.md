@@ -39,6 +39,7 @@ belong to any Series, and why a club's leadership can create an event their own 
 | `docs/PLAN_MEDIA.md` | **Pictures** — the media library and the automatic layout (galleries, shapes, crops), the plan Story R-2 is written from |
 | `docs/PLAN_CLUB_SITE.md` | **A club's own site from the same code** — a second installation with a club profile, news categories, free pages, the WordPress import, feed aggregation; the plan |
 | `docs/club-site-architecture.md` | **One code, several sites** — what is configuration, database, code; the settings row, site pages at `/<slug>`, legal pages, old addresses; the API contracts; both profiles' tests (`dev-stack.sh --profile club`) |
+| `docs/PLAN_CLUB_INSTALLATIONS.md` | **Other clubs on this code** — hosted by the association or run by a club itself: licence, content out of the code, hosts out of the tooling, images on GHCR, first start, updates; the plan |
 | `docs/PLAN_LIVE_IMPLEMENTATION.md` | **Live data, tracking, race control** — the agreed plan, make/buy vs SAP Sailing Analytics, phases |
 | `api/app/imports/` | **Imports** from SAP Sailing (past DSBL matchdays, results) and Manage2Sail (entries, notice-board documents) — `uv run python -m app.imports --help`, Story A-14 |
 | `api/app/tracking/` | **Boats on the water** — geometry, polar, course, passings, ranking, the emulator; `settings.py` holds every tuned constant (`SBL_TRACKING_*`) |
@@ -130,7 +131,10 @@ check is the rule** — change the code, not the list.
 - Pairing lists come from the Java tool's catalog (`app/pairing/schedules/`), never
   computed here; boats and their colours belong to the Event; the PDF is drawn in Python
   with `Event.print_settings`.
-- Live updates are SSE version tokens, **published after the commit** (`app/live.py`).
+- Live updates are SSE version tokens, **published after the commit** (`app/live.py`),
+  relayed to every API process over Postgres NOTIFY; the periodic loops run in the one
+  holding an advisory lock (`app/background.py`). A public answer many ask for at once is
+  cached seconds, keyed by the data's version (`app/cache.py`).
 - Tracking: the tracker belongs to the boat; one course family; legs, passings and rank
   are derived, never stored (`default_pipeline()`).
 - **On ice since 2026-12-01: the on-the-water part** — race control (WL-1, WL-3) and
@@ -156,7 +160,9 @@ check is the rule** — change the code, not the list.
 - **Who may call what is tested**: every open route has its reason
   (`tests/architecture/test_access.py`); **every signed-in route has a who-may row**, and
   everyone outside it is refused (`tests/architecture/test_authorization.py`) — a new
-  route writes down who it serves.
+  route writes down who it serves. **A sidebar section is shown only to whom its routes
+  serve** (each section's routes beside its `for` in `web/src/lib/workspace.json`,
+  `test_a_section_shown_is_a_section_served`, #37).
 - **A series' event is organized by the series, whoever hosts it**; a host club's admin
   organizes only its own events, outside a series, its `manager` (the team manager) none
   (review 4.1; `own_club` in `MODEL`). A club's treasurer is one of its members (review 4.3).
@@ -166,12 +172,18 @@ check is the rule** — change the code, not the list.
   club is its admin's, who sails its manager's. A club keeps one admin.
 - A club works with its people only after accepting the DPA, asked of the acting club
   (`dpa.ensure_for_person`).
+- The site's `admin` takes effect only once its holder accepted the confidentiality
+  undertaking (`authz.in_effect`, `CONFIDENTIAL`; `tests/stories/test_confidentiality.py`,
+  the unbound admin in `test_authorization.py`).
 - Participation is public, membership is not; a profile page can be switched off, a name
   in a result never.
 - The waiver is one statement per competition; age picks the path; status is computed.
 - "Mine" has one answer (`GET /api/me/contexts`); my space is sections declared per
   relation (`web/src/lib/workspace.ts`).
-- A list is narrowed on the server (`app/filters.py`), never in the browser.
+- **A list is narrowed, sorted and paged in the database**, never in the browser —
+  `fastapi-filter` (`app/filters.py`) + `fastapi-pagination` (`app/pagination.py`); a
+  sorted text column is `reading(n)`, the ICU collation (`test_rules.py`,
+  `web/scripts/check-lists.mjs`).
 
 **Money and files**
 - A claim is on an event or a club; deciders are checked on the tuple, never the claimant.
@@ -186,6 +198,14 @@ check is the rule** — change the code, not the list.
   `web/scripts/check-pictures.mjs`).
 - Rich text is cleaned to an allowlist on every write (`app/services/rich_text.py`).
 - Secrets are sops-encrypted for SSH keys (`scripts/check-sops.py`).
+
+**AI assistants (MCP)**: `/api/mcp` (`app/mcp.py`) — every tool is a real route called
+in-process as the token's person; tools = operations minus `EXCLUDED`, a named list shown
+plus `find_operations`/`describe_operation`/`call_operation`; a token is never a REST
+session; one endpoint per area, the areas only in `workspace.json` `areas`, every endpoint
+from one `mcp.build`; OAuth 2.1 sign-in from AI apps (`app/services/oauth.py`, the MCP SDK's
+routes) yields the same token row; feature `mcp` (`tests/stories/test_mcp.py`,
+`test_mcp_oauth.py`, `docs/decisions.md` § MCP).
 
 **Guests**: public endpoints use `optional_user`; an invalid token is a guest, not an error.
 Public endpoints show published data only and answer 404 for a draft.
@@ -218,6 +238,7 @@ Public endpoints show published data only and answer 404 for a draft.
 | Decide and pay a claim | the event's direct `manager`, `treasurer` of event or club (and their admins); never the claimant |
 | See a person's documents | the person; `manager` of an event they work at directly or of a club they are a member of |
 | Bank account | its owner only |
+| Access tokens for an AI assistant (S-11) | their owner only, never through a token |
 | Send feedback | anyone signed in, never a guest (S-9) |
 | Read feedback, mark it handled; mailed each new one | the site's `feedback_receiver` (read, mark, mailed); `admin` (read, mark — mailed only holding the tuple itself) (A-15) |
 | Club's bank account, payment runs, SEPA and Excel exports | the club's `treasurer` (and its admin) — not its `manager` |

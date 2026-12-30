@@ -1,3 +1,4 @@
+import { keepPreviousData } from "@tanstack/react-query";
 import { Button } from "@heroui/react";
 import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
@@ -14,7 +15,8 @@ import {
   useUpdateSeries,
 } from "../../api/generated/sbl";
 import type { MyContext, SeriesAdmin } from "../../api/types";
-import { WHOLE_LIST, useAsync, useAsyncRows, useInvalidate } from "../../api/useApi";
+import { PAGE_SIZE, useAsync, useAsyncRows, useInvalidate } from "../../api/useApi";
+import { Pager } from "../../components/Pager";
 import { AccessPanel } from "../../components/AccessPanel";
 import { AddButton } from "../../components/AddButton";
 import { ApplicationDecisions } from "../../components/ApplicationDecisions";
@@ -33,13 +35,14 @@ import { EventLinks } from "./EventLinks";
  */
 
 /** The series as its organizers' list answers it (`GET /api/admin/series`, narrowed to
- *  theirs) — the one read that carries its clubs and its drafts. */
+ *  theirs, and here to this one by `id`) — the one read that carries its clubs and its
+ *  drafts. */
 function WithSeries({ seriesId, children }: { seriesId: number; children: (series: SeriesAdmin) => ReactNode }) {
   const { t } = useTranslation("space");
-  const list = useAsyncRows(useListAllSeries({ limit: WHOLE_LIST }));
+  const list = useAsyncRows(useListAllSeries({ id: seriesId }));
   if (list.loading) return <Loading testId="me-series-loading" />;
   if (list.error) return <ErrorMessage text={list.error} testId="me-series-error" />;
-  const series = list.data?.find((s) => s.id === seriesId);
+  const series = list.data?.[0];
   if (!series) return <ErrorMessage text={t("seriesSections.notFound")} testId="me-series-not-found" />;
   return <>{children(series)}</>;
 }
@@ -59,7 +62,7 @@ export function SeriesRegistrations({ seriesId }: { seriesId: number }) {
       {(series) => (
         <Stack>
           <SeriesApplications seriesId={series.id} />
-          <SeriesClubs key={(series.clubs ?? []).map((c) => c.id).join(",")} series={series} />
+          <SeriesClubs key={series.id} series={series} />
         </Stack>
       )}
     </WithSeries>
@@ -91,6 +94,14 @@ function SeriesClubs({ series }: { series: SeriesAdmin }) {
   const shortOf = new Map(registered.map((c) => [c.id, c.short_name]));
   const clubs = (options.data?.hosts ?? registered).map((c) => ({ id: c.id, name: c.name, short_name: shortOf.get(c.id) ?? "" }));
   const [selected, setSelected] = useState<Set<number>>(() => new Set(registered.map((c) => c.id)));
+  // Registered elsewhere since (an application accepted): start again from the server's
+  // set — adjusted while rendering, not by remounting, which lost the saved message.
+  const registeredIds = registered.map((c) => c.id).join(",");
+  const [seen, setSeen] = useState(registeredIds);
+  if (seen !== registeredIds) {
+    setSeen(registeredIds);
+    setSelected(new Set(registered.map((c) => c.id)));
+  }
   const save = useSetClubs({ mutation: { onSuccess: refresh } });
 
   return (
@@ -344,9 +355,15 @@ export function SeriesStandings({ context }: { context: MyContext }) {
  *  (`series_id`, Story A-13). */
 export function OrganizerSeriesEvents({ seriesId }: { seriesId: number }) {
   const { t } = useTranslation("space");
-  const events = useAsync(useListAllEvents({ series_id: seriesId, limit: WHOLE_LIST }));
-  const ours = [...(events.data?.items ?? [])]
-    .sort((a, b) => (a.matchday ?? 99) - (b.matchday ?? 99) || (a.starts_on ?? "9999").localeCompare(b.starts_on ?? "9999"));
+  // In sailing order, ordered and paged by the server.
+  const [page, setPage] = useState(1);
+  const events = useAsync(
+    useListAllEvents(
+      { series_id: seriesId, sort: "matchday,starts_on", limit: PAGE_SIZE, offset: (page - 1) * PAGE_SIZE },
+      { query: { placeholderData: keepPreviousData } },
+    ),
+  );
+  const ours = events.data?.items ?? [];
   // *+ New event*: the series' manager adds its acts (VA-6, #39) — My space's door to the
   // wizard, which offers the series they may create in.
   return (
@@ -357,6 +374,7 @@ export function OrganizerSeriesEvents({ seriesId }: { seriesId: number }) {
       <Async state={events} testId="me-series-events" empty={t("context.noEvents")} isEmpty={() => !ours.length}>
         {() => <EventLinks events={ours} testId="me-series-event" />}
       </Async>
+      <Pager page={events.data} current={page} onPage={setPage} testId="me-series-events" />
     </Section>
   );
 }

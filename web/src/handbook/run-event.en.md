@@ -84,6 +84,6 @@ started …*.
 | | |
 |---|---|
 | a *Helper* (RIB, pontoon, boats) | has no power on the event; its organizers may see their documents |
-| who writes here | the admin of the event, its series or (outside a series) its host club, and the league office; a manager alone gets an error |
+| who has this section | the admin of the event, its series or (outside a series) its host club, and the league office; a manager alone does not see it |
 
 [Open the event in My space](place:event.overview)

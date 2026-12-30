@@ -1,4 +1,6 @@
-import { EventStatus, type EventSummary, type LeagueSeason } from "../api/types";
+import { getGetEventQueryKey, getGetLeagueSeasonQueryKey } from "../api/generated/sbl";
+import { EventStatus, type EventSummary, type League, type LeagueSeason } from "../api/types";
+import type { InvalidateTarget } from "../api/useApi";
 
 /** The site's URL scheme (`docs/site-structure.md`, Stories B-13–B-16). Route words are
  *  English; the league's slug is data. One place, so a link cannot drift from its route. */
@@ -84,3 +86,27 @@ export const lastSailed = (acts: Act[]) => [...acts].reverse().find((a) => a.sta
 
 /** Whether racing has begun — the matchday page then opens on its results. */
 export const hasResults = (act: Act) => act.state === "live" || act.state === "done";
+
+/** Whether the year's season has begun: a race of one of its series has started — the
+ *  backend's one answer (`racing_started`, `event_readiness.racing_started` per act),
+ *  never guessed here from states or dates. Until then a league shows the season, not a
+ *  table (Story B-14, 2026-12-29). */
+export const seasonStarted = (season: Pick<LeagueSeason, "series">) =>
+  season.series.some((s) => s.racing_started === true);
+
+/** What an act page refetches when its event's stream says something changed (Story B-5):
+ *  the event's own queries — the prefixes end in a slash, "/api/events/1" would also match
+ *  12 — and the one league year it sits in, because the act's state, its badge and the Now
+ *  chapter are derived from the events' states there. Never every league (issue #100): each
+ *  open act page refetching all of them per result stalled the API on a matchday. The
+ *  navigation's current years (`components/site/acts.ts`) catch up on their own staleTime. */
+export function eventLiveTargets(event: EventSummary, league: League | null): InvalidateTarget[] {
+  const year = event.series?.year;
+  return [
+    getGetEventQueryKey(event.id),
+    `/api/events/${event.id}/`,
+    `/api/admin/events/${event.id}/`,
+    // The act page's own key (`LeagueGate`: the slug and the URL's year).
+    ...(league && year ? [getGetLeagueSeasonQueryKey(league.slug, { year })] : []),
+  ];
+}

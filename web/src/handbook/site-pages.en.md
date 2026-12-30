@@ -1,7 +1,7 @@
 ---
 id: site-pages
 type: guide
-order: 260
+order: 280
 audience: [administration]
 stories: [R-4, A-16, B-24]
 journey: null

@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, Navigate, useParams, useSearchParams } from "react-router-dom";
 
-import { getGetEventQueryKey, useGetEvent, useListLeagues } from "../../api/generated/sbl";
+import { useGetEvent, useListLeagues } from "../../api/generated/sbl";
 import { EventStatus, type EventSummary, type League } from "../../api/types";
 import { useAsync, useEventAccess } from "../../api/useApi";
 import { useLive } from "../../api/useLive";
@@ -12,9 +12,11 @@ import { Tip } from "../../components/Tip";
 import { SapAttribution } from "../../components/SapAttribution";
 import { ErrorMessage, LiveBadge, Loading, StatusBadge } from "../../components/Blocks";
 import { Card, Panel, PillSwitch, TextCard, tone } from "../../components/site/Cards";
+import { JsonLd } from "../../components/JsonLd";
 import { BARS, DepthPage, PageLoading, SubBar } from "../../components/site/Frame";
 import { eventDates, locationText } from "../../lib/format";
-import { actSlug, currentAct, hasResults, href, lastSailed, stateOf, type Act } from "../../lib/site";
+import { sportsEvent } from "../../lib/jsonLd";
+import { actSlug, currentAct, eventLiveTargets, hasResults, href, lastSailed, stateOf, type Act } from "../../lib/site";
 import { Crew } from "./act/Crew";
 import { NoticeBoard } from "./act/NoticeBoard";
 import { PairingList } from "./act/PairingList";
@@ -121,6 +123,7 @@ function MatchdayView({
       kicker={kicker}
       subnav={subnav}
     >
+      <JsonLd data={sportsEvent(event, actTitle(act), window.location.origin + tabHref(fallback).replace(/\/[^/]+$/, ""))} testId="site-act-json-ld" />
       {/* Where a tab click scrolls to: the tab's top, just under the rows. */}
       <div ref={anchor} aria-hidden />
       {/* At least a screen tall, so a short tab can still be scrolled up to the rows;
@@ -149,30 +152,30 @@ function MatchdayView({
           />
         )}
 
-        {tab === "notice-board" && <LiveNoticeBoard key={event.id} event={event} />}
+        {tab === "notice-board" && <LiveNoticeBoard key={event.id} event={event} league={league} />}
         {/* The tables on a panel, which turns their light colours into the glass's. */}
-        {tab === "results" && <Panel><Results key={event.id} event={event} /></Panel>}
+        {tab === "results" && <Panel><Results key={event.id} event={event} league={league} /></Panel>}
         {tab === "pairing" && <Panel><PairingList key={event.id} eventId={event.id} /></Panel>}
         {tab === "crews" && <Panel><Crew key={event.id} eventId={event.id} /></Panel>}
         {tab === "live" && <LiveTab event={event} />}
         {tab === "media" && <MediaContent league={league?.slug ?? ""} limit={3} />}
-        {tab === "entry" && <Panel><Entry key={event.id} event={event} /></Panel>}
+        {tab === "entry" && <Panel><Entry key={event.id} event={event} league={league} /></Panel>}
       </div>
     </DepthPage>
   );
 }
 
 /** The notice board, refetched when a notice goes up or comes down (Story VA-11). */
-function LiveNoticeBoard({ event }: { event: EventSummary }) {
-  useEventLive(event);
+function LiveNoticeBoard({ event, league }: { event: EventSummary; league: League | null }) {
+  useEventLive(event, league);
   return <NoticeBoard event={event} />;
 }
 
 /** The division's ranking of the act, live while racing (Story B-5). */
-function Results({ event }: { event: EventSummary }) {
+function Results({ event, league }: { event: EventSummary; league: League | null }) {
   const { t } = useTranslation("matchday");
   const detail = useAsync(useGetEvent(event.id));
-  const live = useEventLive(event);
+  const live = useEventLive(event, league);
   return (
     <Async state={detail} testId="matchday" loadingText={t("loading")}>
       {(data) => (
@@ -191,9 +194,9 @@ function Results({ event }: { event: EventSummary }) {
 }
 
 /** The race committee's correction screen (Story WL-2). */
-function Entry({ event }: { event: EventSummary }) {
+function Entry({ event, league }: { event: EventSummary; league: League | null }) {
   const detail = useAsync(useGetEvent(event.id));
-  useEventLive(event);
+  useEventLive(event, league);
   return (
     <Async state={detail} testId="matchday">
       {(data) => <ResultsEntry eventId={event.id} standings={data.standings} />}
@@ -202,16 +205,9 @@ function Entry({ event }: { event: EventSummary }) {
 }
 
 /** Hear about results and transitions while the page is open — published events only, a
- *  draft has no stream. The prefixes end in a slash: "/api/events/1" would also match 12.
- *  The league's year is refetched too: the act's state, its badge and the Now chapter
- *  are derived from the events' states in it. */
-function useEventLive(event: EventSummary) {
-  return useLive(event.published ? `event:${event.id}` : null, [
-    getGetEventQueryKey(event.id),
-    `/api/events/${event.id}/`,
-    `/api/admin/events/${event.id}/`,
-    "/api/leagues/",
-  ]);
+ *  draft has no stream. What is refetched: `eventLiveTargets`. */
+function useEventLive(event: EventSummary, league: League | null) {
+  return useLive(event.published ? `event:${event.id}` : null, eventLiveTargets(event, league));
 }
 
 /** The event's live view — the one it names, else SAP Sailing's (Story B-20; the site's own

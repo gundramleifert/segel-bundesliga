@@ -179,7 +179,12 @@ const SHOTS: Shot[] = [
     as: () => TEAM_MANAGER,
     path: (d) => `/me/club/${d.clubId}/squads`,
     open: async (page) => {
-      await page.locator('[data-testid^="my-club-team-toggle-"]').first().click();
+      // A squad with people in it — the real 2026 registrations have none yet.
+      await page
+        .locator('[data-testid^="my-club-team-open-"]')
+        .filter({ has: page.locator('[data-testid^="my-club-team-size-"]', { hasText: /^[1-9]/ }) })
+        .first()
+        .click();
     },
     waitFor: () => tid("admin-squad-management"),
     clip: () => ({ from: tid("admin-squad-management") }),
@@ -195,7 +200,7 @@ const SHOTS: Shot[] = [
     as: () => TEAM_MANAGER,
     path: (d) => `/me/club/${d.clubId}/crews`,
     open: async (page, d) => {
-      await page.getByTestId(`my-club-event-toggle-${d.eventId}`).click();
+      await page.getByTestId(`my-club-event-open-${d.eventId}`).click();
     },
     waitFor: (d) => tid(`my-club-lineup-${d.eventId}`),
     clip: (d) => ({ from: tid(`my-club-lineup-${d.eventId}`) }),

@@ -591,8 +591,8 @@ Acceptance criteria:
   shows — no sidebar on a public page, signed in or not; *My space* in its header, and
   *Work on this* on the public page of an object I work on.
 - **Two levels, never a tree.** The **context switcher** in the header names the one
-  context I am working in — *Me*, the *League office* (only with a site relation), a club,
-  a series or an event — and lists mine: those `GET /api/me/contexts` returns, each with my
+  context I am working in — *Me*, the *League office* (only with work there), the *Jury
+  office* (the jury organizer's, JU-1), a club, a series or an event — and lists mine: those `GET /api/me/contexts` returns, each with my
   relations as chips and its waiting count; events upcoming first, past folded; drafts
   after the current year. Objects I reach only through another (a series manager's events)
   are opened from inside it and then kept under **Recent**. The **section sidebar** lists
@@ -650,7 +650,8 @@ Acceptance criteria:
     series `overview team events standings registrations dates scoring officials news`;
     event `overview crew general clubs boats pairing publication people check-in
     race-control results trackers notice-board my-claims decide-claims news`;
-    league office `overview clubs series events sailors accounts news media imports`.
+    league office `overview clubs series events sailors accounts news media imports`;
+    jury office `overview events pool season` (#91).
   - **Code → section**: `waiver` → series `team` / event `crew`; `ward_waiver` → Me
     `children`; `documents_expired` → Me `documents`; `claim_rejected` → Me `claims`, or
     `my-claims` on the event or club card it sits on; `claims` → club/event
@@ -711,7 +712,17 @@ list.
 **The league office** (#32): `/office/<section>` is a context of the workspace, there
 only with a site relation (`office` on `GET /api/me/contexts`), its sections by those
 relations — the site's `admin` all of them, a site `editor` *News* and *Media*, the site's
-`race_officer` *Events* (Story A-11 has the criteria). The account menu's *League office*
+`race_officer` *Events* (Story A-11 has the criteria). A site relation that gives none of
+its sections — the jury organizer's alone — shows no league office (#91).
+
+**The jury office** (#91): `/me/jury/<section>` — *Overview*, *Events*, *Pool*, *Season*.
+An event is **a page of its own inside *Events*** (`/me/jury/events/<id>`; its name a
+crumb after *Events*, a back link to the list) with its jury and writing to it — as a
+club's squad is a page inside *Squads*, not a context of its own (decided 2026-12-23: no
+row opening in place, no card inside a card; the former addresses `?event=<id>` and
+`/me/jury/event/<id>/…` are not kept). Declared like every context
+(`jury` in `lib/workspace.ts`), for the site's `admin` and
+`jury_organizer` while the feature `jury` is on (Stories JU-1…JU-6). The account menu's *League office*
 reads the same answer. Its creation pages are `/office/<area>/new` (and a post's
 `/office/news/:id`); an organizer of a series or a club creates an event at
 `/me/event/new` (VA-6, A-6), a series' or an event's editor writes a post at
@@ -757,7 +768,10 @@ manager opens the event from the series and gets *Set up* as its own manager wou
   **Sailors** were two until 2026-10-26), **Minors & guardians** (V-13),
   **Waivers** (V-14); *Racing*: **Squads** (one row per series registration and per
   stand-alone event, each opening its squad — V-1), **Events & crews** (one row per team
-  the club enters, each opening its crew — V-2, VA-13), **Hosting** (the events the club
+  the club enters, each opening its crew — V-2, VA-13) — a squad and an entry each **a
+  page of its own** inside the section (`/me/club/<id>/squads/<team>`,
+  `/me/club/<id>/crews/<event>`; its name a crumb after the section's, a back link to
+  the list — decided 2026-12-23, no card inside a card), **Hosting** (the events the club
   hosts, each opening `/me/event/<id>`, and *+ New event*, the event wizard); *Money*:
   **My claims**, **Decide claims** (to decide, then each approved one to pay by hand),
   **Payment runs** (SEPA file, open runs, books — F-7), **Bank account**; *Club*: **Club
@@ -848,6 +862,118 @@ Acceptance criteria:
 - Deleting the account deletes it.
 
 Tests: `api/tests/stories/test_personal_space.py::TestBankAccount`
+
+### S-11 ● Let an AI assistant work on the site with my rights
+As a **signed-in person** — a team manager, an organizer, an editor, the league office — I
+want to **give an AI assistant (Claude, or any MCP client) a key of my own**, so that **it
+can do on the site what I may do in the browser — read and fill series, events, squads,
+lineups, results, news — while I keep control of what it may and when it stops**
+(issue #97, decided by the owner 2026-12-23).
+
+Acceptance criteria:
+- **Access tokens** are mine: *Me › Access tokens* (`/me/profile/tokens`) lists them —
+  name, scope, expiry, the token's first characters — makes one and revokes one
+  (`/api/me/tokens`). A token has a **name**, a **scope** — `read` (r) or `read_write`
+  (rw) — and an **expiry date**, at most a year ahead. The secret is answered **once**, at
+  creation; only its SHA-256 is stored. Nobody else sees or revokes my tokens, and a token
+  cannot manage tokens (the token routes are not reachable through it).
+- A token is accepted **only on the MCP endpoint** (`/api/mcp`, streamable HTTP,
+  `Authorization: Bearer sbl_pat_…`), never as a session on the REST API (decided
+  2026-12-23: the browser's session is the only key to the REST API). An unknown, expired
+  or revoked token is refused (401) before anything runs; **revoking or expiry takes effect
+  on the next call**, since the token is looked up on every call and the person's roles are
+  read fresh as on every request.
+- **Every tool calls the real route in-process, as me**: the route's guards,
+  `app/authz.py`, the who-may rows and its Problems apply unchanged — the MCP layer adds no
+  permission and takes none away. A refusal reaches the assistant as the route's Problem
+  (status and code).
+- **What is reachable**: every operation of the API **except** a short, named list
+  (`app/mcp.py::EXCLUDED_PATHS`, `EXCLUDED`): every development route (all of `/api/dev`, by
+  its path); deleting my account; accepting the
+  confidentiality undertaking or a club's DPA (a person's own declaration); setting or
+  removing my password (a token never becomes the account); creating, downloading or
+  issuing a payment (the SEPA file, the GiroCode, marking a claim or a run paid, taking a
+  payment back);
+  signing in (a token holder is signed in already); the service routes (`/`, `/health`,
+  `/llms.txt`). The
+  check: reachable operations = the OpenAPI operations minus exactly that list.
+- **Each tool says what it does to the site** (2026-12-30), from its HTTP method, in one
+  place: a GET reads (`readOnlyHint`), a DELETE destroys (`destructiveHint`), a GET, PUT,
+  PATCH or DELETE may be repeated (`idempotentHint`); none reaches outside the site
+  (`openWorldHint: false`); its title is the operation's summary. So an assistant can let
+  reading run without asking and ask twice before deleting. A PATCH here sets the fields
+  it is given and never appends or counts — each one read and named in the test, so a new
+  PATCH fails until someone has looked at it.
+- **My space is mine** (2026-12-30): *Me* holds my own claims — start, change, submit,
+  withdraw — not deciding others' claims; approving, rejecting and the claims waiting for
+  a decision are in *Club* and *Event*, where those who decide work.
+- **Few tools, all operations** (decided 2026-12-23, the owner's concern that ~220 tool
+  definitions fill an assistant's context): the tool list holds a **named, curated set**
+  for the frequent jobs (`app/mcp.py::DIRECT_TOOLS` — events, series, standings, news,
+  the notice board, squads, lineups, results, the jury office), plus `find_operations`
+  (search the other operations by words, answers their parameters), `describe_operation`
+  (one operation's full input schema) and `call_operation` (call one by name).
+- **One endpoint per area of the site as people know it** (decided by the owner
+  2026-12-29), beside `/api/mcp` with everything: `/api/mcp/office` (the league office),
+  `/api/mcp/club` (a club's administration), `/api/mcp/event` (set-up, entries, notice
+  board, draw), `/api/mcp/race` (the race committee: races and results), `/api/mcp/jury`
+  (the jury office), `/api/mcp/editorial` (news, press, pictures), `/api/mcp/me` (my
+  profile, waivers, documents, jury answers, claims). An assistant connected to one sees
+  only that area's operations, **every one of them as a tool**, and no generic tool
+  (decided by the owner 2026-12-30); the curated list and the generic tools are the whole
+  set's (`/api/mcp`) alone.
+- **The areas come from data, written once**: `web/src/lib/workspace.json` — each area
+  takes the routes of the workspace sections it names, plus the path prefixes beside it
+  (`areas` there) for what no section stands for. The API builds the endpoints from it,
+  and *Access tokens* shows its lines from it. The check: every reachable operation is in
+  at least one area, and each area holds exactly what that file says.
+- A token may be **limited to areas** when made (default: all); used on an area it does
+  not hold, or on `/api/mcp` while limited, it is refused (403 `token-area-refused`).
+  After making a token, the page shows the ready `claude mcp add` line for each endpoint
+  it may use.
+- **Signing in from an AI app (OAuth 2.1)** (decided by the owner 2026-12-30), so that
+  claude.ai, the Claude apps or another connector-based client connect without a pasted
+  token. The site is its own authorization server, per the MCP authorization spec:
+  protected-resource metadata per endpoint (RFC 9728,
+  `/.well-known/oauth-protected-resource/api/mcp[/<area>]`, named in the 401's
+  `WWW-Authenticate: Bearer resource_metadata=…`), authorization-server metadata (RFC 8414,
+  issuer `/api/oauth`), dynamic client registration (RFC 7591; redirect addresses https or
+  loopback, matched exactly; registration rate-limited), the authorization code with
+  **PKCE S256 only**, the `resource` parameter (RFC 8707) naming the endpoint the grant is
+  for, refresh tokens that rotate on every use, and revocation. The protocol's checks are
+  the MCP SDK's (`mcp.server.auth`), not ours.
+- Signing in there is **the site's own sign-in** (the e-mail code, or the password where it
+  is open) — no second way in; then a **consent page** names the client and where it
+  sends me back, says that it will act as me, and lets me choose read or read and write,
+  the areas (the requested endpoint's preselected) and the expiry; *Allow* or *Deny*.
+- **The grant is an access token like the others**: the same row, the same check, the
+  same scope and areas, listed under *Me › Access tokens* with the client's name and
+  revoked there — which ends its refresh token too. An access token from OAuth lives an
+  hour and is renewed with the refresh token, within the expiry I chose. Granting and
+  revoking are in the audit log.
+- An **area endpoint asks for sign-in** (401 with the metadata) when called without a
+  token, so that an OAuth client starts there; `/api/mcp` stays open to guests for the
+  public reading (Story B-26).
+- An **r token** sees only reading tools; `find_operations` finds only reading
+  operations, and every writing operation is refused — by the MCP layer, and again by the
+  route (`token-read-only`) should one get through.
+- **Writes made through MCP are marked** in the audit log: the actor is "<my address> via
+  MCP".
+- **A rate limit per token** (in-process, shared by all endpoints, per API process — with
+  two processes up to twice that: a burst of 60 messages, then 10 a second; `SBL_MCP_RATE_PER_SECOND`, `SBL_MCP_BURST`); exceeding it answers an error,
+  not a queue.
+- The feature is switched on per installation (`SBL_FEATURES` contains `mcp`): off, the
+  endpoint does not exist and *Access tokens* is not offered.
+- The privacy policy and the DPA say that tokens exist, what r and rw allow, that what an
+  assistant sends to its provider is the person's own decision, that tokens are stored
+  hashed and can be revoked — **only while `mcp` is on**: a legal text claims only what
+  the site does (decided 2026-12-23).
+
+Tests: `api/tests/stories/test_mcp.py::TestAccessTokens`, `web/tests/test_legal_features.ts`,
+`api/tests/stories/test_mcp.py::TestMcpWithMyRights`,
+`api/tests/stories/test_mcp.py::TestWhatIsReachable`,
+`api/tests/stories/test_mcp.py::TestAreas`, `api/tests/stories/test_mcp_oauth.py`,
+`e2e/access-tokens.spec.ts`, `e2e/mcp-oauth.spec.ts`
 
 ### B-18 ◐ The help for what I do
 As **someone signed in** — a sailor, a team manager, an organizer, a race officer, a

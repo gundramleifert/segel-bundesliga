@@ -1,12 +1,14 @@
-"""The league's pool of judges and who sits on which jury — Stories JU-1–JU-5,
+"""The league's pool of judges and who sits on which jury — Stories JU-1–JU-6,
 `app/services/jury.py`.
 
-``router`` is the jury organizer's (`/office/jury`), ``me_router`` the judge's
+``router`` is the jury organizer's (the jury office, `/me/jury`, #91), ``me_router`` the judge's
 (*Me › Jury*). Each write commits first and mails after: a mail about a row that did not
 land would be a mail about nothing.
 """
 
 from __future__ import annotations
+
+from collections.abc import Iterable
 
 from fastapi import APIRouter, Depends, Query, Response, status
 from sqlalchemy import select
@@ -18,10 +20,10 @@ from app.config import settings
 from app.db import get_session
 from app.filters import JudgeFilter
 from app.listing import ListDepends
-from app.mail import send_jury_approval, send_jury_invitation, send_jury_message
-from app.models import Event, JuryRequest
+from app.mail import jury_invitation, jury_message, send_all, send_jury_approval, site_sender
+from app.models import DEFAULT_RECIPIENTS, Event, JuryFilterState, JuryRequest
 from app.models.auth import ObjectType, Relation, User
-from app.pagination import Page, PageInput, PageParams, apply_search, page_of, paginate
+from app.pagination import Page, PageInput, PageParams, apply_search, paginate
 from app.problems import Problem
 from app.schemas.jury import (
     AnswerIn,
@@ -31,11 +33,15 @@ from app.schemas.jury import (
     JudgeIn,
     JudgeOut,
     JuryEventOut,
+    JuryMessageIn,
     JuryRequestOut,
+    JuryStaffingOut,
     LicencesIn,
     MessageIn,
     MessageOut,
     MyJuryOut,
+    RecipientOut,
+    RecipientsOut,
 )
 from app.services import grants, jury
 
@@ -49,7 +55,7 @@ me_router = APIRouter(prefix="/api/me/jury", tags=["jury"])
 MY_JURY = "/me/profile/jury"
 
 
-def _event_out(event: Event) -> JuryEventOut:
+def _event_out(event: Event, *, staffing: JuryStaffingOut | None = None) -> JuryEventOut:
     return JuryEventOut(
         id=event.id,
         title=event.title,
@@ -58,6 +64,7 @@ def _event_out(event: Event) -> JuryEventOut:
         status=event.status,
         published=event.published,
         series=event.series.short_name if event.series else None,
+        staffing=staffing,
     )
 
 
@@ -108,29 +115,31 @@ async def list_judges(
 ) -> Page[JudgeOut]:
     """Stories JU-1, JU-3: every judge, their licences and their state at the events picked."""
     stmt = filters.sort(filters.filter(select(User).where(User.id.in_(await _pool_ids(session)))))
-    users, total = await paginate(session, stmt, params)
-    ids = [u.id for u in users]
-    licences = await jury.licences_of(session, ids)
-    states: dict[int, dict[str, str]] = {}
-    if event_ids := _event_ids(events):
-        rows = await session.execute(
-            select(JuryRequest).where(
-                JuryRequest.user_id.in_(ids), JuryRequest.event_id.in_(event_ids)
+
+    async def page(users):
+        ids = [u.id for u in users]
+        licences = await jury.licences_of(session, ids)
+        states: dict[int, dict[str, str]] = {}
+        if event_ids := _event_ids(events):
+            rows = await session.execute(
+                select(JuryRequest).where(
+                    JuryRequest.user_id.in_(ids), JuryRequest.event_id.in_(event_ids)
+                )
             )
-        )
-        for r in rows.scalars():
-            states.setdefault(r.user_id, {})[str(r.event_id)] = r.state
-    items = [
-        JudgeOut(
-            user_id=u.id,
-            name=u.display_name,
-            email=u.email,
-            licences=licences.get(u.id, []),
-            states=states.get(u.id, {}),
-        )
-        for u in users
-    ]
-    return page_of(items, total, params)
+            for r in rows.scalars():
+                states.setdefault(r.user_id, {})[str(r.event_id)] = r.state
+        return [
+            JudgeOut(
+                user_id=u.id,
+                name=u.display_name,
+                email=u.email,
+                licences=licences.get(u.id, []),
+                states=states.get(u.id, {}),
+            )
+            for u in users
+        ]
+
+    return await paginate(session, stmt, params, transformer=page)
 
 
 @router.get("/candidates", response_model=Page[CandidateOut], summary="Accounts to add as judges")
@@ -142,9 +151,14 @@ async def list_jury_candidates(
     """Story JU-1: active accounts not yet in the pool."""
     stmt = select(User).where(User.is_active.is_(True), User.id.not_in(await _pool_ids(session)))
     stmt = apply_search(stmt, q, User.display_name, User.email).order_by(User.display_name, User.id)
-    users, total = await paginate(session, stmt, params)
-    items = [CandidateOut(user_id=u.id, name=u.display_name, email=u.email) for u in users]
-    return page_of(items, total, params)
+    return await paginate(
+        session,
+        stmt,
+        params,
+        transformer=lambda users: [
+            CandidateOut(user_id=u.id, name=u.display_name, email=u.email) for u in users
+        ],
+    )
 
 
 @router.post(
@@ -189,15 +203,20 @@ async def list_jury_events(
     params: PageParams = PageInput,
     session: AsyncSession = Depends(get_session),
 ) -> Page[JuryEventOut]:
-    """Story JU-3: every event not over, drafts included, the next first."""
+    """Story JU-3: every event not over, drafts included, the next first — each with its
+    staffing, how many judges stand in each state there (#91)."""
     stmt = (
         select(Event)
         .options(selectinload(Event.series))
         .where(Event.status.not_in(jury.CLOSED))
         .order_by(Event.starts_on.is_(None), Event.starts_on, Event.id)
     )
-    events, total = await paginate(session, stmt, params)
-    return page_of([_event_out(e) for e in events], total, params)
+
+    async def page(events):
+        counts = await jury.staffing(session, [e.id for e in events])
+        return [_event_out(e, staffing=JuryStaffingOut(**counts[e.id])) for e in events]
+
+    return await paginate(session, stmt, params, transformer=page)
 
 
 @router.post("/invitations", response_model=InvitationsOut, summary="Ask judges for events")
@@ -210,15 +229,21 @@ async def invite_judges(
     asked; a pair asked before is left as it was."""
     invited = await jury.invite(session, body.event_ids, body.user_ids)
     await session.commit()
-    for asked in invited.asked:
-        await send_jury_invitation(
-            asked.user.email,
-            name=asked.user.display_name,
-            organizer=acting.display_name,
-            events=[e.title for e in asked.events],
-            note=body.note,
-            link=f"{settings.site_url}{MY_JURY}",
-        )
+    sender = await site_sender(session)
+    await send_all(
+        [
+            jury_invitation(
+                asked.user.email,
+                name=asked.user.display_name,
+                organizer=acting.display_name,
+                events=[e.title for e in asked.events],
+                note=body.note,
+                link=f"{settings.site_url}{MY_JURY}",
+                by=sender,
+            )
+            for asked in invited.asked
+        ]
+    )
     return InvitationsOut(
         created=invited.created, existing=invited.existing, mailed=len(invited.asked)
     )
@@ -232,15 +257,80 @@ async def message_judges(
 ) -> MessageOut:
     """Story JU-3: one mail to each judge ticked — only the pool."""
     users = await jury.judges(session, body.user_ids)
-    for user in users.values():
-        await send_jury_message(
+    return await _write(session, users.values(), acting, body.subject, body.text)
+
+
+async def _write(
+    session: AsyncSession,
+    users: Iterable[User], acting: User, subject: str, text: str, *, event: str | None = None
+) -> MessageOut:
+    """One mail to each judge, the organizer named as its sender (JU-3, JU-6) — all of
+    them over one connection (`app.mail.send_all`)."""
+    sender = await site_sender(session)
+    outgoing = [
+        jury_message(
             user.email,
             name=user.display_name,
             organizer=acting.display_name,
-            subject=body.subject,
-            text=body.text,
+            subject=subject,
+            text=text,
+            event=event,
+            by=sender,
         )
-    return MessageOut(mailed=len(users))
+        for user in users
+    ]
+    await send_all(outgoing)
+    return MessageOut(mailed=len(outgoing))
+
+
+@router.get(
+    "/events/{event_id}/recipients",
+    response_model=RecipientsOut,
+    summary="Whom a message to an event would reach",
+)
+async def count_event_recipients(
+    event_id: int,
+    states: list[JuryFilterState] = Query(default=DEFAULT_RECIPIENTS, min_length=1),
+    session: AsyncSession = Depends(get_session),
+) -> RecipientsOut:
+    """Story JU-6: whom a message to these states would reach — how many, and their names
+    in name order — before writing."""
+    people = await jury.recipients_at(session, event_id, states)
+    return RecipientsOut(
+        recipients=len(people),
+        people=[RecipientOut(user_id=user_id, name=name) for user_id, name in people],
+    )
+
+
+@router.post(
+    "/events/{event_id}/messages", response_model=MessageOut, summary="Write to an event's judges"
+)
+async def message_event_jury(
+    event_id: int,
+    body: JuryMessageIn,
+    session: AsyncSession = Depends(get_session),
+    acting: User = Depends(current_user),
+) -> MessageOut:
+    """Story JU-6: one mail to each judge in any of the states picked, found when sent."""
+    event, users = await jury.judges_at(session, event_id, body.states)
+    return await _write(session, users, acting, body.subject, body.text, event=event.title)
+
+
+@router.delete(
+    "/events/{event_id}/requests/{user_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    summary="Withdraw a request not approved",
+)
+async def withdraw_request(
+    event_id: int,
+    user_id: int,
+    session: AsyncSession = Depends(get_session),
+) -> Response:
+    """Story JU-3: the request goes — asked, available or declined; no mail (decided
+    2026-12-23). An approved judge is taken off instead (`jury-request-approved`)."""
+    await jury.withdraw(session, event_id, user_id)
+    await session.commit()
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
 # ---------------------------------------------------------------- approving (JU-5)

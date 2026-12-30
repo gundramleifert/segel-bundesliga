@@ -20,6 +20,7 @@ export const Section = {
   claims: 'claims',
   documents: 'documents',
   bank: 'bank',
+  tokens: 'tokens',
   children: 'children',
   jury: 'jury',
   minors: 'minors',
@@ -59,4 +60,6 @@ export const Section = {
   pages: 'pages',
   feeds: 'feeds',
   site: 'site',
+  pool: 'pool',
+  season: 'season',
 } as const;

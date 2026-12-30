@@ -7,6 +7,7 @@ import { errorText, useInvalidate } from "../../api/useApi";
 import { ErrorMessage } from "../../components/Blocks";
 import { formatDate } from "../../lib/format";
 import { LegalSections, type LegalSection } from "../../components/LegalText";
+import type { LegalLine } from "../../lib/legal";
 import { useSite } from "../../lib/useSite";
 
 /** Story V-17: the club's admin reads and accepts the data processing agreement in force —
@@ -30,13 +31,17 @@ export function ClubDpa({ clubId }: { clubId: number }) {
 
   if (!status.data || !processor) return null;
   // `returnObjects` hands the sections back unformatted (the ICU formatter sees only
-  // strings), so the one value in them is filled in here.
-  const fill = (text: string) => text.replaceAll("{processor}", processor);
+  // strings), so the values in them — the processor, its contact address — are filled in
+  // here; a line that holds only while a feature is on keeps its feature (`lib/legal.ts`).
+  const contact = site.contact_email || window.location.host;
+  const fill = (text: string) => text.replaceAll("{processor}", processor).replaceAll("{contact}", contact);
+  const fillLine = (line: LegalLine): LegalLine =>
+    typeof line === "string" ? fill(line) : { ...line, text: fill(line.text) };
   const sections = (legal("dpa.sections", { returnObjects: true }) as LegalSection[]).map((section) => ({
     ...section,
     heading: fill(section.heading),
-    paragraphs: section.paragraphs.map(fill),
-    items: section.items?.map(fill),
+    paragraphs: section.paragraphs.map(fillLine),
+    items: section.items?.map(fillLine),
     open: section.open && fill(section.open),
   }));
   const text = (

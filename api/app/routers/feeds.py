@@ -16,7 +16,7 @@ from app.db import get_session
 from app.filters import FeedItemFilter
 from app.listing import ListDepends
 from app.models import Feed, FeedItem
-from app.pagination import Page, PageInput, PageParams, page_of, paginate
+from app.pagination import Page, PageInput, PageParams, paginate
 from app.schemas.feeds import (
     FeedAdmin,
     FeedCreate,
@@ -76,8 +76,12 @@ async def list_feed_items(
 ) -> Page[FeedItemOut]:
     """Newest first, a page at a time; ``feed_id`` narrows to one source (Story B-25).
     Each links out — nothing of the article is kept but its feed's short summary."""
-    rows, total = await paginate(session, filters.sort(filters.filter(service.items())), params)
-    return page_of([_item(r) for r in rows], total, params)
+    return await paginate(
+        session,
+        filters.sort(filters.filter(service.items())),
+        params,
+        transformer=lambda rows: [_item(r) for r in rows],
+    )
 
 
 # ---------------------------------------------------------------- editorial

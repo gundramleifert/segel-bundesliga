@@ -71,6 +71,14 @@
   "file": "docs/userstories/administration.md",
   "anchor": "a-17--bring-a-clubs-wordpress-site-over"
  },
+ "A-18": {
+  "title": "The site's admin is bound to confidentiality before the role takes effect",
+  "status": "●",
+  "role": "Administration",
+  "phase": "Accounts and roles",
+  "file": "docs/userstories/administration.md",
+  "anchor": "a-18--the-sites-admin-is-bound-to-confidentiality-before-the-role-takes-effect"
+ },
  "A-2": {
   "title": "Create matchday",
   "status": "●",
@@ -278,6 +286,14 @@
   "phase": "The site",
   "file": "docs/userstories/visitor.md",
   "anchor": "b-25--news-gathered-from-other-sites"
+ },
+ "B-26": {
+  "title": "An AI assistant reads the public site",
+  "status": "●",
+  "role": "Visitor and Fans",
+  "phase": "The site",
+  "file": "docs/userstories/visitor.md",
+  "anchor": "b-26--an-ai-assistant-reads-the-public-site"
  },
  "B-3": {
   "title": "View pairing list",
@@ -1528,6 +1544,14 @@
   "file": "docs/userstories/race-committee.md",
   "anchor": "ju-5--the-jury-organizer-approves-or-assigns--and-the-judge-is-the-events-jury"
  },
+ "JU-6": {
+  "title": "The jury organizer writes to an event's judges in one step, by their state",
+  "status": "●",
+  "role": "Race Committee",
+  "phase": "Before the season: the jury",
+  "file": "docs/userstories/race-committee.md",
+  "anchor": "ju-6--the-jury-organizer-writes-to-an-events-judges-in-one-step-by-their-state"
+ },
  "L-1": {
   "title": "See the boats move",
   "status": "◐",
@@ -1607,6 +1631,14 @@
   "phase": "Before the season: the waiver",
   "file": "docs/userstories/sailor.md",
   "anchor": "s-1--submit-the-liability-waiver-for-each-competition-i-am-entered-in"
+ },
+ "S-11": {
+  "title": "Let an AI assistant work on the site with my rights",
+  "status": "●",
+  "role": "Sailor",
+  "phase": "My profile",
+  "file": "docs/userstories/sailor.md",
+  "anchor": "s-11--let-an-ai-assistant-work-on-the-site-with-my-rights"
  },
  "S-2": {
   "title": "Upload own photo, edit own name and birthdate",

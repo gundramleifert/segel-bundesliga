@@ -1,4 +1,4 @@
-"""The league's pool of judges, and who sits on which jury (Stories JU-1–JU-5).
+"""The league's pool of judges, and who sits on which jury (Stories JU-1–JU-6).
 
 Two tuples carry the facts the rest of the site reads: ``user:judge:site`` — in the pool —
 and ``user:jury:event`` — on that event's jury, which is what opens the event in the
@@ -12,19 +12,30 @@ did not land would be a mail about nothing.
 
 from __future__ import annotations
 
+from collections import Counter, defaultdict
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field
 
-from sqlalchemy import delete, select
+from sqlalchemy import ColumnElement, delete, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from app import authz
-from app.models import Event, EventStatus, JudgeLicence, JudgeLicenceHolding, JuryRequest
+from app.models import (
+    Event,
+    EventStatus,
+    JudgeLicence,
+    JudgeLicenceHolding,
+    JuryFilterState,
+    JuryRequest,
+    JuryState,
+    jury_holders,
+)
 from app.models.auth import ObjectRef, ObjectType, Relation, User
 from app.models.base import utcnow
 from app.problems import Problem
 from app.services import grants
+from app.services.lookup import get_or_404
 
 #: An event in one of these states takes no more asking or approving.
 CLOSED = frozenset({EventStatus.FINAL, EventStatus.CANCELLED})
@@ -181,6 +192,52 @@ async def invite(
     return Invited(created=created, existing=len(existing), asked=list(asked.values()))
 
 
+def _holding(event_id: int, states: Iterable[JuryFilterState]) -> ColumnElement[bool]:
+    """A judge in any of ``states`` at the event — the pool column's sets
+    (:func:`~app.models.jury.jury_holders`): an approved judge since taken out of the pool
+    included, a ``jury`` given another way (Z-2) not."""
+    return or_(*(User.id.in_(jury_holders(event_id, s)) for s in set(states)))
+
+
+async def judges_at(
+    session: AsyncSession, event_id: int, states: Iterable[JuryFilterState]
+) -> tuple[Event, list[User]]:
+    """The event and its judges in any of ``states`` (JU-6)."""
+    event = await get_or_404(session, Event, event_id)
+    rows = await session.execute(select(User).where(_holding(event_id, states)).order_by(User.id))
+    return event, list(rows.scalars())
+
+
+async def recipients_at(
+    session: AsyncSession, event_id: int, states: Iterable[JuryFilterState]
+) -> list[tuple[int, str]]:
+    """Whom :func:`judges_at` would find — id and name only, in name order, one query
+    (JU-6: one must know whom one writes to)."""
+    await get_or_404(session, Event, event_id)
+    rows = await session.execute(
+        select(User.id, User.display_name)
+        .where(_holding(event_id, states))
+        .order_by(User.display_name, User.id)
+    )
+    return [(user_id, name) for user_id, name in rows.all()]
+
+
+async def staffing(
+    session: AsyncSession, event_ids: Iterable[int]
+) -> defaultdict[int, Counter[JuryState]]:
+    """Per event, how many judges stand in each :class:`JuryState` there (JU-3, #91) —
+    counted in the database, an event nobody was asked for an empty count."""
+    out: defaultdict[int, Counter[JuryState]] = defaultdict(Counter)
+    rows = await session.execute(
+        select(JuryRequest.event_id, JuryRequest.approved, JuryRequest.available, func.count())
+        .where(JuryRequest.event_id.in_(set(event_ids)))
+        .group_by(JuryRequest.event_id, JuryRequest.approved, JuryRequest.available)
+    )
+    for event_id, approved, available, n in rows:
+        out[event_id][JuryState.of(approved, available)] += n
+    return out
+
+
 # ---------------------------------------------------------------- answering (JU-4)
 
 
@@ -280,3 +337,20 @@ async def take_off(
         # Put on directly and taken off again: nothing was ever asked or answered.
         await session.delete(request)
     return request
+
+
+async def withdraw(session: AsyncSession, event_id: int, user_id: int) -> None:
+    """Story JU-3: a request not approved — asked, available or declined — is withdrawn:
+    the row goes, and with it the judge's *Me › Jury* entry and its to-do. An approved
+    judge is taken off instead (:func:`take_off`); nobody is mailed either way."""
+    request = await request_of(session, event_id, user_id)
+    if request is None:
+        raise Problem(404, "jury-request-not-found", "Nobody asked this judge for this event.")
+    if request.approved:
+        raise Problem(
+            409,
+            "jury-request-approved",
+            "This judge is on the event's jury: take them off instead.",
+        )
+    await session.delete(request)
+

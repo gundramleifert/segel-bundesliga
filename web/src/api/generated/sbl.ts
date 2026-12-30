@@ -64,7 +64,10 @@ import type {
   ClubPageUpdate,
   ClubUpdate,
   ClubWaiverList,
+  ConfidentialityIn,
+  ConfidentialityOut,
   ConfirmWaiver,
+  CountEventRecipientsParams,
   CourseIn,
   CourseOut,
   CrewOut,
@@ -103,6 +106,7 @@ import type {
   GetClubLogoParams,
   GetClubParams,
   GetLeagueSeasonParams,
+  GetOauthRequestParams,
   GetPersonParams,
   GetPersonPhotoParams,
   GuardianOut,
@@ -123,6 +127,7 @@ import type {
   ItemCreate,
   JudgeIn,
   JudgeOut,
+  JuryMessageIn,
   JuryRequestOut,
   LeagueOut,
   LeagueSeason,
@@ -167,6 +172,9 @@ import type {
   NetworkProbeOut,
   NetworkProbeParams,
   NoteBody,
+  OAuthAnswer,
+  OAuthDecision,
+  OAuthRequestOut,
   OidcLogin,
   OldAddress,
   OldAddressParams,
@@ -206,12 +214,16 @@ import type {
   PersonMeUpdate,
   PersonUpdate,
   PersonalDocumentOut,
+  PersonalTokenCreate,
+  PersonalTokenCreated,
+  PersonalTokenOut,
   PictureOut,
   PostAdminOut,
   PostCreate,
   PostOut,
   PostUpdate,
   PracticeSeasonParams,
+  PreSeasonOut,
   ProblemDetails,
   ProvidersOut,
   PublishResult,
@@ -220,6 +232,7 @@ import type {
   RaceSignalIn,
   RaceStartIn,
   ReadTuplesParams,
+  RecipientsOut,
   RegisterAccount202,
   Registration,
   RunCreate,
@@ -869,6 +882,9 @@ export const getGetLeagueSeasonUrl = (slug: string,
  * Addressed by **slug**, unlike the rest of this router: the league's path is the
  * public URL (`docs/site-structure.md`), stable across years, and the slug is data an
  * admin chooses once. Published series and events only, as everywhere here.
+ *
+ * Answered from a short cache keyed by the data's version (`app/cache.py`): many asking
+ * at once cost one computation, and a change is never served stale.
  * @summary One year of a league
  */
 export const getLeagueSeason = async (slug: string,
@@ -14304,6 +14320,471 @@ export const useDeleteMyBankAccount = <TError = ErrorType<ProblemDetails>,
       return useMutation(getDeleteMyBankAccountMutationOptions(options), queryClient);
     }
 
+export const getListMyTokensUrl = () => {
+
+
+
+
+  return `/api/me/tokens`
+}
+
+/**
+ * Newest first; an expired one stays listed until revoked.
+ * @summary My access tokens
+ */
+export const listMyTokens = async ( options?: RequestInit): Promise<PersonalTokenOut[]> => {
+
+  return http<PersonalTokenOut[]>(getListMyTokensUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListMyTokensQueryKey = () => {
+    return [
+    `/api/me/tokens`
+    ] as const;
+    }
+
+
+export const getListMyTokensQueryOptions = <TData = Awaited<ReturnType<typeof listMyTokens>>, TError = ErrorType<ProblemDetails>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMyTokens>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListMyTokensQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listMyTokens>>> = ({ signal }) => listMyTokens({ signal });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listMyTokens>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListMyTokensQueryResult = NonNullable<Awaited<ReturnType<typeof listMyTokens>>>
+export type ListMyTokensQueryError = ErrorType<ProblemDetails>
+
+
+export function useListMyTokens<TData = Awaited<ReturnType<typeof listMyTokens>>, TError = ErrorType<ProblemDetails>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMyTokens>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listMyTokens>>,
+          TError,
+          Awaited<ReturnType<typeof listMyTokens>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListMyTokens<TData = Awaited<ReturnType<typeof listMyTokens>>, TError = ErrorType<ProblemDetails>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMyTokens>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listMyTokens>>,
+          TError,
+          Awaited<ReturnType<typeof listMyTokens>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListMyTokens<TData = Awaited<ReturnType<typeof listMyTokens>>, TError = ErrorType<ProblemDetails>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMyTokens>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary My access tokens
+ */
+
+export function useListMyTokens<TData = Awaited<ReturnType<typeof listMyTokens>>, TError = ErrorType<ProblemDetails>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMyTokens>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getListMyTokensQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getCreateMyTokenUrl = () => {
+
+
+
+
+  return `/api/me/tokens`
+}
+
+/**
+ * The answer carries the token itself, the only time it is shown.
+ * @summary Make an access token
+ */
+export const createMyToken = async (personalTokenCreate: PersonalTokenCreate, options?: RequestInit): Promise<PersonalTokenCreated> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return http<PersonalTokenCreated>(getCreateMyTokenUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(personalTokenCreate)
+  }
+);}
+
+
+
+
+
+export const getCreateMyTokenMutationKey = () => ['createMyToken'] as const;
+
+export const getCreateMyTokenMutationOptions = <TError = ErrorType<ProblemDetails>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createMyToken>>, TError,CreateMyTokenMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof createMyToken>>, TError,CreateMyTokenMutationVariables, TContext> => {
+
+const mutationKey = getCreateMyTokenMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createMyToken>>, CreateMyTokenMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  createMyToken(data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateMyTokenMutationResult = NonNullable<Awaited<ReturnType<typeof createMyToken>>>
+    export type CreateMyTokenMutationBody = BodyType<PersonalTokenCreate>
+    export type CreateMyTokenMutationError = ErrorType<ProblemDetails>
+    export type CreateMyTokenMutationVariables = {data: BodyType<PersonalTokenCreate>}
+
+    /**
+ * @summary Make an access token
+ */
+export const useCreateMyToken = <TError = ErrorType<ProblemDetails>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createMyToken>>, TError,CreateMyTokenMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof createMyToken>>,
+        TError,
+        CreateMyTokenMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateMyTokenMutationOptions(options), queryClient);
+    }
+
+export const getRevokeMyTokenUrl = (tokenId: number,) => {
+
+
+
+
+  return `/api/me/tokens/${tokenId}`
+}
+
+/**
+ * Refused from the next call on.
+ * @summary Revoke an access token
+ */
+export const revokeMyToken = async (tokenId: number, options?: RequestInit): Promise<void> => {
+
+  return http<void>(getRevokeMyTokenUrl(tokenId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getRevokeMyTokenMutationKey = () => ['revokeMyToken'] as const;
+
+export const getRevokeMyTokenMutationOptions = <TError = ErrorType<ProblemDetails>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof revokeMyToken>>, TError,RevokeMyTokenMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof revokeMyToken>>, TError,RevokeMyTokenMutationVariables, TContext> => {
+
+const mutationKey = getRevokeMyTokenMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof revokeMyToken>>, RevokeMyTokenMutationVariables> = (props) => {
+          const {tokenId} = props ?? {};
+
+          return  revokeMyToken(tokenId,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RevokeMyTokenMutationResult = NonNullable<Awaited<ReturnType<typeof revokeMyToken>>>
+
+    export type RevokeMyTokenMutationError = ErrorType<ProblemDetails>
+    export type RevokeMyTokenMutationVariables = {tokenId: number}
+
+    /**
+ * @summary Revoke an access token
+ */
+export const useRevokeMyToken = <TError = ErrorType<ProblemDetails>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof revokeMyToken>>, TError,RevokeMyTokenMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof revokeMyToken>>,
+        TError,
+        RevokeMyTokenMutationVariables,
+        TContext
+      > => {
+      return useMutation(getRevokeMyTokenMutationOptions(options), queryClient);
+    }
+
+export const getGetOauthRequestUrl = (params: GetOauthRequestParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/oauth/consent?${stringifiedParams}` : `/api/oauth/consent`
+}
+
+/**
+ * What an AI app asks for, to show before the person decides.
+ * @summary A sign-in request
+ */
+export const getOauthRequest = async (params: GetOauthRequestParams, options?: RequestInit): Promise<OAuthRequestOut> => {
+
+  return http<OAuthRequestOut>(getGetOauthRequestUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetOauthRequestQueryKey = (params?: GetOauthRequestParams,) => {
+    return [
+    `/api/oauth/consent`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetOauthRequestQueryOptions = <TData = Awaited<ReturnType<typeof getOauthRequest>>, TError = ErrorType<ProblemDetails>>(params: GetOauthRequestParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOauthRequest>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetOauthRequestQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getOauthRequest>>> = ({ signal }) => getOauthRequest(params, { signal });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getOauthRequest>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetOauthRequestQueryResult = NonNullable<Awaited<ReturnType<typeof getOauthRequest>>>
+export type GetOauthRequestQueryError = ErrorType<ProblemDetails>
+
+
+export function useGetOauthRequest<TData = Awaited<ReturnType<typeof getOauthRequest>>, TError = ErrorType<ProblemDetails>>(
+ params: GetOauthRequestParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOauthRequest>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getOauthRequest>>,
+          TError,
+          Awaited<ReturnType<typeof getOauthRequest>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetOauthRequest<TData = Awaited<ReturnType<typeof getOauthRequest>>, TError = ErrorType<ProblemDetails>>(
+ params: GetOauthRequestParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOauthRequest>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getOauthRequest>>,
+          TError,
+          Awaited<ReturnType<typeof getOauthRequest>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetOauthRequest<TData = Awaited<ReturnType<typeof getOauthRequest>>, TError = ErrorType<ProblemDetails>>(
+ params: GetOauthRequestParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOauthRequest>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary A sign-in request
+ */
+
+export function useGetOauthRequest<TData = Awaited<ReturnType<typeof getOauthRequest>>, TError = ErrorType<ProblemDetails>>(
+ params: GetOauthRequestParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOauthRequest>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetOauthRequestQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getDecideOauthRequestUrl = () => {
+
+
+
+
+  return `/api/oauth/consent`
+}
+
+/**
+ * *Allow* makes the grant — an access token of the person's — and answers the app's
+ * address with a code; *Deny* answers it with ``access_denied``.
+ * @summary Answer a sign-in request
+ */
+export const decideOauthRequest = async (oAuthDecision: OAuthDecision, options?: RequestInit): Promise<OAuthAnswer> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return http<OAuthAnswer>(getDecideOauthRequestUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(oAuthDecision)
+  }
+);}
+
+
+
+
+
+export const getDecideOauthRequestMutationKey = () => ['decideOauthRequest'] as const;
+
+export const getDecideOauthRequestMutationOptions = <TError = ErrorType<ProblemDetails>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof decideOauthRequest>>, TError,DecideOauthRequestMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof decideOauthRequest>>, TError,DecideOauthRequestMutationVariables, TContext> => {
+
+const mutationKey = getDecideOauthRequestMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof decideOauthRequest>>, DecideOauthRequestMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  decideOauthRequest(data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DecideOauthRequestMutationResult = NonNullable<Awaited<ReturnType<typeof decideOauthRequest>>>
+    export type DecideOauthRequestMutationBody = BodyType<OAuthDecision>
+    export type DecideOauthRequestMutationError = ErrorType<ProblemDetails>
+    export type DecideOauthRequestMutationVariables = {data: BodyType<OAuthDecision>}
+
+    /**
+ * @summary Answer a sign-in request
+ */
+export const useDecideOauthRequest = <TError = ErrorType<ProblemDetails>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof decideOauthRequest>>, TError,DecideOauthRequestMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof decideOauthRequest>>,
+        TError,
+        DecideOauthRequestMutationVariables,
+        TContext
+      > => {
+      return useMutation(getDecideOauthRequestMutationOptions(options), queryClient);
+    }
+
 export const getMyContextsUrl = () => {
 
 
@@ -14520,6 +15001,199 @@ export function useReachedContext<TData = Awaited<ReturnType<typeof reachedConte
 
 
 
+
+export const getGetMyConfidentialityUrl = () => {
+
+
+
+
+  return `/api/me/confidentiality`
+}
+
+/**
+ * Story A-18: the version in force and my acceptance — anyone signed in asks about
+ * themselves.
+ * @summary My confidentiality undertaking
+ */
+export const getMyConfidentiality = async ( options?: RequestInit): Promise<ConfidentialityOut> => {
+
+  return http<ConfidentialityOut>(getGetMyConfidentialityUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetMyConfidentialityQueryKey = () => {
+    return [
+    `/api/me/confidentiality`
+    ] as const;
+    }
+
+
+export const getGetMyConfidentialityQueryOptions = <TData = Awaited<ReturnType<typeof getMyConfidentiality>>, TError = ErrorType<ProblemDetails>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMyConfidentiality>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetMyConfidentialityQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getMyConfidentiality>>> = ({ signal }) => getMyConfidentiality({ signal });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getMyConfidentiality>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetMyConfidentialityQueryResult = NonNullable<Awaited<ReturnType<typeof getMyConfidentiality>>>
+export type GetMyConfidentialityQueryError = ErrorType<ProblemDetails>
+
+
+export function useGetMyConfidentiality<TData = Awaited<ReturnType<typeof getMyConfidentiality>>, TError = ErrorType<ProblemDetails>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMyConfidentiality>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getMyConfidentiality>>,
+          TError,
+          Awaited<ReturnType<typeof getMyConfidentiality>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetMyConfidentiality<TData = Awaited<ReturnType<typeof getMyConfidentiality>>, TError = ErrorType<ProblemDetails>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMyConfidentiality>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getMyConfidentiality>>,
+          TError,
+          Awaited<ReturnType<typeof getMyConfidentiality>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetMyConfidentiality<TData = Awaited<ReturnType<typeof getMyConfidentiality>>, TError = ErrorType<ProblemDetails>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMyConfidentiality>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary My confidentiality undertaking
+ */
+
+export function useGetMyConfidentiality<TData = Awaited<ReturnType<typeof getMyConfidentiality>>, TError = ErrorType<ProblemDetails>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMyConfidentiality>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetMyConfidentialityQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getAcceptMyConfidentialityUrl = () => {
+
+
+
+
+  return `/api/me/confidentiality`
+}
+
+/**
+ * Story A-18: the holder of the site's admin tuple accepts the version in force — the
+ * role takes effect from then on. Accepting it a second time changes nothing.
+ * @summary Accept the confidentiality undertaking
+ */
+export const acceptMyConfidentiality = async (confidentialityIn: ConfidentialityIn, options?: RequestInit): Promise<ConfidentialityOut> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return http<ConfidentialityOut>(getAcceptMyConfidentialityUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(confidentialityIn)
+  }
+);}
+
+
+
+
+
+export const getAcceptMyConfidentialityMutationKey = () => ['acceptMyConfidentiality'] as const;
+
+export const getAcceptMyConfidentialityMutationOptions = <TError = ErrorType<ProblemDetails>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof acceptMyConfidentiality>>, TError,AcceptMyConfidentialityMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof acceptMyConfidentiality>>, TError,AcceptMyConfidentialityMutationVariables, TContext> => {
+
+const mutationKey = getAcceptMyConfidentialityMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof acceptMyConfidentiality>>, AcceptMyConfidentialityMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  acceptMyConfidentiality(data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AcceptMyConfidentialityMutationResult = NonNullable<Awaited<ReturnType<typeof acceptMyConfidentiality>>>
+    export type AcceptMyConfidentialityMutationBody = BodyType<ConfidentialityIn>
+    export type AcceptMyConfidentialityMutationError = ErrorType<ProblemDetails>
+    export type AcceptMyConfidentialityMutationVariables = {data: BodyType<ConfidentialityIn>}
+
+    /**
+ * @summary Accept the confidentiality undertaking
+ */
+export const useAcceptMyConfidentiality = <TError = ErrorType<ProblemDetails>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof acceptMyConfidentiality>>, TError,AcceptMyConfidentialityMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof acceptMyConfidentiality>>,
+        TError,
+        AcceptMyConfidentialityMutationVariables,
+        TContext
+      > => {
+      return useMutation(getAcceptMyConfidentialityMutationOptions(options), queryClient);
+    }
 
 export const getListJudgesUrl = (params?: ListJudgesParams,) => {
   const normalizedParams = new URLSearchParams();
@@ -14919,7 +15593,8 @@ export const getListJuryEventsUrl = (params?: ListJuryEventsParams,) => {
 }
 
 /**
- * Story JU-3: every event not over, drafts included, the next first.
+ * Story JU-3: every event not over, drafts included, the next first — each with its
+ * staffing, how many judges stand in each state there (#91).
  * @summary Events to staff
  */
 export const listJuryEvents = async (params?: ListJuryEventsParams, options?: RequestInit): Promise<PageJuryEventOut> => {
@@ -15189,6 +15864,298 @@ export const useMessageJudges = <TError = ErrorType<ProblemDetails>,
         TContext
       > => {
       return useMutation(getMessageJudgesMutationOptions(options), queryClient);
+    }
+
+export const getCountEventRecipientsUrl = (eventId: number,
+    params?: CountEventRecipientsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    const explodeParameters = ["states"];
+
+    if (Array.isArray(value) && explodeParameters.includes(key)) {
+      value.forEach((v) => {
+        normalizedParams.append(key, v === null ? 'null' : String(v));
+      });
+      return;
+    }
+
+
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/jury/events/${eventId}/recipients?${stringifiedParams}` : `/api/jury/events/${eventId}/recipients`
+}
+
+/**
+ * Story JU-6: whom a message to these states would reach — how many, and their names
+ * in name order — before writing.
+ * @summary Whom a message to an event would reach
+ */
+export const countEventRecipients = async (eventId: number,
+    params?: CountEventRecipientsParams, options?: RequestInit): Promise<RecipientsOut> => {
+
+  return http<RecipientsOut>(getCountEventRecipientsUrl(eventId,params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getCountEventRecipientsQueryKey = (eventId: number,
+    params?: CountEventRecipientsParams,) => {
+    return [
+    `/api/jury/events/${eventId}/recipients`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getCountEventRecipientsQueryOptions = <TData = Awaited<ReturnType<typeof countEventRecipients>>, TError = ErrorType<ProblemDetails>>(eventId: number,
+    params?: CountEventRecipientsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof countEventRecipients>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getCountEventRecipientsQueryKey(eventId,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof countEventRecipients>>> = ({ signal }) => countEventRecipients(eventId,params, { signal });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: eventId !== null && eventId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof countEventRecipients>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type CountEventRecipientsQueryResult = NonNullable<Awaited<ReturnType<typeof countEventRecipients>>>
+export type CountEventRecipientsQueryError = ErrorType<ProblemDetails>
+
+
+export function useCountEventRecipients<TData = Awaited<ReturnType<typeof countEventRecipients>>, TError = ErrorType<ProblemDetails>>(
+ eventId: number,
+    params: undefined |  CountEventRecipientsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof countEventRecipients>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof countEventRecipients>>,
+          TError,
+          Awaited<ReturnType<typeof countEventRecipients>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useCountEventRecipients<TData = Awaited<ReturnType<typeof countEventRecipients>>, TError = ErrorType<ProblemDetails>>(
+ eventId: number,
+    params?: CountEventRecipientsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof countEventRecipients>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof countEventRecipients>>,
+          TError,
+          Awaited<ReturnType<typeof countEventRecipients>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useCountEventRecipients<TData = Awaited<ReturnType<typeof countEventRecipients>>, TError = ErrorType<ProblemDetails>>(
+ eventId: number,
+    params?: CountEventRecipientsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof countEventRecipients>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Whom a message to an event would reach
+ */
+
+export function useCountEventRecipients<TData = Awaited<ReturnType<typeof countEventRecipients>>, TError = ErrorType<ProblemDetails>>(
+ eventId: number,
+    params?: CountEventRecipientsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof countEventRecipients>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getCountEventRecipientsQueryOptions(eventId,params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getMessageEventJuryUrl = (eventId: number,) => {
+
+
+
+
+  return `/api/jury/events/${eventId}/messages`
+}
+
+/**
+ * Story JU-6: one mail to each judge in any of the states picked, found when sent.
+ * @summary Write to an event's judges
+ */
+export const messageEventJury = async (eventId: number,
+    juryMessageIn: JuryMessageIn, options?: RequestInit): Promise<MessageOut> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return http<MessageOut>(getMessageEventJuryUrl(eventId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(juryMessageIn)
+  }
+);}
+
+
+
+
+
+export const getMessageEventJuryMutationKey = () => ['messageEventJury'] as const;
+
+export const getMessageEventJuryMutationOptions = <TError = ErrorType<ProblemDetails>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof messageEventJury>>, TError,MessageEventJuryMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof messageEventJury>>, TError,MessageEventJuryMutationVariables, TContext> => {
+
+const mutationKey = getMessageEventJuryMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof messageEventJury>>, MessageEventJuryMutationVariables> = (props) => {
+          const {eventId,data} = props ?? {};
+
+          return  messageEventJury(eventId,data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type MessageEventJuryMutationResult = NonNullable<Awaited<ReturnType<typeof messageEventJury>>>
+    export type MessageEventJuryMutationBody = BodyType<JuryMessageIn>
+    export type MessageEventJuryMutationError = ErrorType<ProblemDetails>
+    export type MessageEventJuryMutationVariables = {eventId: number;data: BodyType<JuryMessageIn>}
+
+    /**
+ * @summary Write to an event's judges
+ */
+export const useMessageEventJury = <TError = ErrorType<ProblemDetails>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof messageEventJury>>, TError,MessageEventJuryMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof messageEventJury>>,
+        TError,
+        MessageEventJuryMutationVariables,
+        TContext
+      > => {
+      return useMutation(getMessageEventJuryMutationOptions(options), queryClient);
+    }
+
+export const getWithdrawRequestUrl = (eventId: number,
+    userId: number,) => {
+
+
+
+
+  return `/api/jury/events/${eventId}/requests/${userId}`
+}
+
+/**
+ * Story JU-3: the request goes — asked, available or declined; no mail (decided
+ * 2026-12-23). An approved judge is taken off instead (`jury-request-approved`).
+ * @summary Withdraw a request not approved
+ */
+export const withdrawRequest = async (eventId: number,
+    userId: number, options?: RequestInit): Promise<void> => {
+
+  return http<void>(getWithdrawRequestUrl(eventId,userId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getWithdrawRequestMutationKey = () => ['withdrawRequest'] as const;
+
+export const getWithdrawRequestMutationOptions = <TError = ErrorType<ProblemDetails>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof withdrawRequest>>, TError,WithdrawRequestMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof withdrawRequest>>, TError,WithdrawRequestMutationVariables, TContext> => {
+
+const mutationKey = getWithdrawRequestMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof withdrawRequest>>, WithdrawRequestMutationVariables> = (props) => {
+          const {eventId,userId} = props ?? {};
+
+          return  withdrawRequest(eventId,userId,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type WithdrawRequestMutationResult = NonNullable<Awaited<ReturnType<typeof withdrawRequest>>>
+
+    export type WithdrawRequestMutationError = ErrorType<ProblemDetails>
+    export type WithdrawRequestMutationVariables = {eventId: number;userId: number}
+
+    /**
+ * @summary Withdraw a request not approved
+ */
+export const useWithdrawRequest = <TError = ErrorType<ProblemDetails>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof withdrawRequest>>, TError,WithdrawRequestMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof withdrawRequest>>,
+        TError,
+        WithdrawRequestMutationVariables,
+        TContext
+      > => {
+      return useMutation(getWithdrawRequestMutationOptions(options), queryClient);
     }
 
 export const getApproveJudgeUrl = (eventId: number,
@@ -23054,6 +24021,108 @@ export const useFetchFeed = <TError = ErrorType<ProblemDetails>,
       return useMutation(getFetchFeedMutationOptions(options), queryClient);
     }
 
+export const getGetLlmsTxtUrl = () => {
+
+
+
+
+  return `/llms.txt`
+}
+
+/**
+ * Published data only; markdown as llmstxt.org lays it out.
+ * @summary The site described for AI assistants (llmstxt.org)
+ */
+export const getLlmsTxt = async ( options?: RequestInit): Promise<string> => {
+
+  return http<string>(getGetLlmsTxtUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetLlmsTxtQueryKey = () => {
+    return [
+    `/llms.txt`
+    ] as const;
+    }
+
+
+export const getGetLlmsTxtQueryOptions = <TData = Awaited<ReturnType<typeof getLlmsTxt>>, TError = ErrorType<ProblemDetails>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLlmsTxt>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetLlmsTxtQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getLlmsTxt>>> = ({ signal }) => getLlmsTxt({ signal });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getLlmsTxt>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetLlmsTxtQueryResult = NonNullable<Awaited<ReturnType<typeof getLlmsTxt>>>
+export type GetLlmsTxtQueryError = ErrorType<ProblemDetails>
+
+
+export function useGetLlmsTxt<TData = Awaited<ReturnType<typeof getLlmsTxt>>, TError = ErrorType<ProblemDetails>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLlmsTxt>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getLlmsTxt>>,
+          TError,
+          Awaited<ReturnType<typeof getLlmsTxt>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetLlmsTxt<TData = Awaited<ReturnType<typeof getLlmsTxt>>, TError = ErrorType<ProblemDetails>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLlmsTxt>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getLlmsTxt>>,
+          TError,
+          Awaited<ReturnType<typeof getLlmsTxt>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetLlmsTxt<TData = Awaited<ReturnType<typeof getLlmsTxt>>, TError = ErrorType<ProblemDetails>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLlmsTxt>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary The site described for AI assistants (llmstxt.org)
+ */
+
+export function useGetLlmsTxt<TData = Awaited<ReturnType<typeof getLlmsTxt>>, TError = ErrorType<ProblemDetails>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLlmsTxt>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetLlmsTxtQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
 export const getListTestUsersUrl = () => {
 
 
@@ -23728,6 +24797,83 @@ export const usePracticeSeason = <TError = ErrorType<ProblemDetails>,
         TContext
       > => {
       return useMutation(getPracticeSeasonMutationOptions(options), queryClient);
+    }
+
+export const getPracticePreSeasonUrl = () => {
+
+
+
+
+  return `/api/dev/pre-season`
+}
+
+/**
+ * The browser suite's ``preSeason`` fixture (`e2e/fixtures.ts`): a league whose
+ * published season has acts and entered clubs and no race started (Story B-14). Built on
+ * the first call, read on every later one; development only.
+ * @summary A season before its first race
+ */
+export const practicePreSeason = async ( options?: RequestInit): Promise<PreSeasonOut> => {
+
+  return http<PreSeasonOut>(getPracticePreSeasonUrl(),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getPracticePreSeasonMutationKey = () => ['practicePreSeason'] as const;
+
+export const getPracticePreSeasonMutationOptions = <TError = ErrorType<ProblemDetails>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof practicePreSeason>>, TError,void, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof practicePreSeason>>, TError,void, TContext> => {
+
+const mutationKey = getPracticePreSeasonMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof practicePreSeason>>, void> = () => {
+
+
+          return  practicePreSeason()
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PracticePreSeasonMutationResult = NonNullable<Awaited<ReturnType<typeof practicePreSeason>>>
+
+    export type PracticePreSeasonMutationError = ErrorType<ProblemDetails>
+
+
+    /**
+ * @summary A season before its first race
+ */
+export const usePracticePreSeason = <TError = ErrorType<ProblemDetails>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof practicePreSeason>>, TError,void, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof practicePreSeason>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getPracticePreSeasonMutationOptions(options), queryClient);
     }
 
 export const getIndexUrl = () => {

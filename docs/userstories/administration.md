@@ -193,7 +193,8 @@ club to multiple series, here a series to multiple clubs. Both write the same `T
 Endpoints: `POST /api/admin/series`, `PATCH /api/admin/series/{id}`,
 `PUT /api/admin/series/{id}/clubs`, `GET /api/admin/series`
 
-Tests: `api/tests/stories/test_create_series.py`, `e2e/lifecycle.spec.ts`
+Tests: `api/tests/stories/test_create_series.py`, `e2e/lifecycle.spec.ts`,
+`e2e/lifecycle.spec.ts::A-6: the club picker searches every club, not the first hundred`
 
 Open: The interface for this is missing — only via API so far. Only `admin` creates a
 series. Until 2026-10-24 editorial could also create clubs and this note left open whether
@@ -472,6 +473,52 @@ Endpoints: `DELETE /api/auth/users/{id}`
 
 Tests: `api/tests/stories/test_login_and_roles.py::TestRemoveAccount`
 
+### A-18 ● The site's admin is bound to confidentiality before the role takes effect
+As **the association** I want **everyone who holds the site's `admin` to have accepted a
+confidentiality undertaking before that role reaches any club's data**, so that **the
+promise of the data processing agreement (Story
+[V-17](club.md#v-17--accept-the-data-processing-agreement-first)) — everyone with access is
+bound to confidentiality, Art. 28(3)(b) GDPR — is backed by the site itself** (issue #84).
+
+The site's `admin` is admin of every club, series, event and person (`MODEL`): members,
+waivers with minors' scans, claims with IBANs, SEPA files, personal documents. A club's own
+admins and treasurers are the club's people — the club binds them, not the association.
+
+Acceptance criteria:
+- **The undertaking has a version** (`CONFIDENTIALITY_VERSION`, `app/models/auth.py`); its
+  text reads in both languages (`legal.json`, `confidentiality.*`), German in force. A new
+  version is accepted again.
+- **The site's `admin` takes effect only once its holder accepted the version in force.**
+  The gate sits where the model resolves a written tuple (`app/authz.py`), so everything
+  that comes *from* the site's admin — on a club, a series, an event, a person — follows;
+  which site relations are bound is one set (`CONFIDENTIAL`), so a later one joins by one
+  line. Until accepted the account is what it would be without the tuple: it signs in, and
+  its own data and every other relation it holds work as before.
+- **A refusal that only the site's admin would have passed answers
+  `confidentiality-required` (403)** wherever the route asks through `authz.ensure`; a route
+  that words its own refusal (`dpa-forbidden`, a 404 for what one may not see, …) keeps it.
+- **The account sees the to-do `confidentiality_missing`** on *Me*, leading to *Account*,
+  where the text reads and is accepted (`POST /api/me/confidentiality` with the version
+  read — an older one is `confidentiality-version-outdated`, 409; someone not holding the
+  site's `admin` tuple, `confidentiality-forbidden`, 403). Stored: account, version, time —
+  once per account and version, and logged. Once accepted, *Account* says which version
+  was accepted when, and the text stays readable.
+- **The league office is not shown** for the site's `admin` until accepted (`office` in
+  `GET /api/me/contexts`, the summary role `admin`) — a screen that would refuse is not
+  offered.
+- **Bootstrap admins** (`SBL_ADMIN_EMAILS`) get the tuple on sign-in and accept like
+  anyone. Seeded and test accounts holding the site's `admin` have accepted (the seed and
+  `tests/accounts.py` write the acceptance — nothing in `app/authz.py` lets them pass).
+
+Endpoints: `GET /api/me/confidentiality`, `POST /api/me/confidentiality`
+
+Frontend: `web/src/pages/me/Confidentiality.tsx` (on *Account*)
+
+Tests: `api/tests/stories/test_confidentiality.py`,
+`api/tests/architecture/test_authorization.py` (the unbound admin, refused on every route
+only the site's admin serves),
+`e2e/access.spec.ts::A-18: the site's admin is bound to confidentiality before the role takes effect`
+
 ## The admin screens
 
 ### A-10 ● The admin screens have to work on a phone
@@ -679,11 +726,28 @@ Two shapes, and the difference is the part worth remembering:
   warns about for endpoints.
 
 The club and event lists now search on the **server**, so a search finds what it should
-rather than what happened to be downloaded. What still asks for the whole list at once
-(`WHOLE_LIST`, the server's cap of 100, read through `useAsyncRows`) are the **selectors** —
-a dropdown must offer every club — and the two screens that *count* acts per series out of
-the event list. Those are honest ceilings rather than hidden ones: past a hundred, a
-selector needs a search of its own and the counts need the server to count them.
+rather than what happened to be downloaded. So does the **club picker** of the league
+office's series (`SiteClubSelector`, #87): it asks
+`GET /api/admin/clubs?q=` as one types, and a club past the hundredth is found like the
+first. Since PR #95 (2026-12-23) **nothing that grows asks for the whole list**: the office's
+clubs and series are paged and searched (their counts — every club, those visible this
+year — are the server's `total`s, `visible` a filter), the other selectors are
+`SearchSelect`s asking the server as one types (the account form's club, series or event,
+the picture library's regatta, the squad's series), a series' and a club's events are
+paged in the server's order, and one series is read by its `id` filter. `WHOLE_LIST`
+remains only for lists bounded by their subject, each named in
+`web/scripts/check-lists.mjs`, which refuses any other use and any `limit` above a page.
+
+**Text sorts as a reader reads it** (#47): every text column a list sorts by carries the ICU
+root collation (`reading(n)`, migration `0010_reading_collation`), so a plain `ORDER BY` —
+this list's and every other query's — reads `anders`, `Bauer`, `Über`, `Ulm`, `Van Dyk`,
+`Vanderbilt`. Left to the server's own collation, the order differed by machine: glibc's
+ignores spaces, musl's (the Alpine image the site runs on) is byte order and put `Über`
+after `zander`. Nothing is sorted by name in Python (`test_rules.py`).
+
+**Paging is `fastapi-pagination`'s** (decided 2026-12-23): its limit-offset page is the
+envelope above, subclassed as `Page` with our numbers, and `paginate` is its `apaginate`
+over the `AsyncSession` — counted and cut in the database (`docs/decisions.md` § Lists).
 
 **Filtering and sorting are one declaration per list** (decided 2026-10-25, on
 [`fastapi-filter`](https://github.com/arthurio/fastapi-filter), MIT). Each paged list has
@@ -707,7 +771,10 @@ Tests: `api/tests/stories/test_pagination.py::TestEveryFilterableListFiltersTheS
 search in `api/tests/stories/test_pagination.py::TestEverySearchableListSearchesTheSameWay`
 (one parametrized case per searchable list: nothing matched is an empty page, `total`
 counts the matches and not the page, case is ignored, whitespace is not a search) plus
-`api/tests/stories/test_pagination.py::TestSearchingTheClubList`,
+`api/tests/stories/test_pagination.py::TestSearchingTheClubList` (a club past the
+hundredth found by `q`, #87),
+`api/tests/stories/test_pagination.py::TestSearchingAndSorting` (names in a reader's order
+on any database server, #47),
 `api/tests/stories/test_pagination.py::TestSearchingTheEventCalendar` and
 `api/tests/stories/test_pagination.py::TestSearchingTheSeriesList` for the fields each one
 reaches and for what a visitor must **not** find. The frontend is covered by
