@@ -90,6 +90,15 @@ claude.ai und die Claude-Apps melden sich selbst an – kein Token zum Kopieren.
 Die Verbindung steht unter [*Ich* › *Zugangstokens*](place:profile.tokens) als „aus der App
 angemeldet“; *Widerrufen* beendet sie.
 
+### Eine Änderung nennt, was sie ändert {#ai-assistant-names}
+
+Ein Assistent, der eine Veranstaltung, einen Verein, eine Serie, eine Person, ein Konto
+oder einen Beitrag ändert, nennt dessen Namen neben der Nummer – „Kiel 2027“ neben
+Veranstaltung 38. Passen beide nicht zusammen, wird nichts geändert, und der Assistent
+erfährt, dass er die richtige Nummer nachschlagen soll. Groß- und Kleinschreibung,
+Umlaute, Satzzeichen und das „e. V.“ eines Vereins zählen nicht; das Kürzel eines Vereins
+oder ein kennzeichnender Teil des Namens („Warnemünde“) genügt.
+
 ### Was ein Token nie tut {#ai-assistant-never}
 
 | | |

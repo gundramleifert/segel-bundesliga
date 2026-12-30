@@ -40,6 +40,14 @@ to areas is refused (403 ``token-area-refused``) on any other endpoint. One rate
 serves them all — per API process: with ``SBL_API_WORKERS`` processes a client may get up
 to that many times the rate.
 
+**A writing tool names its object** (decided by the owner 2026-12-30): a writing
+operation whose path carries an id of :data:`CHECKED_PARAMS` gets one more required
+argument, the object's name (``event`` beside ``event_id``), added to its schema by
+:func:`_component`. :class:`_NameCheck` compares it with the object's names
+(``app/services/object_names.py::matches``) before the route runs, strips it, and refuses
+a mismatch as 409 ``mcp-object-mismatch`` — telling the object's real name only when one
+of the person's own reading routes answers it. The REST API knows nothing of it.
+
 **What is out**: :data:`EXCLUDED_PATHS` and :data:`EXCLUDED`, each with its reason.
 Everything else the API offers is reachable; ``tests/stories/test_mcp.py::
 TestWhatIsReachable`` holds the lists against the OpenAPI document.
@@ -47,12 +55,17 @@ TestWhatIsReachable`` holds the lists against the OpenAPI document.
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+import copy
+import json
+import re
+from collections.abc import Awaitable, Callable, Sequence
+from dataclasses import dataclass
+from http import HTTPStatus
 from typing import Annotated, Any
 
 import httpx2
 from fastmcp import FastMCP
-from fastmcp.exceptions import NotFoundError
+from fastmcp.exceptions import NotFoundError, ToolError
 from fastmcp.server.auth import AccessToken, require_scopes
 from fastmcp.server.context import Context
 from fastmcp.server.dependencies import get_access_token, get_http_request
@@ -77,6 +90,7 @@ from mcp.server.auth.routes import (
 from mcp.server.auth.settings import ClientRegistrationOptions, RevocationOptions
 from mcp.types import TextContent, ToolAnnotations
 from pydantic import AnyHttpUrl
+from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.authentication import AuthCredentials
 from starlette.responses import JSONResponse
 from starlette.routing import Route
@@ -85,8 +99,9 @@ from app.config import settings
 from app.db import SessionLocal
 from app.mcp_areas import area_operations
 from app.models import TokenScope
-from app.problems import CONTENT_TYPE
-from app.services import oauth, personal_tokens
+from app.problems import CONTENT_TYPE, Problem
+from app.services import oauth, object_names, personal_tokens
+from app.services.object_names import Known
 from app.services.personal_tokens import READING_METHODS, Holder
 
 #: Where the endpoint is mounted.
@@ -181,6 +196,32 @@ DESCRIBE = "describe_operation"
 CALL = "call_operation"
 GENERIC_TOOLS: tuple[str, ...] = (FIND, DESCRIBE, CALL)
 
+
+@dataclass(frozen=True)
+class Checked:
+    """A path parameter a writing tool is checked on by name: the tool's extra
+    ``argument``, the ``noun`` it is told as, how the object's names are read, and the
+    reading routes (operation ids, each a GET of exactly that id) through which the caller
+    may be told its real name."""
+
+    argument: str
+    noun: str
+    names: Callable[[AsyncSession, int], Awaitable[Known]]
+    readers: tuple[str, ...]
+
+
+#: Path parameter → its name check (Story S-11, decided 2026-12-30): the top-level objects
+#: people know by name. An id inside one (a race, a team, a claim, an announcement, a
+#: picture) is not checked — where its path carries the parent's id, the parent is.
+CHECKED_PARAMS: dict[str, Checked] = {
+    "event_id": Checked("event", "event", object_names.event, ("get_admin_event", "get_event")),
+    "club_id": Checked("club", "club", object_names.club, ("get_club",)),
+    "series_id": Checked("series", "series", object_names.series, ("get_series_table",)),
+    "person_id": Checked("person", "person", object_names.person, ("get_person",)),
+    "user_id": Checked("user", "account", object_names.user, ("get_user",)),
+    "post_id": Checked("post", "post", object_names.post, ("get_admin_post",)),
+}
+
 #: Under every answer carrying results from SAP Sailing (Story B-21) — the public pages'
 #: phrase.
 SAP_CREDIT = "Results powered by SAP Sailing Analytics — https://www.sapsailing.com"
@@ -190,18 +231,25 @@ READ, WRITE = "read", "write"
 _SIGNED_IN = require_scopes(READ)
 _WRITING = require_scopes(WRITE)
 
+_NAMING = (
+    "A tool that changes an event, a club, a series, a person, an account or a post asks "
+    "for its name beside its id: give the name as you know it. Refused as naming another "
+    "object (mcp-object-mismatch), look up the id of the one you mean — do not change the "
+    "name to fit."
+)
+
 _INSTRUCTIONS = (
     "A sailing league's site: its series, events, results and news. With an access "
     "token, every tool acts with the rights of the person who made the token — refused "
     "where they would be refused in the browser. The listed tools are the frequent ones; "
     f"for anything else use {FIND} (search by words), {DESCRIBE} (its parameters) and "
-    f"{CALL}. An error carries the API's problem: its status and code."
+    f"{CALL}. An error carries the API's problem: its status and code. " + _NAMING
 )
 
 _AREA_INSTRUCTIONS = (
     "One area of a sailing league's site. Every tool acts with the rights of the person "
     "who made the access token — refused where they would be refused in the browser. An "
-    "error carries the API's problem: its status and code."
+    "error carries the API's problem: its status and code. " + _NAMING
 )
 
 
@@ -323,6 +371,7 @@ def _component(route, component) -> None:
         idempotentHint=method != "POST",
         openWorldHint=False,
     )
+    _ask_for_names(route, component)
     if route.operation_id in PUBLIC_TOOLS:
         component.auth = None
     elif route.method.upper() in READING_METHODS:
@@ -330,6 +379,43 @@ def _component(route, component) -> None:
     else:
         component.auth = _WRITING
         component.tags = {*component.tags, WRITE}
+
+
+def checked_params(method: str, path: str) -> list[str]:
+    """The parameters of ``path`` a ``method`` call is checked on by name — none for a
+    reading one."""
+    if method.upper() in READING_METHODS:
+        return []
+    return [param for param in re.findall(r"{(\w+)}", path) if param in CHECKED_PARAMS]
+
+
+def _ask_for_names(route, component) -> None:
+    """The extra argument per checked parameter, required, in the tool's schema; a body
+    field already of that name is left alone (``test_mcp.py::TestNameCheck`` then fails)."""
+    params = checked_params(route.method, route.path)
+    if not params:
+        return
+    schema = copy.deepcopy(component.parameters)
+    properties = schema.setdefault("properties", {})
+    required = schema.setdefault("required", [])
+    for param in params:
+        checked = CHECKED_PARAMS[param]
+        if checked.argument in properties:
+            continue
+        properties[checked.argument] = {
+            "type": "string",
+            "minLength": 1,
+            "description": (
+                f"The name of the {checked.noun} as you know it (from my_contexts, a search "
+                f"or reading it) — checked against {param}: naming another {checked.noun} "
+                "is refused."
+            ),
+        }
+        required.append(checked.argument)
+        component.description += (
+            f"\n\nName the {checked.noun} in `{checked.argument}`; it is checked against `{param}`."
+        )
+    component.parameters = schema
 
 
 def _for_token_holders(tool: Tool, description: str) -> Tool:
@@ -420,6 +506,85 @@ class _SapCredit(Middleware):
         )
 
 
+def _tool_error(problem: Problem) -> ToolError:
+    """A refusal shaped like a route's, as the generated tools word one."""
+    body = json.dumps(problem.body(), ensure_ascii=False)
+    return ToolError(f"HTTP error {problem.status}: {HTTPStatus(problem.status).phrase} - {body}")
+
+
+class _NameCheck(Middleware):
+    """Story S-11: a writing tool's names checked against its ids before the route runs,
+    then stripped (module doc). ``checks``: operation id → its checked parameters;
+    ``readers``: parameter → the path templates of its reading routes."""
+
+    def __init__(
+        self,
+        checks: dict[str, list[str]],
+        readers: dict[str, tuple[str, ...]],
+        client: httpx2.AsyncClient,
+    ) -> None:
+        self.checks = checks
+        self.readers = readers
+        self.client = client
+
+    async def on_call_tool(self, context: MiddlewareContext, call_next):
+        params = self.checks.get(context.message.name)
+        token = get_access_token()
+        if not params or token is None or WRITE not in token.scopes:
+            # Nothing to check, or a call the tool's own check refuses anyway.
+            return await call_next(context)
+        arguments = dict(context.message.arguments or {})
+        for param in params:
+            checked = CHECKED_PARAMS[param]
+            given = arguments.pop(checked.argument, None)
+            if not isinstance(given, str) or not given.strip():
+                raise ToolError(
+                    f"Missing required argument: {checked.argument} — the name of the "
+                    f"{checked.noun} you mean, checked against {param}."
+                )
+            try:
+                object_id = int(arguments.get(param))  # type: ignore[arg-type]
+            except (TypeError, ValueError):
+                continue  # the route refuses it (422)
+            await self._check(param, checked, object_id, given.strip())
+        message = context.message.model_copy(update={"arguments": arguments})
+        return await call_next(context.copy(message=message))
+
+    async def _check(self, param: str, checked: Checked, object_id: int, given: str) -> None:
+        try:
+            async with SessionLocal() as session:
+                known = await checked.names(session, object_id)
+        except Problem as problem:
+            raise _tool_error(problem) from None
+        if object_names.matches(given, known.names):
+            return
+        told = await self._may_read(param, object_id)
+        what = f"'{known.shown}', not '{given}'" if told else f"not '{given}'"
+        raise _tool_error(
+            Problem(
+                409,
+                "mcp-object-mismatch",
+                "The name given is not the name of the object the id names.",
+                detail=(
+                    f"{param} {object_id} is {what}. Look up the id of the {checked.noun} "
+                    "you mean — do not change the name to fit."
+                ),
+                parameter=param,
+                id=object_id,
+                given=given,
+                **({"name": known.shown} if told else {}),
+            )
+        )
+
+    async def _may_read(self, param: str, object_id: int) -> bool:
+        """Whether one of the person's own reading routes answers the object."""
+        for template in self.readers[param]:
+            answer = await self.client.get(template.replace("{" + param + "}", str(object_id)))
+            if answer.status_code == 200:
+                return True
+        return False
+
+
 def excluded_path(path: str) -> bool:
     return any(path == p or path.startswith(p + "/") for p in EXCLUDED_PATHS)
 
@@ -436,20 +601,25 @@ def reachable(spec: dict[str, Any]) -> set[str]:
     }
 
 
-def operations(app, only: frozenset[str]) -> OpenAPIProvider:
-    """The operations ``only`` of ``app``, as tools calling it in-process.
-
-    What ``FastMCP.from_fastapi`` does, with a transport of our own: an exception inside
+def _client(app) -> httpx2.AsyncClient:
+    """Calls ``app`` in-process as the caller. A transport of our own: an exception inside
     a route answers 500 as on the wire, instead of reaching the assistant with its SQL."""
-    client = httpx2.AsyncClient(
+    return httpx2.AsyncClient(
         transport=httpx2.ASGITransport(app=app, raise_app_exceptions=False),
         base_url="http://api",
         auth=_ForwardedSession(),
         timeout=60,
     )
+
+
+def operations(
+    app, only: frozenset[str], client: httpx2.AsyncClient | None = None
+) -> OpenAPIProvider:
+    """The operations ``only`` of ``app``, as tools calling it in-process — what
+    ``FastMCP.from_fastapi`` does, with :func:`_client`."""
     return OpenAPIProvider(
         openapi_spec=app.openapi(),
-        client=client,
+        client=client or _client(app),
         route_maps=[RouteMap(mcp_type=MCPType.TOOL)],
         route_map_fn=lambda route, _: (
             MCPType.TOOL if route.operation_id in only else MCPType.EXCLUDE
@@ -463,17 +633,38 @@ def build(app, only: frozenset[str], limiter: Middleware, *, curated: bool) -> F
     """The MCP server of the operations ``only`` — the one way every endpoint is made.
     ``curated`` (the whole set): :data:`DIRECT_TOOLS` listed and the rest behind the
     generic tools; else (an area) every operation listed as a tool."""
+    client = _client(app)
     server = FastMCP(
         # The site's name from configuration, never from code (one code, several sites).
         name=settings.mail_from_name,
         instructions=_INSTRUCTIONS if curated else _AREA_INSTRUCTIONS,
-        providers=[operations(app, only)],
+        providers=[operations(app, only, client)],
     )
     if curated:
         server.add_transform(_Operations([t for t in DIRECT_TOOLS if t in only]))
     server.add_middleware(limiter)
+    server.add_middleware(_name_check(app.openapi(), only, client))
     server.add_middleware(_SapCredit())
     return server
+
+
+def _name_check(spec: dict[str, Any], only: frozenset[str], client) -> _NameCheck:
+    operations = [
+        (method, path, operation["operationId"])
+        for path, item in spec["paths"].items()
+        for method, operation in item.items()
+    ]
+    gets = {op: path for method, path, op in operations if method.upper() == "GET"}
+    checks = {
+        op: params
+        for method, path, op in operations
+        if op in only and (params := checked_params(method, path))
+    }
+    readers = {
+        param: tuple(gets[reader] for reader in checked.readers)
+        for param, checked in CHECKED_PARAMS.items()
+    }
+    return _NameCheck(checks, readers, client)
 
 
 def path_of(area: str | None) -> str:

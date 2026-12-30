@@ -215,6 +215,7 @@
   "oauth-area-not-requested": "The areas you chose leave out the one the app asked for.",
   "token-missing": "Sign in to use this area.",
   "token-area-refused": "This access token does not hold this area of the site.",
+  "mcp-object-mismatch": "The name given is not the name of what the id names — look up the right id.",
   "token-area-unknown": "There is no such area of the site.",
   "media-context-both": "A picture belongs to an event or to a series, not both.",
   "media-url-invalid": "That address cannot be fetched — only public web addresses (http or https).",

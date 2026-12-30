@@ -725,6 +725,25 @@ writing from the start (Story S-11); without a token it reads what the public pa
   so an AI app signs in to an area, not to the whole set. Caddy and the Vite proxy route
   `/.well-known/oauth-*` to the API.
 
+- **A writing tool names its object** (the owner, 2026-12-30: "changing the wrong event by
+  accident must not simply happen"). An assistant mixes up ids easily — 38 and 83, the act
+  of last year — and the route cannot tell: the person may write both. So every writing
+  operation whose path carries the id of an object people know by name (`event_id`,
+  `club_id`, `series_id`, `person_id`, `user_id`, `post_id` — `CHECKED_PARAMS`, one table)
+  takes a required name beside it, compared **tolerantly** (case, accents and umlaut
+  spellings, spaces, punctuation, "e. V." do not count; the slug, a short name or a part
+  of at least four characters with a letter match: `object_names.matches`) before the
+  route runs, refused as 409 `mcp-object-mismatch` otherwise. Considered and dropped: a
+  confirmation step per write (twice the calls, and an assistant confirms its own mistake)
+  and strict equality (an assistant shortens and respells names; it would learn to copy
+  whatever the error says, which the refusal therefore asks it not to do). The check is
+  the MCP layer's alone, as a FastMCP middleware — so a call through `call_operation`
+  passes it too — and the argument is added to each schema in `_component`, derived from
+  the path, so a new route is covered without a line. The real name is told only where one
+  of the person's own reading routes answers the object (a draft's title stays the
+  organizers'). Ids inside an object (race, team, claim, announcement, picture) and ids in
+  a body are not checked.
+
 ### Payments and the jury switched off, for now
 
 Decided 2026-12-01 by the owner: expense claims, deciding and paying them, payment runs, the

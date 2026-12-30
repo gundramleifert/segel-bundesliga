@@ -88,6 +88,14 @@ claude.ai and the Claude apps sign in themselves — no token to copy.
 The connection is listed under [*Me* › *Access tokens*](place:profile.tokens) as "signed
 in from the app"; *Revoke* ends it.
 
+### A change names what it changes {#ai-assistant-names}
+
+An assistant that changes an event, a club, a series, a person, an account or a post
+gives its name beside its number — "Kiel 2027" beside event 38. Should the two not belong
+together, nothing is changed and the assistant is told to look up the right number. Case,
+umlauts, punctuation and a club's "e. V." do not matter; a club's short name or a
+distinctive part of a name ("Warnemünde") is enough.
+
 ### What a token never does {#ai-assistant-never}
 
 | | |

@@ -215,6 +215,7 @@
   "oauth-area-not-requested": "Die gewählten Bereiche lassen den aus, den die App angefragt hat.",
   "token-missing": "Melden Sie sich an, um diesen Bereich zu nutzen.",
   "token-area-refused": "Dieses Zugangstoken gilt nicht für diesen Bereich der Website.",
+  "mcp-object-mismatch": "Der angegebene Name ist nicht der Name dessen, was die ID bezeichnet — bitte die richtige ID nachschlagen.",
   "token-area-unknown": "Diesen Bereich der Website gibt es nicht.",
   "media-context-both": "Ein Bild gehört zu einer Veranstaltung oder zu einer Serie, nicht zu beiden.",
   "media-url-invalid": "Diese Adresse lässt sich nicht holen — nur öffentliche Webadressen (http oder https).",

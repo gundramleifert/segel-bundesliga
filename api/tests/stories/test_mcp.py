@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import re
 from contextlib import AsyncExitStack
 from datetime import timedelta
 from uuid import uuid4
@@ -531,6 +532,190 @@ class TestToolAnnotations:
             if method == "patch"
         }
         assert patches == PATCHES_THAT_SET, patches ^ PATCHES_THAT_SET
+
+
+async def event_named(client, headers, title: str, published: bool = True) -> int:
+    made = await client.post(
+        "/api/admin/events",
+        headers=headers,
+        json={
+            "title": title,
+            "starts_on": "2027-06-12",
+            "team_count": 6,
+            "flight_count": 3,
+            "published": published,
+        },
+    )
+    assert made.status_code == 201, made.text
+    return made.json()["id"]
+
+
+async def title_of(client, headers, event_id: int) -> str:
+    return (await client.get(f"/api/admin/events/{event_id}", headers=headers)).json()["title"]
+
+
+class TestNameCheck:
+    """S-11 (decided by the owner 2026-12-30): a writing tool names the object it changes,
+    and a name that is not the object's is refused before the route runs."""
+
+    async def test_the_right_name_writes_a_wrong_one_changes_nothing(
+        self, client, caplog, endpoint
+    ):
+        """S-11: ``update_event`` with the event's name (or a part of it, or its slug)
+        writes; with another event's name it is refused with ``mcp-object-mismatch``,
+        naming the event the id is, and the event is unchanged."""
+        headers = await admin(client, caplog, f"mcp-names-{uuid4().hex[:6]}@example.com")
+        token = await token_of(client, headers)
+        tag = uuid4().hex[:4]
+        warnemuende = await event_named(client, headers, f"Spieltag 3 · Warnemünde {tag}")
+        kiel = await event_named(client, headers, f"Kiel {tag}")
+
+        refused = await call(
+            client,
+            "update_event",
+            {"event_id": kiel, "event": f"Warnemünde {tag}", "title": "Renamed"},
+            token=token,
+        )
+        assert refused["isError"], text(refused)
+        assert "409" in text(refused) and "mcp-object-mismatch" in text(refused)
+        assert f"Kiel {tag}" in text(refused) and "do not change the name" in text(refused)
+        assert await title_of(client, headers, kiel) == f"Kiel {tag}"
+
+        for given in (
+            f"spieltag 3 warnemuende {tag}",
+            "Warnemünde",
+            f"spieltag-3-warnemuende-{tag}",
+        ):
+            written = await call(
+                client,
+                "update_event",
+                {"event_id": warnemuende, "event": given, "starts_on": "2027-06-13"},
+                token=token,
+            )
+            assert not written.get("isError"), (given, text(written))
+
+    async def test_the_name_is_required_and_an_unknown_id_is_the_route_s_404(
+        self, client, caplog, endpoint
+    ):
+        """S-11: without the name nothing runs; an id that does not exist answers 404 as
+        the route would."""
+        headers = await admin(client, caplog, f"mcp-names-{uuid4().hex[:6]}@example.com")
+        token = await token_of(client, headers)
+        event_id = await event_named(client, headers, f"Nameless {uuid4().hex[:4]}")
+        missing = await call(
+            client, "update_event", {"event_id": event_id, "title": "Changed"}, token=token
+        )
+        assert missing["isError"] and "Missing required argument: event" in text(missing)
+        assert (await title_of(client, headers, event_id)) != "Changed"
+        unknown = await call(
+            client,
+            "update_event",
+            {"event_id": 10**8, "event": "Anything", "title": "Changed"},
+            token=token,
+        )
+        assert unknown["isError"] and "404" in text(unknown) and "event-not-found" in text(unknown)
+
+    async def test_a_club_by_its_short_name_through_call_operation(
+        self, client, caplog, endpoint, ids
+    ):
+        """S-11: the check holds for an operation called through ``call_operation`` too; a
+        club is named by its name or its short name."""
+        headers = await admin(client, caplog, f"mcp-names-{uuid4().hex[:6]}@example.com")
+        token = await token_of(client, headers)
+        clubs = (await client.get("/api/admin/clubs", headers=headers)).json()
+        clubs = clubs["items"] if isinstance(clubs, dict) else clubs
+        first, second = clubs[0], clubs[1]
+
+        def update(club, name):
+            arguments = {"club_id": club["id"], "club": name, "city": "Testhafen"}
+            return call(
+                client, mcp.CALL, {"name": "update_club", "arguments": arguments}, token=token
+            )
+
+        refused = await update(first, second["name"])
+        assert refused["isError"] and "mcp-object-mismatch" in text(refused), text(refused)
+        assert first["name"] in text(refused)
+        written = await update(first, first["short_name"].lower())
+        assert not written.get("isError"), text(written)
+
+    async def test_the_name_of_what_i_may_not_read_is_not_told(self, client, caplog, endpoint):
+        """S-11: the refusal names the object only where the person may read it — a draft
+        event's title is not told to someone who is not its organizer."""
+        office = await admin(client, caplog, f"mcp-names-{uuid4().hex[:6]}@example.com")
+        secret = f"Secret draft {uuid4().hex[:4]}"
+        draft = await event_named(client, office, secret, published=False)
+        nobody = await token_of(client, await signed_in(client, caplog))
+        refused = await call(
+            client, "update_event", {"event_id": draft, "event": "Kiel", "title": "x"}, token=nobody
+        )
+        assert refused["isError"] and "mcp-object-mismatch" in text(refused), text(refused)
+        assert secret not in text(refused)
+
+    async def test_the_argument_is_in_the_schema_of_writing_tools_only(
+        self, client, caplog, endpoint
+    ):
+        """S-11: a writing tool on an event lists ``event`` as required, described; a
+        reading one has no such argument."""
+        token = await token_of(client, await signed_in(client, caplog, "admin"))
+        answer = await rpc(client, "tools/list", token=token, area="event")
+        listed = {tool["name"]: tool for tool in answer.json()["result"]["tools"]}
+        schema = listed["update_event"]["inputSchema"]
+        assert "event" in schema["required"] and "event_id" in schema["required"]
+        assert "checked against event_id" in schema["properties"]["event"]["description"]
+        assert "event" not in listed["get_admin_event"]["inputSchema"].get("properties", {})
+
+    async def test_every_writing_operation_with_an_object_id_has_the_argument(self):
+        """S-11, the ratchet: derived from the OpenAPI document — every writing operation
+        whose path carries a checked id has its argument, required; no other tool has one.
+        So a new route gets the check without a line of its own."""
+        spec = app.openapi()
+        whole = frozenset(mcp.reachable(spec))
+        tools = {tool.name: tool for tool in await mcp.operations(app, whole).list_tools()}
+        seen = 0
+        for path, ops in spec["paths"].items():
+            in_path = re.findall(r"{(\w+)}", path)
+            for method, op in ops.items():
+                tool = tools.get(op["operationId"])
+                if tool is None:
+                    continue
+                expected = {
+                    mcp.CHECKED_PARAMS[p].argument: p
+                    for p in in_path
+                    if p in mcp.CHECKED_PARAMS and method.upper() != "GET"
+                }
+                properties = tool.parameters.get("properties", {})
+                for argument, param in expected.items():
+                    assert argument in tool.parameters.get("required", []), tool.name
+                    described = properties[argument].get("description", "")
+                    assert f"checked against {param}" in described, (tool.name, argument)
+                for checked in mcp.CHECKED_PARAMS.values():
+                    if checked.argument not in expected and checked.argument in properties:
+                        described = properties[checked.argument].get("description") or ""
+                        assert "checked against" not in described, tool.name
+                seen += bool(expected)
+        assert seen > 50
+
+    def test_every_checked_parameter_reads_through_a_reading_route(self):
+        """S-11: each checked id's name is told only through the person's own reading
+        routes — each named one is a GET of exactly that id."""
+        spec = app.openapi()
+        gets = {
+            op["operationId"]: path
+            for path, ops in spec["paths"].items()
+            for method, op in ops.items()
+            if method == "get"
+        }
+        for param, checked in mcp.CHECKED_PARAMS.items():
+            assert checked.readers, param
+            for reader in checked.readers:
+                assert re.findall(r"{(\w+)}", gets[reader]) == [param], reader
+
+    def test_the_instructions_say_so(self):
+        """S-11: the whole set's and each area's instructions tell an assistant to name the
+        object."""
+        assert "name" in mcp._INSTRUCTIONS and "id" in mcp._INSTRUCTIONS
+        assert "do not change the name" in mcp._INSTRUCTIONS
+        assert "do not change the name" in mcp._AREA_INSTRUCTIONS
 
 
 #: Every PATCH, read and found to set the fields it is given (2026-12-30).

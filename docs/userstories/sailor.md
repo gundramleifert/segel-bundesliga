@@ -904,6 +904,30 @@ Acceptance criteria:
   reading run without asking and ask twice before deleting. A PATCH here sets the fields
   it is given and never appends or counts — each one read and named in the test, so a new
   PATCH fails until someone has looked at it.
+- **A writing tool names the object it changes** (decided by the owner 2026-12-30), so
+  that an assistant cannot change the wrong event, club or series by a mixed-up id. Every
+  writing operation (not a GET) whose path carries the id of an object people know by
+  name gets one more **required** argument, named after the object — `event` for
+  `event_id`, `club` for `club_id`, `series` for `series_id`, `person` for `person_id`,
+  `user` for `user_id`, `post` for `post_id` (`app/mcp.py::CHECKED_PARAMS`, one table) —
+  "the name as you know it". Before the route is called, the name is compared with the
+  object's, **tolerantly**: case, accents and umlaut spellings (`ü`, `ue`, `u`), spaces
+  and punctuation do not count, nor a club's "e. V."; accepted are the full name, the
+  address (slug), the short name (club, series), for a person "first last" or "last,
+  first", for an account its name or address, and **any part of a name of at least four
+  characters with a letter in it** ("Warnemünde" for "Spieltag 3 · Warnemünde 2027"; a
+  bare "2027" is not enough). Anything else is refused before anything runs — **409
+  `mcp-object-mismatch`**, naming the id, the name given and, where the person may read
+  the object, its name: "event_id 38 is 'Kiel 2027', not 'Warnemünde 2027'. Look up the id
+  of the event you mean — do not change the name to fit." An id that does not exist is the
+  route's 404 (`event-not-found`, …). The REST API is unchanged; the check is the MCP
+  layer's alone, and it adds no permission: the route still decides who may write.
+  - *Where it ends*: ids of things inside an object — a race, a team, a claim, a claim's
+    item, an announcement, a picture — are not checked by name; where the path also
+    carries the parent's id (`/events/{event_id}/races/{race_id}`), the parent is. An id
+    in the request body (an event's `series`) is not checked. The check: every writing
+    operation with one of these parameters has the argument — derived from the OpenAPI
+    document, so a new route gets it without a line of its own; a GET has none.
 - **My space is mine** (2026-12-30): *Me* holds my own claims — start, change, submit,
   withdraw — not deciding others' claims; approving, rejecting and the claims waiting for
   a decision are in *Club* and *Event*, where those who decide work.
@@ -972,7 +996,8 @@ Acceptance criteria:
 Tests: `api/tests/stories/test_mcp.py::TestAccessTokens`, `web/tests/test_legal_features.ts`,
 `api/tests/stories/test_mcp.py::TestMcpWithMyRights`,
 `api/tests/stories/test_mcp.py::TestWhatIsReachable`,
-`api/tests/stories/test_mcp.py::TestAreas`, `api/tests/stories/test_mcp_oauth.py`,
+`api/tests/stories/test_mcp.py::TestAreas`, `api/tests/stories/test_mcp.py::TestNameCheck`,
+`api/tests/unit/test_object_names.py`, `api/tests/stories/test_mcp_oauth.py`,
 `e2e/access-tokens.spec.ts`, `e2e/mcp-oauth.spec.ts`
 
 ### B-18 ◐ The help for what I do
