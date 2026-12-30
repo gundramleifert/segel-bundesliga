@@ -33,6 +33,10 @@ One machine runs **production and staging** side by side, each a Compose stack o
 - **HTTPS:** Caddy on the host (systemd), `/etc/caddy/Caddyfile`: each domain →
   `reverse_proxy` to its stack's `WEB_PORT`. It stays on the host and not in a stack
   because two stacks share ports 80 and 443.
+  **HTTP/3 is off** (`servers { protocols h1 h2 }` in its global block, 2026-12-30): over
+  UDP, pages stalled for a visitor whose network passes UDP badly — nothing reached the
+  API, and with QUIC disabled in the browser it was fast; the host's UDP buffers are also
+  below what quic-go asks for. HTTP/2 serves everyone.
 - **Staging is red.** `SBL_ENVIRONMENT=staging` in its `.env` paints every page's top bar
   red and names it there. The web container's Caddy hands the value to the SPA as
   `/environment.js` when it starts — not built in, since production runs staging's images.
