@@ -75,7 +75,7 @@ from mcp.server.auth.routes import (
     create_protected_resource_routes,
 )
 from mcp.server.auth.settings import ClientRegistrationOptions, RevocationOptions
-from mcp.types import TextContent
+from mcp.types import TextContent, ToolAnnotations
 from pydantic import AnyHttpUrl
 from starlette.authentication import AuthCredentials
 from starlette.responses import JSONResponse
@@ -121,6 +121,7 @@ EXCLUDED: dict[str, str] = {
     "download_payment_run_sepa": "hands out the SEPA file (money)",
     "settle_payment_run": "marks a payment paid (money)",
     "pay_claim": "marks a payment paid (money)",
+    "unpay_claim": "takes a payment back (money)",
     "get_claim_girocode": "issues the transfer, though a GET (F-8; money)",
     # Signing in: a token holder is signed in already, and a token never becomes another
     # way into an account.
@@ -310,7 +311,18 @@ def _client_key(_: MiddlewareContext) -> str:
 
 def _component(route, component) -> None:
     """Who may see and call each generated tool: anyone for a public one, a token for a
-    reading one, a ``read_write`` token for a writing one."""
+    reading one, a ``read_write`` token for a writing one. And what it does to the site,
+    from its method (Story S-11, 2026-12-30): a GET reads, a DELETE destroys, all but a POST
+    may be repeated (a PATCH here sets fields — ``test_every_patch_is_one_that_sets_fields``),
+    none reaches outside the site; its title is the operation's summary."""
+    method = route.method.upper()
+    component.annotations = ToolAnnotations(
+        title=route.summary,
+        readOnlyHint=method == "GET",
+        destructiveHint=method == "DELETE",
+        idempotentHint=method != "POST",
+        openWorldHint=False,
+    )
     if route.operation_id in PUBLIC_TOOLS:
         component.auth = None
     elif route.method.upper() in READING_METHODS:

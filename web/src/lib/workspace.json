@@ -35,7 +35,12 @@
       "sections": ["event/setup", "series/organize"],
       "paths": [
         "/api/admin/events", "/api/events", "/api/admin/pairing", "/api/admin/series",
-        "/api/admin/applications", "/api/series", "/api/leagues", "/api/live"
+        "/api/admin/applications", "/api/series", "/api/leagues", "/api/live",
+        "/api/admin/applications", "/api/series", "/api/leagues", "GET /api/claims/pending",
+        "/api/admin/applications", "/api/series", "/api/leagues", "GET /api/claims/{claim_id}",
+        "/api/admin/applications", "/api/series", "/api/leagues", "GET /api/claims/{claim_id}/documents/{document_id}",
+        "/api/admin/applications", "/api/series", "/api/leagues", "POST /api/claims/{claim_id}/approve",
+        "/api/admin/applications", "/api/series", "/api/leagues", "POST /api/claims/{claim_id}/reject"
       ]
     },
     "race": {
@@ -66,7 +71,14 @@
       "sections": ["me/me", "me/children", "me/jury"],
       "paths": [
         "/api/me", "/api/people/me", "/api/waiver", "/api/series/{series_id}/waiver",
-        "/api/events/{event_id}/waiver", "/api/claims", "/api/documents", "/api/invitations",
+        "/api/events/{event_id}/waiver", "POST /api/claims",
+        "/api/events/{event_id}/waiver", "GET /api/claims/{claim_id}",
+        "/api/events/{event_id}/waiver", "PATCH /api/claims/{claim_id}",
+        "/api/events/{event_id}/waiver", "DELETE /api/claims/{claim_id}",
+        "/api/events/{event_id}/waiver", "/api/claims/{claim_id}/items",
+        "/api/events/{event_id}/waiver", "/api/claims/{claim_id}/documents",
+        "/api/events/{event_id}/waiver", "POST /api/claims/{claim_id}/submit",
+        "/api/events/{event_id}/waiver", "POST /api/claims/{claim_id}/withdraw", "/api/documents", "/api/invitations",
         "/api/feedback", "GET /api/clubs/mine", "GET /api/auth/me"
       ]
     }

@@ -308,6 +308,7 @@ DOCUMENTED_EXCLUSIONS = {
     "get_claim_girocode",
     "settle_payment_run",
     "pay_claim",
+    "unpay_claim",
     # signing in, and the service routes
     "providers",
     "register_account",
@@ -423,6 +424,16 @@ class TestAreas:
         assert "create_post" not in areas["race"] and "put_race_result" not in areas["editorial"]
         assert "set_squad" not in areas["me"] and "write_tuple" not in areas["club"]
 
+    def test_my_space_holds_my_claims_not_deciding_others(self):
+        """S-11: *Me* starts, changes, submits and withdraws my own claims; approving,
+        rejecting and the claims waiting for a decision are where the deciders work."""
+        areas = area_operations(app.openapi(), mcp.reachable(app.openapi()))
+        mine = {"create_claim", "update_claim", "add_claim_item", "submit_claim", "withdraw_claim"}
+        deciding = {"approve_claim", "reject_claim", "list_pending_claims"}
+        assert mine <= areas["me"], mine - areas["me"]
+        assert not deciding & areas["me"], deciding & areas["me"]
+        assert deciding <= areas["club"] and deciding <= areas["event"]
+
     async def test_an_area_lists_all_its_operations_and_nothing_else(
         self, client, caplog, endpoint
     ):
@@ -478,6 +489,64 @@ class TestAreas:
         client signs in, ``test_mcp_oauth.py``); the public reading is ``/api/mcp``'s."""
         for area in area_keys():
             assert (await rpc(client, "tools/list", area=area)).status_code == 401, area
+
+
+class TestToolAnnotations:
+    """S-11: each tool says what it does to the site, from its HTTP method, in one place."""
+
+    async def test_each_tool_is_annotated_by_its_method(self, client, caplog, endpoint):
+        """S-11: GET reads, DELETE destroys, GET/PUT/PATCH/DELETE may be repeated, nothing
+        reaches outside the site; the title is the operation's summary — on every area."""
+        headers = await signed_in(client, caplog, "admin")
+        token = await token_of(client, headers)
+        spec = app.openapi()
+        method_of = {
+            op["operationId"]: (method.upper(), op.get("summary"))
+            for ops in spec["paths"].values()
+            for method, op in ops.items()
+        }
+        seen = 0
+        for area in area_keys():
+            answer = await rpc(client, "tools/list", token=token, area=area)
+            for tool in answer.json()["result"]["tools"]:
+                method, summary = method_of[tool["name"]]
+                hints = tool.get("annotations") or {}
+                assert hints.get("readOnlyHint") is (method == "GET"), tool["name"]
+                assert hints.get("destructiveHint") is (method == "DELETE"), tool["name"]
+                assert hints.get("idempotentHint") is (method != "POST"), tool["name"]
+                assert hints.get("openWorldHint") is False, tool["name"]
+                assert hints.get("title") == summary, tool["name"]
+                seen += 1
+        assert seen > 200
+
+    def test_every_patch_is_one_that_sets_fields(self):
+        """S-11: ``idempotentHint`` on a PATCH holds because a PATCH here sets the fields it
+        is given, never appends or counts. A schema cannot show that, so each PATCH is read
+        once and named here — a new one fails until someone has looked at it."""
+        spec = app.openapi()
+        patches = {
+            op["operationId"]
+            for ops in spec["paths"].values()
+            for method, op in ops.items()
+            if method == "patch"
+        }
+        assert patches == PATCHES_THAT_SET, patches ^ PATCHES_THAT_SET
+
+
+#: Every PATCH, read and found to set the fields it is given (2026-12-30).
+PATCHES_THAT_SET = {
+    "mark_feedback",
+    "update_claim",
+    "update_club",
+    "update_club_page",
+    "update_event",
+    "update_many_media",
+    "update_media",
+    "update_my_person",
+    "update_person",
+    "update_post",
+    "update_series",
+}
 
 
 class TestPublicMcp:

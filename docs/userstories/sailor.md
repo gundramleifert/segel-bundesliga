@@ -892,10 +892,21 @@ Acceptance criteria:
   its path); deleting my account; accepting the
   confidentiality undertaking or a club's DPA (a person's own declaration); setting or
   removing my password (a token never becomes the account); creating, downloading or
-  issuing a payment (the SEPA file, the GiroCode, marking a claim or a run paid);
+  issuing a payment (the SEPA file, the GiroCode, marking a claim or a run paid, taking a
+  payment back);
   signing in (a token holder is signed in already); the service routes (`/`, `/health`,
   `/llms.txt`). The
   check: reachable operations = the OpenAPI operations minus exactly that list.
+- **Each tool says what it does to the site** (2026-12-30), from its HTTP method, in one
+  place: a GET reads (`readOnlyHint`), a DELETE destroys (`destructiveHint`), a GET, PUT,
+  PATCH or DELETE may be repeated (`idempotentHint`); none reaches outside the site
+  (`openWorldHint: false`); its title is the operation's summary. So an assistant can let
+  reading run without asking and ask twice before deleting. A PATCH here sets the fields
+  it is given and never appends or counts — each one read and named in the test, so a new
+  PATCH fails until someone has looked at it.
+- **My space is mine** (2026-12-30): *Me* holds my own claims — start, change, submit,
+  withdraw — not deciding others' claims; approving, rejecting and the claims waiting for
+  a decision are in *Club* and *Event*, where those who decide work.
 - **Few tools, all operations** (decided 2026-12-23, the owner's concern that ~220 tool
   definitions fill an assistant's context): the tool list holds a **named, curated set**
   for the frequent jobs (`app/mcp.py::DIRECT_TOOLS` — events, series, standings, news,
