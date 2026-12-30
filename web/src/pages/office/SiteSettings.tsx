@@ -11,7 +11,7 @@ import {
   useUpdateSite,
 } from "../../api/generated/sbl";
 import type { Site, SitePageAdmin, SiteUpdate } from "../../api/types";
-import { WHOLE_LIST, errorText, useAsync, useAsyncRows, useInvalidate } from "../../api/useApi";
+import { errorText, useAsync, useAsyncRows, useInvalidate } from "../../api/useApi";
 import { ErrorMessage, Loading } from "../../components/Blocks";
 import { Field, Message, Section } from "../../components/Form";
 import { MediaPicker } from "../../components/MediaPicker";
@@ -67,7 +67,7 @@ function SettingsForm({ site, pages }: { site: Site; pages: SitePageAdmin[] }) {
   // The clubs to choose from, narrowed on the server by a search (`app/filters.py`) — the
   // association's database has more than one list holds; the chosen one always stays.
   const [clubQuery, setClubQuery] = useState("");
-  const found = useAsyncRows(useListAllClubs({ limit: WHOLE_LIST, q: clubQuery || undefined, sort: "name" }));
+  const found = useAsyncRows(useListAllClubs({ q: clubQuery || undefined, sort: "name" }));
   const queryClient = useQueryClient();
   const invalidate = useInvalidate();
   const [draft, setDraft] = useState<Draft>(() => draftOf(site, pages));

@@ -250,7 +250,7 @@ function FeedForm({
   });
   const [clubQuery, setClubQuery] = useState("");
   // The clubs to choose from, narrowed on the server (`app/filters.py`).
-  const clubs = useListClubs({ q: clubQuery || undefined, limit: 50, sort: "name" });
+  const clubs = useListClubs({ q: clubQuery || undefined, sort: "name" });
   const [pending, setPending] = useState(false);
   const [failure, setFailure] = useState<unknown>(null);
   const prefix = feed ? `feeds-edit-${feed.id}` : "feeds-new";

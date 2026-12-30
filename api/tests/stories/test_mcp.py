@@ -533,16 +533,19 @@ class TestToolAnnotations:
         assert patches == PATCHES_THAT_SET, patches ^ PATCHES_THAT_SET
 
 
-#: Every PATCH, read and found to set the fields it is given (2026-12-30).
+#: Every PATCH, read and found to set the fields it is given (2026-12-30; a site page's and a
+#: feed's, `update_page`/`update_feed`, the same day: `model_dump(exclude_unset=True)`).
 PATCHES_THAT_SET = {
     "mark_feedback",
     "update_claim",
     "update_club",
     "update_club_page",
     "update_event",
+    "update_feed",
     "update_many_media",
     "update_media",
     "update_my_person",
+    "update_page",
     "update_person",
     "update_post",
     "update_series",

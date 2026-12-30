@@ -688,6 +688,10 @@ writing from the start (Story S-11); without a token it reads what the public pa
   `/llms.txt` names the endpoint likewise. **`DPA_VERSION` is not bumped** for those lines:
   with `mcp` off in production the clubs' DPA reads as before; it is bumped — every club
   accepts again — in the change that switches `mcp` on in production.
+  Since the privacy policy became a page of the site's (A-16, merged 2026-12-30), its text
+  is data: `0012_site_profile` and the seed write it as production shows it — `mcp` off,
+  the access-token section left out — and whoever switches `mcp` on adds that section to
+  the page in *Office › Pages*. The DPA stays in `legal.json` and keeps its gated lines.
 
 - **One endpoint per area** (the owner, 2026-12-29): `/api/mcp/<area>` for the league
   office, club, event, race, jury, editorial and my space, beside `/api/mcp`. The areas

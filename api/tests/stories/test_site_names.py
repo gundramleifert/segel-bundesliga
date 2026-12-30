@@ -23,7 +23,7 @@ SAMPLES: dict[str, dict[str, object]] = {
     "invitation": {"club": "KYC", "inviter": "Ina", "first_name": "Ben", "link": "L", "days": 14},
     "jury_invitation": {"name": "J", "organizer": "O", "events": ["E"], "note": None, "link": "L"},
     "jury_approved": {"name": "J", "organizer": "O", "event": "E", "link": "L"},
-    "jury_message": {"name": "J", "organizer": "O", "subject": "S", "text": "T"},
+    "jury_message": {"name": "J", "organizer": "O", "subject": "S", "text": "T", "event": None},
     "feedback": {
         "category": "bug",
         "message": "M",

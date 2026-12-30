@@ -22,7 +22,7 @@ from typing import TYPE_CHECKING, Any
 from sqlalchemy import JSON, Boolean, CheckConstraint, ForeignKey, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from app.models.base import Base, TimestampMixin
+from app.models.base import Base, TimestampMixin, reading
 
 if TYPE_CHECKING:
     from app.models.editorial import MediaItem
@@ -93,7 +93,7 @@ class SitePage(Base, TimestampMixin):
     # one of the app's own first segments (`app/reserved_paths.txt`). Changed, the old one
     # stays an old address that leads here (`app/services/site.py::keep_old_address`).
     slug: Mapped[str] = mapped_column(String(120), unique=True, index=True)
-    title: Mapped[str] = mapped_column(String(200))
+    title: Mapped[str] = mapped_column(reading(200))
     # The chapter's text on the home page, and the line under a child in its parent.
     preview: Mapped[str | None] = mapped_column(String(600), default=None)
     # HTML from the editor, cleaned on write (`app/services/rich_text.py`).

@@ -64,6 +64,7 @@
       "sections": ["me/editorial"],
       "paths": [
         "/api/admin/posts", "/api/admin/media", "/api/posts", "/api/media",
+        "/api/admin/site/pages", "/api/admin/site/feeds", "/api/site",
         "GET /api/events", "GET /api/series", "GET /api/leagues"
       ]
     },
