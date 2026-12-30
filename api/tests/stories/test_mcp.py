@@ -19,10 +19,11 @@ from sqlalchemy import select, update
 from app import mcp
 from app.db import SessionLocal
 from app.main import app, mcp_endpoints
-from app.mcp_areas import area_keys, area_operations
+from app.mcp_areas import area_keys, area_operations, area_target
 from app.models import AuditLog, PersonalToken, TokenScope
+from app.models.auth import Role
 from app.models.base import utcnow
-from app.services import personal_tokens
+from app.services import personal_tokens, token_scope
 from tests.architecture.test_access import OPEN
 from tests.stories.test_create_event import admin
 from tests.stories.test_login_and_roles import login_as, make_user
@@ -771,3 +772,166 @@ class TestPublicMcp:
         assert juniors["content"][-1]["text"] == mcp.SAP_CREDIT
         first = await call(client, "get_series_table", {"series_id": ids.series("dsbl-1-2026")})
         assert mcp.SAP_CREDIT not in text(first)
+
+
+async def narrowed_token(
+    client, headers, area: str, target_id: int, scope: TokenScope = TokenScope.READ_WRITE
+):
+    return await client.post(
+        "/api/me/tokens",
+        headers=headers,
+        json={
+            "name": "Narrowed",
+            "scope": scope.value,
+            "expires_on": str(utcnow().date() + timedelta(days=30)),
+            "areas": [area],
+            "target_id": target_id,
+        },
+    )
+
+
+#: Per scoped area, the operations a token narrowed to one object cannot use — they name
+#: nothing that places them (Story S-11). A new route lands here or is placed; either is a
+#: decision someone made, never a route slipping past.
+REFUSED_WHEN_NARROWED: dict[str, set[str]] = {
+    "club": {
+        "download_payment_run_xlsx", "fail_payment", "get_event", "list_clubs",
+        "list_my_claims", "list_open_payment_runs", "list_own_applications",
+        "list_pending_claims", "my_clubs",
+    },
+    "event": {
+        "confirm_for_series", "create_event", "create_series", "event_create_options",
+        "get_league_season", "get_live_now", "get_series_table", "list_all_series",
+        "list_events", "list_leagues", "list_pairing_catalog", "list_pending_claims",
+        "list_series", "list_series_documents", "publish_series", "read_tuples", "set_clubs",
+        "unpublish_series", "update_series", "upload_series_waiver_scan",
+    },
+    "race": {"post_fixes"},
+    "jury": {
+        "add_judge", "invite_judges", "list_judges", "list_jury_candidates",
+        "list_jury_events", "message_judges", "remove_judge",
+    },
+    "editorial": {
+        "delete_many_media", "fetch_media", "get_media_by_name", "get_media_file", "get_post",
+        "list_events", "list_league_media", "list_leagues", "list_posts", "list_series",
+        "update_many_media",
+    },
+}  # fmt: skip
+
+
+class TestAppliesTo:
+    """S-11 (decided by the owner 2026-12-30): a token of one area applies to all of it or
+    to exactly one club, event or series — reading and writing alike."""
+
+    async def test_a_token_is_narrowed_only_to_what_i_hold(self, client, caplog, ids):
+        """S-11: a club's admin narrows a club-area token to their club — listed with its
+        name — and is refused another club, two areas, and an area with no choice."""
+        mine, other = sorted(ids._clubs.values())[:2]
+        email = f"mcp-scope-{uuid4().hex[:6]}@example.com"
+        await make_user(email, Role.CLUB_ADMIN, club_id=mine)
+        headers = auth_headers(await login_as(client, email, caplog))
+
+        targets = await client.get(
+            "/api/me/tokens/targets", params={"area": "club"}, headers=headers
+        )
+        assert targets.status_code == 200, targets.text
+        assert [t["id"] for t in targets.json()["items"]] == [mine]
+
+        made = await narrowed_token(client, headers, "club", mine)
+        assert made.status_code == 201, made.text
+        assert made.json()["target_kind"] == "club" and made.json()["target_name"]
+        listed = (await client.get("/api/me/tokens", headers=headers)).json()
+        assert listed[0]["target_id"] == mine
+
+        refused = await narrowed_token(client, headers, "club", other)
+        assert refused.status_code == 422 and "token-target-refused" in refused.text
+        for areas in (["club", "event"], ["office"]):
+            wrong = await client.post(
+                "/api/me/tokens",
+                headers=headers,
+                json={
+                    "name": "x",
+                    "scope": "read",
+                    "expires_on": str(utcnow().date() + timedelta(days=30)),
+                    "areas": areas,
+                    "target_id": mine,
+                },
+            )
+            assert wrong.status_code == 422 and "token-target-none" in wrong.text, areas
+
+    async def test_the_office_chooses_among_all_and_searches(self, client, caplog, ids):
+        """S-11: holding the area's relation on the whole site, every object is choosable,
+        searched by name on the server."""
+        headers = await admin(client, caplog, f"mcp-scope-{uuid4().hex[:6]}@example.com")
+        every = await client.get("/api/me/tokens/targets", params={"area": "club"}, headers=headers)
+        assert every.json()["total"] == len(ids._clubs)
+        name = every.json()["items"][0]["name"]
+        found = await client.get(
+            "/api/me/tokens/targets", params={"area": "club", "q": name[:5]}, headers=headers
+        )
+        assert name in [t["name"] for t in found.json()["items"]]
+
+    async def test_reading_and_writing_stay_inside_the_event(self, client, caplog, endpoint):
+        """S-11: a token narrowed to one event reads and writes it, is refused another
+        event before anything runs (``token-scope-outside``), finds only its event in a
+        list, and is not offered what names no event (``token-scope-unresolved``)."""
+        headers = await admin(client, caplog, f"mcp-scope-{uuid4().hex[:6]}@example.com")
+        tag = uuid4().hex[:4]
+        mine = await event_named(client, headers, f"Mine {tag}")
+        other = await event_named(client, headers, f"Other {tag}")
+        made = await narrowed_token(client, headers, "event", mine)
+        assert made.status_code == 201, made.text
+        token = made.json()["token"]
+
+        listed = await tools(client, token, "event")
+        assert "get_admin_event" in listed and "create_series" not in listed
+        read = await call(client, "get_admin_event", {"event_id": mine}, token=token, area="event")
+        assert not read.get("isError"), text(read)
+        outside = await call(
+            client, "get_admin_event", {"event_id": other}, token=token, area="event"
+        )
+        assert outside["isError"] and "token-scope-outside" in text(outside), text(outside)
+        written = await call(
+            client,
+            "update_event",
+            {"event_id": other, "event": f"Other {tag}", "title": "Moved"},
+            token=token,
+            area="event",
+        )
+        assert written["isError"] and "token-scope-outside" in text(written)
+        assert await title_of(client, headers, other) == f"Other {tag}"
+
+        found = await call(client, "list_all_events", {"q": tag}, token=token, area="event")
+        assert f"Mine {tag}" in text(found) and f"Other {tag}" not in text(found)
+        unresolved = await call(client, "create_series", {"name": "x"}, token=token, area="event")
+        assert unresolved["isError"] and "token-scope-unresolved" in text(unresolved)
+
+    async def test_a_club_token_reads_its_club_alone(self, client, caplog, endpoint, ids):
+        """S-11: narrowed to a club, its members are read and another club's are refused;
+        a person is placed by the clubs they are an active member of."""
+        headers = await admin(client, caplog, f"mcp-scope-{uuid4().hex[:6]}@example.com")
+        mine, other = sorted(ids._clubs.values())[:2]
+        token = (await narrowed_token(client, headers, "club", mine, TokenScope.READ)).json()[
+            "token"
+        ]
+        own = await call(client, "list_club_members", {"club_id": mine}, token=token, area="club")
+        assert not own.get("isError"), text(own)
+        theirs = await call(
+            client, "list_club_members", {"club_id": other}, token=token, area="club"
+        )
+        assert theirs["isError"] and "token-scope-outside" in text(theirs)
+        assert "my_clubs" not in await tools(client, token, "club")
+
+    async def test_every_operation_of_a_narrowed_area_is_placed_or_refused(self):
+        """S-11, the ratchet: per area with a kind, the operations that cannot be narrowed
+        are exactly the named ones — derived from the OpenAPI document."""
+        spec = app.openapi()
+        whole = frozenset(mcp.reachable(spec))
+        plans = token_scope.plans(spec, whole)
+        for area, only in area_operations(spec, set(whole)).items():
+            kind = area_target(area)
+            if kind is None:
+                assert area not in REFUSED_WHEN_NARROWED
+                continue
+            refused = {op for op in only if not plans[(op, kind)].narrowable}
+            assert refused == REFUSED_WHEN_NARROWED[area], area

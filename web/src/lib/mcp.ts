@@ -30,6 +30,26 @@ export function endpointsOf(areas: readonly string[] | null | undefined): McpEnd
   return areas ? MCP_AREAS.filter((area) => areas.includes(area)) : [null, ...MCP_AREAS];
 }
 
+/** What a token of an area may be narrowed to — "applies to" (`workspace.json`
+ *  `areas.*.target`): a club, an event, a series, or nothing to choose. */
+export type TargetKind = "club" | "event" | "series";
+
+export function areaTarget(area: McpEndpoint): TargetKind | null {
+  if (!area) return null;
+  const rule = (declaration.areas as Record<string, { target?: string }>)[area];
+  return (rule?.target as TargetKind | undefined) ?? null;
+}
+
+/** The programs a connection is set up in, each with its own instructions. */
+export const PROGRAMS = ["oauth", "code", "json", "other"] as const;
+export type Program = (typeof PROGRAMS)[number];
+
+/** The `mcp.json` entry VS Code and Cursor read. */
+export function jsonConfig(token: string, origin: string = window.location.origin, area: McpEndpoint = null): string {
+  const entry = { type: "http", url: mcpUrl(origin, area), headers: { Authorization: `Bearer ${token}` } };
+  return JSON.stringify({ servers: { [serverName(origin, area)]: entry } }, null, 2);
+}
+
 /** A day `days` from today, as a date input holds it — a token's default expiry. */
 export function inDays(days: number): string {
   const day = new Date();

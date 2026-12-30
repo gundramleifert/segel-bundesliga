@@ -118,6 +118,7 @@ export default function App() {
             at their own address, its overview at the bare one; `?tab=` redirects. */}
         <Route path="me" element={<MeIndex />} />
         <Route path="me/profile/:section?" element={<ProfilePage />} />
+        <Route path="me/profile/:section/:item" element={<ProfilePage />} />
         <Route path="me/club/:id/:section?" element={<ClubPage />} />
         {/* A page inside a club's section: one squad, one event entry's crew. */}
         <Route path="me/club/:id/:section/:item" element={<ClubPage />} />

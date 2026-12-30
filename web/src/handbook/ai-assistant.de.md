@@ -14,22 +14,32 @@ title: Ein KI-Assistent mit Ihren Rechten
 
 Mit einem Zugangstoken arbeitet ein KI-Assistent – Claude oder ein anderer MCP-Client – auf
 dieser Website als Sie: Er liest, was Sie lesen dürfen, und ändert, wenn Sie es erlauben,
-was Sie ändern dürfen. Wo Sie abgewiesen würden, wird auch er abgewiesen. Keine
-*Zugangstokens* unter *Ich*: Diese Website hat es nicht eingeschaltet.
+was Sie ändern dürfen. Wo Sie abgewiesen würden, wird auch er abgewiesen. Kein
+*KI-Zugang* unter *Ich*: Diese Website hat es nicht eingeschaltet.
 
-### Ein Token erstellen {#ai-assistant-token}
+### Eine neue Verbindung {#ai-assistant-token}
 
-[*Ich* › *Zugangstokens*](place:profile.tokens).
+[*Ich* › *KI-Zugang*](place:profile.tokens) listet Ihre Verbindungen; *＋ Neue Verbindung*
+öffnet eine eigene Seite.
 
-1. *Für*: wofür es ist, z. B. „Claude auf meinem Laptop“.
-2. *Darf*: *Nur lesen* oder *Lesen und schreiben*.
-3. *Gültig bis*: höchstens ein Jahr im Voraus.
-4. *Bereiche*: alle angehakt lassen oder nur die, die der Assistent braucht (siehe unten).
-5. Tippen Sie auf *Token erstellen* und kopieren Sie es sofort – es wird nur dieses eine Mal
-   angezeigt.
+1. *Bereich*: der, den der Assistent braucht (siehe unten), oder *Alle Bereiche*.
+2. *Gilt für*: *Alle meine …* oder genau ein Verein, eine Veranstaltung oder eine Serie –
+   per Suche.
+3. *Rechte*: *Nur lesen* oder *Lesen und schreiben*.
+4. *Gültig bis*: höchstens ein Jahr im Voraus.
+5. Wählen Sie das Programm: *claude.ai / ChatGPT* braucht kein Token (siehe unten); für
+   *Claude Code*, *VS Code / Cursor* oder *Andere* tippen Sie auf *Token erstellen* – die
+   Anleitung enthält es dann, nur dieses eine Mal sichtbar. *Fertig* führt zurück zur Liste.
 
 > **Vorsicht:** Wer das Token hat, handelt als Sie. Was der Assistent an seinen Anbieter
 > sendet, entscheiden Sie.
+
+### Alle oder genau eins {#ai-assistant-applies}
+
+Eine Verbindung, die auf einen Verein, eine Veranstaltung oder eine Serie eingegrenzt ist,
+liest und ändert nur diese: Listen zeigen nur sie, alles andere wird abgewiesen, und was
+sich nicht darauf eingrenzen lässt, wird nicht angeboten. Wählen können Sie nur, worauf Sie
+eine Rolle haben.
 
 ### Welcher Bereich für welche Aufgabe {#ai-assistant-areas}
 
@@ -45,12 +55,11 @@ und keine anderen – weniger Auswahl, weniger Fehler. Ein auf Bereiche beschrä
 | *Jurybüro* | der Pool der Schiedsrichter, Anfragen an sie, die Jury einer Veranstaltung |
 | *Nachrichten, Presse und Bilder* | Beiträge, Pressemitteilungen, die Bildbibliothek |
 | *Mein Bereich* | Ihr Profil, Haftungsausschlüsse, Dokumente, Jury-Antworten, Abrechnungen |
-| *Alles* | alles auf einmal (`/api/mcp`) |
+| *Alle Bereiche* | alles auf einmal (`/api/mcp`) |
 
 ### Claude verbinden {#ai-assistant-connect}
 
-**Claude Code:** Der Kasten unter dem neuen Token enthält je Bereich eine Zeile für das
-Terminal:
+**Claude Code:** Die Anleitung enthält die Zeile für das Terminal:
 
 ```
 claude mcp add --transport http <name> https://<diese Website>/api/mcp --header "Authorization: Bearer <token>"
@@ -71,7 +80,7 @@ claude mcp add --transport http <name> https://<diese Website>/api/mcp --header 
 }
 ```
 
-In einem Bereich sieht der Assistent alle Werkzeuge dieses Bereichs. Bei *Alles* sieht er
+In einem Bereich sieht der Assistent alle Werkzeuge dieses Bereichs. Bei *Alle Bereiche* sieht er
 wenige für die häufigen Aufgaben – Veranstaltungen, Tabellen, Nachrichten, Aushänge, Kader,
 Aufstellungen, Ergebnisse – und findet alles andere mit *find_operations*.
 
@@ -84,10 +93,10 @@ claude.ai und die Claude-Apps melden sich selbst an – kein Token zum Kopieren.
 2. Adresse: die Adresse dieser Website, dann `/api/mcp/` und ein Bereich (siehe oben) –
    z. B. `/api/mcp/race`.
 3. *Verbinden*: Diese Website öffnet sich. Melden Sie sich wie immer an.
-4. Die Seite nennt die App und was sie möchte. Wählen Sie *Nur lesen* oder *Lesen und
-   schreiben*, die Bereiche, *Gültig bis* – dann *Erlauben*.
+4. Die Seite nennt die App und den Bereich, den sie möchte. Wählen Sie, wofür sie gilt,
+   *Nur lesen* oder *Lesen und schreiben*, *Gültig bis* – dann *Erlauben*.
 
-Die Verbindung steht unter [*Ich* › *Zugangstokens*](place:profile.tokens) als „aus der App
+Die Verbindung steht unter [*Ich* › *KI-Zugang*](place:profile.tokens) als „aus der App
 angemeldet“; *Widerrufen* beendet sie.
 
 ### Eine Änderung nennt, was sie ändert {#ai-assistant-names}
@@ -110,5 +119,5 @@ oder ein kennzeichnender Teil des Namens („Warnemünde“) genügt.
 
 ### Ein Token widerrufen {#ai-assistant-revoke}
 
-[*Ich* › *Zugangstokens*](place:profile.tokens) → *Widerrufen* → *Endgültig widerrufen*. Der
+[*Ich* › *KI-Zugang*](place:profile.tokens) → *Widerrufen* → *Endgültig widerrufen*. Der
 nächste Aufruf damit wird abgewiesen; ein abgelaufenes Token ebenso.

@@ -311,6 +311,24 @@ class TestRefusals:
         )
         assert writing["isError"]
 
+    async def test_the_grant_applies_to_the_event_chosen(self, client, caplog, endpoint, ids):
+        """S-11: consenting, the person narrows the grant to one event; the grant then
+        reads that event alone."""
+        headers = await signed_in(client, caplog, "race_officer")
+        mine, other = ids.event("dsbl-1-2026-act-1"), ids.event("dsbl-1-2026-act-2")
+        client_id = (await register(client)).json()["client_id"]
+        verifier, challenge = pkce()
+        _, back = await consent(client, headers, client_id, challenge, target_id=mine)
+        access = (await exchange(client, client_id, query(back)["code"], verifier)).json()[
+            "access_token"
+        ]
+        own = await call(client, "get_admin_races", {"event_id": mine}, token=access, area="race")
+        assert not own.get("isError"), own
+        theirs = await call(
+            client, "get_admin_races", {"event_id": other}, token=access, area="race"
+        )
+        assert theirs["isError"] and "token-scope-outside" in str(theirs)
+
     async def test_the_areas_chosen_must_hold_the_requested_endpoint(self, client, caplog):
         """S-11: consenting to areas that leave out the requested one is refused."""
         headers = await signed_in(client, caplog)

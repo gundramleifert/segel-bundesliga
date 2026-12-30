@@ -871,9 +871,14 @@ lineups, results, news — while I keep control of what it may and when it stops
 (issue #97, decided by the owner 2026-12-23).
 
 Acceptance criteria:
-- **Access tokens** are mine: *Me › Access tokens* (`/me/profile/tokens`) lists them —
-  name, scope, expiry, the token's first characters — makes one and revokes one
-  (`/api/me/tokens`). A token has a **name**, a **scope** — `read` (r) or `read_write`
+- **Access tokens** are mine: *Me › AI access* (`/me/profile/tokens`, decided by the owner
+  2026-12-30) lists my **connections** — tokens and grants from an AI app alike: name,
+  area · applies to · rights, expiry, the token's first characters — each revoked with a
+  confirmation; **+ New connection** opens a page of its own (`/me/profile/tokens/new`,
+  no form inside the list): area, applies to, rights, expiry, the endpoint's address, and
+  per program — claude.ai/ChatGPT (sign in, no token), Claude Code, VS Code/Cursor (JSON),
+  any other — the ready setup, as tabs and on a narrow screen as a dropdown; a token is
+  shown there once, *Done* goes back to the list (`/api/me/tokens`). A token has a **name**, a **scope** — `read` (r) or `read_write`
   (rw) — and an **expiry date**, at most a year ahead. The secret is answered **once**, at
   creation; only its SHA-256 is stored. Nobody else sees or revokes my tokens, and a token
   cannot manage tokens (the token routes are not reachable through it).
@@ -953,8 +958,25 @@ Acceptance criteria:
   at least one area, and each area holds exactly what that file says.
 - A token may be **limited to areas** when made (default: all); used on an area it does
   not hold, or on `/api/mcp` while limited, it is refused (403 `token-area-refused`).
-  After making a token, the page shows the ready `claude mcp add` line for each endpoint
-  it may use.
+- **Applies to: all, or exactly one** (decided by the owner 2026-12-30). A token of one
+  area may be narrowed to **one object of that area's kind** — the club area to one club,
+  the event, race and jury areas to one event, the editorial area to one series (an
+  area's kind is declared with it, `workspace.json` `areas.*.target`); the office and *Me*
+  have none. Offered and accepted are only objects I hold a relation on (or, holding the
+  area's relation on the whole site, every one), chosen by searching
+  (`GET /api/me/tokens/targets`). It narrows **reading and writing alike**, in one place
+  before the route runs (`app/services/token_scope.py`): every argument of a call that
+  names an object — `club_id`, `event_id`, `series_id`, and what lies inside one: a team,
+  a race, a claim, a post, a picture, a person (their clubs), an account (its person's
+  clubs) — must lie in the object; an event lies in its series. A list whose filter names
+  the kind (`club_id`, `host_club_id`, `event_id`, `series_id`) is narrowed to the object,
+  whatever was asked; so is a new thing whose body names it (a person, a post) when
+  nothing else does. An operation that names nothing it can be narrowed by is **not
+  listed** to such a token and refused (403 `token-scope-unresolved`); an object outside
+  is refused (403 `token-scope-outside`, naming the object the token is for). The check:
+  every operation of each scoped area is narrowable or in a named list of refused ones, so
+  a new route is decided, not slipped through. The consent page of an AI app offers the
+  same choice.
 - **Signing in from an AI app (OAuth 2.1)** (decided by the owner 2026-12-30), so that
   claude.ai, the Claude apps or another connector-based client connect without a pasted
   token. The site is its own authorization server, per the MCP authorization spec:
@@ -998,6 +1020,7 @@ Tests: `api/tests/stories/test_mcp.py::TestAccessTokens`, `web/tests/test_legal_
 `api/tests/stories/test_mcp.py::TestWhatIsReachable`,
 `api/tests/stories/test_mcp.py::TestAreas`, `api/tests/stories/test_mcp.py::TestNameCheck`,
 `api/tests/unit/test_object_names.py`, `api/tests/stories/test_mcp_oauth.py`,
+`api/tests/stories/test_mcp.py::TestAppliesTo`, `web/tests/test_mcp_areas.ts`,
 `e2e/access-tokens.spec.ts`, `e2e/mcp-oauth.spec.ts`
 
 ### B-18 ◐ The help for what I do

@@ -258,6 +258,7 @@ POLICY: dict[str, Row] = {
         SIGNED_IN, json={"name": "x", "scope": "read", "expires_on": "{token_expiry}"}
     ),
     "DELETE /api/me/tokens/{token_id}": Row(frozenset({MEMBER})),
+    "GET /api/me/tokens/targets": Row(SIGNED_IN),
     # Parents: linked by the child's club's organizers (V-13).
     "GET /api/clubs/{club_id}/guardians": Row(ORGANIZERS),
     "POST /api/people/{person_id}/guardians": Row(ORGANIZERS, json={"email": "{guardian_email}"}),

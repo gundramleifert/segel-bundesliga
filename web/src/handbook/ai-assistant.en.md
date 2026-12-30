@@ -14,21 +14,30 @@ title: An AI assistant with your rights
 
 An access token lets an AI assistant — Claude, or any other MCP client — work on this site
 as you: it reads what you may read and, if you allow it, changes what you may change. It
-is refused wherever you would be. No *Access tokens* under *Me*: this site has not
-switched it on.
+is refused wherever you would be. No *AI access* under *Me*: this site has not switched
+it on.
 
-### Make a token {#ai-assistant-token}
+### A new connection {#ai-assistant-token}
 
-[*Me* › *Access tokens*](place:profile.tokens).
+[*Me* › *AI access*](place:profile.tokens) lists your connections; *＋ New connection*
+opens a page of its own.
 
-1. *For*: what it is for, e.g. "Claude on my laptop".
-2. *May*: *Read only*, or *Read and write*.
-3. *Valid until*: a year ahead at most.
-4. *Areas*: leave all ticked, or only the ones the assistant needs (see below).
-5. Tap *Make token* and copy it at once — it is shown only this once.
+1. *Area*: the one the assistant needs (see below), or *All areas*.
+2. *Applies to*: *All my …*, or exactly one club, event or series — search for it.
+3. *Rights*: *Read only*, or *Read and write*.
+4. *Valid until*: a year ahead at most.
+5. Pick the program: *claude.ai / ChatGPT* needs no token (see below); for *Claude Code*,
+   *VS Code / Cursor* or *Other* tap *Create token* — the setup then holds it, shown only
+   this once. *Done* goes back to the list.
 
 > **Careful:** whoever holds the token acts as you. What the assistant sends to its
 > provider is your decision.
+
+### All, or exactly one {#ai-assistant-applies}
+
+A connection narrowed to one club, event or series reads and changes that one alone:
+lists show only it, anything else is refused, and what cannot be narrowed to it is not
+offered. You can choose only what you hold a role on.
 
 ### Which area for which job {#ai-assistant-areas}
 
@@ -44,12 +53,11 @@ fewer to choose from, less to go wrong. A token limited to areas works only ther
 | *Jury office* | the judges' pool, requests to them, an event's jury |
 | *News, press and pictures* | posts, press releases, the picture library |
 | *My space* | your profile, waivers, documents, jury answers, claims |
-| *Everything* | all of it at once (`/api/mcp`) |
+| *All areas* | all of it at once (`/api/mcp`) |
 
 ### Connect Claude {#ai-assistant-connect}
 
-**Claude Code:** the box under the new token holds a line per area to paste into a
-terminal:
+**Claude Code:** the setup holds the line to paste into a terminal:
 
 ```
 claude mcp add --transport http <name> https://<this site>/api/mcp --header "Authorization: Bearer <token>"
@@ -70,7 +78,7 @@ claude mcp add --transport http <name> https://<this site>/api/mcp --header "Aut
 }
 ```
 
-On an area the assistant sees all of that area's tools. On *Everything* it sees a few for
+On an area the assistant sees all of that area's tools. On *All areas* it sees a few for
 the frequent jobs — events, standings, news, the notice board, squads, lineups, results —
 and finds everything else with *find_operations*.
 
@@ -82,11 +90,11 @@ claude.ai and the Claude apps sign in themselves — no token to copy.
 2. Address: this site's address, then `/api/mcp/` and an area (see above) — e.g.
    `/api/mcp/race`.
 3. *Connect*: this site opens. Sign in as always.
-4. The page names the app and what it asks for. Choose *Read only* or *Read and write*,
-   the areas, *Valid until* — then *Allow*.
+4. The page names the app and the area it asks for. Choose what it applies to, *Read
+   only* or *Read and write*, *Valid until* — then *Allow*.
 
-The connection is listed under [*Me* › *Access tokens*](place:profile.tokens) as "signed
-in from the app"; *Revoke* ends it.
+The connection is listed under [*Me* › *AI access*](place:profile.tokens) as "signed in
+from the app"; *Revoke* ends it.
 
 ### A change names what it changes {#ai-assistant-names}
 
@@ -107,5 +115,5 @@ Changes made with a token show in the audit log as "your address via MCP".
 
 ### Revoke a token {#ai-assistant-revoke}
 
-[*Me* › *Access tokens*](place:profile.tokens) → *Revoke* → *Revoke for good*. The next
+[*Me* › *AI access*](place:profile.tokens) → *Revoke* → *Revoke for good*. The next
 call with it is refused; an expired token likewise.

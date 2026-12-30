@@ -146,6 +146,7 @@ import type {
   ListPeopleParams,
   ListPostsParams,
   ListSeriesParams,
+  ListTokenTargetsParams,
   ListUsersParams,
   LiveNowOut,
   LiveRaceOut,
@@ -185,6 +186,7 @@ import type {
   PagePostSummary,
   PagePublicPicture,
   PageSeriesAdminOut,
+  PageTokenTargetOut,
   PageUserOut,
   PairingImportRequest,
   PairingList,
@@ -14495,6 +14497,116 @@ export const useCreateMyToken = <TError = ErrorType<ProblemDetails>,
       > => {
       return useMutation(getCreateMyTokenMutationOptions(options), queryClient);
     }
+
+export const getListTokenTargetsUrl = (params?: ListTokenTargetsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/me/tokens/targets?${stringifiedParams}` : `/api/me/tokens/targets`
+}
+
+/**
+ * The clubs, events or series I hold a relation on — every one, holding the area's
+ * relation on the whole site; events the latest first.
+ * @summary What a token of an area may apply to
+ */
+export const listTokenTargets = async (params?: ListTokenTargetsParams, options?: RequestInit): Promise<PageTokenTargetOut> => {
+
+  return http<PageTokenTargetOut>(getListTokenTargetsUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListTokenTargetsQueryKey = (params?: ListTokenTargetsParams,) => {
+    return [
+    `/api/me/tokens/targets`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getListTokenTargetsQueryOptions = <TData = Awaited<ReturnType<typeof listTokenTargets>>, TError = ErrorType<ProblemDetails>>(params?: ListTokenTargetsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listTokenTargets>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListTokenTargetsQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listTokenTargets>>> = ({ signal }) => listTokenTargets(params, { signal });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listTokenTargets>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListTokenTargetsQueryResult = NonNullable<Awaited<ReturnType<typeof listTokenTargets>>>
+export type ListTokenTargetsQueryError = ErrorType<ProblemDetails>
+
+
+export function useListTokenTargets<TData = Awaited<ReturnType<typeof listTokenTargets>>, TError = ErrorType<ProblemDetails>>(
+ params: undefined |  ListTokenTargetsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listTokenTargets>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listTokenTargets>>,
+          TError,
+          Awaited<ReturnType<typeof listTokenTargets>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListTokenTargets<TData = Awaited<ReturnType<typeof listTokenTargets>>, TError = ErrorType<ProblemDetails>>(
+ params?: ListTokenTargetsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listTokenTargets>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listTokenTargets>>,
+          TError,
+          Awaited<ReturnType<typeof listTokenTargets>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListTokenTargets<TData = Awaited<ReturnType<typeof listTokenTargets>>, TError = ErrorType<ProblemDetails>>(
+ params?: ListTokenTargetsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listTokenTargets>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary What a token of an area may apply to
+ */
+
+export function useListTokenTargets<TData = Awaited<ReturnType<typeof listTokenTargets>>, TError = ErrorType<ProblemDetails>>(
+ params?: ListTokenTargetsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listTokenTargets>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getListTokenTargetsQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 
 export const getRevokeMyTokenUrl = (tokenId: number,) => {
 

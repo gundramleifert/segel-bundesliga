@@ -9,15 +9,16 @@ import { getToken, onTokenChange } from "../api/session";
 import { errorText, useAsync } from "../api/useApi";
 import { Async } from "../components/Async";
 import { ErrorMessage, PageHeader } from "../components/Blocks";
-import { TokenChoice, areasToSend, type TokenChoiceValue } from "../components/TokenChoice";
-import { MCP_AREAS, inDays } from "../lib/mcp";
+import { ConnectionFields } from "../components/ConnectionFields";
+import { choiceToSend, type ConnectionChoice } from "../lib/connection";
+import { inDays } from "../lib/mcp";
 import { SignIn } from "./Account";
 
 /** Story S-11: an AI app asks to act as me — the page OAuth's `/authorize` sends me to.
  *  Signed out, the site's own sign-in first (no second way in); then who asks, where the
- *  answer goes, and what it may: read or read and write, the areas (the one it asked for
- *  preselected), until when. *Allow* makes the grant — an access token of mine, listed
- *  under *Me › Access tokens* — and sends me back to the app; *Deny* sends me back empty. */
+ *  answer goes, and what it may: the area it asked for, all of it or exactly one object of
+ *  it, read or read and write, until when. *Allow* makes the grant — an access token of mine, listed
+ *  under *Me › AI access* — and sends me back to the app; *Deny* sends me back empty. */
 export function OAuthConsent() {
   const { t } = useTranslation("space");
   const [params] = useSearchParams();
@@ -55,15 +56,16 @@ function Ask({ request }: { request: string }) {
 
 function Decide({ request, asked }: { request: string; asked: OAuthRequestOut }) {
   const { t } = useTranslation("space");
-  const [choice, setChoice] = useState<TokenChoiceValue>({
+  const [choice, setChoice] = useState<ConnectionChoice>({
+    area: asked.areas?.[0] ?? null,
+    targetId: null,
     scope: asked.scope,
     expires: inDays(30),
-    areas: asked.areas ?? MCP_AREAS,
   });
   const decide = useDecideOauthRequest({ mutation: { onSuccess: (answer) => window.location.assign(answer.redirect) } });
   const answer = (allow: boolean) =>
     decide.mutate({
-      data: { request, allow, scope: choice.scope, expires_on: choice.expires, areas: areasToSend(choice.areas) },
+      data: { request, allow, ...choiceToSend(choice) },
     });
   return (
     <Card data-testid="oauth-consent-ask">
@@ -74,13 +76,13 @@ function Decide({ request, asked }: { request: string; asked: OAuthRequestOut })
           <span data-testid="oauth-consent-redirect">{t("consent.sendsBackTo", { host: asked.redirect_host })}</span>
         </Card.Description>
       </Card.Header>
-      <Card.Content className="grid grid-cols-[minmax(0,1fr)] items-end gap-3 sm:grid-cols-2">
-        <TokenChoice value={choice} onChange={setChoice} testId="oauth-consent" />
+      <Card.Content className="grid grid-cols-[minmax(0,1fr)] gap-3">
+        <ConnectionFields value={choice} onChange={setChoice} areaFixed testId="oauth-consent" />
         <p className="col-span-full text-xs text-muted">{t("consent.revokeLater")}</p>
         <div className="col-span-full flex flex-wrap gap-2">
           <Button
             onPress={() => answer(true)}
-            isDisabled={decide.isPending || choice.areas.length === 0 || !choice.expires}
+            isDisabled={decide.isPending || !choice.expires}
             data-testid="oauth-consent-allow"
           >
             {t("consent.allow")}

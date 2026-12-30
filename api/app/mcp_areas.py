@@ -34,6 +34,12 @@ def area_keys() -> tuple[str, ...]:
     return tuple(_declaration()["areas"])
 
 
+def area_target(key: str) -> str | None:
+    """The kind of object a token of this area may be narrowed to — ``club``, ``event``,
+    ``series`` — or ``None`` (the file's ``target``)."""
+    return _declaration()["areas"].get(key, {}).get("target")
+
+
 def _route(text: str) -> tuple[str, str]:
     method, _, path = text.partition(" ")
     return method.upper(), path.split("?", 1)[0]

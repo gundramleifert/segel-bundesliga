@@ -100,7 +100,7 @@ from app.db import SessionLocal
 from app.mcp_areas import area_operations
 from app.models import TokenScope
 from app.problems import CONTENT_TYPE, Problem
-from app.services import oauth, object_names, personal_tokens
+from app.services import oauth, object_names, personal_tokens, token_scope
 from app.services.object_names import Known
 from app.services.personal_tokens import READING_METHODS, Holder
 
@@ -319,6 +319,7 @@ class _Tokens:
                     "sub": holder.user_id,
                     "scope": holder.scope.value,
                     "name": holder.name,
+                    "target": list(holder.target) if holder.target else None,
                 },
             )
             scope["user"] = AuthenticatedUser(token)
@@ -585,6 +586,58 @@ class _NameCheck(Middleware):
         return False
 
 
+class _AppliesTo(Middleware):
+    """Story S-11: a token narrowed to one object (``app/services/token_scope.py``) —
+    lists only the tools that can be narrowed to it, and narrows each call before the
+    route runs: arguments placed in the object, a list's filter set to it; anything else
+    refused. ``plans``: (operation id, kind) → its plan."""
+
+    def __init__(self, plans: dict[tuple[str, str], token_scope.Plan]) -> None:
+        self.plans = plans
+
+    @staticmethod
+    def _target() -> tuple[str, int] | None:
+        token = get_access_token()
+        target = token.claims.get("target") if token is not None and token.claims else None
+        return (target[0], int(target[1])) if target else None
+
+    async def on_list_tools(self, context: MiddlewareContext, call_next):
+        listed = await call_next(context)
+        target = self._target()
+        if target is None:
+            return listed
+        kind = target[0]
+        return [
+            tool
+            for tool in listed
+            if (plan := self.plans.get((tool.name, kind))) is not None and plan.narrowable
+        ]
+
+    async def on_call_tool(self, context: MiddlewareContext, call_next):
+        target = self._target()
+        if target is None:
+            return await call_next(context)
+        kind, target_id = target
+        name = context.message.name
+        plan = self.plans.get((name, kind)) or token_scope.Plan()
+        try:
+            async with SessionLocal() as session:
+                shown = await token_scope.shown(session, kind, target_id)
+                arguments = await token_scope.narrow(
+                    session,
+                    plan,
+                    kind,
+                    target_id,
+                    dict(context.message.arguments or {}),
+                    operation=name,
+                    shown=shown,
+                )
+        except Problem as problem:
+            raise _tool_error(problem) from None
+        message = context.message.model_copy(update={"arguments": arguments})
+        return await call_next(context.copy(message=message))
+
+
 def excluded_path(path: str) -> bool:
     return any(path == p or path.startswith(p + "/") for p in EXCLUDED_PATHS)
 
@@ -643,6 +696,7 @@ def build(app, only: frozenset[str], limiter: Middleware, *, curated: bool) -> F
     if curated:
         server.add_transform(_Operations([t for t in DIRECT_TOOLS if t in only]))
     server.add_middleware(limiter)
+    server.add_middleware(_AppliesTo(token_scope.plans(app.openapi(), only)))
     server.add_middleware(_name_check(app.openapi(), only, client))
     server.add_middleware(_SapCredit())
     return server

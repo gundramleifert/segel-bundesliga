@@ -19,4 +19,6 @@ export interface PersonalTokenCreate {
   expires_on: string;
   /** Only these MCP areas (`workspace.json` `areas`); left out: all of them. */
   areas?: string[] | null;
+  /** With one area: the one club, event or series it applies to (`GET /api/me/tokens/targets`); left out: all. */
+  target_id?: number | null;
 }
