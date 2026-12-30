@@ -56,7 +56,7 @@ describe("Story Z-10: the sections each person of §5 has", () => {
 
   test("a parent with no club: Me with My children, and nothing else in the switcher", () => {
     expect(sectionsFor("me", [Relation.guardian])).toEqual([
-      "overview", "account", "clubs", "waivers", "claims", "documents", "bank", "children",
+      "overview", "account", "clubs", "waivers", "claims", "documents", "bank", "tokens", "children",
     ]);
     expect(sectionsFor("me", [])).not.toContain("children");
     const s = switcherEntries({ contexts: [], today: TODAY });
@@ -513,7 +513,7 @@ describe("Story Z-10: the declaration is data both sides read (#37)", () => {
       for (const name of [...(rule.for ?? []), ...(rule.parts ?? []).flatMap((p) => p.for)]) {
         expect(known.has(name) || holders.includes(name), `${key}: ${name}`).toBe(true);
       }
-      if (rule.feature) expect(["payments", "jury"], key).toContain(rule.feature);
+      if (rule.feature) expect(["payments", "jury", "mcp"], key).toContain(rule.feature);
     }
     for (const list of Object.values(declaration.holders)) for (const name of list) expect(known.has(name), name).toBe(true);
   });

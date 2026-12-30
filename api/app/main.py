@@ -1,6 +1,6 @@
 import asyncio
 import logging
-from contextlib import asynccontextmanager, suppress
+from contextlib import AsyncExitStack, asynccontextmanager, suppress
 from functools import partial
 
 from fastapi import FastAPI, Request
@@ -11,6 +11,7 @@ from fastapi.responses import JSONResponse
 from fastapi.routing import APIRoute, iter_route_contexts
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
+from app import mcp
 from app.auth import requires_sign_in
 from app.background import run_once_across_processes
 from app.config import settings
@@ -42,8 +43,10 @@ from app.routers import (
     guardians,
     invitations,
     jury,
+    llms,
     me,
     media,
+    oauth,
     payments,
     people,
     personal,
@@ -51,6 +54,7 @@ from app.routers import (
     public,
     sap,
     series,
+    tokens,
     tracking,
     waivers,
 )
@@ -79,7 +83,10 @@ async def lifespan(_: FastAPI):
     background = (
         asyncio.create_task(run_once_across_processes(asyncpg_dsn(), loops)) if loops else None
     )
-    yield
+    async with AsyncExitStack() as stack:
+        for endpoint in mcp_endpoints.values():
+            await stack.enter_async_context(mcp.running(endpoint))
+        yield
     if background is not None:
         background.cancel()
         with suppress(asyncio.CancelledError):
@@ -184,6 +191,8 @@ app.include_router(people.router)
 app.include_router(waivers.router)
 app.include_router(guardians.router)
 app.include_router(personal.router)
+app.include_router(tokens.router)
+app.include_router(oauth.router)
 app.include_router(me.router)
 app.include_router(confidentiality.router)
 app.include_router(jury.router)
@@ -198,6 +207,7 @@ app.include_router(media.admin_router)
 app.include_router(media.import_router)
 app.include_router(media.public_router)
 app.include_router(feedback.router)
+app.include_router(llms.router)
 
 if settings.dev_login:
     # Development only: login without verification to try out roles.
@@ -261,3 +271,15 @@ async def index() -> dict[str, object]:
 @app.get("/health", tags=["operations"])
 async def health() -> dict[str, str]:
     return {"status": "ok"}
+
+
+# Stories S-11, B-26: the MCP endpoints, the whole set and one per area — last, since
+# their tools are generated from every route above. Off unless the installation switches
+# on `mcp` (SBL_FEATURES).
+mcp_endpoints = mcp.endpoints(app) if settings.feature_on("mcp") else {}
+for area, endpoint in mcp_endpoints.items():
+    # A route, not a mount: a mount answers `/api/mcp` with a redirect to `/api/mcp/`.
+    app.add_route(mcp.path_of(area), endpoint, include_in_schema=False)
+if mcp_endpoints:
+    # Signing in from an AI app (OAuth 2.1): the authorization server and the metadata.
+    app.router.routes.extend(mcp.oauth_routes())

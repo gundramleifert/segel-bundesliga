@@ -55,7 +55,10 @@ from app.models.personal import (
     PERSONAL_DOCUMENT_MAX_BYTES,
     BankAccount,
     DocumentKind,
+    OAuthClient,
     PersonalDocument,
+    PersonalToken,
+    TokenScope,
 )
 from app.models.racing import (
     Boat,
@@ -95,6 +98,9 @@ __all__ = [
     "DocumentKind",
     "PERSONAL_DOCUMENT_MAX_BYTES",
     "PersonalDocument",
+    "OAuthClient",
+    "PersonalToken",
+    "TokenScope",
     "PaymentStatus",
     "PaymentState",
     "PaymentMethod",

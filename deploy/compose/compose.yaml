@@ -41,6 +41,9 @@ x-api: &api
     # line there can switch it on; the dev login is for `tilt up` and scripts/dev-stack.sh.
     SBL_DEV_LOGIN: "false"
     SBL_CORS_ORIGINS: ${SBL_CORS_ORIGINS:-["http://localhost:8080"]}
+    # The parts switched on, the same list the web container reads: the API asks it for
+    # `mcp` (Stories S-11, B-26) — empty, the MCP endpoint does not exist.
+    SBL_FEATURES: ${SBL_FEATURES:-}
     # API processes (api.Dockerfile, issue #100). Two: the machine has 4 GB for production
     # and staging side by side, a worker takes ~150–250 MB; more in .env if it grows.
     SBL_API_WORKERS: ${SBL_API_WORKERS:-2}

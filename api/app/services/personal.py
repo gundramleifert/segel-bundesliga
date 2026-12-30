@@ -1,4 +1,4 @@
-"""A person's own space (Stories S-5, S-6): who sees their documents, a checked IBAN, and
+"""A person's own space (Stories S-5, S-6, S-11): who sees their documents, a checked IBAN, and
 what goes with the account when it is deleted.
 """
 
@@ -25,7 +25,7 @@ from app.models import (
 from app.models.auth import ObjectType, Relation, User
 from app.models.finance import ClaimStatus
 from app.problems import Problem
-from app.services import dpa, uploads
+from app.services import dpa, personal_tokens, uploads
 from app.services import grants as tuple_store
 
 #: Where personal documents live, under the uploads directory.
@@ -110,6 +110,7 @@ async def forget(session: AsyncSession, user: User) -> None:
         uploads.discard(DOCUMENTS, document.stored_name)
         await session.delete(document)
     await session.execute(delete(BankAccount).where(BankAccount.user_id == user.id))
+    await personal_tokens.forget(session, user)
 
     drafts = (
         (

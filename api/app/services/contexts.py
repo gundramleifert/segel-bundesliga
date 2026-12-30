@@ -135,6 +135,7 @@ class Section(StrEnum):
     CLAIMS = "claims"
     DOCUMENTS = "documents"
     BANK = "bank"
+    TOKENS = "tokens"
     CHILDREN = "children"
     JURY = "jury"
     # Club (its `people` is the event's key too, below)

@@ -7,7 +7,9 @@ import { ChapterScroller, type ChapterSpec } from "../../components/site/Chapter
 import { Card, CardRow, Columns, MediaCard, TextCard, tone } from "../../components/site/Cards";
 import { Block, DepthPage, useLeagues } from "../../components/site/Frame";
 import { Img } from "../../components/site/Media";
-import { BOARD, MEMBER_LEAGUES, homeOf, leagueAbout, useAssociation, useLocalized, useNews, type ArticleSummary } from "../../content";
+import { JsonLd } from "../../components/JsonLd";
+import { ASSOCIATION_NAME, BOARD, MEMBER_LEAGUES, homeOf, leagueAbout, useAssociation, useLocalized, useNews, type ArticleSummary } from "../../content";
+import { sportsOrganization } from "../../lib/jsonLd";
 import { actsOf, currentAct, href } from "../../lib/site";
 import { NewsTiles } from "./LeagueHome";
 import { StateBadge, actDates, useActTitle } from "./shared";
@@ -30,7 +32,7 @@ export function AssociationHome() {
       id: "now",
       label: t("chapters.now"),
       // The page's one h1 names the page; every other chapter is titled with its name.
-      title: "Deutsche Segel-Liga e.V.",
+      title: ASSOCIATION_NAME,
       // The competitions in one chapter: what each is sailing now and what each is, on
       // one card — once a list here and the same four leagues as cards in a second one.
       body: (
@@ -132,7 +134,12 @@ export function AssociationHome() {
       ),
     },
   ];
-  return <ChapterScroller chapters={chapters} />;
+  return (
+    <>
+      <JsonLd data={sportsOrganization(ASSOCIATION_NAME, window.location.origin, leagues)} testId="site-home-json-ld" />
+      <ChapterScroller chapters={chapters} />
+    </>
+  );
 }
 
 /** `/about` — the association: history, board, member clubs. */
@@ -147,7 +154,7 @@ export function AssociationAboutPage() {
     ...new Map(members.flatMap((m) => m.data?.clubs ?? []).map((c) => [c.id, c])).values(),
   ].sort((a, b) => a.short_name.localeCompare(b.short_name, "de"));
   return (
-    <DepthPage league={null} title="Deutsche Segel-Liga e.V." kicker={t("home.aboutKicker")}>
+    <DepthPage league={null} title={ASSOCIATION_NAME} kicker={t("home.aboutKicker")}>
       {association && (
         <>
           <TextCard className="mb-10">

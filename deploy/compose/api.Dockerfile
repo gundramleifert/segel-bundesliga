@@ -25,6 +25,9 @@ RUN --mount=type=cache,target=/root/.cache/uv uv sync --frozen --no-dev
 COPY api/alembic.ini ./
 COPY api/alembic ./alembic
 COPY api/app ./app
+# The areas of the MCP endpoint are read from the workspace's declaration (app/mcp_areas.py
+# finds it two levels above the package, as in the repository).
+COPY web/src/lib/workspace.json /web/src/lib/workspace.json
 # The fake SAP Sailing staging runs beside the site (compose.yaml, service `sap-fake`).
 COPY api/sap_fake ./sap_fake
 COPY deploy/compose/api-init.sh /usr/local/bin/api-init

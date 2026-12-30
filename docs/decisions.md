@@ -623,6 +623,108 @@ that line. Not on ice: result entry (WL-2) and penalties (WL-4), which serve eve
 without SAP; live results for visitors (B-5), fed by SAP's results too; the imports (A-14).
 `docs/PLAN_LIVE_IMPLEMENTATION.md` is the plan to resume from.
 
+### An AI assistant works with a person's rights: the MCP endpoint (2026-12-23)
+
+Decided 2026-12-23 by the owner (issue #97, its comments): an AI assistant can fill the
+site completely, each call with **the rights of the person it acts for**, reading and
+writing from the start (Story S-11); without a token it reads what the public pages show
+(Story B-26).
+
+- **FastMCP, generated, not hand-written** (`app/mcp.py`): FastMCP's OpenAPI provider
+  (what `FastMCP.from_fastapi` builds, with our own httpx2 client so a route's exception
+  answers 500 instead of reaching the assistant with its SQL) turns every operation into a
+  tool named by its operation id, and **every tool calls the real route in-process**. So
+  authz, the who-may rows and the Problems apply unchanged; the MCP layer adds no
+  permission. Hand-written tools would always lag behind ~230 operations.
+- **The caller's identity reaches the route as a forwarded session.** FastMCP strips
+  `Authorization` from what it forwards (`get_http_headers`), and passing the token
+  through would make it a REST credential. Instead an ASGI middleware before the endpoint
+  looks the token up on every message and puts it into the request scope as FastMCP's
+  `AccessToken`; an `httpx2.Auth` on the in-process client mints a JWT of a minute naming
+  the token (`personal_tokens.forwarded_session`), which `current_user` checks again —
+  revoked since, it is refused; `read` scope and a writing method, `token-read-only`; and
+  it marks the account so `audit()` writes "<address> via MCP". The forwarded session never
+  leaves the process.
+- **A token is accepted on the MCP endpoint only**, never as a session on the REST API
+  (the default the issue proposed): the browser's session stays the only REST credential,
+  and what a token may do is decided in one place. Tokens are `sbl_pat_…`, stored as
+  SHA-256 (high entropy: no slow hash needed), with a name, a scope (`read`,
+  `read_write`) and an expiry of at most a year; revoking deletes the row. The token routes
+  are not reachable through a token.
+- **Few tools, all operations.** ~230 tool definitions would fill an assistant's context
+  and blur its choice (the owner's concern). `tools/list` shows a named, reviewed list —
+  `PUBLIC_TOOLS` and `MEMBER_TOOLS`, 27 — plus three generic tools. FastMCP has this
+  pattern natively: its `BM25SearchTransform` keeps pinned tools listed and replaces the
+  rest by a search tool and a call proxy, both renamed here `find_operations` and
+  `call_operation`; `describe_operation` (one operation's full JSON schema) is ours,
+  because the search's markdown spells out only one level of a body. Each tool carries a
+  FastMCP `auth` check (`require_scopes("read")` for reading, `("write")` for writing,
+  none for a public one), which FastMCP applies alike to the listing, the search catalog
+  and every call — so an `r` token neither sees, finds nor calls a writing operation, and a
+  guest sees the public tools and no generic one.
+- **Excluded for good** (`EXCLUDED`, each with its reason, held to the story's list by
+  `test_mcp.py`): the development routes; deleting the account; accepting the
+  confidentiality undertaking or a club's DPA; **setting or removing the password** — a
+  token that could set one would become the account and reach everything excluded;
+  **the token routes**; the SEPA file (making and downloading a run), marking paid (a
+  claim, a run) and the GiroCode (a GET that issues the transfer, F-8). Taking a payment
+  back (`unpay_claim`, `fail_payment`) stays reachable for the treasurer.
+- **Rate limit** in-process, FastMCP's token bucket per token or per client address
+  (`SBL_MCP_RATE_PER_SECOND`, `SBL_MCP_BURST`; 10/s, burst 60): per API process,
+  forgotten at a restart. A call through `call_operation` counts its inner messages too.
+- **Stateless streamable HTTP, answered as JSON**, at `/api/mcp` as a route (a mount would
+  redirect `/api/mcp` to `/api/mcp/`); its session manager runs in the app's lifespan.
+- **Switched on per installation**: `mcp` in `SBL_FEATURES`, which the API container now
+  reads too (`settings.feature_on`): off, the endpoint is not routed and *Me › Access
+  tokens* is not offered.
+- Uploads (a picture, a document) take the file as a string argument through FastMCP's
+  multipart support — an assistant can hardly send binary; `fetch_media` (a picture from a
+  web address) is the way for pictures. Composite tools for the big jobs (issue #97 stage
+  3) are not built.
+- **The legal texts and `/llms.txt` follow the switch** (the owner, 2026-12-23): a legal
+  text claims only what the site does, so the privacy policy's section on access tokens
+  and the DPA's two lines on them carry `"feature": "mcp"` in `legal.json` and are shown
+  only while `mcp` is on (`lib/legal.ts::shownSections`, `web/tests/test_legal_features.ts`);
+  `/llms.txt` names the endpoint likewise. **`DPA_VERSION` is not bumped** for those lines:
+  with `mcp` off in production the clubs' DPA reads as before; it is bumped — every club
+  accepts again — in the change that switches `mcp` on in production.
+
+- **One endpoint per area** (the owner, 2026-12-29): `/api/mcp/<area>` for the league
+  office, club, event, race, jury, editorial and my space, beside `/api/mcp`. The areas
+  are written once, in `web/src/lib/workspace.json` (`areas`: the workspace sections an
+  area takes the routes of, plus path prefixes for what no section stands for), read by
+  `app/mcp_areas.py` and by the token page — no second list. Every endpoint is made by one
+  `mcp.build` from its set of operations: an area lists every one of its operations as a
+  tool and has no generic tools (the owner, 2026-12-30 — an area is small enough, and an
+  assistant there should not have to search); the whole set lists the curated ones and the
+  generic tools. The development routes are excluded by their path, `/api/dev`
+  (`EXCLUDED_PATHS`), so a new one needs no line. One token check
+  (`_Tokens`, which also refuses a token outside its areas: `token-area-refused`), one
+  exclusion list, one rate limiter shared by all endpoints — per API process, so with
+  `SBL_API_WORKERS=2` a client may get up to twice the rate. The sign-in routes and the
+  service routes (`/`, `/health`, `/llms.txt`) joined the exclusions: no area is theirs.
+  Stateless HTTP needs no affinity between the processes.
+
+- **Signing in from an AI app: OAuth 2.1, the grant an access token** (the owner,
+  2026-12-30), so that claude.ai, the Claude apps and other connector clients connect
+  without a pasted token. The site is its own authorization server (issuer `/api/oauth`);
+  the protocol — metadata (RFC 8414, RFC 9728), registration (RFC 7591), PKCE S256, the
+  code's and refresh token's checks, revocation (RFC 7009) — is the MCP SDK's
+  `mcp.server.auth` routes, our `app/services/oauth.py` only their storage and the consent
+  step. Sign-in is the site's own (e-mail code or password), consent a page of the SPA
+  (`/oauth/consent`); the authorization request travels to it signed (a ten-minute JWT
+  with its own audience, never a session). **The grant is a `personal_token` row** — the
+  same check (`personal_tokens.valid`), scope and areas, listed and revoked under *Me ›
+  Access tokens*; OAuth adds its client, the endpoint asked for (RFC 8707), the refresh
+  token's hash, the access token's hour, and the code (a hash on the row, cleared when
+  exchanged — used once). Every refresh replaces both secrets; revoking, either way, deletes
+  the row and with it the refresh token. Making and ending a token are audited.
+  Registration: redirect addresses https or loopback, matched exactly; 20 an hour per client
+  address, per process. **Area endpoints answer a guest 401** with the resource metadata —
+  an OAuth client starts only on a 401 — while `/api/mcp` keeps the guests' public reading;
+  so an AI app signs in to an area, not to the whole set. Caddy and the Vite proxy route
+  `/.well-known/oauth-*` to the API.
+
 ### Payments and the jury switched off, for now
 
 Decided 2026-12-01 by the owner: expense claims, deciding and paying them, payment runs, the

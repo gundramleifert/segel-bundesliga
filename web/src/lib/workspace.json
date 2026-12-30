@@ -8,8 +8,69 @@
     "required beside every `for`; [] when it shows only what the context answer carries.",
     "`parts`: a part shown only to some of them (`for`) and the routes it calls.",
     "`feature`: only while that feature is on (web/src/lib/features.ts).",
-    "`note`: why, for the reader; neither side reads it."
+    "`note`: why, for the reader; neither side reads it.",
+    "`areas` (Story S-11): the MCP endpoints, one per area, /api/mcp/<key> — read by app/mcp_areas.py",
+    "and web/src/lib/mcp.ts. `sections`: kinds or kind/group of `kinds`, whose routes the area takes;",
+    "`paths`: the rest — a path prefix (and everything under it), or one route as `METHOD /path`."
   ],
+  "areas": {
+    "office": {
+      "sections": ["office"],
+      "paths": [
+        "/api/admin/clubs", "/api/admin/series", "/api/admin/people", "/api/admin/feedback",
+        "/api/admin/import-keys", "/api/import", "/api/admin/waiver", "/api/admin/applications",
+        "/api/auth", "GET /api/admin/events"
+      ]
+    },
+    "club": {
+      "sections": ["club"],
+      "paths": [
+        "/api/clubs", "/api/admin/teams", "/api/applications", "/api/people/{person_id}",
+        "/api/people/{user_id}", "/api/admin/people", "/api/admin/events/{event_id}/crew",
+        "/api/claims", "/api/payment-runs", "/api/payments", "GET /api/admin/events",
+        "GET /api/events/{event_id}"
+      ]
+    },
+    "event": {
+      "sections": ["event/setup", "series/organize"],
+      "paths": [
+        "/api/admin/events", "/api/events", "/api/admin/pairing", "/api/admin/series",
+        "/api/admin/applications", "/api/series", "/api/leagues", "/api/live"
+      ]
+    },
+    "race": {
+      "sections": ["event/raceday"],
+      "paths": [
+        "/api/admin/events/{event_id}/races", "/api/admin/events/{event_id}/teams",
+        "/api/admin/events/{event_id}/course", "/api/admin/events/{event_id}/trackers",
+        "/api/admin/events/{event_id}/announcements", "/api/events/{event_id}/announcements",
+        "/api/events/{event_id}/sap", "/api/events/{event_id}/live", "/api/track",
+        "GET /api/admin/events", "GET /api/admin/events/{event_id}",
+        "POST /api/admin/events/{event_id}/start", "GET /api/events/{event_id}",
+        "GET /api/events/{event_id}/access", "GET /api/events/{event_id}/pairing",
+        "GET /api/events/{event_id}/crew"
+      ]
+    },
+    "jury": {
+      "sections": ["jury"],
+      "paths": ["/api/jury", "GET /api/admin/events", "GET /api/events/{event_id}"]
+    },
+    "editorial": {
+      "sections": ["me/editorial"],
+      "paths": [
+        "/api/admin/posts", "/api/admin/media", "/api/posts", "/api/media",
+        "GET /api/events", "GET /api/series", "GET /api/leagues"
+      ]
+    },
+    "me": {
+      "sections": ["me/me", "me/children", "me/jury"],
+      "paths": [
+        "/api/me", "/api/people/me", "/api/waiver", "/api/series/{series_id}/waiver",
+        "/api/events/{event_id}/waiver", "/api/claims", "/api/documents", "/api/invitations",
+        "/api/feedback", "GET /api/clubs/mine", "GET /api/auth/me"
+      ]
+    }
+  },
   "holders": {
     "ORGANIZERS": [
       "admin",
@@ -56,6 +117,9 @@
           "documents": {},
           "bank": {
             "feature": "payments"
+          },
+          "tokens": {
+            "feature": "mcp"
           }
         }
       },

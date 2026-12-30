@@ -25,9 +25,10 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app import authz
 from app.config import settings
 from app.db import get_session
-from app.models import Event, Series
+from app.models import Event, Series, TokenScope
 from app.models.auth import ObjectType, Relation, User
 from app.problems import Problem
+from app.services import personal_tokens
 from app.services.lookup import get_or_404
 
 ALGORITHM = "HS256"
@@ -65,6 +66,7 @@ def create_access_token(user: User) -> AccessToken:
 
 
 async def current_user(
+    request: Request,
     credentials: HTTPAuthorizationCredentials | None = Depends(_scheme),
     session: AsyncSession = Depends(get_session),
 ) -> User:
@@ -95,11 +97,35 @@ async def current_user(
     ).scalar_one_or_none()
     if user is None or not user.is_active:
         raise Problem(401, "account-inactive", "This account is not active.")
+    if personal_tokens.CLAIM in payload:
+        await _through_a_token(request, session, user, payload)
     authz.begin_request()  # Story A-18: what refuses for want of the undertaking says so
     return user
 
 
+#: The attribute ``current_user`` sets on the account of a call made through an access
+#: token: what its audit rows name as the way it acted (``app/services/audit.py``).
+ACTING_THROUGH = "_acting_through"
+
+
+async def _through_a_token(request: Request, session: AsyncSession, user: User, payload) -> None:
+    """A session the MCP endpoint forwarded (Story S-11, ``app/services/personal_tokens.py``):
+    the token it names is checked again — revoked or expired since the call began, it is
+    refused — a ``read`` token is refused every writing method, and the account is marked
+    so that its audit rows say it acted via MCP."""
+    holder = await personal_tokens.valid(session, token_id=int(payload[personal_tokens.CLAIM]))
+    if holder is None or holder.user_id != user.id:
+        raise Problem(401, "token-invalid", "Invalid access token.")
+    if (
+        holder.scope != TokenScope.READ_WRITE
+        and request.method not in personal_tokens.READING_METHODS
+    ):
+        raise Problem(403, "token-read-only", "This access token may only read.")
+    setattr(user, ACTING_THROUGH, "MCP")
+
+
 async def optional_user(
+    request: Request,
     credentials: HTTPAuthorizationCredentials | None = Depends(_scheme),
     session: AsyncSession = Depends(get_session),
 ) -> User | None:
@@ -116,7 +142,7 @@ async def optional_user(
     if credentials is None:
         return None
     try:
-        return await current_user(credentials, session)
+        return await current_user(request, credentials, session)
     except Problem:
         return None
 

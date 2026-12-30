@@ -8,6 +8,7 @@ import { Account } from "./pages/Account";
 import { Invitation } from "./pages/Invitation";
 import { LegalNotice } from "./pages/LegalNotice";
 import { Privacy } from "./pages/Privacy";
+import { OAuthConsent } from "./pages/OAuthConsent";
 import { Sailor } from "./pages/Sailor";
 import { LiveNow } from "./pages/LiveNow";
 import { RaceControl } from "./pages/RaceControl";
@@ -165,6 +166,8 @@ export default function App() {
         <Route path="help/:page" element={<HelpPageView />} />
         <Route path="legal-notice" element={<LegalNotice />} />
         <Route path="privacy" element={<Privacy />} />
+        {/* Story S-11: an AI app's sign-in asks the person here (OAuth's consent). */}
+        <Route path="oauth/consent" element={<OAuthConsent />} />
         {/* The former "standings" paths, from when the site presented a single league
             rather than several series — kept as redirects because they were the real URLs
             of a deployed build.

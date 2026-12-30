@@ -54,6 +54,7 @@ export const BOARD = [
 
 // From deutsche-segelliga.de — the user's own site, so these texts are reused freely.
 const ASSOCIATION = {
+  name: "Deutsche Segel-Liga e.V.",
   founded: { en: "15 March 2014, Hamburg", de: "15. März 2014, Hamburg" },
   history: {
     en: "The Deutsche Segel-Bundesliga was started on 7 April 2013 by 17 founding clubs; the association followed on 15 March 2014 and has run the league on behalf of the Deutscher Segler-Verband since May 2014. It unites all 36 clubs of the 1. and 2. Liga.",
@@ -68,6 +69,9 @@ const ASSOCIATION = {
     de: "Pairing-Listen, Ergebnisse, Live-Tracking, Haftungsausschlüsse und Auslagen — der Service des Vereins für jeden Club, der seine eigene Regatta ausrichtet.",
   },
 };
+
+/** The association's name, as its home page titles it and its structured data names it. */
+export const ASSOCIATION_NAME = ASSOCIATION.name;
 
 export function useAssociation() {
   return ready(ASSOCIATION);
