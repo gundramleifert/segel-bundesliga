@@ -33,16 +33,16 @@ assistant's context and blur its choice). ``tools/list`` shows
 **One endpoint per area** (decided 2026-12-29): beside :data:`PATH` with everything,
 ``/api/mcp/<area>`` for each area of ``app/mcp_areas.py`` (written in
 ``web/src/lib/workspace.json``). Every endpoint — the whole set and each area — is built
-by the one :func:`build`, from its set of operations: at most :data:`ALL_DIRECT` of them
-are all listed as tools; more, and the curated :data:`DIRECT_TOOLS` among them are, with
-the generic tools searching that set alone. A token limited to areas is refused (403
-``token-area-refused``) on any other endpoint. One rate limiter serves them all — per API
-process: with ``SBL_API_WORKERS`` processes a client may get up to that many times the
-rate.
+by the one :func:`build`, from its set of operations: an area's endpoint lists **all** of
+its operations as tools and has no generic tools (decided by the owner 2026-12-30); the
+whole set lists the curated :data:`DIRECT_TOOLS` and the generic tools. A token limited
+to areas is refused (403 ``token-area-refused``) on any other endpoint. One rate limiter
+serves them all — per API process: with ``SBL_API_WORKERS`` processes a client may get up
+to that many times the rate.
 
-**What is out**: :data:`EXCLUDED`, each with its reason. Everything else the API offers
-is reachable; ``tests/stories/test_mcp.py::TestWhatIsReachable`` holds the two lists
-against the OpenAPI document.
+**What is out**: :data:`EXCLUDED_PATHS` and :data:`EXCLUDED`, each with its reason.
+Everything else the API offers is reachable; ``tests/stories/test_mcp.py::
+TestWhatIsReachable`` holds the lists against the OpenAPI document.
 """
 
 from __future__ import annotations
@@ -92,17 +92,16 @@ from app.services.personal_tokens import READING_METHODS, Holder
 #: Where the endpoint is mounted.
 PATH = "/api/mcp"
 
-#: Operation id → why no token reaches it (decided by the owner 2026-12-23, and the two
-#: lines below it that follow from them). Everything else is reachable.
-EXCLUDED: dict[str, str] = {
+#: Path prefix → why no token reaches anything under it: whole routers, so that a route
+#: added there is out without a line of its own.
+EXCLUDED_PATHS: dict[str, str] = {
     # Development only — never on a reachable server, never for an assistant.
-    "list_test_users": "development route (/api/dev)",
-    "dev_login": "development route (/api/dev)",
-    "smtp_config": "development route (/api/dev)",
-    "test_email": "development route (/api/dev)",
-    "network_probe": "development route (/api/dev)",
-    "start_emulation": "development route (/api/dev)",
-    "practice_season": "development route (/api/dev)",
+    "/api/dev": "development routes",
+}
+
+#: Operation id → why no token reaches it (decided by the owner 2026-12-23, and the
+#: lines below that follow from them). Everything else is reachable.
+EXCLUDED: dict[str, str] = {
     # A person's own declarations and their account's end.
     "delete_my_account": "deleting the account is the person's own act",
     "accept_my_confidentiality": "a person's own declaration (A-18)",
@@ -172,25 +171,9 @@ MEMBER_TOOLS: tuple[str, ...] = (
     "put_race_result",
     "list_jury_events",
     "invite_judges",
-    # So that each area's endpoint lists its frequent jobs (2026-12-29): my space, the
-    # league office, a club.
-    "my_waivers",
-    "get_my_person",
-    "get_my_jury",
-    "answer_jury_request",
-    "list_all_clubs",
-    "list_people",
-    "list_users",
-    "write_tuple",
-    "list_club_people",
-    "list_open_events",
-    "submit_application",
 )
 
 DIRECT_TOOLS: tuple[str, ...] = PUBLIC_TOOLS + MEMBER_TOOLS
-
-#: An endpoint with at most this many operations lists them all as tools.
-ALL_DIRECT = 40
 
 FIND = "find_operations"
 DESCRIBE = "describe_operation"
@@ -212,6 +195,12 @@ _INSTRUCTIONS = (
     "where they would be refused in the browser. The listed tools are the frequent ones; "
     f"for anything else use {FIND} (search by words), {DESCRIBE} (its parameters) and "
     f"{CALL}. An error carries the API's problem: its status and code."
+)
+
+_AREA_INSTRUCTIONS = (
+    "One area of a sailing league's site. Every tool acts with the rights of the person "
+    "who made the access token — refused where they would be refused in the browser. An "
+    "error carries the API's problem: its status and code."
 )
 
 
@@ -419,11 +408,17 @@ class _SapCredit(Middleware):
         )
 
 
+def excluded_path(path: str) -> bool:
+    return any(path == p or path.startswith(p + "/") for p in EXCLUDED_PATHS)
+
+
 def reachable(spec: dict[str, Any]) -> set[str]:
-    """Every operation id of the OpenAPI ``spec`` but the excluded ones."""
+    """Every operation id of the OpenAPI ``spec`` but the excluded ones — by path
+    (:data:`EXCLUDED_PATHS`) or by id (:data:`EXCLUDED`)."""
     return {
         operation["operationId"]
-        for item in spec["paths"].values()
+        for path, item in spec["paths"].items()
+        if not excluded_path(path)
         for operation in item.values()
         if operation["operationId"] not in EXCLUDED
     }
@@ -452,17 +447,18 @@ def operations(app, only: frozenset[str]) -> OpenAPIProvider:
     )
 
 
-def build(app, only: frozenset[str], limiter: Middleware) -> FastMCP:
-    """The MCP server of the operations ``only`` — the whole set or one area's; the one way
-    every endpoint is made."""
-    direct = sorted(only) if len(only) <= ALL_DIRECT else [t for t in DIRECT_TOOLS if t in only]
+def build(app, only: frozenset[str], limiter: Middleware, *, curated: bool) -> FastMCP:
+    """The MCP server of the operations ``only`` — the one way every endpoint is made.
+    ``curated`` (the whole set): :data:`DIRECT_TOOLS` listed and the rest behind the
+    generic tools; else (an area) every operation listed as a tool."""
     server = FastMCP(
         # The site's name from configuration, never from code (one code, several sites).
         name=settings.mail_from_name,
-        instructions=_INSTRUCTIONS,
+        instructions=_INSTRUCTIONS if curated else _AREA_INSTRUCTIONS,
         providers=[operations(app, only)],
     )
-    server.add_transform(_Operations(direct))
+    if curated:
+        server.add_transform(_Operations([t for t in DIRECT_TOOLS if t in only]))
     server.add_middleware(limiter)
     server.add_middleware(_SapCredit())
     return server
@@ -544,7 +540,7 @@ def endpoints(app) -> dict[str | None, _Tokens]:
     )
     return {
         area: _Tokens(
-            build(app, only, limiter).http_app(
+            build(app, only, limiter, curated=area is None).http_app(
                 path=path_of(area), stateless_http=True, json_response=True
             ),
             area,

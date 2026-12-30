@@ -32,8 +32,8 @@ switched it on.
 
 ### Which area for which job {#ai-assistant-areas}
 
-An assistant connected to one area sees only that area's tools — fewer to choose from,
-less to go wrong. A token limited to areas works only there.
+An assistant connected to one area sees all of that area's tools and nothing else —
+fewer to choose from, less to go wrong. A token limited to areas works only there.
 
 | Area | For |
 |---|---|
@@ -70,8 +70,9 @@ claude mcp add --transport http <name> https://<this site>/api/mcp --header "Aut
 }
 ```
 
-The assistant sees a few tools for the frequent jobs — events, standings, news, the notice
-board, squads, lineups, results — and finds everything else with *find_operations*.
+On an area the assistant sees all of that area's tools. On *Everything* it sees a few for
+the frequent jobs — events, standings, news, the notice board, squads, lineups, results —
+and finds everything else with *find_operations*.
 
 ### Connect claude.ai {#ai-assistant-claude-ai}
 

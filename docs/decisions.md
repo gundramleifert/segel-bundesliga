@@ -694,8 +694,11 @@ writing from the start (Story S-11); without a token it reads what the public pa
   are written once, in `web/src/lib/workspace.json` (`areas`: the workspace sections an
   area takes the routes of, plus path prefixes for what no section stands for), read by
   `app/mcp_areas.py` and by the token page — no second list. Every endpoint is made by one
-  `mcp.build` from its set of operations: at most 40 are all listed, more and the curated
-  ones among them are, with the generic tools searching that set alone. One token check
+  `mcp.build` from its set of operations: an area lists every one of its operations as a
+  tool and has no generic tools (the owner, 2026-12-30 — an area is small enough, and an
+  assistant there should not have to search); the whole set lists the curated ones and the
+  generic tools. The development routes are excluded by their path, `/api/dev`
+  (`EXCLUDED_PATHS`), so a new one needs no line. One token check
   (`_Tokens`, which also refuses a token outside its areas: `token-area-refused`), one
   exclusion list, one rate limiter shared by all endpoints — per API process, so with
   `SBL_API_WORKERS=2` a client may get up to twice the rate. The sign-in routes and the

@@ -33,8 +33,8 @@ was Sie ändern dürfen. Wo Sie abgewiesen würden, wird auch er abgewiesen. Kei
 
 ### Welcher Bereich für welche Aufgabe {#ai-assistant-areas}
 
-Ein Assistent, der mit einem Bereich verbunden ist, sieht nur dessen Werkzeuge – weniger
-Auswahl, weniger Fehler. Ein auf Bereiche beschränktes Token gilt nur dort.
+Ein Assistent, der mit einem Bereich verbunden ist, sieht alle Werkzeuge dieses Bereichs
+und keine anderen – weniger Auswahl, weniger Fehler. Ein auf Bereiche beschränktes Token gilt nur dort.
 
 | Bereich | Für |
 |---|---|
@@ -71,9 +71,9 @@ claude mcp add --transport http <name> https://<diese Website>/api/mcp --header 
 }
 ```
 
-Der Assistent sieht wenige Werkzeuge für die häufigen Aufgaben – Veranstaltungen, Tabellen,
-Nachrichten, Aushänge, Kader, Aufstellungen, Ergebnisse – und findet alles andere mit
-*find_operations*.
+In einem Bereich sieht der Assistent alle Werkzeuge dieses Bereichs. Bei *Alles* sieht er
+wenige für die häufigen Aufgaben – Veranstaltungen, Tabellen, Nachrichten, Aushänge, Kader,
+Aufstellungen, Ergebnisse – und findet alles andere mit *find_operations*.
 
 ### claude.ai verbinden {#ai-assistant-claude-ai}
 

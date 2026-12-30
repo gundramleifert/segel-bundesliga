@@ -288,15 +288,8 @@ class TestMcpWithMyRights:
 #: The exclusions as Story S-11 names them (decided by the owner 2026-12-23) — the ratchet:
 #: ``app/mcp.py::EXCLUDED`` is held to exactly this, so an operation is neither dropped
 #: from MCP nor let in without the story changing first.
+DOCUMENTED_EXCLUDED_PATHS = {"/api/dev"}
 DOCUMENTED_EXCLUSIONS = {
-    # the development routes
-    "list_test_users",
-    "dev_login",
-    "smtp_config",
-    "test_email",
-    "network_probe",
-    "start_emulation",
-    "practice_season",
     # deleting my account; my own declarations
     "delete_my_account",
     "accept_my_confidentiality",
@@ -332,15 +325,27 @@ class TestWhatIsReachable:
     """S-11: every operation but the excluded ones; a few listed, the rest found."""
 
     def test_the_exclusions_are_the_documented_ones(self):
-        """S-11: ``EXCLUDED`` is exactly the story's list, each entry with its reason."""
+        """S-11: ``EXCLUDED_PATHS`` and ``EXCLUDED`` are exactly the story's lists, each
+        entry with its reason; no id is listed that a path rule already covers."""
+        assert set(mcp.EXCLUDED_PATHS) == DOCUMENTED_EXCLUDED_PATHS
         assert set(mcp.EXCLUDED) == DOCUMENTED_EXCLUSIONS
-        assert all(reason.strip() for reason in mcp.EXCLUDED.values())
+        assert all(r.strip() for r in (*mcp.EXCLUDED.values(), *mcp.EXCLUDED_PATHS.values()))
+        under_a_path = {
+            op["operationId"]
+            for path, ops in app.openapi()["paths"].items()
+            if mcp.excluded_path(path)
+            for op in ops.values()
+        }
+        assert under_a_path and not (under_a_path & set(mcp.EXCLUDED))
 
     async def test_the_tools_are_the_operations_minus_exactly_the_excluded(self):
-        """S-11: generated tools = OpenAPI operations − ``EXCLUDED``, and every excluded one
-        is an operation (a stale entry fails too)."""
+        """S-11: generated tools = OpenAPI operations − those under ``EXCLUDED_PATHS`` −
+        ``EXCLUDED``, and every excluded one is an operation (a stale entry fails too)."""
         operations = {
-            op["operationId"] for path in app.openapi()["paths"].values() for op in path.values()
+            op["operationId"]
+            for path, ops in app.openapi()["paths"].items()
+            if not mcp.excluded_path(path)
+            for op in ops.values()
         }
         whole = frozenset(mcp.reachable(app.openapi()))
         generated = {tool.name for tool in await mcp.operations(app, whole).list_tools()}
@@ -367,9 +372,6 @@ class TestWhatIsReachable:
             "set_crew",
             "put_race_result",
             "invite_judges",
-            "answer_jury_request",
-            "write_tuple",
-            "submit_application",
         }
         assert set(await tools(client, await token_of(client, headers, TokenScope.READ))) == (
             set(mcp.DIRECT_TOOLS) - writing
@@ -421,30 +423,25 @@ class TestAreas:
         assert "create_post" not in areas["race"] and "put_race_result" not in areas["editorial"]
         assert "set_squad" not in areas["me"] and "write_tuple" not in areas["club"]
 
-    async def test_an_area_lists_all_its_operations_or_its_curated_ones(
+    async def test_an_area_lists_all_its_operations_and_nothing_else(
         self, client, caplog, endpoint
     ):
-        """S-11: an area of at most ``ALL_DIRECT`` operations lists them all; a bigger one
-        its curated tools and the generic three, searching that area alone."""
-        token = await token_of(client, await signed_in(client, caplog))
-        areas = area_operations(app.openapi(), mcp.reachable(app.openapi()))
+        """S-11: an area's endpoint lists every one of its operations as a tool, and no
+        generic tool (decided 2026-12-30); a read token the reading ones."""
+        headers = await signed_in(client, caplog)
+        token = await token_of(client, headers)
+        reader = await token_of(client, headers, TokenScope.READ)
+        spec = app.openapi()
+        areas = area_operations(spec, mcp.reachable(spec))
+        reading = {
+            op["operationId"]
+            for ops in spec["paths"].values()
+            for method, op in ops.items()
+            if method.upper() in {"GET", "HEAD", "OPTIONS"}
+        }
         for area, only in areas.items():
-            listed = set(await tools(client, token, area))
-            if len(only) <= mcp.ALL_DIRECT:
-                assert listed - set(mcp.GENERIC_TOOLS) == only, area
-            else:
-                assert listed == (set(mcp.DIRECT_TOOLS) & only) | set(mcp.GENERIC_TOOLS), area
-        found = await call(client, mcp.FIND, {"query": "delete post"}, token=token)
-        assert "delete_post" in text(found)
-        # The race committee's endpoint searches its own operations alone.
-        answer = await rpc(
-            client,
-            "tools/call",
-            {"name": mcp.CALL, "arguments": {"name": "delete_post", "arguments": {"post_id": 1}}},
-            token=token,
-            area="race",
-        )
-        assert answer.json().get("error") or answer.json()["result"]["isError"]
+            assert set(await tools(client, token, area)) == only, area
+            assert set(await tools(client, reader, area)) == only & reading, area
 
     async def test_a_token_limited_to_areas_is_refused_elsewhere(self, client, caplog, endpoint):
         """S-11: a token made for the race area works there; on another area, and on the

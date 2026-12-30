@@ -888,7 +888,8 @@ Acceptance criteria:
   permission and takes none away. A refusal reaches the assistant as the route's Problem
   (status and code).
 - **What is reachable**: every operation of the API **except** a short, named list
-  (`app/mcp.py::EXCLUDED`): the development routes; deleting my account; accepting the
+  (`app/mcp.py::EXCLUDED_PATHS`, `EXCLUDED`): every development route (all of `/api/dev`, by
+  its path); deleting my account; accepting the
   confidentiality undertaking or a club's DPA (a person's own declaration); setting or
   removing my password (a token never becomes the account); creating, downloading or
   issuing a payment (the SEPA file, the GiroCode, marking a claim or a run paid);
@@ -907,8 +908,9 @@ Acceptance criteria:
   board, draw), `/api/mcp/race` (the race committee: races and results), `/api/mcp/jury`
   (the jury office), `/api/mcp/editorial` (news, press, pictures), `/api/mcp/me` (my
   profile, waivers, documents, jury answers, claims). An assistant connected to one sees
-  only that area's operations — all of them as tools where they are at most 40, else the
-  area's curated tools and the three generic ones, searching that area alone.
+  only that area's operations, **every one of them as a tool**, and no generic tool
+  (decided by the owner 2026-12-30); the curated list and the generic tools are the whole
+  set's (`/api/mcp`) alone.
 - **The areas come from data, written once**: `web/src/lib/workspace.json` — each area
   takes the routes of the workspace sections it names, plus the path prefixes beside it
   (`areas` there) for what no section stands for. The API builds the endpoints from it,
