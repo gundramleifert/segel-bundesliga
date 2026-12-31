@@ -871,9 +871,14 @@ lineups, results, news — while I keep control of what it may and when it stops
 (issue #97, decided by the owner 2026-12-23).
 
 Acceptance criteria:
-- **Access tokens** are mine: *Me › Access tokens* (`/me/profile/tokens`) lists them —
-  name, scope, expiry, the token's first characters — makes one and revokes one
-  (`/api/me/tokens`). A token has a **name**, a **scope** — `read` (r) or `read_write`
+- **Access tokens** are mine: *Me › AI access* (`/me/profile/tokens`, decided by the owner
+  2026-12-30) lists my **connections** — tokens and grants from an AI app alike: name,
+  area · applies to · rights, expiry, the token's first characters — each revoked with a
+  confirmation; **+ New connection** opens a page of its own (`/me/profile/tokens/new`,
+  no form inside the list): area, applies to, rights, expiry, the endpoint's address, and
+  per program — claude.ai/ChatGPT (sign in, no token), Claude Code, VS Code/Cursor (JSON),
+  any other — the ready setup, as tabs and on a narrow screen as a dropdown; a token is
+  shown there once, *Done* goes back to the list (`/api/me/tokens`). A token has a **name**, a **scope** — `read` (r) or `read_write`
   (rw) — and an **expiry date**, at most a year ahead. The secret is answered **once**, at
   creation; only its SHA-256 is stored. Nobody else sees or revokes my tokens, and a token
   cannot manage tokens (the token routes are not reachable through it).
@@ -904,6 +909,30 @@ Acceptance criteria:
   reading run without asking and ask twice before deleting. A PATCH here sets the fields
   it is given and never appends or counts — each one read and named in the test, so a new
   PATCH fails until someone has looked at it.
+- **A writing tool names the object it changes** (decided by the owner 2026-12-30), so
+  that an assistant cannot change the wrong event, club or series by a mixed-up id. Every
+  writing operation (not a GET) whose path carries the id of an object people know by
+  name gets one more **required** argument, named after the object — `event` for
+  `event_id`, `club` for `club_id`, `series` for `series_id`, `person` for `person_id`,
+  `user` for `user_id`, `post` for `post_id` (`app/mcp.py::CHECKED_PARAMS`, one table) —
+  "the name as you know it". Before the route is called, the name is compared with the
+  object's, **tolerantly**: case, accents and umlaut spellings (`ü`, `ue`, `u`), spaces
+  and punctuation do not count, nor a club's "e. V."; accepted are the full name, the
+  address (slug), the short name (club, series), for a person "first last" or "last,
+  first", for an account its name or address, and **any part of a name of at least four
+  characters with a letter in it** ("Warnemünde" for "Spieltag 3 · Warnemünde 2027"; a
+  bare "2027" is not enough). Anything else is refused before anything runs — **409
+  `mcp-object-mismatch`**, naming the id, the name given and, where the person may read
+  the object, its name: "event_id 38 is 'Kiel 2027', not 'Warnemünde 2027'. Look up the id
+  of the event you mean — do not change the name to fit." An id that does not exist is the
+  route's 404 (`event-not-found`, …). The REST API is unchanged; the check is the MCP
+  layer's alone, and it adds no permission: the route still decides who may write.
+  - *Where it ends*: ids of things inside an object — a race, a team, a claim, a claim's
+    item, an announcement, a picture — are not checked by name; where the path also
+    carries the parent's id (`/events/{event_id}/races/{race_id}`), the parent is. An id
+    in the request body (an event's `series`) is not checked. The check: every writing
+    operation with one of these parameters has the argument — derived from the OpenAPI
+    document, so a new route gets it without a line of its own; a GET has none.
 - **My space is mine** (2026-12-30): *Me* holds my own claims — start, change, submit,
   withdraw — not deciding others' claims; approving, rejecting and the claims waiting for
   a decision are in *Club* and *Event*, where those who decide work.
@@ -929,8 +958,25 @@ Acceptance criteria:
   at least one area, and each area holds exactly what that file says.
 - A token may be **limited to areas** when made (default: all); used on an area it does
   not hold, or on `/api/mcp` while limited, it is refused (403 `token-area-refused`).
-  After making a token, the page shows the ready `claude mcp add` line for each endpoint
-  it may use.
+- **Applies to: all, or exactly one** (decided by the owner 2026-12-30). A token of one
+  area may be narrowed to **one object of that area's kind** — the club area to one club,
+  the event, race and jury areas to one event, the editorial area to one series (an
+  area's kind is declared with it, `workspace.json` `areas.*.target`); the office and *Me*
+  have none. Offered and accepted are only objects I hold a relation on (or, holding the
+  area's relation on the whole site, every one), chosen by searching
+  (`GET /api/me/tokens/targets`). It narrows **reading and writing alike**, in one place
+  before the route runs (`app/services/token_scope.py`): every argument of a call that
+  names an object — `club_id`, `event_id`, `series_id`, and what lies inside one: a team,
+  a race, a claim, a post, a picture, a person (their clubs), an account (its person's
+  clubs) — must lie in the object; an event lies in its series. A list whose filter names
+  the kind (`club_id`, `host_club_id`, `event_id`, `series_id`) is narrowed to the object,
+  whatever was asked; so is a new thing whose body names it (a person, a post) when
+  nothing else does. An operation that names nothing it can be narrowed by is **not
+  listed** to such a token and refused (403 `token-scope-unresolved`); an object outside
+  is refused (403 `token-scope-outside`, naming the object the token is for). The check:
+  every operation of each scoped area is narrowable or in a named list of refused ones, so
+  a new route is decided, not slipped through. The consent page of an AI app offers the
+  same choice.
 - **Signing in from an AI app (OAuth 2.1)** (decided by the owner 2026-12-30), so that
   claude.ai, the Claude apps or another connector-based client connect without a pasted
   token. The site is its own authorization server, per the MCP authorization spec:
@@ -972,7 +1018,9 @@ Acceptance criteria:
 Tests: `api/tests/stories/test_mcp.py::TestAccessTokens`, `web/tests/test_legal_features.ts`,
 `api/tests/stories/test_mcp.py::TestMcpWithMyRights`,
 `api/tests/stories/test_mcp.py::TestWhatIsReachable`,
-`api/tests/stories/test_mcp.py::TestAreas`, `api/tests/stories/test_mcp_oauth.py`,
+`api/tests/stories/test_mcp.py::TestAreas`, `api/tests/stories/test_mcp.py::TestNameCheck`,
+`api/tests/unit/test_object_names.py`, `api/tests/stories/test_mcp_oauth.py`,
+`api/tests/stories/test_mcp.py::TestAppliesTo`, `web/tests/test_mcp_areas.ts`,
 `e2e/access-tokens.spec.ts`, `e2e/mcp-oauth.spec.ts`
 
 ### B-18 ◐ The help for what I do

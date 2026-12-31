@@ -1,6 +1,7 @@
 import { Button } from "@heroui/react";
-import { useState, type FormEvent } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useNavigate } from "react-router-dom";
 
 import {
   getListMyTokensQueryKey,
@@ -8,31 +9,36 @@ import {
   useListMyTokens,
   useRevokeMyToken,
 } from "../../api/generated/sbl";
-import { TokenScope, type PersonalToken, type PersonalTokenCreated } from "../../api/types";
+import type { PersonalToken, PersonalTokenCreated } from "../../api/types";
 import { errorText, useAsync, useInvalidate } from "../../api/useApi";
+import { AddButton } from "../../components/AddButton";
 import { Async } from "../../components/Async";
 import { Badge, Empty, ErrorMessage } from "../../components/Blocks";
 import { ConfirmButton } from "../../components/ConfirmButton";
+import { ConnectionFields } from "../../components/ConnectionFields";
+import { NEW_CHOICE, areaLabel, choiceToSend, type ConnectionChoice } from "../../lib/connection";
 import { Field, Section } from "../../components/Form";
-import { TokenChoice, areasToSend, type TokenChoiceValue } from "../../components/TokenChoice";
-import { INPUT_CLASS } from "../../lib/admin";
+import { BackLink } from "../../components/RowLink";
+import { Select } from "../../components/Select";
 import { formatDate } from "../../lib/format";
-import { MCP_AREAS, claudeCodeCommand, endpointsOf, inDays, type McpEndpoint } from "../../lib/mcp";
+import { PROGRAMS, areaTarget, claudeCodeCommand, jsonConfig, mcpUrl, type Program } from "../../lib/mcp";
 
-/** Story S-11: *Me › Access tokens* — the keys I give an AI assistant to act on the
- *  site's MCP endpoints with my rights: made with a name, a scope, an expiry date and the
- *  areas it may be used on, shown once with a line per endpoint, listed by their first
- *  characters, revoked. */
+/** Story S-11: *Me › AI access* — my connections (tokens and grants from an AI app), each
+ *  with its area, what it applies to, its rights and expiry, revoked with a confirmation;
+ *  *＋ New connection* opens a page of its own (`/me/profile/tokens/new`). */
+
+const LIST = "/me/profile/tokens";
+const TOKEN_PLACEHOLDER = "<TOKEN>";
 
 export function TokensTab() {
   const { t } = useTranslation("space");
   const tokens = useAsync(useListMyTokens());
-  const [made, setMade] = useState<PersonalTokenCreated | null>(null);
   return (
-    <Section title={t("tokens.title")} testId="my-space-tokens">
-      <p className="text-sm text-muted">{t("tokens.intro")}</p>
-      <NewToken onMade={setMade} />
-      {made && <ShownOnce made={made} onDone={() => setMade(null)} />}
+    <Section
+      title={t("tokens.title")}
+      action={<AddButton label={t("tokens.newButton")} to={`${LIST}/new`} testId="my-space-tokens-new" />}
+      testId="my-space-tokens"
+    >
       <Async state={tokens} testId="my-space-tokens-list" empty={<Empty testId="my-space-tokens-empty">{t("tokens.empty")}</Empty>}>
         {(rows) => (
           <ul className="divide-y divide-separator" data-testid="my-space-tokens-rows">
@@ -46,127 +52,22 @@ export function TokensTab() {
   );
 }
 
-function NewToken({ onMade }: { onMade: (made: PersonalTokenCreated) => void }) {
-  const { t } = useTranslation("space");
-  const invalidate = useInvalidate();
-  const [name, setName] = useState("");
-  const [choice, setChoice] = useState<TokenChoiceValue>({ scope: TokenScope.read, expires: inDays(30), areas: MCP_AREAS });
-  const create = useCreateMyToken({
-    mutation: {
-      onSuccess: (made) => {
-        invalidate(getListMyTokensQueryKey());
-        setName("");
-        onMade(made);
-      },
-    },
-  });
-  return (
-    <form
-      className="grid grid-cols-[minmax(0,1fr)] items-end gap-3 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)]"
-      data-testid="my-space-token-form"
-      onSubmit={(e: FormEvent) => {
-        e.preventDefault();
-        create.mutate({ data: { name: name.trim(), scope: choice.scope, expires_on: choice.expires, areas: areasToSend(choice.areas) } });
-      }}
-    >
-      <Field label={t("tokens.nameLabel")}>
-        <input
-          className={INPUT_CLASS}
-          value={name}
-          maxLength={120}
-          onChange={(e) => setName(e.target.value)}
-          placeholder={t("tokens.namePlaceholder")}
-          data-testid="my-space-token-name"
-        />
-      </Field>
-      <TokenChoice value={choice} onChange={setChoice} testId="my-space-token" />
-      <div>
-        <Button
-          type="submit"
-          isDisabled={create.isPending || !name.trim() || !choice.expires || choice.areas.length === 0}
-          data-testid="my-space-token-create"
-        >
-          {t("tokens.create")}
-        </Button>
-      </div>
-      {create.error && <ErrorMessage text={errorText(create.error)} testId="my-space-token-error" />}
-    </form>
-  );
-}
-
-/** The new token and, per endpoint it may use, the line that connects Claude Code with
- *  it — the only time it can be seen. */
-function ShownOnce({ made, onDone }: { made: PersonalTokenCreated; onDone: () => void }) {
-  const { t } = useTranslation("space");
-  const [copied, setCopied] = useState<string | null>(null);
-  const copy = (what: string, value: string) => void navigator.clipboard?.writeText(value).then(() => setCopied(what));
-  return (
-    <div className="grid gap-2 rounded-md border border-warning/50 bg-warning-soft p-3 text-sm" data-testid="my-space-token-made">
-      <p className="font-medium text-warning-soft-foreground">{t("tokens.shownOnce", { name: made.name })}</p>
-      <CopyLine value={made.token} what="token" copied={copied} onCopy={copy} testId="my-space-token-secret" />
-      <p className="text-xs text-muted">{t("tokens.claudeCode")}</p>
-      {endpointsOf(made.areas).map((area) => (
-        <div key={area ?? "all"} className="grid gap-1">
-          <span className="text-xs font-medium">{endpointLabel(t, area)}</span>
-          <CopyLine
-            value={claudeCodeCommand(made.token, undefined, area)}
-            what={area ?? "all"}
-            copied={copied}
-            onCopy={copy}
-            testId={area ? `my-space-token-command-${area}` : "my-space-token-command"}
-          />
-        </div>
-      ))}
-      <div>
-        <Button size="sm" variant="ghost" onPress={onDone} data-testid="my-space-token-done">
-          {t("tokens.done")}
-        </Button>
-      </div>
-    </div>
-  );
-}
-
-function endpointLabel(t: (key: string) => string, area: McpEndpoint): string {
-  return area ? t(`tokens.areas.${area}`) : t("tokens.everything");
-}
-
-function CopyLine({
-  value,
-  what,
-  copied,
-  onCopy,
-  testId,
-}: {
-  value: string;
-  what: string;
-  copied: string | null;
-  onCopy: (what: string, value: string) => void;
-  testId: string;
-}) {
-  const { t } = useTranslation("space");
-  return (
-    <div className="flex flex-wrap items-center gap-2">
-      <input readOnly value={value} onFocus={(e) => e.target.select()} className={`${INPUT_CLASS} min-w-0 flex-1 font-mono text-xs`} data-testid={testId} />
-      <Button size="sm" onPress={() => onCopy(what, value)} data-testid={`${testId}-copy`}>
-        {copied === what ? t("tokens.copied") : t("tokens.copy")}
-      </Button>
-    </div>
-  );
-}
-
 function TokenRow({ row }: { row: PersonalToken }) {
   const { t } = useTranslation("space");
   const invalidate = useInvalidate();
   const revoke = useRevokeMyToken({ mutation: { onSuccess: () => invalidate(getListMyTokensQueryKey()) } });
+  const area = row.areas?.length === 1 ? row.areas[0] : null;
+  const applies = row.target_name ?? (area && areaTarget(area) ? t(`tokens.allOf.${areaTarget(area)}`) : t(`tokens.reaches.${area ?? "all"}`));
+  const areas = row.areas && row.areas.length > 1 ? row.areas.map((a) => t(`tokens.areas.${a}`)).join(", ") : areaLabel(t, area);
   return (
     <li className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2 text-sm" data-testid={`my-space-token-${row.id}`}>
       <span className="min-w-0 flex-1">
-        <span className="font-medium">{row.name}</span> <span className="font-mono text-xs text-muted">{row.prefix}…</span>
-        <span className="block text-xs text-muted">
-          {t(`tokens.scopes.${row.scope}`)} · {t("tokens.validUntil", { date: formatDate(row.expires_at) })}
-          {row.areas && <> · {row.areas.map((area) => t(`tokens.areas.${area}`)).join(", ")}</>}
-          {row.signed_in_from_app && <> · {t("tokens.fromApp")}</>}
+        <span className="font-medium">{row.name}</span>{" "}
+        <span className="font-mono text-xs text-muted">{row.signed_in_from_app ? t("tokens.fromApp") : `${row.prefix}…`}</span>
+        <span className="block" data-testid={`my-space-token-${row.id}-what`}>
+          {areas} · {applies} · {t(`tokens.scopes.${row.scope}`)}
         </span>
+        <span className="block text-xs text-muted">{t("tokens.validUntil", { date: formatDate(row.expires_at) })}</span>
       </span>
       <Badge tone={row.expired ? "muted" : "success"} testId={`my-space-token-${row.id}-state`}>
         {row.expired ? t("tokens.expired") : t("tokens.active")}
@@ -181,5 +82,131 @@ function TokenRow({ row }: { row: PersonalToken }) {
         testId={`my-space-token-${row.id}-revoke`}
       />
     </li>
+  );
+}
+
+/** `/me/profile/tokens/new`: what the connection may, its address, and per program the
+ *  setup — a token made here is shown this once; *Done* goes back to the list. */
+export function NewConnection() {
+  const { t } = useTranslation("space");
+  const navigate = useNavigate();
+  const invalidate = useInvalidate();
+  const [choice, setChoice] = useState<ConnectionChoice>(NEW_CHOICE);
+  const [program, setProgram] = useState<Program>("oauth");
+  const [made, setMade] = useState<PersonalTokenCreated | null>(null);
+  const create = useCreateMyToken({
+    mutation: {
+      onSuccess: (answer) => {
+        invalidate(getListMyTokensQueryKey());
+        setMade(answer);
+      },
+    },
+  });
+  const change = (next: ConnectionChoice) => {
+    setChoice(next);
+    setMade(null);
+  };
+  const url = mcpUrl(undefined, choice.area);
+  const token = made?.token ?? TOKEN_PLACEHOLDER;
+  const what = `${areaLabel(t, choice.area)} · ${t(`tokens.programs.${program}`)}`;
+  const setup: Record<Program, string> = {
+    oauth: t("tokens.oauthSteps", { url }),
+    code: claudeCodeCommand(token, undefined, choice.area),
+    json: jsonConfig(token, undefined, choice.area),
+    other: t("tokens.otherSetup", { url, token }),
+  };
+  return (
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-4" data-testid="my-space-token-new">
+      <BackLink to={LIST} label={t("tokens.title")} testId="my-space-token-back" />
+      <Section title={t("tokens.newTitle")} testId="my-space-token-form">
+        <ConnectionFields value={choice} onChange={change} testId="my-space-token" />
+        <Field label={t("tokens.addressLabel")}>
+          <CopyLine value={url} testId="my-space-token-address" />
+        </Field>
+        <ProgramChoice value={program} onChange={setProgram} />
+        <div className="relative" data-testid={`my-space-token-setup-${program}`}>
+          <pre className="whitespace-pre-wrap break-all rounded-md border border-border bg-surface-secondary p-3 pr-24 font-mono text-xs" data-testid="my-space-token-setup">
+            {setup[program]}
+          </pre>
+          <div className="absolute right-2 top-2">
+            <CopyButton value={setup[program]} testId="my-space-token-setup-copy" />
+          </div>
+        </div>
+        {program !== "oauth" && (
+          <div className="flex flex-wrap items-center gap-3">
+            {made ? (
+              <span className="text-xs text-muted" data-testid="my-space-token-made">{t("tokens.shownOnce")}</span>
+            ) : (
+              <Button
+                isDisabled={create.isPending || !choice.expires}
+                onPress={() => create.mutate({ data: { name: what, ...choiceToSend(choice) } })}
+                data-testid="my-space-token-create"
+              >
+                {t("tokens.create")}
+              </Button>
+            )}
+            {made && <input type="hidden" value={made.token} data-testid="my-space-token-secret" readOnly />}
+          </div>
+        )}
+        {create.error && <ErrorMessage text={errorText(create.error)} testId="my-space-token-error" />}
+        <div>
+          <Button variant="ghost" onPress={() => navigate(LIST)} data-testid="my-space-token-done">
+            {t("tokens.done")}
+          </Button>
+        </div>
+      </Section>
+    </div>
+  );
+}
+
+/** The program as tabs; on a narrow screen as a dropdown. */
+function ProgramChoice({ value, onChange }: { value: Program; onChange: (next: Program) => void }) {
+  const { t } = useTranslation("space");
+  return (
+    <>
+      <div role="tablist" aria-label={t("tokens.programLabel")} className="hidden gap-1 border-b border-separator sm:flex" data-testid="my-space-token-programs">
+        {PROGRAMS.map((program) => (
+          <button
+            key={program}
+            type="button"
+            role="tab"
+            aria-selected={value === program}
+            onClick={() => onChange(program)}
+            className={`-mb-px whitespace-nowrap border-b-2 px-3 py-2 text-sm font-medium ${value === program ? "border-accent text-foreground" : "border-transparent text-muted hover:text-foreground"}`}
+            data-testid={`my-space-token-program-${program}`}
+          >
+            {t(`tokens.programs.${program}`)}
+          </button>
+        ))}
+      </div>
+      <div className="sm:hidden">
+        <Select aria-label={t("tokens.programLabel")} value={value} onChange={(e) => onChange(e.target.value as Program)} testId="my-space-token-program">
+          {PROGRAMS.map((program) => (
+            <option key={program} value={program}>{t(`tokens.programs.${program}`)}</option>
+          ))}
+        </Select>
+      </div>
+    </>
+  );
+}
+
+function CopyButton({ value, testId }: { value: string; testId: string }) {
+  const { t } = useTranslation("space");
+  const [copied, setCopied] = useState(false);
+  return (
+    <Button size="sm" onPress={() => void navigator.clipboard?.writeText(value).then(() => setCopied(true))} data-testid={testId}>
+      {copied ? t("tokens.copied") : t("tokens.copy")}
+    </Button>
+  );
+}
+
+function CopyLine({ value, testId }: { value: string; testId: string }) {
+  return (
+    <div className="flex items-center gap-2">
+      <code className="min-w-0 flex-1 truncate rounded-md border border-border bg-surface-secondary px-2 py-1.5 font-mono text-xs" data-testid={testId}>
+        {value}
+      </code>
+      <CopyButton value={value} testId={`${testId}-copy`} />
+    </div>
   );
 }

@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import { Navigate, useParams, useSearchParams } from "react-router-dom";
 
 import { useAccount, useInvalidate } from "../../api/useApi";
@@ -10,7 +11,7 @@ import { Confidentiality } from "./Confidentiality";
 import { MyClubs } from "./MyClubs";
 import { MyJury } from "./MyJury";
 import { BankTab, ClaimsTab, DocumentsTab } from "./Papers";
-import { TokensTab } from "./Tokens";
+import { NewConnection, TokensTab } from "./Tokens";
 import { Wards, Waivers } from "./Waivers";
 import { useMySpace } from "./shared";
 import { WorkspaceFrame, type WorkspaceSection } from "./Workspace";
@@ -25,18 +26,19 @@ import { legacyTarget } from "./ContextFrame";
 /** `/me/profile/<section>` — my own things: the account, papers, bank, waivers, all my
  *  claims. `/me/profile` alone opens my account. */
 export function ProfilePage() {
-  const { section } = useParams();
+  const { section, item } = useParams();
   const [params] = useSearchParams();
   const legacy = legacyTarget("/me/profile", LEGACY_TAB_SECTION.profile, params);
   if (legacy) return <Navigate to={legacy} replace />;
   if (!section) return <Navigate to="/me/profile/account" replace />;
-  return <MeFrame active={section} />;
+  return <MeFrame active={section} item={item} />;
 }
 
 /** The *Me* context (Story Z-10): `/me` its overview — whatever `overview` is — and my
  *  own sections under `/me/profile/`. One list, so the overview and every section share
  *  one sidebar. */
-export function MeFrame({ active, overview }: { active?: string; overview?: ReactNode }) {
+export function MeFrame({ active, overview, item }: { active?: string; overview?: ReactNode; item?: string }) {
+  const { t } = useTranslation("space");
   const { account, loading } = useAccount();
   const invalidate = useInvalidate();
   const { space } = useMySpace();
@@ -69,7 +71,10 @@ export function MeFrame({ active, overview }: { active?: string; overview?: Reac
     { key: "documents", render: () => <DocumentsTab /> },
     { key: "bank", render: () => <BankTab /> },
     // Story S-11: the keys I give an AI assistant (feature `mcp`).
-    { key: "tokens", render: () => <TokensTab /> },
+    // A new connection is a page of its own inside the section (`/me/profile/tokens/new`).
+    item === "new" && active === "tokens"
+      ? { key: "tokens", item: t("tokens.newTitle"), render: () => <NewConnection /> }
+      : { key: "tokens", render: () => <TokensTab /> },
     {
       key: "waivers",
       // Mine (S-1), then my children's (S-8) — a parent with no sailor record of their

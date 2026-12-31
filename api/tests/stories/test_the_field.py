@@ -10,7 +10,7 @@ it, the change is refused.
 from sqlalchemy import select
 
 from app.db import SessionLocal
-from app.models import Event, Team, TeamStatus
+from app.models import AuditLog, Event, Team, TeamStatus
 from app.services.event_state import has_pairing_list
 from tests.pages import all_items
 from tests.stories.test_create_event import (
@@ -160,6 +160,41 @@ class TestAChangedFieldClearsTheDraw:
 
         assert extra in await entered(act) and field[17] not in await entered(act)
         assert not await drawn(act)
+
+    async def test_a_draw_cleared_by_the_field_is_in_the_audit_log(self, client, caplog):
+        """VA-8 (found on production 2026-12-30): clearing the draw because the field
+        changed writes one ``pairing_cleared`` row per act — who, and how many flights,
+        races and entries went; an act without a draw gets none."""
+        headers = await admin(client, caplog, "field7@example.com")
+        series, act = await series_with_act(client, headers, "Field Series Audited", "2027-10-09")
+        await draw(client, headers, act)
+        undrawn = await event_with_participants(client, headers, "Undrawn Cup", "2027-10-10")
+        field, extra = await clubs(client)
+
+        await client.put(
+            f"/api/admin/series/{series}/clubs",
+            headers=headers,
+            json={"clubs": [*field[:17], extra]},
+        )
+        await client.put(
+            f"/api/admin/events/{undrawn}/clubs",
+            headers=headers,
+            json={"clubs": [*field[:17], extra]},
+        )
+
+        async with SessionLocal() as session:
+            rows = (
+                await session.scalars(
+                    select(AuditLog).where(
+                        AuditLog.entity_type == "event",
+                        AuditLog.entity_id.in_([act, undrawn]),
+                        AuditLog.action == "pairing_cleared",
+                    )
+                )
+            ).all()
+        assert [(row.entity_id, row.actor) for row in rows] == [(act, "field7@example.com")]
+        assert rows[0].payload["flights"] == 16
+        assert rows[0].payload["races"] > 0 and rows[0].payload["entries"] > 0
 
     async def test_once_racing_started_the_field_stays(self, client, caplog):
         headers = await admin(client, caplog, "field6@example.com")

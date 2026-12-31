@@ -344,6 +344,7 @@ async def set_clubs(
     series_id: int,
     request: SetClubs,
     session: AsyncSession = Depends(get_session),
+    acting: User = Depends(current_user),
 ) -> SeriesAdminOut:
     """Sets the clubs participating in this series.
 
@@ -362,6 +363,7 @@ async def set_clubs(
             session,
             existing,
             (Registration(club.id, series.id, club.short_name) for club in desired.values()),
+            acting,
         )
     except RegistrationHasResults:
         raise Problem(

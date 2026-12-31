@@ -32,6 +32,9 @@ class OAuthDecision(BaseModel):
     allow: bool
     scope: TokenScope = TokenScope.READ
     areas: list[str] | None = Field(default=None, description="Only these; none: all.")
+    target_id: int | None = Field(
+        default=None, description="With one area: the one object it applies to; none: all."
+    )
     expires_on: date = Field(description="Valid through this day (UTC); a year ahead at most.")
 
 
@@ -64,6 +67,7 @@ async def decide_oauth_request(
         allow=body.allow,
         scope=body.scope,
         areas=body.areas,
+        target_id=body.target_id,
         expires_on=body.expires_on,
     )
     return OAuthAnswer(redirect=redirect)

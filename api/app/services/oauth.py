@@ -271,6 +271,7 @@ async def decide(
     scope: TokenScope,
     areas: list[str] | None,
     expires_on,
+    target_id: int | None = None,
 ) -> str:
     """The person's answer, as the address to send them back to: with a code — the grant
     made, an access token of theirs — or with ``access_denied``."""
@@ -298,6 +299,7 @@ async def decide(
         scope=scope,
         expires_on=expires_on,
         areas=areas,
+        target_id=target_id,
         client_id=request["client_id"],
         resource=request["resource"],
         code_hash=digest(code),

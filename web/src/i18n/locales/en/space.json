@@ -326,7 +326,7 @@
         "claims": "My claims",
         "documents": "Documents",
         "bank": "Bank account",
-        "tokens": "Access tokens",
+        "tokens": "AI access",
         "children": "My children",
         "news": "News",
         "media": "Pictures",
@@ -648,20 +648,15 @@
     "hide": "Hide the text"
   },
   "tokens": {
-    "title": "Access tokens",
-    "intro": "A token lets an AI assistant — Claude, or any other MCP client — work on this site with your rights: read what you may read and, with read and write, change what you may change. It is refused wherever you would be. What the assistant sends to its provider is your decision. Revoke a token as soon as you no longer need it.",
-    "nameLabel": "For",
-    "namePlaceholder": "Claude on my laptop",
-    "scopeLabel": "May",
+    "title": "AI access",
     "scopes": {
       "read": "Read only",
       "read_write": "Read and write"
     },
     "expiresLabel": "Valid until",
-    "create": "Make token",
-    "empty": "No access tokens yet.",
-    "shownOnce": "The token for “{name}” — copy it now: it is shown only this once.",
-    "claudeCode": "Connect Claude Code with one of these lines in a terminal — everything, or one area:",
+    "create": "Create token",
+    "empty": "No connections yet.",
+    "shownOnce": "Shown only now.",
     "copy": "Copy",
     "copied": "Copied",
     "done": "Done",
@@ -671,8 +666,6 @@
     "revoke": "Revoke",
     "revokeConfirm": "Revoke for good",
     "revokeCancel": "Keep",
-    "areasLabel": "Areas",
-    "everything": "Everything (/api/mcp)",
     "areas": {
       "office": "League office",
       "club": "Club administration",
@@ -682,7 +675,33 @@
       "editorial": "News, press and pictures",
       "me": "My space"
     },
-    "fromApp": "signed in from the app"
+    "fromApp": "signed in from the app",
+    "newButton": "New connection",
+    "newTitle": "New connection",
+    "areaLabel": "Area",
+    "allAreas": "All areas",
+    "targetLabel": "Applies to",
+    "rightsLabel": "Rights",
+    "allOf": {
+      "club": "All my clubs",
+      "event": "All my events",
+      "series": "All my series"
+    },
+    "reaches": {
+      "all": "Everything you may",
+      "office": "The whole site",
+      "me": "Only you"
+    },
+    "addressLabel": "Address",
+    "programLabel": "Program",
+    "programs": {
+      "oauth": "claude.ai / ChatGPT",
+      "code": "Claude Code",
+      "json": "VS Code / Cursor",
+      "other": "Other"
+    },
+    "oauthSteps": "1. Settings › Connectors › Add custom connector\n2. Address: {url}\n3. Connect and sign in here\n4. Choose what it applies to and allow",
+    "otherSetup": "Transport   Streamable HTTP\nAddress     {url}\nSign-in     OAuth 2.1, or the header Authorization: Bearer {token}"
   },
   "consent": {
     "title": "Sign in for an AI app",
@@ -690,7 +709,7 @@
     "asks": "{client} asks to act as you",
     "actsAsYou": "It will read — and, if you allow writing, change — what you may, with your rights; it is refused wherever you would be.",
     "sendsBackTo": "Your answer goes back to {host}.",
-    "revokeLater": "It is listed under Me › Access tokens, where you can revoke it at any time.",
+    "revokeLater": "It is listed under Me › AI access, where you can revoke it at any time.",
     "allow": "Allow",
     "deny": "Deny"
   }

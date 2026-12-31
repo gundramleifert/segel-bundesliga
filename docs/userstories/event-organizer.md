@@ -180,6 +180,11 @@ Acceptance criteria:
   pairing list drawn for the old one** — it no longer fits, and nothing has been sailed
   on it yet; the form says so before saving. Boats are kept by their number: renaming or
   recolouring one keeps the draw.
+- **A draw cleared because who sails changed is in the audit log** (found on production
+  2026-12-30): setting an event's clubs, a series' clubs or a club's series, or deciding an
+  entry, clears the draw of every act whose field it changes (review 3.4) — and writes one
+  `pairing_cleared` row per act, naming who did it and how many flights, races and race
+  entries went. An act that had no draw gets no row.
 - **Drafts are listed where they are finished.** `GET /api/admin/events` lists every event,
   drafts included, ordered dateless-first then newest-first. The public `GET /api/events`
   shows published events only — the right list for a calendar and exactly the wrong one for
@@ -205,6 +210,7 @@ reads the readiness too, since it may declare the start.
 Tests: `api/tests/stories/test_event_lifecycle.py::TestSavingAnIncompleteEvent`,
 `::TestPublication`, `::TestStarting`, `::TestFreezeAfterTheFirstRace`,
 `api/tests/stories/test_complete_lifecycle.py::TestTheAdminEventList`,
+`api/tests/stories/test_the_field.py::TestAChangedFieldClearsTheDraw`,
 `e2e/lifecycle.spec.ts::VA-8: from a draft to a running event`
 
 ### VA-14 ● The event is scored on SAP Sailing

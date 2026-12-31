@@ -16,6 +16,10 @@ export interface PersonalTokenCreated {
   expires_at: string;
   /** The MCP areas it may be used on; none: all of them. */
   areas?: string[] | null;
+  /** What it applies to — club, event or series; none: all. */
+  target_kind?: string | null;
+  target_id?: number | null;
+  target_name?: string | null;
   /** Granted by signing in from an AI app (OAuth); named by it. */
   signed_in_from_app?: boolean;
   expired: boolean;

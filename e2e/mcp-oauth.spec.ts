@@ -53,9 +53,9 @@ describeStory("S-11: signing in from an AI app — the site's sign-in, then the 
     // The consent page: who asks, where it goes back, the race area preselected.
     await expect(page.getByTestId("oauth-consent-client")).toContainText("Example Assistant");
     await expect(page.getByTestId("oauth-consent-redirect")).toContainText("client.example.com");
-    await expect(page.getByTestId("oauth-consent-area-race")).toBeChecked();
-    await expect(page.getByTestId("oauth-consent-area-editorial")).not.toBeChecked();
-    await expect(page.getByTestId("oauth-consent-scope")).toHaveValue("read_write");
+    await expect(page.getByTestId("oauth-consent-area")).toContainText(/Race committee|Wettfahrtleitung/);
+    await expect(page.getByTestId("oauth-consent-target")).toHaveValue("");
+    await expect(page.getByTestId("oauth-consent-scope-read_write")).toHaveAttribute("aria-checked", "true");
     await expectNoSidewaysScroll(page, testInfo);
 
     await page.route("https://client.example.com/**", (route) => route.fulfill({ body: "back at the app" }));

@@ -22,6 +22,9 @@ Acceptance criteria:
 - **A changed abbreviation reaches every table**: the club's teams carry it as their name,
   so they are renamed with it, past seasons included (a second team keeps its number). The
   address stays, so links keep working. Found 2026-12-16 on `BYCB`.
+- **A change is in the audit log** (found on production 2026-12-30): every `PATCH` of a
+  club writes one `club_updated` row naming who changed it and, per changed field, the old
+  and the new value; a `PATCH` that changes nothing writes none.
 - **Only the site's `admin`** creates and maintains clubs and the other master data
   (decided 2026-10-24, `require_master_data`): the race committee, club accounts and
   editorial cannot. Until 2026-10-24 the site's `editor` could too; editorial writes news
@@ -30,7 +33,8 @@ Acceptance criteria:
 Endpoints: `POST /api/admin/clubs`, `PATCH /api/admin/clubs/{slug}`
 
 Tests: `api/tests/stories/test_master_data.py::TestClubCreation` (the new abbreviation:
-`::test_a_new_abbreviation_reaches_the_tables`),
+`::test_a_new_abbreviation_reaches_the_tables`; the audit row:
+`::test_a_change_of_a_club_is_in_the_audit_log`),
 `api/tests/stories/test_series_assignment.py::TestClubCreationAndAssignment::test_only_the_admin_creates_a_club`
 
 ### A-7 ● Club can exist without competition

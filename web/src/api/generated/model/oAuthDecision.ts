@@ -14,6 +14,8 @@ export interface OAuthDecision {
   scope?: TokenScope;
   /** Only these; none: all. */
   areas?: string[] | null;
+  /** With one area: the one object it applies to; none: all. */
+  target_id?: number | null;
   /** Valid through this day (UTC); a year ahead at most. */
   expires_on: string;
 }

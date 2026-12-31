@@ -4,11 +4,11 @@ Until now texts in the frontend's code (`web/src/content/index.ts`): the associa
 founding, history, record, its service for clubs and its board; per league what it is and
 what is at stake — each in the site's two languages. They become the settings row's
 `about` and each league's `about`, written word for word where they ran: the row the
-running site has (migration `0012_site_profile` wrote it only where there are leagues), and
+running site has (migration `0013_site_profile` wrote it only where there are leagues), and
 the leagues by their slugs. Nothing that exists is rewritten — two new columns, filled.
 
-Revision ID: 0013_site_about
-Revises: 0012_site_profile
+Revision ID: 0014_site_about
+Revises: 0013_site_profile
 Create Date: 2026-12-13
 """
 
@@ -18,8 +18,8 @@ import sqlalchemy as sa
 
 from alembic import op
 
-revision: str = "0013_site_about"
-down_revision: str | None = "0012_site_profile"
+revision: str = "0014_site_about"
+down_revision: str | None = "0013_site_profile"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 

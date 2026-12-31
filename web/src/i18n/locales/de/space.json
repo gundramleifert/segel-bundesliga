@@ -326,7 +326,7 @@
         "claims": "Meine Abrechnungen",
         "documents": "Dokumente",
         "bank": "Bankverbindung",
-        "tokens": "Zugangstokens",
+        "tokens": "KI-Zugang",
         "children": "Meine Kinder",
         "news": "News",
         "media": "Bilder",
@@ -648,20 +648,15 @@
     "hide": "Text ausblenden"
   },
   "tokens": {
-    "title": "Zugangstokens",
-    "intro": "Mit einem Token arbeitet ein KI-Assistent – Claude oder ein anderer MCP-Client – mit Ihren Rechten auf dieser Seite: Er liest, was Sie lesen dürfen, und ändert mit „Lesen und schreiben“, was Sie ändern dürfen. Wo Sie abgewiesen würden, wird auch er abgewiesen. Was der Assistent an seinen Anbieter sendet, entscheiden Sie. Widerrufen Sie ein Token, sobald Sie es nicht mehr brauchen.",
-    "nameLabel": "Für",
-    "namePlaceholder": "Claude auf meinem Laptop",
-    "scopeLabel": "Darf",
+    "title": "KI-Zugang",
     "scopes": {
       "read": "Nur lesen",
       "read_write": "Lesen und schreiben"
     },
     "expiresLabel": "Gültig bis",
     "create": "Token erstellen",
-    "empty": "Noch keine Zugangstokens.",
-    "shownOnce": "Das Token für „{name}“ – kopieren Sie es jetzt: Es wird nur dieses eine Mal angezeigt.",
-    "claudeCode": "Verbinden Sie Claude Code mit einer dieser Zeilen im Terminal – alles oder ein Bereich:",
+    "empty": "Noch keine Verbindungen.",
+    "shownOnce": "Nur jetzt sichtbar.",
     "copy": "Kopieren",
     "copied": "Kopiert",
     "done": "Fertig",
@@ -671,8 +666,6 @@
     "revoke": "Widerrufen",
     "revokeConfirm": "Endgültig widerrufen",
     "revokeCancel": "Behalten",
-    "areasLabel": "Bereiche",
-    "everything": "Alles (/api/mcp)",
     "areas": {
       "office": "Ligabüro",
       "club": "Vereinsverwaltung",
@@ -682,7 +675,33 @@
       "editorial": "Nachrichten, Presse und Bilder",
       "me": "Mein Bereich"
     },
-    "fromApp": "aus der App angemeldet"
+    "fromApp": "aus der App angemeldet",
+    "newButton": "Neue Verbindung",
+    "newTitle": "Neue Verbindung",
+    "areaLabel": "Bereich",
+    "allAreas": "Alle Bereiche",
+    "targetLabel": "Gilt für",
+    "rightsLabel": "Rechte",
+    "allOf": {
+      "club": "Alle meine Vereine",
+      "event": "Alle meine Veranstaltungen",
+      "series": "Alle meine Serien"
+    },
+    "reaches": {
+      "all": "Alles, was Sie dürfen",
+      "office": "Die ganze Website",
+      "me": "Nur Sie selbst"
+    },
+    "addressLabel": "Adresse",
+    "programLabel": "Programm",
+    "programs": {
+      "oauth": "claude.ai / ChatGPT",
+      "code": "Claude Code",
+      "json": "VS Code / Cursor",
+      "other": "Andere"
+    },
+    "oauthSteps": "1. Einstellungen › Connectors › Eigenen Connector hinzufügen\n2. Adresse: {url}\n3. Verbinden und hier anmelden\n4. Auswählen, wofür sie gilt, und erlauben",
+    "otherSetup": "Transport   Streamable HTTP\nAdresse     {url}\nAnmeldung   OAuth 2.1 oder der Header Authorization: Bearer {token}"
   },
   "consent": {
     "title": "Anmeldung für eine KI-App",
@@ -690,7 +709,7 @@
     "asks": "{client} möchte als Sie handeln",
     "actsAsYou": "Sie liest – und ändert, wenn Sie Schreiben erlauben –, was Sie dürfen, mit Ihren Rechten; wo Sie abgewiesen würden, wird auch sie abgewiesen.",
     "sendsBackTo": "Ihre Antwort geht zurück an {host}.",
-    "revokeLater": "Sie steht unter Ich › Zugangstokens, wo Sie sie jederzeit widerrufen können.",
+    "revokeLater": "Sie steht unter Ich › KI-Zugang, wo Sie sie jederzeit widerrufen können.",
     "allow": "Erlauben",
     "deny": "Ablehnen"
   }

@@ -6,8 +6,8 @@ two published pages at `/impressum` and `/datenschutz`, word for word (the Germa
 binding one). Nothing else is touched. A fresh installation (no league yet) starts without
 a row: its admin, its seed or its import writes its own.
 
-Revision ID: 0012_site_profile
-Revises: 0011_personal_token
+Revision ID: 0013_site_profile
+Revises: 0012_token_target
 Create Date: 2026-12-13
 """
 
@@ -17,8 +17,8 @@ import sqlalchemy as sa
 
 from alembic import op
 
-revision: str = "0012_site_profile"
-down_revision: str | None = "0011_personal_token"
+revision: str = "0013_site_profile"
+down_revision: str | None = "0012_token_target"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 

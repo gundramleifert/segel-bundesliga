@@ -2,7 +2,7 @@
 
 Data, not code: the association's installation is this row and its two legal pages, the
 clubs' installations theirs (`docs/club-site-architecture.md`). Migrations
-`0012_site_profile` and `0013_site_about` (the home texts, the board, the leagues' texts)
+`0013_site_profile` and `0014_site_about` (the home texts, the board, the leagues' texts)
 wrote the same into the running installation; the seed writes it into a fresh development
 database.
 """

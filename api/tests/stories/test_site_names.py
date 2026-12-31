@@ -143,7 +143,7 @@ class TestTheHomeTextsAreData:
 
 
 async def test_the_migration_adds_the_texts_where_they_ran(empty_database, monkeypatch):
-    """A-16: migration `0013_site_about` writes the home texts where they ran — the row the
+    """A-16: migration `0014_site_about` writes the home texts where they ran — the row the
     running site has, its leagues by their slugs — and nothing on a fresh installation or a
     league it does not know."""
     from alembic.config import Config
@@ -162,7 +162,7 @@ async def test_the_migration_adds_the_texts_where_they_ran(empty_database, monke
         " updated_at) VALUES (:slug, :slug, :slug, 1, 'matchday', now(), now())"
     )
     try:
-        await asyncio.to_thread(command.upgrade, config, "0011_personal_token")
+        await asyncio.to_thread(command.upgrade, config, "0012_token_target")
         async with engine.begin() as connection:
             for slug in ("junioren-liga", "own-league"):
                 await connection.execute(text(insert), {"slug": slug})
@@ -174,7 +174,7 @@ async def test_the_migration_adds_the_texts_where_they_ran(empty_database, monke
         assert leagues["junioren-liga"]["intro"]["en"].startswith("The talent school")
         assert leagues["own-league"] is None, "a league the association never had gets none"
 
-        await asyncio.to_thread(command.downgrade, config, "0011_personal_token")
+        await asyncio.to_thread(command.downgrade, config, "0012_token_target")
         async with engine.begin() as connection:
             await connection.execute(text("DELETE FROM league"))
         await asyncio.to_thread(command.upgrade, config, "head")
