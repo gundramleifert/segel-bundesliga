@@ -3,6 +3,7 @@ import { expectNoSidewaysScroll } from "./layout";
 import { bearer, signIn } from "./session";
 
 const ADMIN = "admin@sbl.example.com";
+const BOARD = "board@asvw.example.com"; // ASVW's admin
 const MCP_HEADERS = { Accept: "application/json, text/event-stream", "Content-Type": "application/json" };
 const LIST = { jsonrpc: "2.0", id: 1, method: "tools/list", params: {} };
 
@@ -61,13 +62,15 @@ describeStory("S-11: MCP access — connections listed in Me, a new one on a pag
     expect((await ask("/api/mcp/me")).status()).toBe(401);
   });
 
+  // Offered are only the clubs I hold a relation on myself (decided 2026-12-31) — the
+  // league office's seeded admin holds none; ASVW's admin holds ASVW.
   test("a club token applies to one club, chosen by searching", async ({ page }, testInfo) => {
-    await signIn(page, ADMIN);
+    await signIn(page, BOARD);
     await page.goto("/me/profile/tokens/new");
     await page.getByTestId("my-space-token-area").selectOption("club");
     const target = page.getByTestId("my-space-token-target");
     await expect(target).toHaveValue("");
-    await page.getByTestId("my-space-token-target-search").fill("Kiel");
+    await page.getByTestId("my-space-token-target-search").fill("Warnem");
     const option = target.locator("option").nth(1);
     await expect(option).toBeAttached();
     const club = (await option.textContent())!.trim();
