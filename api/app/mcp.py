@@ -97,7 +97,7 @@ from starlette.routing import Route
 
 from app.config import settings
 from app.db import SessionLocal
-from app.mcp_areas import area_operations
+from app.mcp_areas import area_operations, area_target
 from app.models import TokenScope
 from app.problems import CONTENT_TYPE, Problem
 from app.services import oauth, object_names, personal_tokens, token_scope
@@ -231,6 +231,14 @@ READ, WRITE = "read", "write"
 _SIGNED_IN = require_scopes(READ)
 _WRITING = require_scopes(WRITE)
 
+_COMMON = (
+    "Every tool acts with the rights of the person who connected you — refused wherever "
+    "they would be refused in the browser. A read-only connection lists no writing tools. "
+    "Errors are the API's problems: status and code (e.g. 403 forbidden, 404 not-found, "
+    "409 conflict, 422 with the field at fault); read the code before trying again. Ids "
+    "come from list and get tools — never guess one. "
+)
+
 _NAMING = (
     "A tool that changes an event, a club, a series, a person, an account or a post asks "
     "for its name beside its id: give the name as you know it. Refused as naming another "
@@ -238,19 +246,60 @@ _NAMING = (
     "name to fit."
 )
 
-_INSTRUCTIONS = (
-    "A sailing league's site: its series, events, results and news. With an access "
-    "token, every tool acts with the rights of the person who made the token — refused "
-    "where they would be refused in the browser. The listed tools are the frequent ones; "
-    f"for anything else use {FIND} (search by words), {DESCRIBE} (its parameters) and "
-    f"{CALL}. An error carries the API's problem: its status and code. " + _NAMING
+_NARROWED = (
+    " A connection may apply to exactly one club, event or series: lists then show only "
+    "it, another is refused (token-scope-outside), and tools that cannot be narrowed are "
+    "not listed."
 )
 
-_AREA_INSTRUCTIONS = (
-    "One area of a sailing league's site. Every tool acts with the rights of the person "
-    "who made the access token — refused where they would be refused in the browser. An "
-    "error carries the API's problem: its status and code. " + _NAMING
+#: The words the site's people use, as the API names them — a person writes in German.
+_TERMS = (
+    " Terms: Serie = series (a league's year, e.g. a 1st league season); Veranstaltung / "
+    "Spieltag / Act = event; Verein = club; Ausrichter = host club; Mannschaft / Meldung "
+    "= team (a club's entry in a series or event); Kader = squad; Aufstellung = lineup; "
+    "Wettfahrt = race; Wettfahrtleitung = race committee; Schiedsgericht = jury."
 )
+
+#: What each area is for and where to start — said to the assistant on connecting.
+_AREA_PURPOSE = {
+    "office": "The league office: series, events, clubs, accounts and roles of the whole "
+    "site. Start with list_all_series, list_all_events, list_all_clubs or list_users.",
+    "club": "Running a club: its members and people, guardians, squads and lineups, "
+    "entries for series and events, its claims and payment runs. Start with my_clubs "
+    "(the clubs this person acts for), then list_club_members or list_open_events.",
+    "event": "Organizing events and series: settings, participants, boats, the draw "
+    "(pairing list), notice board, documents and claims to decide. Start with "
+    "list_events or list_series.",
+    "race": "The race committee on the day: races, results, penalties and notices of "
+    "an event. Start with list_all_events and pick the event.",
+    "jury": "The jury office: the pool of judges, requests and who sits on an event's "
+    "jury. Start with list_jury_events.",
+    "editorial": "News, press releases and pictures of the site, a series or an event. "
+    "Start with list_posts or list_media.",
+    "me": "The person's own space: profile, memberships, waivers, documents, bank "
+    "account, expense claims and jury answers. Start with me or my_contexts.",
+}
+
+_INSTRUCTIONS = (
+    "A sailing league's site: its series, events, results and news. The listed tools are "
+    f"the frequent ones; for anything else use {FIND} (search by words), {DESCRIBE} (its "
+    f"parameters) and {CALL}. " + _COMMON + _NAMING + _TERMS
+)
+
+
+def instructions(area: str | None) -> str:
+    """What the assistant is told on connecting to the endpoint of ``area`` (``None``: the
+    whole set) — what it is for, where to start, the rules every call keeps."""
+    if area is None:
+        return _INSTRUCTIONS
+    narrowed = _NARROWED if area_target(area) else ""
+    return (
+        f"One area of a sailing league's site. {_AREA_PURPOSE[area]} "
+        + _COMMON
+        + _NAMING
+        + narrowed
+        + _TERMS
+    )
 
 
 # ------------------------------------------------------------------ identity
@@ -682,7 +731,9 @@ def operations(
     )
 
 
-def build(app, only: frozenset[str], limiter: Middleware, *, curated: bool) -> FastMCP:
+def build(
+    app, only: frozenset[str], limiter: Middleware, *, curated: bool, area: str | None = None
+) -> FastMCP:
     """The MCP server of the operations ``only`` — the one way every endpoint is made.
     ``curated`` (the whole set): :data:`DIRECT_TOOLS` listed and the rest behind the
     generic tools; else (an area) every operation listed as a tool."""
@@ -690,7 +741,7 @@ def build(app, only: frozenset[str], limiter: Middleware, *, curated: bool) -> F
     server = FastMCP(
         # The site's name from configuration, never from code (one code, several sites).
         name=settings.mail_from_name,
-        instructions=_INSTRUCTIONS if curated else _AREA_INSTRUCTIONS,
+        instructions=instructions(None if curated else area),
         providers=[operations(app, only, client)],
     )
     if curated:
@@ -797,7 +848,7 @@ def endpoints(app) -> dict[str | None, _Tokens]:
     )
     return {
         area: _Tokens(
-            build(app, only, limiter, curated=area is None).http_app(
+            build(app, only, limiter, curated=area is None, area=area).http_app(
                 path=path_of(area), stateless_http=True, json_response=True
             ),
             area,

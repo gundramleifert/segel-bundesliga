@@ -353,4 +353,3 @@ async def withdraw(session: AsyncSession, event_id: int, user_id: int) -> None:
             "This judge is on the event's jury: take them off instead.",
         )
     await session.delete(request)
-

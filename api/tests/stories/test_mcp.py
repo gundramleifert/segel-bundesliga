@@ -715,8 +715,20 @@ class TestNameCheck:
         """S-11: the whole set's and each area's instructions tell an assistant to name the
         object."""
         assert "name" in mcp._INSTRUCTIONS and "id" in mcp._INSTRUCTIONS
-        assert "do not change the name" in mcp._INSTRUCTIONS
-        assert "do not change the name" in mcp._AREA_INSTRUCTIONS
+        for area in (None, *area_keys()):
+            assert "do not change the name" in mcp.instructions(area), area
+
+    def test_each_area_says_what_it_is_for_and_where_to_start(self):
+        """S-11: on connecting, an assistant is told what the area is for and which of its
+        own tools to start with — every tool named is one the area lists; a narrowable
+        area says how narrowing shows."""
+        spec = app.openapi()
+        areas = area_operations(spec, set(mcp.reachable(spec)))
+        for area in area_keys():
+            said = mcp.instructions(area)
+            named = set(re.findall(r"\b[a-z]+(?:_[a-z]+)+\b", mcp._AREA_PURPOSE[area]))
+            assert named and named <= areas[area], (area, named - areas[area])
+            assert ("token-scope-outside" in said) == bool(area_target(area)), area
 
 
 #: Every PATCH, read and found to set the fields it is given (2026-12-30).
@@ -859,17 +871,29 @@ class TestAppliesTo:
             )
             assert wrong.status_code == 422 and "token-target-none" in wrong.text, areas
 
-    async def test_the_office_chooses_among_all_and_searches(self, client, caplog, ids):
-        """S-11: holding the area's relation on the whole site, every object is choosable,
-        searched by name on the server."""
-        headers = await admin(client, caplog, f"mcp-scope-{uuid4().hex[:6]}@example.com")
-        every = await client.get("/api/me/tokens/targets", params={"area": "club"}, headers=headers)
-        assert every.json()["total"] == len(ids._clubs)
-        name = every.json()["items"][0]["name"]
+    async def test_the_office_is_offered_its_own_clubs_and_may_name_any(self, client, caplog, ids):
+        """S-11 (decided by the owner 2026-12-31): the choice offers only what I hold a
+        relation on myself, searched on the server — the site's admin is not offered all
+        77 clubs, yet may still narrow a token to any of them ("Alle" covers the rest)."""
+        mine, other = sorted(ids._clubs.values())[:2]
+        email = f"mcp-scope-{uuid4().hex[:6]}@example.com"
+        headers = await admin(client, caplog, email)
+        added = await client.post(
+            f"/api/clubs/{mine}/members", headers=headers, json={"email": email}
+        )
+        assert added.status_code == 201, added.text
+
+        offered = await client.get(
+            "/api/me/tokens/targets", params={"area": "club"}, headers=headers
+        )
+        assert [t["id"] for t in offered.json()["items"]] == [mine]
+        name = offered.json()["items"][0]["name"]
         found = await client.get(
             "/api/me/tokens/targets", params={"area": "club", "q": name[:5]}, headers=headers
         )
-        assert name in [t["name"] for t in found.json()["items"]]
+        assert [t["name"] for t in found.json()["items"]] == [name]
+        made = await narrowed_token(client, headers, "club", other)
+        assert made.status_code == 201, made.text
 
     async def test_reading_and_writing_stay_inside_the_event(self, client, caplog, endpoint):
         """S-11: a token narrowed to one event reads and writes it, is refused another

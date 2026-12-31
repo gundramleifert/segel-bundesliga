@@ -15,7 +15,8 @@ and a list's filter of the kind (``club_id``, ``host_club_id``, ``event_id``,
 ``series_id``) is set to it, whatever was asked.
 
 :func:`targets` is what a person may narrow a token to: objects of the kind they hold a
-relation on — or, holding the area's relation on the whole site, every one.
+relation on — or, holding the area's relation on the whole site, every one (though
+the choice offers only their own).
 """
 
 from __future__ import annotations
@@ -358,12 +359,15 @@ def _held(user: User, object_type: ObjectType) -> set[int]:
     }
 
 
-def _choosable(user: User, area: str) -> Select:
+def _choosable(user: User, area: str, *, own: bool = False) -> Select:
+    """What ``user`` may narrow a token of ``area`` to; ``own``: only what they hold a
+    relation on themselves — what the choice offers, even to the site's admin, whose
+    "all" covers the rest (decided by the owner 2026-12-31)."""
     kind = kind_of(area)
     table = _TABLES[kind]
     name = table.title if kind == "event" else table.name
     stmt = select(table.id, name.label("name"))
-    if not authz.check(user, *SITE_WIDE[area], on=SITE):
+    if own or not authz.check(user, *SITE_WIDE[area], on=SITE):
         mine = _held(user, _OBJECT_TYPES[kind])
         if kind == "event":
             series = _held(user, ObjectType.SERIES)
@@ -382,11 +386,12 @@ async def targets(
     q: str | None = None,
     object_id: int | None = None,
 ) -> Any:
-    """What ``user`` may narrow a token of ``area`` to, searched by name — events the next
-    first, the rest by name."""
+    """What the choice offers ``user`` for a token of ``area`` — their own objects, searched
+    by name; events the latest first, the rest by name. ``object_id``: that one, if they
+    may name it at all (the chosen one is shown even when not their own)."""
     kind = kind_of(area)
     table = _TABLES[kind]
-    stmt = _choosable(user, area)
+    stmt = _choosable(user, area, own=object_id is None)
     if object_id is not None:
         stmt = stmt.where(table.id == object_id)
     stmt = apply_search(stmt, q, table.title if kind == "event" else table.name)

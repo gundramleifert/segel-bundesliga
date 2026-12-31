@@ -902,6 +902,12 @@ Acceptance criteria:
   signing in (a token holder is signed in already); the service routes (`/`, `/health`,
   `/llms.txt`). The
   check: reachable operations = the OpenAPI operations minus exactly that list.
+- **On connecting, the assistant is told what the area is for** (2026-12-31): each
+  endpoint's instructions say its purpose, the tools to start with (each one the area
+  lists — checked), the rules every call keeps (the person's rights, read-only lists no
+  writing tool, problems by code, ids from lists never guessed, the name beside the id),
+  how a narrowed connection shows, and the German words of the site's people as the API
+  names them (Spieltag = event, Kader = squad, …).
 - **Each tool says what it does to the site** (2026-12-30), from its HTTP method, in one
   place: a GET reads (`readOnlyHint`), a DELETE destroys (`destructiveHint`), a GET, PUT,
   PATCH or DELETE may be repeated (`idempotentHint`); none reaches outside the site
@@ -962,9 +968,11 @@ Acceptance criteria:
   area may be narrowed to **one object of that area's kind** — the club area to one club,
   the event, race and jury areas to one event, the editorial area to one series (an
   area's kind is declared with it, `workspace.json` `areas.*.target`); the office and *Me*
-  have none. Offered and accepted are only objects I hold a relation on (or, holding the
-  area's relation on the whole site, every one), chosen by searching
-  (`GET /api/me/tokens/targets`). It narrows **reading and writing alike**, in one place
+  have none. **Offered** are only objects I hold a relation on myself — a club I am in,
+  an event or series I work at — even to the site's admin, whose *all* covers the rest
+  (decided by the owner 2026-12-31: 77 clubs offered to an admin was noise); **accepted**
+  also any object of the kind when I hold the area's relation on the whole site. Chosen
+  by searching (`GET /api/me/tokens/targets`). It narrows **reading and writing alike**, in one place
   before the route runs (`app/services/token_scope.py`): every argument of a call that
   names an object — `club_id`, `event_id`, `series_id`, and what lies inside one: a team,
   a race, a claim, a post, a picture, a person (their clubs), an account (its person's
