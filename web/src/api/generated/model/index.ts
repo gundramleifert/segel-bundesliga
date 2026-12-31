@@ -211,6 +211,7 @@ export * from './myJuryOut';
 export * from './myMembershipOut';
 export * from './mySeriesOut';
 export * from './mySpaceOut';
+export * from './mySquadOut';
 export * from './myTeamOut';
 export * from './myWaivers';
 export * from './needCode';

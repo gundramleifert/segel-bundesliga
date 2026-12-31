@@ -548,6 +548,12 @@ Acceptance criteria:
   series registration — so "3 registrations" as a bare number answers neither "is this the
   right Nanisberg" nor "can I add them". Each candidate therefore carries their
   registrations as club **and** series.
+- **Without a search, the list to pick from is the club's own members** (decided
+  2026-12-31) — its active members not in the squad yet, narrowed on the server
+  (`GET /api/admin/people?club_id=`), never the first page of the whole register. A search
+  still finds anyone, the others greyed with their reason (V-4 unchanged: the league
+  office may add them). When no member is left, the pane says so and points to searching
+  or, for the club's admin, to a new person.
 - **Somebody already registered for *this* series is offered as unavailable, naming the
   club they sail for**, instead of being addable and refused on save. The rule is the
   oldest one in this story — once per series, whichever club — and it is the one a club
@@ -562,8 +568,8 @@ Open: until when the squad can be changed (see "Deadlines remain out for now"). 
 the minimum should also block something — a matchday start, say — is not decided; today it
 is a warning on the club screen only.
 
-Screen: the club's *Squads* section, `/me/club/:id/squads` (Story Z-10) — one row per
-series registration and per stand-alone event the club is entered in, each opening its
+Screen: the club's *Squads* section, `/me/club/:id/squads` (Story Z-10) — a table, upcoming
+first (V-12), one row per series registration and per stand-alone event the club is entered in, each opening its
 squad on **a page of its own** inside the section, `/me/club/:id/squads/<team>`
 (`SquadPanel`, a back link to the list; decided 2026-12-23 — no row opening in place, no
 card inside a card); the series' *Squad size & scoring* section sets the limits.
@@ -572,7 +578,8 @@ Endpoints: `GET /api/admin/teams/{team_id}/members`,
 `PUT /api/admin/teams/{team_id}/members`
 
 Tests: `api/tests/stories/test_sailors_and_squads.py::TestRegisteringASquad`,
-`api/tests/stories/test_sailors_and_squads.py::TestSquadRefusalsAreTyped`
+`api/tests/stories/test_sailors_and_squads.py::TestSquadRefusalsAreTyped`,
+`e2e/club.spec.ts::V-1: without a search, the squad's left pane is the club's own members`
 
 ### V-2 ● Select sailors for matchday
 As a **team manager** I want to **name the four sailors for a matchday in advance**,
@@ -596,7 +603,7 @@ Acceptance criteria:
 Endpoints: `PUT /api/admin/events/{slug}/crew`, `GET /api/admin/events/{slug}/crew/{team_id}`
 
 Screen: the *Events & crews* section of `/me/club/:id` (`/crews`, Story Z-10; the Matchdays
-tab before #32) lists the club's events — one row per team when the club enters several
+tab before #32) lists the club's events in a table, upcoming first (V-12) — one row per team when the club enters several
 (VA-13) — each opening **its page** inside the section, `/me/club/:id/crews/<event>[-<n>]`,
 with the lineup (`LineupPanel`, Story V-12) and, for an event in no series, its squad above
 (decided 2026-12-23, as *Squads*); administration and race officers use the same endpoint.
@@ -691,7 +698,24 @@ may *Ask to join* from the public club page or *Me › My clubs*, and the club's
 accepts ([V-15](#v-15--join-a-second-club-with-consent-either-way-round)) — the one way
 in that starts from the person.
 
+**Since 2026-12-31 both lists are tables, upcoming first.** *Squads* and *Events & crews*
+each show a table (name, dates, status or squad size, a row opening its page as before),
+and the **server** orders both (`GET /api/clubs/mine`, `listing.upcoming_first`): what is
+still to come first, the soonest at the top; then what is over, the most recent at the
+top; anything without a date last. An event is still to come until its last day has
+passed; a squad by the events it sails — a series registration by the club's events in
+that series (the series' year when it has none yet), a stand-alone event's squad by that
+event. *Squads* comes as one list (`squads`: every series registration and every
+stand-alone event's squad, each with its size), so the browser sorts nothing.
+**A row that needs doing says so** — the section's badge counts what waits, and the row it
+waits on carries the same need (`needs`: `squad_below_min` on a squad, `crew_missing` on
+an event, worded short — *Below minimum*, *No crew named*), from the very functions the
+badge counts with (`contexts.squads_below_min`, `contexts.entries_without_crew`), and only
+for the club's organizer, as the badge. The date order stays; the mark shows where to click.
+
 Tests: `api/tests/stories/test_my_clubs.py`,
+`api/tests/stories/test_my_clubs.py::TestOrder`,
+`api/tests/stories/test_my_space.py::TestMySpace::test_the_row_that_waits_carries_the_same_mark`,
 `e2e/lifecycle.spec.ts::V-12/V-4/VA-6: a team manager manages their own squad`,
 `e2e/club.spec.ts`
 

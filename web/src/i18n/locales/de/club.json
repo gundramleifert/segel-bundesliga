@@ -57,7 +57,16 @@
     },
     "seriesHint": "Jede Serie, für die dieser Verein gemeldet ist. Öffne eine, um zu melden, wer für sie segeln darf – der Kader, aus dem die Crews ihrer Veranstaltungen kommen.",
     "squadSize": "{count} von {min}–{max} gemeldet",
-    "titlePlural": "Meine Vereine"
+    "titlePlural": "Meine Vereine",
+    "colEvent": "Veranstaltung",
+    "colSquad": "Kader",
+    "colDates": "Datum",
+    "colStatus": "Status",
+    "colSailors": "Segler",
+    "need": {
+      "squad_below_min": "Unter Minimum",
+      "crew_missing": "Crew fehlt"
+    }
   },
   "lineup": {
     "title": "Crew für diese Veranstaltung",

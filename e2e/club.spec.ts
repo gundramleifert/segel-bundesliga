@@ -1,7 +1,7 @@
 import type { APIRequestContext, Page } from "@playwright/test";
 
 import { describeStory, expect, test } from "./fixtures";
-import { openSection, openSwitcher } from "./layout";
+import { expectNoSidewaysScroll, openSection, openSwitcher } from "./layout";
 import { bearer, devUsers, managedClub, signIn, type DevUser } from "./session";
 
 /** Stories V-12 and V-2: the team manager's own screen, with the matchdays and the lineup.
@@ -159,6 +159,76 @@ describeStory("V-2/V-12/S-7: as a team manager I name the crew for a matchday fr
       await expect(page.getByTestId("admin-squad-panes")).toHaveCount(0);
       await expect(page.getByTestId("workspace-section-club-decide-claims")).toHaveCount(0);
     }
+  });
+});
+
+describeStory("V-12: the club's squads and crews are tables, in the server's order, the waiting row marked", () => {
+  test("each table shows the rows as the server orders them and marks what the badge counts", async ({ page, request }, testInfo) => {
+    const manager = await aTeamManager(request);
+    const clubId = await managedClub(request, manager.email);
+    type Row = { team_id: number; event_id: number | null; number?: number; needs: string[] };
+    const mine = (
+      (await (await request.get("/api/clubs/mine", { headers: await bearer(request, manager.email) })).json()) as {
+        club: { id: number };
+        events: Row[];
+        squads: Row[];
+      }[]
+    ).find((c) => c.club.id === clubId)!;
+    const rowOf = (e: Row) => ((e.number ?? 1) > 1 ? `${e.event_id}-${e.number}` : String(e.event_id));
+
+    await signIn(page, manager.email);
+    await openMyClub(page, clubId, "squads");
+    const squads = page.getByTestId("my-club-teams-list").locator("tbody tr");
+    await expect(squads).toHaveCount(mine.squads.length);
+    expect(await squads.evaluateAll((rows) => rows.map((r) => r.getAttribute("data-testid")))).toEqual(
+      mine.squads.map((s) => `my-club-team-${s.team_id}`),
+    );
+    for (const squad of mine.squads) {
+      await expect(page.getByTestId(`my-club-team-need-${squad.team_id}`)).toHaveCount(squad.needs.length);
+    }
+    await expectNoSidewaysScroll(page, testInfo);
+
+    await openMyClub(page, clubId, "crews");
+    const events = page.getByTestId("my-club-events-list").locator("tbody tr");
+    await expect(events).toHaveCount(mine.events.length);
+    expect(await events.evaluateAll((rows) => rows.map((r) => r.getAttribute("data-testid")))).toEqual(
+      mine.events.map((e) => `my-club-event-${rowOf(e)}`),
+    );
+    for (const event of mine.events) {
+      await expect(page.getByTestId(`my-club-event-need-${rowOf(event)}`)).toHaveCount(event.needs.length);
+    }
+    await expectNoSidewaysScroll(page, testInfo);
+  });
+});
+
+describeStory("V-1: without a search, the squad's left pane is the club's own members", () => {
+  test("the pane lists members only until a search widens it", async ({ page, request }) => {
+    const manager = await aTeamManager(request);
+    const clubId = await managedClub(request, manager.email);
+    const headers = await bearer(request, manager.email);
+    const members = new Set(
+      (
+        (await (await request.get(`/api/admin/people?club_id=${clubId}&limit=100`, { headers })).json()) as {
+          items: { id: number }[];
+        }
+      ).items.map((p) => p.id),
+    );
+    const mine = (
+      (await (await request.get("/api/clubs/mine", { headers })).json()) as {
+        club: { id: number };
+        squads: { team_id: number; series: unknown }[];
+      }[]
+    ).find((c) => c.club.id === clubId)!;
+    const teamId = mine.squads.find((s) => s.series)!.team_id;
+
+    await signIn(page, manager.email);
+    await page.goto(`/me/club/${clubId}/squads/${teamId}`);
+    const rows = page.locator('[data-testid^="admin-squad-panes-available-row-"]');
+    await expect(rows.first().or(page.getByTestId("admin-squad-panes-available-empty"))).toBeVisible();
+    const ids = await rows.evaluateAll((els) =>
+      els.map((el) => Number(el.getAttribute("data-testid")!.replace("admin-squad-panes-available-row-", ""))),
+    );
+    expect(ids.filter((id) => !members.has(id)), "only the club's members without a search").toEqual([]);
   });
 });
 

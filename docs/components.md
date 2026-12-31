@@ -22,7 +22,7 @@ Everything shared lives in `web/src/components/`. A component never imports from
 | `LinkCard.tsx` | `LinkCard` |
 | `Tip.tsx` | `Tip` — the tooltip, in place of `title` |
 | `Form.tsx` | `Section`, `Field`, `Message` |
-| `RowLink.tsx` | `RowLink` — a list's row that opens a page of its own inside the section (the whole card the link, `→`); `BackLink` — that page's first line, back to the list |
+| `RowLink.tsx` | `RowLink` — a list's row that opens a page of its own inside the section (the whole card the link, `→`; the jury office — a club's squads and crews are tables, V-12); `BackLink` — that page's first line, back to the list |
 | `TransferList.tsx` | `TransferList` — the two-pane "move it across" picker |
 | `SearchSelect.tsx` | `SearchSelect` + `useSearchTerm` — a dropdown over a list that grows: a search box asking the server, the first page of matches, "N more" |
 | `ClubSelector.tsx` | `ClubSelector` — `TransferList` for clubs out of a given list (an event's candidates), filtered as typed; `SiteClubSelector` — every club on the site, searched and paged on the server (#87) |

@@ -55,6 +55,7 @@ Your club is in the series.
 - *Already sailing for … in this series*: not addable — one club per series.
 - Someone lined up for an event stays until the lineup changes.
 - An event in no series has its own row, marked *Event outside a series*.
+- Upcoming first, then past. A row that needs you says so: *Below minimum*, *No crew named*.
 
 ### Squad size {#squad-and-lineup-size}
 

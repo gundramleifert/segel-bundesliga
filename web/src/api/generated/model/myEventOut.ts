@@ -7,6 +7,7 @@
  */
 import type { EventStatus } from './eventStatus';
 import type { MySeriesOut } from './mySeriesOut';
+import type { NeedCode } from './needCode';
 
 /**
  * One event entry of a club — what a lineup is set on (Stories V-2, V-12).
@@ -30,4 +31,5 @@ export interface MyEventOut {
   squad_team_id: number;
   number?: number;
   team_name?: string;
+  needs?: NeedCode[];
 }

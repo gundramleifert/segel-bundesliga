@@ -7,6 +7,7 @@
  */
 import type { ClubOut } from './clubOut';
 import type { MyEventOut } from './myEventOut';
+import type { MySquadOut } from './mySquadOut';
 import type { MyTeamOut } from './myTeamOut';
 
 /**
@@ -25,4 +26,5 @@ export interface MyClubOut {
   may_admin?: boolean;
   teams: MyTeamOut[];
   events?: MyEventOut[];
+  squads?: MySquadOut[];
 }

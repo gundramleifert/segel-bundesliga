@@ -1,6 +1,6 @@
 import { keepPreviousData } from "@tanstack/react-query";
 import { Button } from "@heroui/react";
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
@@ -15,7 +15,7 @@ import {
   useSubmitApplication,
   useWithdrawApplication,
 } from "../../api/generated/sbl";
-import type { MyClub as MyClubOut, MyEvent } from "../../api/types";
+import type { MyClub as MyClubOut, MyEvent, MySquad } from "../../api/types";
 import { PAGE_SIZE, errorText, useAsync, useInvalidate } from "../../api/useApi";
 import { Pager } from "../../components/Pager";
 import { AddButton } from "../../components/AddButton";
@@ -24,13 +24,13 @@ import { Section } from "../../components/Form";
 import { Select } from "../../components/Select";
 import { EventLinks } from "./EventLinks";
 import { WaiverName, WaiverStatus } from "../../components/WaiverStatus";
-import { Badge, Empty, ErrorMessage, StatusBadge } from "../../components/Blocks";
+import { Badge, Empty, ErrorMessage, StatusBadge, TableFrame } from "../../components/Blocks";
 import { OverAgeBadge } from "../../components/OverAgeBadge";
 import { LineupPanel } from "../../components/LineupPanel";
 import { SquadPanel } from "../../components/SquadPanel";
-import { BackLink, RowLink } from "../../components/RowLink";
+import { BackLink } from "../../components/RowLink";
 import { eventDates } from "../../lib/format";
-import { clubEventPath, clubSquads, clubTeamPath, eventRowOf, type ClubSquad } from "../../lib/club";
+import { clubEventPath, clubTeamPath, eventRowOf } from "../../lib/club";
 import { sectionPath } from "../../lib/workspace";
 
 /** Story V-12's two lists, now sections of a club's page in my space (Story S-7):
@@ -41,8 +41,9 @@ import { sectionPath } from "../../lib/workspace";
  * read-only for a member.
  */
 
-/** The club's matchdays — Story V-2's door (Story V-12): one row per event entry, next
- * matchday first, each opening its page (`ClubEventPage`). */
+/** The club's matchdays — Story V-2's door (Story V-12): a table, one row per event
+ * entry, in the server's order (upcoming first, the soonest on top, then the most recent),
+ * each opening its page (`ClubEventPage`). A row that waits says what for. */
 export function ClubEvents({ entry }: { entry: MyClubOut }) {
   const { t } = useTranslation("club");
   const events = entry.events ?? [];
@@ -50,22 +51,119 @@ export function ClubEvents({ entry }: { entry: MyClubOut }) {
     <section data-testid={`my-club-events-${entry.club.id}`} className="grid grid-cols-[minmax(0,1fr)] gap-3">
       <p className="text-sm text-muted">{t("mine.eventsHint")}</p>
       {events.length ? (
-        <ul className="grid grid-cols-[minmax(0,1fr)] gap-3" data-testid="my-club-events-list">
+        <ClubTable testId="my-club-events-list" heads={[t("mine.colEvent"), t("mine.colDates"), t("mine.colStatus")]}>
           {events.map((event) => {
             const row = eventRowOf(event);
             return (
-              <li key={event.team_id} data-testid={`my-club-event-${row}`}>
-                <RowLink to={clubEventPath(entry.club.id, row)} testId={`my-club-event-open-${row}`}>
-                  <EventHeading event={event} row={row} />
-                </RowLink>
-              </li>
+              <ClubTableRow
+                key={event.team_id}
+                testId={`my-club-event-${row}`}
+                to={clubEventPath(entry.club.id, row)}
+                openTestId={`my-club-event-open-${row}`}
+                title={
+                  <>
+                    {event.title}
+                    {(event.number ?? 1) > 1 && <span className="ml-2 text-sm font-semibold">{event.team_name}</span>}
+                  </>
+                }
+                subtitle={event.series?.name}
+                dates={eventDates(event)}
+                needs={event.needs}
+                needTestId={`my-club-event-need-${row}`}
+              >
+                <span className="flex flex-wrap gap-1">
+                  <StatusBadge status={event.status} testId={`my-club-event-status-${row}`} />
+                  {!event.published && (
+                    <Badge tone="muted" testId={`my-club-event-draft-${row}`}>
+                      {t("mine.draftBadge")}
+                    </Badge>
+                  )}
+                </span>
+              </ClubTableRow>
             );
           })}
-        </ul>
+        </ClubTable>
       ) : (
         <Empty testId={`my-club-no-events-${entry.club.id}`}>{t("mine.eventsEmpty")}</Empty>
       )}
     </section>
+  );
+}
+
+/** The table of *Squads* and *Events & crews* (Story V-12): a name column, the dates
+ *  (beside it from `sm`, under the name on a phone, so nothing scrolls sideways) and one
+ *  column of the list's own, then `→`. */
+function ClubTable({ testId, heads, children }: { testId: string; heads: [string, string, string]; children: ReactNode }) {
+  return (
+    <TableFrame testId={`${testId}-frame`}>
+      <table className="data-table w-full border-collapse text-sm" data-testid={testId}>
+        <thead>
+          <tr className="text-left text-xs uppercase tracking-wide text-muted">
+            <th className="px-3 py-2">{heads[0]}</th>
+            <th className="hidden px-3 py-2 sm:table-cell">{heads[1]}</th>
+            <th className="px-3 py-2">{heads[2]}</th>
+            <th className="w-6 px-3 py-2" aria-hidden />
+          </tr>
+        </thead>
+        <tbody>{children}</tbody>
+      </table>
+    </TableFrame>
+  );
+}
+
+/** One row of {@link ClubTable}: the whole row opens its page (the name is the link, its
+ *  hit area stretched over the row), and a row that waits carries the need its section's
+ *  badge counts — worded short, from the server (`needs`). */
+function ClubTableRow({
+  testId,
+  to,
+  openTestId,
+  title,
+  subtitle,
+  dates,
+  needs,
+  needTestId,
+  children,
+}: {
+  testId: string;
+  to: string;
+  openTestId: string;
+  title: ReactNode;
+  subtitle?: ReactNode;
+  dates: string;
+  needs?: readonly string[];
+  needTestId: string;
+  children: ReactNode;
+}) {
+  const { t } = useTranslation("club");
+  return (
+    <tr data-testid={testId} className="relative border-t border-separator hover:bg-surface-secondary">
+      <td className="px-3 py-2 align-top">
+        <Link
+          to={to}
+          data-testid={openTestId}
+          className="font-medium break-words after:absolute after:inset-0 after:content-[''] hover:underline"
+        >
+          {title}
+        </Link>
+        {subtitle && <span className="block text-muted">{subtitle}</span>}
+        <span className="block text-muted sm:hidden">{dates}</span>
+        {needs?.length ? (
+          <span className="mt-1 flex flex-wrap gap-1">
+            {needs.map((need) => (
+              <Badge key={need} tone="warning" testId={needTestId}>
+                {t(`mine.need.${need}`, { defaultValue: need })}
+              </Badge>
+            ))}
+          </span>
+        ) : null}
+      </td>
+      <td className="hidden px-3 py-2 align-top whitespace-nowrap text-muted sm:table-cell">{dates}</td>
+      <td className="px-3 py-2 align-top">{children}</td>
+      <td aria-hidden className="px-3 py-2 align-top text-muted">
+        →
+      </td>
+    </tr>
   );
 }
 
@@ -140,53 +238,41 @@ export function ClubEventPage({ entry, event }: { entry: MyClubOut; event: MyEve
   );
 }
 
-/** One club's series registrations, each with its squad — a list, like the matchdays.
- *
- * A row per registration, each opening its squad's page (`ClubTeamPage`). Tabs were the
- * first shape and did not scale: a club that sails ten series gets ten tab labels in a
- * strip, and a strip says nothing about any of them, where a row can state the year and
- * how many are registered before anyone opens it. A squad belongs to a series
- * registration, never to a club as such (Story V-1).
- */
+/** Every squad of the club — each series registration's and each stand-alone event's
+ * (Stories V-1, Z-10) — as a table, in the server's order (upcoming first, Story V-12),
+ * each row opening its squad's page (`ClubTeamPage`) and stating how many are registered
+ * before anyone opens it. A squad below its minimum says so on its row, as the badge. */
 export function ClubTeams({ entry }: { entry: MyClubOut }) {
   const { t } = useTranslation("club");
   const { t: ts } = useTranslation("space");
-  const teams = entry.teams ?? [];
-  const standalone = clubSquads(entry).filter((s) => s.event);
+  const squads = entry.squads ?? [];
 
-  if (!teams.length && !standalone.length) {
+  if (!squads.length) {
     return <Empty testId={`my-club-no-teams-${entry.club.id}`}>{t("mine.noTeamsText")}</Empty>;
   }
 
   return (
     <section data-testid={`my-club-teams-${entry.club.id}`} className="grid grid-cols-[minmax(0,1fr)] gap-3">
       <p className="text-sm text-muted">{t("mine.seriesHint")}</p>
-      <ul className="grid grid-cols-[minmax(0,1fr)] gap-3" data-testid="my-club-teams-list">
-        {teams.map((team) => (
-          <li key={team.team_id} data-testid={`my-club-team-${team.team_id}`}>
-            <RowLink to={clubTeamPath(entry.club.id, team.team_id)} testId={`my-club-team-open-${team.team_id}`}>
-              <span className="min-w-0 flex-1">
-                <span className="block truncate font-medium">{team.series.name}</span>
-                <span className="block text-sm text-muted" data-testid={`my-club-team-size-${team.team_id}`}>
-                  {t("mine.squadSize", { count: team.squad_size, min: team.squad_min, max: team.squad_max })}
-                </span>
-              </span>
-            </RowLink>
-          </li>
+      <ClubTable testId="my-club-teams-list" heads={[t("mine.colSquad"), t("mine.colDates"), t("mine.colSailors")]}>
+        {squads.map((squad) => (
+          <ClubTableRow
+            key={squad.team_id}
+            testId={`my-club-team-${squad.team_id}`}
+            to={clubTeamPath(entry.club.id, squad.team_id)}
+            openTestId={`my-club-team-open-${squad.team_id}`}
+            title={squad.title}
+            subtitle={squad.event_id != null ? ts("clubSections.standaloneEvent") : undefined}
+            dates={eventDates(squad)}
+            needs={squad.needs}
+            needTestId={`my-club-team-need-${squad.team_id}`}
+          >
+            <span data-testid={`my-club-team-size-${squad.team_id}`}>
+              {t("mine.squadSize", { count: squad.squad_size, min: squad.squad_min, max: squad.squad_max })}
+            </span>
+          </ClubTableRow>
         ))}
-        {standalone.map(({ teamId, event }) => (
-          <li key={`event-${teamId}`} data-testid={`my-club-team-${teamId}`}>
-            <RowLink to={clubTeamPath(entry.club.id, teamId)} testId={`my-club-team-open-${teamId}`}>
-              <span className="min-w-0 flex-1">
-                <span className="block truncate font-medium">{event?.title}</span>
-                <span className="block text-sm text-muted">
-                  {ts("clubSections.standaloneEvent")} · {event && eventDates(event)}
-                </span>
-              </span>
-            </RowLink>
-          </li>
-        ))}
-      </ul>
+      </ClubTable>
     </section>
   );
 }
@@ -195,10 +281,10 @@ export function ClubTeams({ entry }: { entry: MyClubOut }) {
  *  editable for the club's organizer; a member sees the squad and cannot change it, the
  *  controls absent rather than disabled (a disabled button is a promise the server would
  *  not keep anyway). */
-export function ClubTeamPage({ entry, squad }: { entry: MyClubOut; squad: ClubSquad }) {
+export function ClubTeamPage({ entry, squad }: { entry: MyClubOut; squad: MySquad }) {
   const { t: ts } = useTranslation("space");
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)] gap-6" data-testid={`my-club-team-page-${squad.teamId}`}>
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-6" data-testid={`my-club-team-page-${squad.team_id}`}>
       <BackLink
         to={sectionPath({ kind: "club", id: entry.club.id }, "squads")}
         label={ts("workspace.sectionLabels.club.squads")}
@@ -207,20 +293,20 @@ export function ClubTeamPage({ entry, squad }: { entry: MyClubOut; squad: ClubSq
       <header className="flex flex-col gap-1">
         <h2 className="text-xl font-semibold">
           {squad.series ? (
-            <Link data-testid={`my-club-team-series-${squad.teamId}`} to={`/series/${squad.series.id}`} className="underline-offset-2 hover:underline">
+            <Link data-testid={`my-club-team-series-${squad.team_id}`} to={`/series/${squad.series.id}`} className="underline-offset-2 hover:underline">
               {squad.series.name}
             </Link>
           ) : (
             squad.title
           )}
         </h2>
-        {squad.event && (
+        {squad.event_id != null && (
           <p className="text-sm text-muted">
-            {ts("clubSections.standaloneEvent")} · {eventDates(squad.event)}
+            {ts("clubSections.standaloneEvent")} · {eventDates(squad)}
           </p>
         )}
       </header>
-      <SquadPanel teamId={squad.teamId} title={squad.title} readOnly={!entry.may_manage} mayAddPeople={entry.may_admin} />
+      <SquadPanel teamId={squad.team_id} title={squad.title} readOnly={!entry.may_manage} mayAddPeople={entry.may_admin} />
     </div>
   );
 }

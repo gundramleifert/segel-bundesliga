@@ -713,6 +713,68 @@ def _my_clubs(user: User, relations: Relation | tuple, contexts: Contexts) -> li
     ]
 
 
+async def squads_below_min(session: AsyncSession, clubs: list[int]) -> list[tuple[int, int]]:
+    """Story V-1: the series registrations (club id, team id) of a running series whose
+    squad is below its minimum, before the season only — once an act has started, the
+    squad is what was sailed. The *Squads* badge counts them, the table marks them (V-12)."""
+    today = date.today()
+    size = (
+        select(func.count(TeamMembership.id))
+        .where(TeamMembership.team_id == Team.id)
+        .correlate(Team)
+        .scalar_subquery()
+    )
+    short = (
+        await session.execute(
+            select(Team.club_id, Team.id, Team.series_id)
+            .join(Series, Team.series_id == Series.id)
+            .where(
+                Team.club_id.in_(clubs),
+                Team.event_id.is_(None),
+                Team.status == TeamStatus.ACCEPTED,
+                (Series.ends_on.is_(None)) | (Series.ends_on >= today),
+                size < Series.squad_min,
+            )
+        )
+    ).all()
+    return [
+        (club_id, team_id)
+        for club_id, team_id, series_id in short
+        if not await series_racing_started(session, series_id)
+    ]
+
+
+async def entries_without_crew(
+    session: AsyncSession, clubs: list[int]
+) -> list[tuple[int, int, date | None]]:
+    """Story V-2: the upcoming entries (club id, team id, first day) with nobody named.
+    The *Events & crews* badge counts them, the table marks them (V-12).
+
+    The crew is the matchday's `EventCrew`, never the entry's `TeamMembership`: a series
+    matchday's entry holds no members at all (its squad is the series registration's),
+    and a stand-alone event's entry holds the squad — neither says who is named."""
+    crewed = (
+        select(func.count(EventCrew.id))
+        .where(EventCrew.event_id == Team.event_id, EventCrew.team_id == Team.id)
+        .correlate(Team)
+        .scalar_subquery()
+    )
+    rows = (
+        await session.execute(
+            select(Team.club_id, Team.id, Event.starts_on)
+            .join(Event, Team.event_id == Event.id)
+            .where(
+                Team.club_id.in_(clubs),
+                Team.status == TeamStatus.ACCEPTED,
+                Event.status == EventStatus.PLANNED,
+                Event.starts_on >= date.today(),
+                crewed == 0,
+            )
+        )
+    ).all()
+    return [(club_id, team_id, starts_on) for club_id, team_id, starts_on in rows]
+
+
 async def _organizer(
     session: AsyncSession,
     user: User,
@@ -724,54 +786,11 @@ async def _organizer(
     clubs = _my_clubs(user, Relation.MANAGER, contexts)
     if not clubs:
         return
-    today = date.today()
-    size = (
-        select(func.count(TeamMembership.id))
-        .where(TeamMembership.team_id == Team.id)
-        .correlate(Team)
-        .scalar_subquery()
-    )
-    short = (
-        await session.execute(
-            select(Team.club_id, Team.series_id)
-            .join(Series, Team.series_id == Series.id)
-            .where(
-                Team.club_id.in_(clubs),
-                Team.event_id.is_(None),
-                Team.status == TeamStatus.ACCEPTED,
-                (Series.ends_on.is_(None)) | (Series.ends_on >= today),
-                size < Series.squad_min,
-            )
-        )
-    ).all()
-    # Before the season only: once an act has started, the squad is what was sailed.
-    for club_id, series_id in short:
-        if not await series_racing_started(session, series_id):
-            contexts[("club", club_id)].need(NeedCode.SQUAD_BELOW_MIN)
-    # The crew is the matchday's `EventCrew`, never the entry's `TeamMembership`: a series
-    # matchday's entry holds no members at all (its squad is the series registration's),
-    # and a stand-alone event's entry holds the squad — neither says who is named.
-    crewed = (
-        select(func.count(EventCrew.id))
-        .where(EventCrew.event_id == Team.event_id, EventCrew.team_id == Team.id)
-        .correlate(Team)
-        .scalar_subquery()
-    )
-    uncrewed = (
-        await session.execute(
-            select(Team.club_id, Event.starts_on)
-            .join(Event, Team.event_id == Event.id)
-            .where(
-                Team.club_id.in_(clubs),
-                Team.status == TeamStatus.ACCEPTED,
-                Event.status == EventStatus.PLANNED,
-                Event.starts_on >= today,
-                crewed == 0,
-            )
-        )
-    ).all()
-    for club_id, starts_on in uncrewed:
+    for club_id, _ in await squads_below_min(session, clubs):
+        contexts[("club", club_id)].need(NeedCode.SQUAD_BELOW_MIN)
+    for club_id, _, starts_on in await entries_without_crew(session, clubs):
         contexts[("club", club_id)].need(NeedCode.CREW_MISSING, due=starts_on)
+    today = date.today()
 
     # Story VA-5: a crew may be named before its waivers are in — the lineup stays open —
     # but the organizer is told, once per upcoming matchday with someone not cleared.

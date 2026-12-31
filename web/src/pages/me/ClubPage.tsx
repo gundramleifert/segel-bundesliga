@@ -16,7 +16,7 @@ import {
   ClubTeams,
   ClubWaivers,
 } from "./ClubSections";
-import { clubSquads, eventRowOf } from "../../lib/club";
+import { eventRowOf } from "../../lib/club";
 import { ClubPageSection, ClubPeopleSection } from "./ClubPeople";
 import { ClubBankAccount, ClubDecideClaims, ClubPaymentRuns } from "./Money";
 import { ClaimsTab } from "./Papers";
@@ -54,7 +54,7 @@ export function ClubPage() {
         const mayAdmin = c.relations.includes(Relation.admin);
         // A page inside *Squads* or *Events & crews*; an item that is none of the club's
         // is its list.
-        const squad = entry && section === "squads" && item ? clubSquads(entry).find((q) => String(q.teamId) === item) : undefined;
+        const squad = entry && section === "squads" && item ? entry.squads?.find((q) => String(q.team_id) === item) : undefined;
         const event = entry && section === "crews" && item ? entry.events?.find((e) => eventRowOf(e) === item) : undefined;
         const lost = (key: string) => () => <Navigate to={`/me/club/${c.id}/${key}`} replace />;
         const racing: WorkspaceSection[] = entry

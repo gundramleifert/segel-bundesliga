@@ -56,6 +56,7 @@ Ihr Verein ist für die Serie gemeldet.
 - *Segelt in dieser Serie schon für …*: nicht hinzuzufügen – ein Verein je Serie.
 - Wer für eine Veranstaltung aufgestellt ist, bleibt, bis die Aufstellung geändert ist.
 - Eine Veranstaltung ohne Serie hat eine eigene Zeile, markiert *Veranstaltung ohne Serie*.
+- Kommendes zuerst, dann Vergangenes. Eine Zeile, die Sie braucht, sagt es: *Unter Minimum*, *Crew fehlt*.
 
 ### Kadergröße {#squad-and-lineup-size}
 

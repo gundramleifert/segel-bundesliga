@@ -29,7 +29,7 @@ from app.config import settings
 from app.crests import crest_key
 from app.db import get_session
 from app.filters import ClubFilter, PublicEventFilter
-from app.listing import ListDepends, announce_order
+from app.listing import ListDepends, announce_order, upcoming_first
 from app.live import hub
 from app.models import (
     AnnouncementIssuer,
@@ -84,6 +84,7 @@ from app.schemas.public import (
     MyClubOut,
     MyEventOut,
     MySeriesOut,
+    MySquadOut,
     MyTeamOut,
     PairingList,
     PairingRow,
@@ -104,12 +105,14 @@ from app.services import (
     club_page,
     compute_event,
     compute_series,
+    contexts,
     current_year,
     event_entries,
     published_series_of_every_year,
     sized,
 )
 from app.services.announcements import issuers_for
+from app.services.contexts import NeedCode
 from app.services.event_readiness import series_racing_started
 from app.services.lookup import get_or_404
 from app.services.pairing_service import TeamNotInPairing, stored_pairing
@@ -599,21 +602,45 @@ async def my_clubs(
     # up before it is published, and a `team_manager` sees only their own clubs here.
     entries = (
         await session.execute(
-            select(Team.id, Team.club_id, Team.number, Team.name, Event, Series)
+            select(
+                Team.id,
+                Team.club_id,
+                Team.number,
+                Team.name,
+                Event,
+                Series,
+                func.count(TeamMembership.id),
+            )
             .join(Event, Team.event_id == Event.id)
             .outerjoin(Series, Event.series_id == Series.id)
+            .outerjoin(TeamMembership, TeamMembership.team_id == Team.id)
             .where(Team.club_id.in_(club_ids), Team.status == TeamStatus.ACCEPTED)
+            .group_by(Team.id, Event.id, Series.id)
             .order_by(Event.starts_on.is_(None), Event.starts_on, Event.title, Team.number)
         )
     ).all()
+    # Story V-12: the row that waits carries what the section's badge counts for it — the
+    # same functions, for the clubs whose organizer the badge is for.
+    managed = sorted(manages & club_ids)
+    short_squads = {team for _, team in await contexts.squads_below_min(session, managed)}
+    uncrewed = {team for _, team, _ in await contexts.entries_without_crew(session, managed)}
+
+    # Story V-12: upcoming first, the soonest on top, then the most recent — a stable sort,
+    # so the query's order breaks ties.
+    today = date.today()
+    entries.sort(key=lambda row: upcoming_first([(row[4].starts_on, row[4].ends_on)], today))
     # An event in no series has its squad on the club's first team there (Story VA-13).
     first_entry = {
         (club_id, event.id): team_id
-        for team_id, club_id, number, _, event, _ in entries
+        for team_id, club_id, number, _, event, _, _ in entries
         if number == 1
     }
     events_by_club: dict[int, list[MyEventOut]] = {}
-    for team_id, club_id, number, name, event, series in entries:
+    # A squad sails the events it is drawn on: a registration the club's events in its
+    # series, a stand-alone event's squad that event (Story V-12's order of *Squads*).
+    spans: dict[int, list[tuple[date | None, date | None]]] = {}
+    standalone: list[tuple[int, int, Event, int]] = []
+    for team_id, club_id, number, name, event, series, size in entries:
         squad_team_id = (
             registration_by_series.get((club_id, series.id))
             if series is not None
@@ -623,6 +650,9 @@ async def my_clubs(
             # Entered in a series event without being registered for the series — the
             # lineup endpoint refuses that anyway (`squad_team`); nothing to draw from.
             continue
+        spans.setdefault(squad_team_id, []).append((event.starts_on, event.ends_on))
+        if series is None and number == 1:
+            standalone.append((team_id, club_id, event, size))
         events_by_club.setdefault(club_id, []).append(
             MyEventOut(
                 event_id=event.id,
@@ -643,6 +673,45 @@ async def my_clubs(
                 squad_team_id=squad_team_id if squad_team_id is not None else team_id,
                 number=number,
                 team_name=name,
+                needs=[NeedCode.CREW_MISSING] if team_id in uncrewed else [],
+            )
+        )
+
+    squads_by_club: dict[int, list[tuple[tuple, MySquadOut]]] = {}
+    for team_id, club_id, series, squad_size in rows:
+        dates = spans.get(team_id) or (
+            [(date(series.year, 1, 1), date(series.year, 12, 31))] if series.year else []
+        )
+        squads_by_club.setdefault(club_id, []).append(
+            (
+                upcoming_first(dates, today),
+                MySquadOut(
+                    team_id=team_id,
+                    title=series.name,
+                    series=MySeriesOut.model_validate(series, from_attributes=True),
+                    starts_on=min((s for s, _ in dates if s), default=None),
+                    ends_on=max((e or s for s, e in dates if s), default=None),
+                    squad_size=squad_size,
+                    squad_min=series.squad_min,
+                    squad_max=series.squad_max,
+                    needs=[NeedCode.SQUAD_BELOW_MIN] if team_id in short_squads else [],
+                ),
+            )
+        )
+    for team_id, club_id, event, squad_size in standalone:
+        squads_by_club.setdefault(club_id, []).append(
+            (
+                upcoming_first([(event.starts_on, event.ends_on)], today),
+                MySquadOut(
+                    team_id=team_id,
+                    title=event.title,
+                    event_id=event.id,
+                    starts_on=event.starts_on,
+                    ends_on=event.ends_on,
+                    squad_size=squad_size,
+                    squad_min=event.squad_min,
+                    squad_max=event.squad_max,
+                ),
             )
         )
 
@@ -654,6 +723,11 @@ async def my_clubs(
             may_admin=club.id in administers,
             teams=teams_by_club.get(club.id, []),
             events=events_by_club.get(club.id, []),
+            squads=[
+                squad
+                # Stable: equal keys keep the queries' order (the reader's collation).
+                for _, squad in sorted(squads_by_club.get(club.id, []), key=lambda pair: pair[0])
+            ],
         )
         for club in clubs
     ]
