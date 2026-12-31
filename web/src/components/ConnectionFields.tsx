@@ -97,7 +97,9 @@ function TargetField({ value, onChange, testId }: { value: ConnectionChoice; onC
     <SearchSelect
       search={search}
       options={(found.data?.items ?? []).map(option)}
-      total={found.data?.total}
+      // No "more" line here (decided by the owner 2026-12-31): the choice offers only my
+      // own objects, a handful; the search still narrows a longer list.
+      total={undefined}
       value={value.targetId === null ? "" : String(value.targetId)}
       onChange={(next) => onChange({ ...value, targetId: next ? Number(next) : null })}
       none={t(`tokens.allOf.${kind}`)}
