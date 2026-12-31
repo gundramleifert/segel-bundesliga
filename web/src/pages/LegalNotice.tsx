@@ -1,36 +1,18 @@
-import { useTranslation } from "react-i18next";
+import { Navigate } from "react-router-dom";
 
-import { PageHeader } from "../components/Blocks";
-import type { LegalSection } from "../components/LegalText";
-import { LegalLastUpdated, LegalSections } from "../components/LegalText";
+import { Loading } from "../components/Blocks";
+import { PageLoading } from "../components/site/Frame";
+import { useSite } from "../lib/useSite";
 
-/** Legal notice ("Impressum") — the provider information § 5 DDG requires of a German
- *  public website, plus the editorially responsible person under § 18 Abs. 2 MStV, which
- *  applies once the site carries news posts.
- *
- *  The values are the association's own, taken from what Deutsche Segel-Liga e.V.
- *  publishes itself. Two of them — register court and association register number — are
- *  listed as "[folgt]" on that page too; they are carried over as «…» markers rather than
- *  invented, and § 5 DDG does require them for a registered association, so they remain
- *  a real gap to close.
- */
-export function LegalNotice() {
-  const { t } = useTranslation("legal");
-  // There is no typed resource declaration in this project (see `pages/Help.tsx`), so the
-  // shape of a `returnObjects` lookup can't be inferred from the key and is asserted here.
-  const sections = t("legalNotice.sections", { returnObjects: true }) as LegalSection[];
-
-  return (
-    <>
-      <PageHeader
-        title={t("legalNotice.title")}
-        testId="legal-notice-header"
-      />
-      <LegalLastUpdated
-        text={t("legalNotice.lastUpdated")}
-        testId="legal-notice-last-updated"
-      />
-      <LegalSections sections={sections} testIdPrefix="legal-notice" />
-    </>
-  );
+/** `/legal-notice` and `/privacy`, the addresses the site had — each leads to the page the
+ *  site's settings name (Story A-16): a page of the site's at its own path, `/impressum` and
+ *  `/datenschutz` on the association's, written and kept as every page is. The texts are
+ *  no longer in the code. */
+function ToLegalPage({ which }: { which: "legal_notice" | "privacy" }) {
+  const site = useSite();
+  if (!site) return <PageLoading><Loading testId="legal-loading" /></PageLoading>;
+  return <Navigate to={site[which]?.path ?? "/"} replace />;
 }
+
+export const LegalNotice = () => <ToLegalPage which="legal_notice" />;
+export const Privacy = () => <ToLegalPage which="privacy" />;

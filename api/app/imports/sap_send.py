@@ -89,7 +89,7 @@ def load_boats(path: Path) -> BoatIds:
 
 def leaderboard_name(event: Event) -> str:
     """The name the import recognises a league matchday by (`app/imports/sap.py`, ``_NAME``):
-    ``2. Segel-Bundesliga 2027 - Warnemünde (5)``."""
+    ``2. Segel-Bundesliga 2027 - Kiel (5)``."""
     place = event.venue.city if event.venue else event.title
     base = f"{event.series.name} - {place}" if event.series else event.title
     return f"{base} ({event.matchday})" if event.matchday else base

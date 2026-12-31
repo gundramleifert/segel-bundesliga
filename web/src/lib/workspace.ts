@@ -318,7 +318,7 @@ export function showsSearch(switcher: Switcher, hasOffice: boolean): boolean {
 }
 
 /** Lower case, accents dropped, `ß` as `ss` — so *minderjahrige* finds *Minderjährige* and
- *  *Warnemunde* finds *Warnemünde*. */
+ *  *Lubeck* finds *Lübeck*. */
 export function fold(text: string): string {
   return text.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase().replace(/ß/g, "ss");
 }
@@ -338,7 +338,7 @@ export type WorkspaceSearch = { contexts: SwitcherEntry[]; sections: SectionHit[
  *
  *  Every word must appear (case and accents ignored), in the context's name or the
  *  section's label, and a section needs at least one word in its own label: otherwise
- *  typing *asvw* would list every section of ASVW. Only sections the person has
+ *  typing *nrv* would list every section of NRV. Only sections the person has
  *  (`sectionsFor` — the sidebar's own answer), never the *Overview*, which is the context
  *  hit itself. `nameOf` names an entry (*Me*, *League office* have no context name),
  *  `labelOf` a section in the language on screen. */
@@ -548,6 +548,7 @@ export const OFFICE_NEW_PAGES = {
   events: "events",
   people: "people",
   news: "news",
+  pages: "pages",
 } as const satisfies Record<string, OfficeSection>;
 
 export type OfficeArea = keyof typeof OFFICE_NEW_PAGES;

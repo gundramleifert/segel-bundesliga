@@ -223,6 +223,18 @@
     "next": "Next photo",
     "position": "{at} of {count}"
   },
+  "sitePage": {
+    "more": "Read more",
+    "children": "In this section",
+    "edit": "Edit this page"
+  },
+  "gathered": {
+    "title": "News from other sites",
+    "sources": "Source",
+    "all": "All",
+    "empty": "No news gathered yet.",
+    "older": "Older news"
+  },
   "preSeason": {
     "note": "The standings appear with the first race. Until then: the clubs entered so far, and the season's dates and venues.",
     "entered": "Entered so far: {count}",

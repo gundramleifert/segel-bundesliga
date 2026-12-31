@@ -790,6 +790,27 @@ server = [
 ]
 
 [[package]]
+name = "feedparser"
+version = "6.0.14"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "feedparser-sgmllib" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/37/8a/a53da4a77352045d277978a2df322d5379369f9deb1707178899ff7e1121/feedparser-6.0.14.tar.gz", hash = "sha256:088679b0c4b543ee211a820dd544698c76a402122eae7473c04a43425f283d06", size = 286108, upload-time = "2026-07-30T14:07:40.491Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/7f/61/f04912e63702e73fb2a378f9c0a1ad9eb17a334a11a6b3fe1daa593903c2/feedparser-6.0.14-py3-none-any.whl", hash = "sha256:e35e3f760151b0c3b22cac9684155cae186a233e16c49bcbc6c49e91e3131137", size = 80668, upload-time = "2026-07-30T14:07:39.175Z" },
+]
+
+[[package]]
+name = "feedparser-sgmllib"
+version = "2.2.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/9a/5c/1f9673805e0bc05b9e2fb8efbf4e55a7b506bab571709e08d2f04db138a0/feedparser_sgmllib-2.2.0.tar.gz", hash = "sha256:531a9eb2ad4d91e4a7bfebd1bdfbba7d46b72ee54a787d55cc435cdc2c459545", size = 32167, upload-time = "2026-12-21T11:57:29.033Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/47/97/c6acb712f0e194ca16f249a7a6b8760c39098e49a96104b135721694386c/feedparser_sgmllib-2.2.0-py3-none-any.whl", hash = "sha256:291234ce8ef9c212f25736a006b38c2cda22efa06ac1b1965290c96cde32b19e", size = 13183, upload-time = "2026-12-21T11:57:27.886Z" },
+]
+
+[[package]]
 name = "greenlet"
 version = "3.5.5"
 source = { registry = "https://pypi.org/simple" }
@@ -1996,6 +2017,7 @@ dependencies = [
     { name = "fastapi-filter" },
     { name = "fastapi-pagination" },
     { name = "fastmcp" },
+    { name = "feedparser" },
     { name = "httpx" },
     { name = "jinja2" },
     { name = "nh3" },
@@ -2036,6 +2058,7 @@ requires-dist = [
     { name = "fastapi-filter", specifier = "==3.0.0" },
     { name = "fastapi-pagination", specifier = "==0.17.0" },
     { name = "fastmcp", specifier = ">=4.2.11" },
+    { name = "feedparser", specifier = ">=6.0.12" },
     { name = "httpx", specifier = ">=0.28" },
     { name = "jinja2", specifier = ">=3.1.6" },
     { name = "nh3", specifier = ">=0.3.7" },

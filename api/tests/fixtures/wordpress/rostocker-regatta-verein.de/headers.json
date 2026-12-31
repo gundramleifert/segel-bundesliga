@@ -1,0 +1,26 @@
+{
+ "posts-1.json": {
+  "X-WP-Total": "6",
+  "X-WP-TotalPages": "2"
+ },
+ "posts-2.json": {
+  "X-WP-Total": "6",
+  "X-WP-TotalPages": "2"
+ },
+ "pages-1.json": {
+  "X-WP-Total": "7",
+  "X-WP-TotalPages": "3"
+ },
+ "pages-2.json": {
+  "X-WP-Total": "7",
+  "X-WP-TotalPages": "3"
+ },
+ "pages-3.json": {
+  "X-WP-Total": "7",
+  "X-WP-TotalPages": "3"
+ },
+ "media-1.json": {
+  "X-WP-Total": "49",
+  "X-WP-TotalPages": "1"
+ }
+}

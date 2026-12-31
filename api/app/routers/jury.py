@@ -20,7 +20,7 @@ from app.config import settings
 from app.db import get_session
 from app.filters import JudgeFilter
 from app.listing import ListDepends
-from app.mail import jury_invitation, jury_message, send_all, send_jury_approval
+from app.mail import jury_invitation, jury_message, send_all, send_jury_approval, site_sender
 from app.models import DEFAULT_RECIPIENTS, Event, JuryFilterState, JuryRequest
 from app.models.auth import ObjectType, Relation, User
 from app.pagination import Page, PageInput, PageParams, apply_search, paginate
@@ -229,6 +229,7 @@ async def invite_judges(
     asked; a pair asked before is left as it was."""
     invited = await jury.invite(session, body.event_ids, body.user_ids)
     await session.commit()
+    sender = await site_sender(session)
     await send_all(
         [
             jury_invitation(
@@ -238,6 +239,7 @@ async def invite_judges(
                 events=[e.title for e in asked.events],
                 note=body.note,
                 link=f"{settings.site_url}{MY_JURY}",
+                by=sender,
             )
             for asked in invited.asked
         ]
@@ -255,14 +257,16 @@ async def message_judges(
 ) -> MessageOut:
     """Story JU-3: one mail to each judge ticked — only the pool."""
     users = await jury.judges(session, body.user_ids)
-    return await _write(users.values(), acting, body.subject, body.text)
+    return await _write(session, users.values(), acting, body.subject, body.text)
 
 
 async def _write(
+    session: AsyncSession,
     users: Iterable[User], acting: User, subject: str, text: str, *, event: str | None = None
 ) -> MessageOut:
     """One mail to each judge, the organizer named as its sender (JU-3, JU-6) — all of
     them over one connection (`app.mail.send_all`)."""
+    sender = await site_sender(session)
     outgoing = [
         jury_message(
             user.email,
@@ -271,6 +275,7 @@ async def _write(
             subject=subject,
             text=text,
             event=event,
+            by=sender,
         )
         for user in users
     ]
@@ -308,7 +313,7 @@ async def message_event_jury(
 ) -> MessageOut:
     """Story JU-6: one mail to each judge in any of the states picked, found when sent."""
     event, users = await jury.judges_at(session, event_id, body.states)
-    return await _write(users, acting, body.subject, body.text, event=event.title)
+    return await _write(session, users, acting, body.subject, body.text, event=event.title)
 
 
 @router.delete(

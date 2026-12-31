@@ -1,0 +1,696 @@
+[
+ {
+  "id": 4150,
+  "date": "2026-06-01T19:16:57",
+  "date_gmt": "2026-06-01T17:16:57",
+  "guid": {
+   "rendered": "https://asvw.de/?p=4150"
+  },
+  "modified": "2026-06-01T21:25:04",
+  "modified_gmt": "2026-06-01T19:25:04",
+  "slug": "midsummer-cup-2026",
+  "status": "publish",
+  "type": "post",
+  "link": "https://asvw.de/midsummer-cup-2026/",
+  "title": {
+   "rendered": "Midsummer &#8211; Cup 2026"
+  },
+  "content": {
+   "rendered": "<div id=\"fb-root\"></div>\n\n<p class=\"wp-block-paragraph\">Im bekannten Format findet unser Midsummer &#8211; Cup vom 19.06. &#8211; 20.06.2026 auch in diesem Jahr statt. Wie üblich soll wieder rund Fehmarn gesegelt werden. Start ist am Abend in Warnemünde mit Ziel Kühlungsborn.</p>\n\n\n\n<p class=\"wp-block-paragraph\">Alle Informationen und die Möglichkeit der Anmeldung findet Ihr hier:</p>\n\n\n\n<p class=\"wp-block-paragraph\"><strong><a href=\"https://www.manage2sail.com/de-DE/event/87a6f756-b1f5-4fbd-88dc-da9fdd84ffc0#!/\">Meldeportal Midsummer &#8211; Cup 2026</a></strong></p>\n\n\n\n<p class=\"wp-block-paragraph\"></p>\n\n\n\n<p class=\"wp-block-paragraph\"></p>\n",
+   "protected": false
+  },
+  "excerpt": {
+   "rendered": "<p>Im bekannten Format findet unser Midsummer &#8211; Cup vom 19.06. &#8211; 20.06.2026 auch in diesem Jahr statt. Wie üblich soll wieder rund Fehmarn gesegelt werden. Start ist am Abend in Warnemünde mit Ziel Kühlungsborn. Alle Informationen und die Möglichkeit der Anmeldung findet Ihr hier: Meldeportal Midsummer &#8211; Cup 2026</p>\n",
+   "protected": false
+  },
+  "author": 4,
+  "featured_media": 0,
+  "comment_status": "closed",
+  "ping_status": "closed",
+  "sticky": false,
+  "template": "",
+  "format": "standard",
+  "meta": {
+   "footnotes": ""
+  },
+  "categories": [
+   1,
+   3
+  ],
+  "tags": [],
+  "class_list": [
+   "post-4150",
+   "post",
+   "type-post",
+   "status-publish",
+   "format-standard",
+   "hentry",
+   "category-allgemein",
+   "category-midsummer-cup"
+  ],
+  "_links": {
+   "self": [
+    {
+     "href": "https://asvw.de/wp-json/wp/v2/posts/4150",
+     "targetHints": {
+      "allow": [
+       "GET"
+      ]
+     }
+    }
+   ],
+   "collection": [
+    {
+     "href": "https://asvw.de/wp-json/wp/v2/posts"
+    }
+   ],
+   "about": [
+    {
+     "href": "https://asvw.de/wp-json/wp/v2/types/post"
+    }
+   ],
+   "author": [
+    {
+     "embeddable": true,
+     "href": "https://asvw.de/wp-json/wp/v2/users/4"
+    }
+   ],
+   "replies": [
+    {
+     "embeddable": true,
+     "href": "https://asvw.de/wp-json/wp/v2/comments?post=4150"
+    }
+   ],
+   "version-history": [
+    {
+     "count": 2,
+     "href": "https://asvw.de/wp-json/wp/v2/posts/4150/revisions"
+    }
+   ],
+   "predecessor-version": [
+    {
+     "id": 4158,
+     "href": "https://asvw.de/wp-json/wp/v2/posts/4150/revisions/4158"
+    }
+   ],
+   "wp:attachment": [
+    {
+     "href": "https://asvw.de/wp-json/wp/v2/media?parent=4150"
+    }
+   ],
+   "wp:term": [
+    {
+     "taxonomy": "category",
+     "embeddable": true,
+     "href": "https://asvw.de/wp-json/wp/v2/categories?post=4150"
+    },
+    {
+     "taxonomy": "post_tag",
+     "embeddable": true,
+     "href": "https://asvw.de/wp-json/wp/v2/tags?post=4150"
+    }
+   ],
+   "curies": [
+    {
+     "name": "wp",
+     "href": "https://api.w.org/{rel}",
+     "templated": true
+    }
+   ]
+  },
+  "_embedded": {
+   "author": [
+    {
+     "id": 4,
+     "name": "Author 4"
+    }
+   ]
+  }
+ },
+ {
+  "id": 3915,
+  "date": "2024-07-08T22:13:15",
+  "date_gmt": "2024-07-08T20:13:15",
+  "guid": {
+   "rendered": "https://asvw.de/?p=3915"
+  },
+  "modified": "2024-07-08T23:17:15",
+  "modified_gmt": "2024-07-08T21:17:15",
+  "slug": "sailing-champions-league-finale-wir-kommen",
+  "status": "publish",
+  "type": "post",
+  "link": "https://asvw.de/sailing-champions-league-finale-wir-kommen/",
+  "title": {
+   "rendered": "SAILING Champions League Finale, wir kommen!"
+  },
+  "content": {
+   "rendered": "<div id=\"fb-root\"></div>\n\n<p class=\"wp-block-paragraph\">Der ASVW durfe mit einer Wildcard am SAILING Champions League Qualifier in Warnemünde teilnehmen und sicherte sich mit Platz 6 ein Ticket für das Finale in Vilamoura.</p>\n\n\n\n<!--more-->\n\n\n\n<figure class=\"wp-block-image size-large\"><figure id=\"attachment_3916\" class=\"alignnone full-width-mobile thin\"><a class=\"fancybox\" title=\"\" rel=\"post-3915\" href=\"https://asvw.de/wp-content/uploads/2024/07/240706_SCL_Warnemunde_SailingEnergy_JC_0938_1898-scaled.jpg\"><img loading=\"lazy\" decoding=\"async\" width=\"1024\" height=\"683\" src=\"https://asvw.de/wp-content/uploads/2024/07/240706_SCL_Warnemunde_SailingEnergy_JC_0938_1898-1024x683.jpg\" alt=\"\" class=\"wp-image-3916\" srcset=\"https://asvw.de/wp-content/uploads/2024/07/240706_SCL_Warnemunde_SailingEnergy_JC_0938_1898-1024x683.jpg 1024w, https://asvw.de/wp-content/uploads/2024/07/240706_SCL_Warnemunde_SailingEnergy_JC_0938_1898-300x200.jpg 300w, https://asvw.de/wp-content/uploads/2024/07/240706_SCL_Warnemunde_SailingEnergy_JC_0938_1898-768x512.jpg 768w, https://asvw.de/wp-content/uploads/2024/07/240706_SCL_Warnemunde_SailingEnergy_JC_0938_1898-1536x1024.jpg 1536w, https://asvw.de/wp-content/uploads/2024/07/240706_SCL_Warnemunde_SailingEnergy_JC_0938_1898-2048x1365.jpg 2048w, https://asvw.de/wp-content/uploads/2024/07/240706_SCL_Warnemunde_SailingEnergy_JC_0938_1898-650x433.jpg 650w, https://asvw.de/wp-content/uploads/2024/07/240706_SCL_Warnemunde_SailingEnergy_JC_0938_1898-890x593.jpg 890w, https://asvw.de/wp-content/uploads/2024/07/240706_SCL_Warnemunde_SailingEnergy_JC_0938_1898-940x627.jpg 940w, https://asvw.de/wp-content/uploads/2024/07/240706_SCL_Warnemunde_SailingEnergy_JC_0938_1898-460x307.jpg 460w, https://asvw.de/wp-content/uploads/2024/07/240706_SCL_Warnemunde_SailingEnergy_JC_0938_1898-220x147.jpg 220w\" sizes=\"auto, (max-width: 1024px) 100vw, 1024px\" /></a></figure><figcaption class=\"wp-element-caption\">SAILING CHAMPIONS LEAGUE\nQUALIFIER 3, WARNEMÜNDE\nJuly 06 &#8211; 08\n06 July, 2024\n© Sailing Energy / SCL</figcaption></figure>\n\n\n\n<p class=\"wp-block-paragraph\">Am ersten Wochenende der Warnemünder Woche fand vom 6. bis 8. Juli der &#8222;SAILING Champions Leaugue Qualifier 3&#8220; in Hohe Düne statt. Dieser wurde vom ASVW mit Unterstützung vom Essener Turn und Fechtverein (ETUF) und dem Klub am Rupenhorn (KaR) organisiert. Vielen Dank für euren Einsatz!!</p>\n\n\n\n<p class=\"wp-block-paragraph\">Das Ziel unseres Teams war das erreichen der <strong>ersten 7 Plätze </strong>&#8211; für diese gibt es das Ticket zum Finale nach Portugal &#8211; Vilamoura. Die ersten beiden Tage konnte das Team bei viel Wind sich eine gute Ausgangsposition für den letzten Tag ersegeln. Nach 12 von 16 Rennen belegten sie den 6. Platz mit soliden 7 Punkten Abstand zum 8. Platz. Am letzten Tag war Leichtwind, was das Feld noch einmal stark durchmischte. Der Vorsprung schrumpfte zwar auf 3 Punkte zum 8. Platz zusammen, Platz 6 konnte aber gehalten werden. Damit fährt zum ersten mal ein Team aus unserem Verein zum SAILING Champions League Finale, Glückwunsch an die Crew!</p>\n\n\n\n<p class=\"wp-block-paragraph\">Zusammenfassung vom Steuermann Johannes:</p>\n\n\n\n<blockquote class=\"wp-block-quote is-layout-flow wp-block-quote-is-layout-flow\">\n<p class=\"wp-block-paragraph\">Bei schönem Druck starteten wir gut ins Wochenende und fanden uns nach Tag 1 wieder erwartet gut im Mittelfeld wieder. Am folgenden Tag nahm der Wind etwas ab, die Sonnenstunden jedoch deutlich zu. Wir fanden unseren Rhythmus und konnten uns nochmal ein paar Positionen nach vorne auf Platz 6 segeln. Sehr zufrieden mit dem Tag auf dem Wasser stieg, allerdings auch etwas der Druck für den letzten Tag, denn die ersten 7 Boote würden sich für das Finale qualifizieren. Heute hatte der Wettergott dann ganz neue Herausforderungen für uns parat, denn nachdem wir die letzten zwei Wochen nur bei ordentlich Wind auf dem Boot saßen, gab sich Warnemünde noch mal von seiner besten Seite und versorgte uns mit schwachen drehenden Winden. Trotz der nicht an den Vortag heranreichenden Leistung konnten wir unsere Position halten und beenden so das wirklich schöne Event auf Platz 6. Somit ist das Trainingslager geschafft, nächste Woche kann es in der Liga gerne so weitergehen.</p>\n</blockquote>\n\n\n\n<p class=\"wp-block-paragraph\"></p>\n\n\n<style type=\"text/css\">\n#foogallery-gallery-3925 .fg-image { width: 100px; }\n@media only screen and (max-width: 600px) { #foogallery-gallery-3925:is(.fg-m-col1,.fg-m-col2,.fg-m-col3) .fg-image { width: 100%; } }\n.foogallery-preview-wrapper.viewport-mobile #foogallery-gallery-3925:is(.fg-m-col1,.fg-m-col2,.fg-m-col3) .fg-image { width: 100%; }\n#foogallery-gallery-3925 { --fg-gutter: 10px; }</style>\n\t\t\t<div class=\"foogallery foogallery-container foogallery-default foogallery-lightbox-foobox fg-center fg-default fg-ready fg-dark fg-round-medium fg-shadow-small fg-shadow-inset-large fg-loading-default fg-loaded-fade-in fg-hover-scale fg-hover-fade fg-no-js\" id=\"foogallery-gallery-3925\" data-foogallery=\"{&quot;item&quot;:{&quot;showCaptionTitle&quot;:true,&quot;showCaptionDescription&quot;:true},&quot;lazy&quot;:true,&quot;src&quot;:&quot;src&quot;,&quot;srcset&quot;:&quot;srcset&quot;}\" style=\"--fg-title-line-clamp: 0; --fg-description-line-clamp: 0;\" >\n\t<div class=\"fg-item fg-type-image fg-loading\"><figure class=\"fg-item-inner\"><a href=\"https://asvw.de/wp-content/uploads/2024/07/240706_SCL_Warnemunde_SailingEnergy_JC_0938_1898-scaled.jpg\" data-caption-title=\"SAILING CHAMPIONS LEAGUE\nQUALIFIER 3, WARNEMÜNDE\nJuly 06 - 08\n06 July, 2024\n© Sailing Energy / SCL\" data-attachment-id=\"3916\" data-type=\"image\" class=\"fg-thumb\" rel=\"lightbox[3915]\"><span class=\"fg-image-wrap\"><img src=\"https://asvw.de/wp-content/uploads/cache/2024/07/240706_SCL_Warnemunde_SailingEnergy_JC_0938_1898-scaled/3849007584.jpg\" title=\"SAILING CHAMPIONS LEAGUE\nQUALIFIER 3, WARNEMÜNDE\nJuly 06 - 08\n06 July, 2024\n© Sailing Energy / SCL\" width=\"100\" height=\"100\" class=\"skip-lazy fg-image\" decoding=\"async\" loading=\"lazy\"></span><span class=\"fg-image-overlay\"></span></a><figcaption class=\"fg-caption\"><div class=\"fg-caption-inner\"><div class=\"fg-caption-title\">SAILING CHAMPIONS LEAGUE\nQUALIFIER 3, WARNEMÜNDE\nJuly 06 &#8211; 08\n06 July, 2024\n© Sailing Energy / SCL</div></div></figcaption></figure><div class=\"fg-loader\"></div></div><div class=\"fg-item fg-type-image fg-loading\"><figure class=\"fg-item-inner\"><a href=\"https://asvw.de/wp-content/uploads/2024/07/240707_SCL_Warnemunde_SailingEnergy_JC_1202_2122.jpg\" data-caption-title=\"SAILING CHAMPIONS LEAGUE\rQUALIFIER 3, WARNEMÜNDE\rJuly 06 - 08\r07 July, 2024\r© Sailing Energy / SCL\" data-attachment-id=\"3917\" data-type=\"image\" class=\"fg-thumb\" rel=\"lightbox[3915]\"><span class=\"fg-image-wrap\"><img src=\"https://asvw.de/wp-content/uploads/cache/2024/07/240707_SCL_Warnemunde_SailingEnergy_JC_1202_2122/3216936536.jpg\" title=\"SAILING CHAMPIONS LEAGUE\rQUALIFIER 3, WARNEMÜNDE\rJuly 06 - 08\r07 July, 2024\r© Sailing Energy / SCL\" width=\"100\" height=\"100\" class=\"skip-lazy fg-image\" decoding=\"async\" loading=\"lazy\"></span><span class=\"fg-image-overlay\"></span></a><figcaption class=\"fg-caption\"><div class=\"fg-caption-inner\"><div class=\"fg-caption-title\">SAILING CHAMPIONS LEAGUE\rQUALIFIER 3, WARNEMÜNDE\rJuly 06 &#8211; 08\r07 July, 2024\r© Sailing Energy / SCL</div></div></figcaption></figure><div class=\"fg-loader\"></div></div><div class=\"fg-item fg-type-image fg-loading\"><figure class=\"fg-item-inner\"><a href=\"https://asvw.de/wp-content/uploads/2024/07/240706_SCL_Warnemunde_SailingEnergy_JC_0649_9413.jpg\" data-caption-title=\"SAILING CHAMPIONS LEAGUE\rQUALIFIER 3, WARNEMÜNDE\rJuly 06 - 08\r06 July, 2024\r© Sailing Energy / SCL\" data-attachment-id=\"3918\" data-type=\"image\" class=\"fg-thumb\" rel=\"lightbox[3915]\"><span class=\"fg-image-wrap\"><img src=\"https://asvw.de/wp-content/uploads/cache/2024/07/240706_SCL_Warnemunde_SailingEnergy_JC_0649_9413/1763115314.jpg\" title=\"SAILING CHAMPIONS LEAGUE\rQUALIFIER 3, WARNEMÜNDE\rJuly 06 - 08\r06 July, 2024\r© Sailing Energy / SCL\" width=\"100\" height=\"100\" class=\"skip-lazy fg-image\" decoding=\"async\" loading=\"lazy\"></span><span class=\"fg-image-overlay\"></span></a><figcaption class=\"fg-caption\"><div class=\"fg-caption-inner\"><div class=\"fg-caption-title\">SAILING CHAMPIONS LEAGUE\rQUALIFIER 3, WARNEMÜNDE\rJuly 06 &#8211; 08\r06 July, 2024\r© Sailing Energy / SCL</div></div></figcaption></figure><div class=\"fg-loader\"></div></div><div class=\"fg-item fg-type-image fg-loading\"><figure class=\"fg-item-inner\"><a href=\"https://asvw.de/wp-content/uploads/2024/07/240707_SCL_Warnemunde_SailingEnergy_JC_1498_2641.jpg\" data-caption-title=\"SAILING CHAMPIONS LEAGUE\rQUALIFIER 3, WARNEMÜNDE\rJuly 06 - 08\r07 July, 2024\r© Sailing Energy / SCL\" data-attachment-id=\"3919\" data-type=\"image\" class=\"fg-thumb\" rel=\"lightbox[3915]\"><span class=\"fg-image-wrap\"><img src=\"https://asvw.de/wp-content/uploads/cache/2024/07/240707_SCL_Warnemunde_SailingEnergy_JC_1498_2641/4204941262.jpg\" title=\"SAILING CHAMPIONS LEAGUE\rQUALIFIER 3, WARNEMÜNDE\rJuly 06 - 08\r07 July, 2024\r© Sailing Energy / SCL\" width=\"100\" height=\"100\" class=\"skip-lazy fg-image\" decoding=\"async\" loading=\"lazy\"></span><span class=\"fg-image-overlay\"></span></a><figcaption class=\"fg-caption\"><div class=\"fg-caption-inner\"><div class=\"fg-caption-title\">SAILING CHAMPIONS LEAGUE\rQUALIFIER 3, WARNEMÜNDE\rJuly 06 &#8211; 08\r07 July, 2024\r© Sailing Energy / SCL</div></div></figcaption></figure><div class=\"fg-loader\"></div></div><div class=\"fg-item fg-type-image fg-loading\"><figure class=\"fg-item-inner\"><a href=\"https://asvw.de/wp-content/uploads/2024/07/240708_SCL_Warnemunde_SailingEnergy_JC_12883_3090-scaled.jpg\" data-caption-title=\"SAILING CHAMPIONS LEAGUE\rQUALIFIER 3, WARNEMÜNDE\rJuly 06 - 08\r08 July, 2024\r© Sailing Energy / SCL\" data-attachment-id=\"3921\" data-type=\"image\" class=\"fg-thumb\" rel=\"lightbox[3915]\"><span class=\"fg-image-wrap\"><img src=\"https://asvw.de/wp-content/uploads/cache/2024/07/240708_SCL_Warnemunde_SailingEnergy_JC_12883_3090-scaled/402563709.jpg\" title=\"SAILING CHAMPIONS LEAGUE\rQUALIFIER 3, WARNEMÜNDE\rJuly 06 - 08\r08 July, 2024\r© Sailing Energy / SCL\" width=\"100\" height=\"100\" class=\"skip-lazy fg-image\" decoding=\"async\" loading=\"lazy\"></span><span class=\"fg-image-overlay\"></span></a><figcaption class=\"fg-caption\"><div class=\"fg-caption-inner\"><div class=\"fg-caption-title\">SAILING CHAMPIONS LEAGUE\rQUALIFIER 3, WARNEMÜNDE\rJuly 06 &#8211; 08\r08 July, 2024\r© Sailing Energy / SCL</div></div></figcaption></figure><div class=\"fg-loader\"></div></div><div class=\"fg-item fg-type-image fg-loading\"><figure class=\"fg-item-inner\"><a href=\"https://asvw.de/wp-content/uploads/2024/07/240708_SCL_Warnemunde_SailingEnergy_JC_12908_3278-scaled.jpg\" data-caption-title=\"SAILING CHAMPIONS LEAGUE\nQUALIFIER 3, WARNEMÜNDE\nJuly 06 - 08\n08 July, 2024\n© Sailing Energy / SCL\" data-attachment-id=\"3926\" data-type=\"image\" class=\"fg-thumb\" rel=\"lightbox[3915]\"><span class=\"fg-image-wrap\"><img src=\"https://asvw.de/wp-content/uploads/cache/2024/07/240708_SCL_Warnemunde_SailingEnergy_JC_12908_3278-scaled/2226846631.jpg\" title=\"SAILING CHAMPIONS LEAGUE\nQUALIFIER 3, WARNEMÜNDE\nJuly 06 - 08\n08 July, 2024\n© Sailing Energy / SCL\" width=\"100\" height=\"100\" class=\"skip-lazy fg-image\" decoding=\"async\" loading=\"lazy\"></span><span class=\"fg-image-overlay\"></span></a><figcaption class=\"fg-caption\"><div class=\"fg-caption-inner\"><div class=\"fg-caption-title\">SAILING CHAMPIONS LEAGUE\nQUALIFIER 3, WARNEMÜNDE\nJuly 06 &#8211; 08\n08 July, 2024\n© Sailing Energy / SCL</div></div></figcaption></figure><div class=\"fg-loader\"></div></div><div class=\"fg-item fg-type-image fg-loading\"><figure class=\"fg-item-inner\"><a href=\"https://asvw.de/wp-content/uploads/2024/07/240707_SCL_Warnemunde_SailingEnergy_JC_1506_2668.jpg\" data-caption-title=\"SAILING CHAMPIONS LEAGUE\rQUALIFIER 3, WARNEMÜNDE\rJuly 06 - 08\r07 July, 2024\r© Sailing Energy / SCL\" data-attachment-id=\"3928\" data-type=\"image\" class=\"fg-thumb\" rel=\"lightbox[3915]\"><span class=\"fg-image-wrap\"><img src=\"https://asvw.de/wp-content/uploads/cache/2024/07/240707_SCL_Warnemunde_SailingEnergy_JC_1506_2668/2864780645.jpg\" title=\"SAILING CHAMPIONS LEAGUE\rQUALIFIER 3, WARNEMÜNDE\rJuly 06 - 08\r07 July, 2024\r© Sailing Energy / SCL\" width=\"100\" height=\"100\" class=\"skip-lazy fg-image\" decoding=\"async\" loading=\"lazy\"></span><span class=\"fg-image-overlay\"></span></a><figcaption class=\"fg-caption\"><div class=\"fg-caption-inner\"><div class=\"fg-caption-title\">SAILING CHAMPIONS LEAGUE\rQUALIFIER 3, WARNEMÜNDE\rJuly 06 &#8211; 08\r07 July, 2024\r© Sailing Energy / SCL</div></div></figcaption></figure><div class=\"fg-loader\"></div></div><div class=\"fg-item fg-type-image fg-loading\"><figure class=\"fg-item-inner\"><a href=\"https://asvw.de/wp-content/uploads/2024/07/240707_SCL_Warnemunde_SailingEnergy_JC_1410_2583.jpg\" data-caption-title=\"SAILING CHAMPIONS LEAGUE\rQUALIFIER 3, WARNEMÜNDE\rJuly 06 - 08\r07 July, 2024\r© Sailing Energy / SCL\" data-attachment-id=\"3929\" data-type=\"image\" class=\"fg-thumb\" rel=\"lightbox[3915]\"><span class=\"fg-image-wrap\"><img src=\"https://asvw.de/wp-content/uploads/cache/2024/07/240707_SCL_Warnemunde_SailingEnergy_JC_1410_2583/70207353.jpg\" title=\"SAILING CHAMPIONS LEAGUE\rQUALIFIER 3, WARNEMÜNDE\rJuly 06 - 08\r07 July, 2024\r© Sailing Energy / SCL\" width=\"100\" height=\"100\" class=\"skip-lazy fg-image\" decoding=\"async\" loading=\"lazy\"></span><span class=\"fg-image-overlay\"></span></a><figcaption class=\"fg-caption\"><div class=\"fg-caption-inner\"><div class=\"fg-caption-title\">SAILING CHAMPIONS LEAGUE\rQUALIFIER 3, WARNEMÜNDE\rJuly 06 &#8211; 08\r07 July, 2024\r© Sailing Energy / SCL</div></div></figcaption></figure><div class=\"fg-loader\"></div></div><div class=\"fg-item fg-type-image fg-loading\"><figure class=\"fg-item-inner\"><a href=\"https://asvw.de/wp-content/uploads/2024/07/240707_SCL_Warnemunde_SailingEnergy_JC_1354_5376.jpg\" data-caption-title=\"SAILING CHAMPIONS LEAGUE\rQUALIFIER 3, WARNEMÜNDE\rJuly 06 - 08\r07 July, 2024\r© Sailing Energy / SCL\" data-attachment-id=\"3930\" data-type=\"image\" class=\"fg-thumb\" rel=\"lightbox[3915]\"><span class=\"fg-image-wrap\"><img src=\"https://asvw.de/wp-content/uploads/cache/2024/07/240707_SCL_Warnemunde_SailingEnergy_JC_1354_5376/2436034489.jpg\" title=\"SAILING CHAMPIONS LEAGUE\rQUALIFIER 3, WARNEMÜNDE\rJuly 06 - 08\r07 July, 2024\r© Sailing Energy / SCL\" width=\"100\" height=\"100\" class=\"skip-lazy fg-image\" decoding=\"async\" loading=\"lazy\"></span><span class=\"fg-image-overlay\"></span></a><figcaption class=\"fg-caption\"><div class=\"fg-caption-inner\"><div class=\"fg-caption-title\">SAILING CHAMPIONS LEAGUE\rQUALIFIER 3, WARNEMÜNDE\rJuly 06 &#8211; 08\r07 July, 2024\r© Sailing Energy / SCL</div></div></figcaption></figure><div class=\"fg-loader\"></div></div><div class=\"fg-item fg-type-image fg-loading\"><figure class=\"fg-item-inner\"><a href=\"https://asvw.de/wp-content/uploads/2024/07/240708_SCL_Warnemunde_SailingEnergy_JC_12883_3090-1-scaled.jpg\" data-caption-title=\"SAILING CHAMPIONS LEAGUE\rQUALIFIER 3, WARNEMÜNDE\rJuly 06 - 08\r08 July, 2024\r© Sailing Energy / SCL\" data-attachment-id=\"3933\" data-type=\"image\" class=\"fg-thumb\" rel=\"lightbox[3915]\"><span class=\"fg-image-wrap\"><img src=\"https://asvw.de/wp-content/uploads/cache/2024/07/240708_SCL_Warnemunde_SailingEnergy_JC_12883_3090-1-scaled/871217914.jpg\" title=\"SAILING CHAMPIONS LEAGUE\rQUALIFIER 3, WARNEMÜNDE\rJuly 06 - 08\r08 July, 2024\r© Sailing Energy / SCL\" width=\"100\" height=\"100\" class=\"skip-lazy fg-image\" decoding=\"async\" loading=\"lazy\"></span><span class=\"fg-image-overlay\"></span></a><figcaption class=\"fg-caption\"><div class=\"fg-caption-inner\"><div class=\"fg-caption-title\">SAILING CHAMPIONS LEAGUE\rQUALIFIER 3, WARNEMÜNDE\rJuly 06 &#8211; 08\r08 July, 2024\r© Sailing Energy / SCL</div></div></figcaption></figure><div class=\"fg-loader\"></div></div><div class=\"fg-item fg-type-image fg-loading\"><figure class=\"fg-item-inner\"><a href=\"https://asvw.de/wp-content/uploads/2024/07/240706_SCL_Warnemunde_SailingEnergy_JC_0940_2031-1-scaled.jpg\" data-caption-title=\"SAILING CHAMPIONS LEAGUE\rQUALIFIER 3, WARNEMÜNDE\rJuly 06 - 08\r06 July, 2024\r© Sailing Energy / SCL\" data-attachment-id=\"3934\" data-type=\"image\" class=\"fg-thumb\" rel=\"lightbox[3915]\"><span class=\"fg-image-wrap\"><img src=\"https://asvw.de/wp-content/uploads/cache/2024/07/240706_SCL_Warnemunde_SailingEnergy_JC_0940_2031-1-scaled/3345837427.jpg\" title=\"SAILING CHAMPIONS LEAGUE\rQUALIFIER 3, WARNEMÜNDE\rJuly 06 - 08\r06 July, 2024\r© Sailing Energy / SCL\" width=\"100\" height=\"100\" class=\"skip-lazy fg-image\" decoding=\"async\" loading=\"lazy\"></span><span class=\"fg-image-overlay\"></span></a><figcaption class=\"fg-caption\"><div class=\"fg-caption-inner\"><div class=\"fg-caption-title\">SAILING CHAMPIONS LEAGUE\rQUALIFIER 3, WARNEMÜNDE\rJuly 06 &#8211; 08\r06 July, 2024\r© Sailing Energy / SCL</div></div></figcaption></figure><div class=\"fg-loader\"></div></div><div class=\"fg-item fg-type-image fg-loading\"><figure class=\"fg-item-inner\"><a href=\"https://asvw.de/wp-content/uploads/2024/07/240707_SCL_Warnemunde_SailingEnergy_JC_1118_20901.jpg\" data-caption-title=\"SAILING CHAMPIONS LEAGUE\nQUALIFIER 3, WARNEMÜNDE\nJuly 06 - 08\n07 July, 2024\n© Sailing Energy / SCL\" data-attachment-id=\"3935\" data-type=\"image\" class=\"fg-thumb\" rel=\"lightbox[3915]\"><span class=\"fg-image-wrap\"><img src=\"https://asvw.de/wp-content/uploads/cache/2024/07/240707_SCL_Warnemunde_SailingEnergy_JC_1118_20901/1303888677.jpg\" title=\"SAILING CHAMPIONS LEAGUE\nQUALIFIER 3, WARNEMÜNDE\nJuly 06 - 08\n07 July, 2024\n© Sailing Energy / SCL\" width=\"100\" height=\"100\" class=\"skip-lazy fg-image\" decoding=\"async\" loading=\"lazy\"></span><span class=\"fg-image-overlay\"></span></a><figcaption class=\"fg-caption\"><div class=\"fg-caption-inner\"><div class=\"fg-caption-title\">SAILING CHAMPIONS LEAGUE\nQUALIFIER 3, WARNEMÜNDE\nJuly 06 &#8211; 08\n07 July, 2024\n© Sailing Energy / SCL</div></div></figcaption></figure><div class=\"fg-loader\"></div></div><div class=\"fg-item fg-type-image fg-loading\"><figure class=\"fg-item-inner\"><a href=\"https://asvw.de/wp-content/uploads/2024/07/240706_SCL_Warnemunde_SailingEnergy_JC_0648_9398.jpg\" data-caption-title=\"SAILING CHAMPIONS LEAGUE\nQUALIFIER 3, WARNEMÜNDE\nJuly 06 - 08\n06 July, 2024\n© Sailing Energy / SCL\" data-attachment-id=\"3936\" data-type=\"image\" class=\"fg-thumb\" rel=\"lightbox[3915]\"><span class=\"fg-image-wrap\"><img src=\"https://asvw.de/wp-content/uploads/cache/2024/07/240706_SCL_Warnemunde_SailingEnergy_JC_0648_9398/2050516393.jpg\" title=\"SAILING CHAMPIONS LEAGUE\nQUALIFIER 3, WARNEMÜNDE\nJuly 06 - 08\n06 July, 2024\n© Sailing Energy / SCL\" width=\"100\" height=\"100\" class=\"skip-lazy fg-image\" decoding=\"async\" loading=\"lazy\"></span><span class=\"fg-image-overlay\"></span></a><figcaption class=\"fg-caption\"><div class=\"fg-caption-inner\"><div class=\"fg-caption-title\">SAILING CHAMPIONS LEAGUE\nQUALIFIER 3, WARNEMÜNDE\nJuly 06 &#8211; 08\n06 July, 2024\n© Sailing Energy / SCL</div></div></figcaption></figure><div class=\"fg-loader\"></div></div></div>\n",
+   "protected": false
+  },
+  "excerpt": {
+   "rendered": "<p>Der ASVW durfe mit einer Wildcard am SAILING Champions League Qualifier in Warnemünde teilnehmen und sicherte sich mit Platz 6 ein Ticket für das Finale in Vilamoura.</p>\n",
+   "protected": false
+  },
+  "author": 59,
+  "featured_media": 3916,
+  "comment_status": "closed",
+  "ping_status": "closed",
+  "sticky": false,
+  "template": "",
+  "format": "standard",
+  "meta": {
+   "footnotes": ""
+  },
+  "categories": [
+   1,
+   8
+  ],
+  "tags": [],
+  "class_list": [
+   "post-3915",
+   "post",
+   "type-post",
+   "status-publish",
+   "format-standard",
+   "has-post-thumbnail",
+   "hentry",
+   "category-allgemein",
+   "category-segelbundesliga"
+  ],
+  "_links": {
+   "self": [
+    {
+     "href": "https://asvw.de/wp-json/wp/v2/posts/3915",
+     "targetHints": {
+      "allow": [
+       "GET"
+      ]
+     }
+    }
+   ],
+   "collection": [
+    {
+     "href": "https://asvw.de/wp-json/wp/v2/posts"
+    }
+   ],
+   "about": [
+    {
+     "href": "https://asvw.de/wp-json/wp/v2/types/post"
+    }
+   ],
+   "author": [
+    {
+     "embeddable": true,
+     "href": "https://asvw.de/wp-json/wp/v2/users/59"
+    }
+   ],
+   "replies": [
+    {
+     "embeddable": true,
+     "href": "https://asvw.de/wp-json/wp/v2/comments?post=3915"
+    }
+   ],
+   "version-history": [
+    {
+     "count": 4,
+     "href": "https://asvw.de/wp-json/wp/v2/posts/3915/revisions"
+    }
+   ],
+   "predecessor-version": [
+    {
+     "id": 3941,
+     "href": "https://asvw.de/wp-json/wp/v2/posts/3915/revisions/3941"
+    }
+   ],
+   "wp:featuredmedia": [
+    {
+     "embeddable": true,
+     "href": "https://asvw.de/wp-json/wp/v2/media/3916"
+    }
+   ],
+   "wp:attachment": [
+    {
+     "href": "https://asvw.de/wp-json/wp/v2/media?parent=3915"
+    }
+   ],
+   "wp:term": [
+    {
+     "taxonomy": "category",
+     "embeddable": true,
+     "href": "https://asvw.de/wp-json/wp/v2/categories?post=3915"
+    },
+    {
+     "taxonomy": "post_tag",
+     "embeddable": true,
+     "href": "https://asvw.de/wp-json/wp/v2/tags?post=3915"
+    }
+   ],
+   "curies": [
+    {
+     "name": "wp",
+     "href": "https://api.w.org/{rel}",
+     "templated": true
+    }
+   ]
+  },
+  "_embedded": {
+   "author": [
+    {
+     "id": 59,
+     "name": "Author 59"
+    }
+   ],
+   "wp:featuredmedia": [
+    {
+     "id": 3916,
+     "date": "2024-07-08T22:02:06",
+     "slug": "240706_scl_warnemunde_sailingenergy_jc_0938_1898",
+     "type": "attachment",
+     "link": "https://asvw.de/sailing-champions-league-finale-wir-kommen/240706_scl_warnemunde_sailingenergy_jc_0938_1898/",
+     "title": {
+      "rendered": "240706_SCL_Warnemunde_SailingEnergy_JC_0938_1898"
+     },
+     "author": 59,
+     "featured_media": 0,
+     "caption": {
+      "rendered": "<p>SAILING CHAMPIONS LEAGUE<br />\nQUALIFIER 3, WARNEMÜNDE<br />\nJuly 06 &#8211; 08<br />\n06 July, 2024<br />\n© Sailing Energy / SCL</p>\n"
+     },
+     "alt_text": "",
+     "media_type": "image",
+     "mime_type": "image/jpeg",
+     "media_details": {
+      "width": 2560,
+      "height": 1706,
+      "file": "2024/07/240706_SCL_Warnemunde_SailingEnergy_JC_0938_1898-scaled.jpg",
+      "filesize": 534416,
+      "sizes": {
+       "medium": {
+        "file": "240706_SCL_Warnemunde_SailingEnergy_JC_0938_1898-300x200.jpg",
+        "width": 300,
+        "height": 200,
+        "filesize": 44370,
+        "mime_type": "image/jpeg",
+        "source_url": "https://asvw.de/wp-content/uploads/2024/07/240706_SCL_Warnemunde_SailingEnergy_JC_0938_1898-300x200.jpg"
+       },
+       "large": {
+        "file": "240706_SCL_Warnemunde_SailingEnergy_JC_0938_1898-1024x683.jpg",
+        "width": 1024,
+        "height": 683,
+        "filesize": 141947,
+        "mime_type": "image/jpeg",
+        "source_url": "https://asvw.de/wp-content/uploads/2024/07/240706_SCL_Warnemunde_SailingEnergy_JC_0938_1898-1024x683.jpg"
+       },
+       "thumbnail": {
+        "file": "240706_SCL_Warnemunde_SailingEnergy_JC_0938_1898-150x150.jpg",
+        "width": 150,
+        "height": 150,
+        "filesize": 35644,
+        "mime_type": "image/jpeg",
+        "source_url": "https://asvw.de/wp-content/uploads/2024/07/240706_SCL_Warnemunde_SailingEnergy_JC_0938_1898-150x150.jpg"
+       },
+       "medium_large": {
+        "file": "240706_SCL_Warnemunde_SailingEnergy_JC_0938_1898-768x512.jpg",
+        "width": 768,
+        "height": 512,
+        "filesize": 99756,
+        "mime_type": "image/jpeg",
+        "source_url": "https://asvw.de/wp-content/uploads/2024/07/240706_SCL_Warnemunde_SailingEnergy_JC_0938_1898-768x512.jpg"
+       },
+       "1536x1536": {
+        "file": "240706_SCL_Warnemunde_SailingEnergy_JC_0938_1898-1536x1024.jpg",
+        "width": 1536,
+        "height": 1024,
+        "filesize": 246797,
+        "mime_type": "image/jpeg",
+        "source_url": "https://asvw.de/wp-content/uploads/2024/07/240706_SCL_Warnemunde_SailingEnergy_JC_0938_1898-1536x1024.jpg"
+       },
+       "2048x2048": {
+        "file": "240706_SCL_Warnemunde_SailingEnergy_JC_0938_1898-2048x1365.jpg",
+        "width": 2048,
+        "height": 1365,
+        "filesize": 378183,
+        "mime_type": "image/jpeg",
+        "source_url": "https://asvw.de/wp-content/uploads/2024/07/240706_SCL_Warnemunde_SailingEnergy_JC_0938_1898-2048x1365.jpg"
+       },
+       "post-thumbnail": {
+        "file": "240706_SCL_Warnemunde_SailingEnergy_JC_0938_1898-188x188.jpg",
+        "width": 188,
+        "height": 188,
+        "filesize": 38497,
+        "mime_type": "image/jpeg",
+        "source_url": "https://asvw.de/wp-content/uploads/2024/07/240706_SCL_Warnemunde_SailingEnergy_JC_0938_1898-188x188.jpg"
+       },
+       "post-image": {
+        "file": "240706_SCL_Warnemunde_SailingEnergy_JC_0938_1898-650x433.jpg",
+        "width": 650,
+        "height": 433,
+        "filesize": 83313,
+        "mime_type": "image/jpeg",
+        "source_url": "https://asvw.de/wp-content/uploads/2024/07/240706_SCL_Warnemunde_SailingEnergy_JC_0938_1898-650x433.jpg"
+       },
+       "post-image-full": {
+        "file": "240706_SCL_Warnemunde_SailingEnergy_JC_0938_1898-890x593.jpg",
+        "width": 890,
+        "height": 593,
+        "filesize": 119212,
+        "mime_type": "image/jpeg",
+        "source_url": "https://asvw.de/wp-content/uploads/2024/07/240706_SCL_Warnemunde_SailingEnergy_JC_0938_1898-890x593.jpg"
+       },
+       "item-big": {
+        "file": "240706_SCL_Warnemunde_SailingEnergy_JC_0938_1898-940x627.jpg",
+        "width": 940,
+        "height": 627,
+        "filesize": 127697,
+        "mime_type": "image/jpeg",
+        "source_url": "https://asvw.de/wp-content/uploads/2024/07/240706_SCL_Warnemunde_SailingEnergy_JC_0938_1898-940x627.jpg"
+       },
+       "item-medium": {
+        "file": "240706_SCL_Warnemunde_SailingEnergy_JC_0938_1898-460x307.jpg",
+        "width": 460,
+        "height": 307,
+        "filesize": 59972,
+        "mime_type": "image/jpeg",
+        "source_url": "https://asvw.de/wp-content/uploads/2024/07/240706_SCL_Warnemunde_SailingEnergy_JC_0938_1898-460x307.jpg"
+       },
+       "item-small": {
+        "file": "240706_SCL_Warnemunde_SailingEnergy_JC_0938_1898-300x200.jpg",
+        "width": 300,
+        "height": 200,
+        "filesize": 44370,
+        "mime_type": "image/jpeg",
+        "source_url": "https://asvw.de/wp-content/uploads/2024/07/240706_SCL_Warnemunde_SailingEnergy_JC_0938_1898-300x200.jpg"
+       },
+       "item-tiny": {
+        "file": "240706_SCL_Warnemunde_SailingEnergy_JC_0938_1898-220x147.jpg",
+        "width": 220,
+        "height": 147,
+        "filesize": 38584,
+        "mime_type": "image/jpeg",
+        "source_url": "https://asvw.de/wp-content/uploads/2024/07/240706_SCL_Warnemunde_SailingEnergy_JC_0938_1898-220x147.jpg"
+       },
+       "banner-small": {
+        "file": "240706_SCL_Warnemunde_SailingEnergy_JC_0938_1898-300x133.jpg",
+        "width": 300,
+        "height": 133,
+        "filesize": 41165,
+        "mime_type": "image/jpeg",
+        "source_url": "https://asvw.de/wp-content/uploads/2024/07/240706_SCL_Warnemunde_SailingEnergy_JC_0938_1898-300x133.jpg"
+       },
+       "banner-one-two": {
+        "file": "240706_SCL_Warnemunde_SailingEnergy_JC_0938_1898-620x285.jpg",
+        "width": 620,
+        "height": 285,
+        "filesize": 68886,
+        "mime_type": "image/jpeg",
+        "source_url": "https://asvw.de/wp-content/uploads/2024/07/240706_SCL_Warnemunde_SailingEnergy_JC_0938_1898-620x285.jpg"
+       },
+       "banner-one-text": {
+        "file": "240706_SCL_Warnemunde_SailingEnergy_JC_0938_1898-620x285.jpg",
+        "width": 620,
+        "height": 285,
+        "filesize": 68886,
+        "mime_type": "image/jpeg",
+        "source_url": "https://asvw.de/wp-content/uploads/2024/07/240706_SCL_Warnemunde_SailingEnergy_JC_0938_1898-620x285.jpg"
+       },
+       "banner-full": {
+        "file": "240706_SCL_Warnemunde_SailingEnergy_JC_0938_1898-940x285.jpg",
+        "width": 940,
+        "height": 285,
+        "filesize": 92013,
+        "mime_type": "image/jpeg",
+        "source_url": "https://asvw.de/wp-content/uploads/2024/07/240706_SCL_Warnemunde_SailingEnergy_JC_0938_1898-940x285.jpg"
+       },
+       "banner-small-tablet": {
+        "file": "240706_SCL_Warnemunde_SailingEnergy_JC_0938_1898-220x98.jpg",
+        "width": 220,
+        "height": 98,
+        "filesize": 36637,
+        "mime_type": "image/jpeg",
+        "source_url": "https://asvw.de/wp-content/uploads/2024/07/240706_SCL_Warnemunde_SailingEnergy_JC_0938_1898-220x98.jpg"
+       },
+       "banner-one-two-tablet": {
+        "file": "240706_SCL_Warnemunde_SailingEnergy_JC_0938_1898-460x211.jpg",
+        "width": 460,
+        "height": 211,
+        "filesize": 53710,
+        "mime_type": "image/jpeg",
+        "source_url": "https://asvw.de/wp-content/uploads/2024/07/240706_SCL_Warnemunde_SailingEnergy_JC_0938_1898-460x211.jpg"
+       },
+       "banner-one-text-tablet": {
+        "file": "240706_SCL_Warnemunde_SailingEnergy_JC_0938_1898-460x211.jpg",
+        "width": 460,
+        "height": 211,
+        "filesize": 53710,
+        "mime_type": "image/jpeg",
+        "source_url": "https://asvw.de/wp-content/uploads/2024/07/240706_SCL_Warnemunde_SailingEnergy_JC_0938_1898-460x211.jpg"
+       },
+       "banner-full-tablet": {
+        "file": "240706_SCL_Warnemunde_SailingEnergy_JC_0938_1898-700x212.jpg",
+        "width": 700,
+        "height": 212,
+        "filesize": 67945,
+        "mime_type": "image/jpeg",
+        "source_url": "https://asvw.de/wp-content/uploads/2024/07/240706_SCL_Warnemunde_SailingEnergy_JC_0938_1898-700x212.jpg"
+       },
+       "banner-small-mobile": {
+        "file": "240706_SCL_Warnemunde_SailingEnergy_JC_0938_1898-146x65.jpg",
+        "width": 146,
+        "height": 65,
+        "filesize": 33171,
+        "mime_type": "image/jpeg",
+        "source_url": "https://asvw.de/wp-content/uploads/2024/07/240706_SCL_Warnemunde_SailingEnergy_JC_0938_1898-146x65.jpg"
+       },
+       "banner-one-two-mobile": {
+        "file": "240706_SCL_Warnemunde_SailingEnergy_JC_0938_1898-300x138.jpg",
+        "width": 300,
+        "height": 138,
+        "filesize": 41552,
+        "mime_type": "image/jpeg",
+        "source_url": "https://asvw.de/wp-content/uploads/2024/07/240706_SCL_Warnemunde_SailingEnergy_JC_0938_1898-300x138.jpg"
+       },
+       "banner-one-text-mobile": {
+        "file": "240706_SCL_Warnemunde_SailingEnergy_JC_0938_1898-300x138.jpg",
+        "width": 300,
+        "height": 138,
+        "filesize": 41552,
+        "mime_type": "image/jpeg",
+        "source_url": "https://asvw.de/wp-content/uploads/2024/07/240706_SCL_Warnemunde_SailingEnergy_JC_0938_1898-300x138.jpg"
+       },
+       "banner-full-mobile": {
+        "file": "240706_SCL_Warnemunde_SailingEnergy_JC_0938_1898-300x91.jpg",
+        "width": 300,
+        "height": 91,
+        "filesize": 38914,
+        "mime_type": "image/jpeg",
+        "source_url": "https://asvw.de/wp-content/uploads/2024/07/240706_SCL_Warnemunde_SailingEnergy_JC_0938_1898-300x91.jpg"
+       },
+       "full": {
+        "file": "240706_SCL_Warnemunde_SailingEnergy_JC_0938_1898-scaled.jpg",
+        "width": 2560,
+        "height": 1706,
+        "mime_type": "image/jpeg",
+        "source_url": "https://asvw.de/wp-content/uploads/2024/07/240706_SCL_Warnemunde_SailingEnergy_JC_0938_1898-scaled.jpg"
+       }
+      },
+      "image_meta": {
+       "aperture": "29",
+       "credit": "© Sailing Energy / Sailing Cham",
+       "camera": "Canon EOS R6m2",
+       "caption": "SAILING CHAMPIONS LEAGUE\rQUALIFIER 3, WARNEMÜNDE\rJuly 06 - 08\r06 July, 2024\r© Sailing Energy / SCL",
+       "created_timestamp": "1720275575",
+       "copyright": "© Sailing Energy / SCL",
+       "focal_length": "128",
+       "iso": "100",
+       "shutter_speed": "0.033333333333333",
+       "title": "",
+       "orientation": "0",
+       "keywords": [
+        "ASVW Akademischer Seglerverein Warnemünde GER",
+        "Qualifier",
+        "SCL",
+        "SCL Class"
+       ]
+      },
+      "original_image": "240706_SCL_Warnemunde_SailingEnergy_JC_0938_1898.jpg"
+     },
+     "source_url": "https://asvw.de/wp-content/uploads/2024/07/240706_SCL_Warnemunde_SailingEnergy_JC_0938_1898-scaled.jpg",
+     "_links": {
+      "self": [
+       {
+        "href": "https://asvw.de/wp-json/wp/v2/media/3916",
+        "targetHints": {
+         "allow": [
+          "GET"
+         ]
+        }
+       }
+      ],
+      "collection": [
+       {
+        "href": "https://asvw.de/wp-json/wp/v2/media"
+       }
+      ],
+      "about": [
+       {
+        "href": "https://asvw.de/wp-json/wp/v2/types/attachment"
+       }
+      ],
+      "author": [
+       {
+        "embeddable": true,
+        "href": "https://asvw.de/wp-json/wp/v2/users/59"
+       }
+      ],
+      "replies": [
+       {
+        "embeddable": true,
+        "href": "https://asvw.de/wp-json/wp/v2/comments?post=3916"
+       }
+      ],
+      "wp:attached-to": [
+       {
+        "embeddable": true,
+        "post_type": "post",
+        "id": 3915,
+        "href": "https://asvw.de/wp-json/wp/v2/posts/3915"
+       }
+      ],
+      "curies": [
+       {
+        "name": "wp",
+        "href": "https://api.w.org/{rel}",
+        "templated": true
+       }
+      ]
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": 4100,
+  "date": "2026-02-06T19:20:37",
+  "date_gmt": "2026-02-06T17:20:37",
+  "guid": {
+   "rendered": "https://asvw.de/?p=4100"
+  },
+  "modified": "2026-02-26T23:06:28",
+  "modified_gmt": "2026-02-26T21:06:28",
+  "slug": "der-spaetsommer-cup-ist-zurueck-in-neuem-format",
+  "status": "publish",
+  "type": "post",
+  "link": "https://asvw.de/der-spaetsommer-cup-ist-zurueck-in-neuem-format/",
+  "title": {
+   "rendered": "Der Spätsommer Cup ist zurück, in neuem Format!"
+  },
+  "content": {
+   "rendered": "<div id=\"fb-root\"></div>\n\n<p class=\"wp-block-paragraph\">Hinweis: Aufgrund von vielfältigen Rückmeldungen wurde beschlossen den Namen &#8222;Sail 360&#8220; beizubehalten.</p>\n\n\n\n<p class=\"wp-block-paragraph\"><strong>Sail 360 – von Warnemünde nach Oslo</strong></p>\n\n\n\n<p class=\"wp-block-paragraph\"><em>16. August · Offshore-Regatta · Herausforderung mit Tradition&nbsp;</em></p>\n\n\n\n<p class=\"wp-block-paragraph\">Der Spätsommer zeigt sich von seiner besten Seite – und genau dann beginnt euer Abenteuer. Am 16. August fällt in Warnemünde der Startschuss zum Spätsommer Cup (Sail 360), der anspruchsvollen Offshore-Regatta nach Oslo.</p>\n\n\n\n<div class=\"wp-block-columns is-layout-flex wp-container-core-columns-is-layout-8f761849 wp-block-columns-is-layout-flex\">\n<div class=\"wp-block-column is-layout-flow wp-block-column-is-layout-flow\">\n<figure class=\"wp-block-image size-large\"><figure id=\"attachment_4110\" class=\"alignnone full-width-mobile thin\"><a class=\"fancybox\" title=\"\" rel=\"post-4100\" href=\"https://asvw.de/wp-content/uploads/2026/02/PHOTO-2026-02-06-17-35-19-2-1.jpg\"><img loading=\"lazy\" decoding=\"async\" width=\"768\" height=\"1024\" src=\"https://asvw.de/wp-content/uploads/2026/02/PHOTO-2026-02-06-17-35-19-2-1-768x1024.jpg\" alt=\"\" class=\"wp-image-4110\" srcset=\"https://asvw.de/wp-content/uploads/2026/02/PHOTO-2026-02-06-17-35-19-2-1-768x1024.jpg 768w, https://asvw.de/wp-content/uploads/2026/02/PHOTO-2026-02-06-17-35-19-2-1-225x300.jpg 225w, https://asvw.de/wp-content/uploads/2026/02/PHOTO-2026-02-06-17-35-19-2-1-1152x1536.jpg 1152w, https://asvw.de/wp-content/uploads/2026/02/PHOTO-2026-02-06-17-35-19-2-1-650x867.jpg 650w, https://asvw.de/wp-content/uploads/2026/02/PHOTO-2026-02-06-17-35-19-2-1-890x1187.jpg 890w, https://asvw.de/wp-content/uploads/2026/02/PHOTO-2026-02-06-17-35-19-2-1-940x1253.jpg 940w, https://asvw.de/wp-content/uploads/2026/02/PHOTO-2026-02-06-17-35-19-2-1-460x613.jpg 460w, https://asvw.de/wp-content/uploads/2026/02/PHOTO-2026-02-06-17-35-19-2-1-300x400.jpg 300w, https://asvw.de/wp-content/uploads/2026/02/PHOTO-2026-02-06-17-35-19-2-1-220x293.jpg 220w, https://asvw.de/wp-content/uploads/2026/02/PHOTO-2026-02-06-17-35-19-2-1.jpg 1200w\" sizes=\"auto, (max-width: 768px) 100vw, 768px\" /></a></figure></figure>\n</div>\n\n\n\n<div class=\"wp-block-column is-layout-flow wp-block-column-is-layout-flow\">\n<figure class=\"wp-block-image size-large\"><figure id=\"attachment_4111\" class=\"alignnone full-width-mobile thin\"><a class=\"fancybox\" title=\"\" rel=\"post-4100\" href=\"https://asvw.de/wp-content/uploads/2026/02/PHOTO-2026-02-06-17-35-18-2.jpg\"><img loading=\"lazy\" decoding=\"async\" width=\"768\" height=\"1024\" src=\"https://asvw.de/wp-content/uploads/2026/02/PHOTO-2026-02-06-17-35-18-2-768x1024.jpg\" alt=\"\" class=\"wp-image-4111\" srcset=\"https://asvw.de/wp-content/uploads/2026/02/PHOTO-2026-02-06-17-35-18-2-768x1024.jpg 768w, https://asvw.de/wp-content/uploads/2026/02/PHOTO-2026-02-06-17-35-18-2-225x300.jpg 225w, https://asvw.de/wp-content/uploads/2026/02/PHOTO-2026-02-06-17-35-18-2-1152x1536.jpg 1152w, https://asvw.de/wp-content/uploads/2026/02/PHOTO-2026-02-06-17-35-18-2-650x867.jpg 650w, https://asvw.de/wp-content/uploads/2026/02/PHOTO-2026-02-06-17-35-18-2-890x1187.jpg 890w, https://asvw.de/wp-content/uploads/2026/02/PHOTO-2026-02-06-17-35-18-2-940x1253.jpg 940w, https://asvw.de/wp-content/uploads/2026/02/PHOTO-2026-02-06-17-35-18-2-460x613.jpg 460w, https://asvw.de/wp-content/uploads/2026/02/PHOTO-2026-02-06-17-35-18-2-300x400.jpg 300w, https://asvw.de/wp-content/uploads/2026/02/PHOTO-2026-02-06-17-35-18-2-220x293.jpg 220w, https://asvw.de/wp-content/uploads/2026/02/PHOTO-2026-02-06-17-35-18-2.jpg 1200w\" sizes=\"auto, (max-width: 768px) 100vw, 768px\" /></a></figure></figure>\n</div>\n\n\n\n<div class=\"wp-block-column is-layout-flow wp-block-column-is-layout-flow\">\n<figure class=\"wp-block-image size-large\"><figure id=\"attachment_4112\" class=\"alignnone full-width-mobile thin\"><a class=\"fancybox\" title=\"\" rel=\"post-4100\" href=\"https://asvw.de/wp-content/uploads/2026/02/PHOTO-2026-02-06-17-35-19-1.jpg\"><img loading=\"lazy\" decoding=\"async\" width=\"768\" height=\"1024\" src=\"https://asvw.de/wp-content/uploads/2026/02/PHOTO-2026-02-06-17-35-19-1-768x1024.jpg\" alt=\"\" class=\"wp-image-4112\" srcset=\"https://asvw.de/wp-content/uploads/2026/02/PHOTO-2026-02-06-17-35-19-1-768x1024.jpg 768w, https://asvw.de/wp-content/uploads/2026/02/PHOTO-2026-02-06-17-35-19-1-225x300.jpg 225w, https://asvw.de/wp-content/uploads/2026/02/PHOTO-2026-02-06-17-35-19-1-1152x1536.jpg 1152w, https://asvw.de/wp-content/uploads/2026/02/PHOTO-2026-02-06-17-35-19-1-650x867.jpg 650w, https://asvw.de/wp-content/uploads/2026/02/PHOTO-2026-02-06-17-35-19-1-890x1187.jpg 890w, https://asvw.de/wp-content/uploads/2026/02/PHOTO-2026-02-06-17-35-19-1-940x1253.jpg 940w, https://asvw.de/wp-content/uploads/2026/02/PHOTO-2026-02-06-17-35-19-1-460x613.jpg 460w, https://asvw.de/wp-content/uploads/2026/02/PHOTO-2026-02-06-17-35-19-1-300x400.jpg 300w, https://asvw.de/wp-content/uploads/2026/02/PHOTO-2026-02-06-17-35-19-1-220x293.jpg 220w, https://asvw.de/wp-content/uploads/2026/02/PHOTO-2026-02-06-17-35-19-1.jpg 1200w\" sizes=\"auto, (max-width: 768px) 100vw, 768px\" /></a></figure></figure>\n</div>\n</div>\n\n\n\n<p class=\"wp-block-paragraph\">Diese Wettfahrt hat Geschichte: Bereits viermal wurde die Regatta von einem anderen Veranstalter als „Sail 360“ mit Start in Boltenhagen erfolgreich durchgeführt. Nun übernimmt der ASVW den Stab und führt die Regatta ganz nach dem bewährten Ablauf fort. Künftig tritt unter dem Namen „Spätsommer Cup“ (Sail 360) eine Regatta von Warnemünde nach Oslo (Son) an die Stelle des langjährigen Gedser Cup – mit dem Ziel, eine neue feste Größe im Regattakalender zu werden. </p>\n\n\n\n<div class=\"wp-block-columns is-layout-flex wp-container-core-columns-is-layout-8f761849 wp-block-columns-is-layout-flex\">\n<div class=\"wp-block-column is-layout-flow wp-block-column-is-layout-flow\" style=\"flex-basis:50%\">\n<figure class=\"wp-block-gallery has-nested-images columns-default is-cropped wp-block-gallery-1 is-layout-flex wp-block-gallery-is-layout-flex\">\n<figure class=\"wp-block-image size-large\"><figure id=\"attachment_4120\" class=\"alignnone full-width-mobile thin\"><a class=\"fancybox\" title=\"\" rel=\"post-4100\" href=\"https://asvw.de/wp-content/uploads/2026/02/PHOTO-2026-02-06-17-35-21-2-2-scaled.jpg\"><img loading=\"lazy\" decoding=\"async\" width=\"1024\" height=\"768\" data-id=\"4120\" src=\"https://asvw.de/wp-content/uploads/2026/02/PHOTO-2026-02-06-17-35-21-2-2-1024x768.jpg\" alt=\"\" class=\"wp-image-4120\" srcset=\"https://asvw.de/wp-content/uploads/2026/02/PHOTO-2026-02-06-17-35-21-2-2-1024x768.jpg 1024w, https://asvw.de/wp-content/uploads/2026/02/PHOTO-2026-02-06-17-35-21-2-2-300x225.jpg 300w, https://asvw.de/wp-content/uploads/2026/02/PHOTO-2026-02-06-17-35-21-2-2-768x576.jpg 768w, https://asvw.de/wp-content/uploads/2026/02/PHOTO-2026-02-06-17-35-21-2-2-1536x1152.jpg 1536w, https://asvw.de/wp-content/uploads/2026/02/PHOTO-2026-02-06-17-35-21-2-2-2048x1536.jpg 2048w, https://asvw.de/wp-content/uploads/2026/02/PHOTO-2026-02-06-17-35-21-2-2-650x488.jpg 650w, https://asvw.de/wp-content/uploads/2026/02/PHOTO-2026-02-06-17-35-21-2-2-890x668.jpg 890w, https://asvw.de/wp-content/uploads/2026/02/PHOTO-2026-02-06-17-35-21-2-2-940x705.jpg 940w, https://asvw.de/wp-content/uploads/2026/02/PHOTO-2026-02-06-17-35-21-2-2-460x345.jpg 460w, https://asvw.de/wp-content/uploads/2026/02/PHOTO-2026-02-06-17-35-21-2-2-220x165.jpg 220w\" sizes=\"auto, (max-width: 1024px) 100vw, 1024px\" /></a></figure></figure>\n</figure>\n</div>\n\n\n\n<div class=\"wp-block-column is-layout-flow wp-block-column-is-layout-flow\" style=\"flex-basis:50%\">\n<figure class=\"wp-block-image size-large\"><figure id=\"attachment_4121\" class=\"alignnone full-width-mobile thin\"><a class=\"fancybox\" title=\"\" rel=\"post-4100\" href=\"https://asvw.de/wp-content/uploads/2026/02/PHOTO-2026-02-06-17-35-23-1-scaled.jpg\"><img loading=\"lazy\" decoding=\"async\" width=\"1024\" height=\"768\" src=\"https://asvw.de/wp-content/uploads/2026/02/PHOTO-2026-02-06-17-35-23-1-1024x768.jpg\" alt=\"\" class=\"wp-image-4121\" srcset=\"https://asvw.de/wp-content/uploads/2026/02/PHOTO-2026-02-06-17-35-23-1-1024x768.jpg 1024w, https://asvw.de/wp-content/uploads/2026/02/PHOTO-2026-02-06-17-35-23-1-300x225.jpg 300w, https://asvw.de/wp-content/uploads/2026/02/PHOTO-2026-02-06-17-35-23-1-768x576.jpg 768w, https://asvw.de/wp-content/uploads/2026/02/PHOTO-2026-02-06-17-35-23-1-1536x1152.jpg 1536w, https://asvw.de/wp-content/uploads/2026/02/PHOTO-2026-02-06-17-35-23-1-2048x1536.jpg 2048w, https://asvw.de/wp-content/uploads/2026/02/PHOTO-2026-02-06-17-35-23-1-650x488.jpg 650w, https://asvw.de/wp-content/uploads/2026/02/PHOTO-2026-02-06-17-35-23-1-890x668.jpg 890w, https://asvw.de/wp-content/uploads/2026/02/PHOTO-2026-02-06-17-35-23-1-940x705.jpg 940w, https://asvw.de/wp-content/uploads/2026/02/PHOTO-2026-02-06-17-35-23-1-460x345.jpg 460w, https://asvw.de/wp-content/uploads/2026/02/PHOTO-2026-02-06-17-35-23-1-220x165.jpg 220w\" sizes=\"auto, (max-width: 1024px) 100vw, 1024px\" /></a></figure></figure>\n</div>\n</div>\n\n\n\n<p class=\"wp-block-paragraph\">Die Route nach Oslo fordert alles, was gutes Offshore-Segeln ausmacht: taktische Entscheidungen, Ausdauer, Teamgeist und den Willen, sich mit Wind, Wetter und sich selbst zu messen. Ob Regattasegler oder erfahrene Fahrtencrews mit sportlichem Anspruch – diese Wettfahrt richtet sich an alle, die mehr wollen als eine Start-Ziel-Regatta vor der Küste.&nbsp;</p>\n\n\n\n<p class=\"wp-block-paragraph\">Warum mitsegeln?&nbsp;</p>\n\n\n\n<ul class=\"wp-block-list\">\n<li><strong>Echte Herausforderung</strong>&nbsp;auf einer klassischen Ostsee–Skagerrak-Route&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</li>\n\n\n\n<li><strong>Spätsommerbedingungen</strong>, die alles bieten können: Leichtwind, Starkwind, lange Tage, kurze Nächte&nbsp;</li>\n\n\n\n<li><strong>Son (Oslofjord) als Ziel</strong>, ein unvergessliches Einlaufen in den Oslofjord und ein würdiger&nbsp;Abschluss der Reise</li>\n\n\n\n<li><strong>Neuer Name, bewährtes Format</strong>&nbsp;– organisiert von Seglern für&nbsp;Segler</li>\n\n\n\n<li><strong>Familiäre Atmosphäre</strong>, eine Gemeinschaft unter Seglern und eine Rückreise durch das villeicht schönste Segelrevier Skandinaviens&nbsp;</li>\n</ul>\n\n\n\n<p class=\"wp-block-paragraph\">Der Spätsommer Cup (Sail 360) ist mehr als Meilen sammeln. Es ist das gemeinsame Erleben einer großen Strecke, das Wachsen als Crew und der Moment, wenn nach Tagen auf See der Oslofjord vor dem Bug liegt. </p>\n\n\n\n<p class=\"wp-block-paragraph\">Nehmt die Herausforderung an.&nbsp;</p>\n\n\n\n<p class=\"wp-block-paragraph\">Setzt die Segel, verlasst Warnemünde – und schreibt euer Kapitel im Spätsommer Cup.&nbsp;</p>\n\n\n<div class=\"wp-block-image\">\n<figure class=\"aligncenter size-large is-resized\"><figure id=\"attachment_4113\" class=\"alignnone full-width-mobile thin\"><a class=\"fancybox\" title=\"\" rel=\"post-4100\" href=\"https://asvw.de/wp-content/uploads/2026/02/PHOTO-2026-02-06-17-35-22-1.jpg\"><img loading=\"lazy\" decoding=\"async\" width=\"768\" height=\"1024\" src=\"https://asvw.de/wp-content/uploads/2026/02/PHOTO-2026-02-06-17-35-22-1-768x1024.jpg\" alt=\"\" class=\"wp-image-4113\" style=\"aspect-ratio:0.7500115117189299;width:395px;height:auto\" srcset=\"https://asvw.de/wp-content/uploads/2026/02/PHOTO-2026-02-06-17-35-22-1-768x1024.jpg 768w, https://asvw.de/wp-content/uploads/2026/02/PHOTO-2026-02-06-17-35-22-1-225x300.jpg 225w, https://asvw.de/wp-content/uploads/2026/02/PHOTO-2026-02-06-17-35-22-1-1152x1536.jpg 1152w, https://asvw.de/wp-content/uploads/2026/02/PHOTO-2026-02-06-17-35-22-1-650x867.jpg 650w, https://asvw.de/wp-content/uploads/2026/02/PHOTO-2026-02-06-17-35-22-1-890x1187.jpg 890w, https://asvw.de/wp-content/uploads/2026/02/PHOTO-2026-02-06-17-35-22-1-940x1253.jpg 940w, https://asvw.de/wp-content/uploads/2026/02/PHOTO-2026-02-06-17-35-22-1-460x613.jpg 460w, https://asvw.de/wp-content/uploads/2026/02/PHOTO-2026-02-06-17-35-22-1-300x400.jpg 300w, https://asvw.de/wp-content/uploads/2026/02/PHOTO-2026-02-06-17-35-22-1-220x293.jpg 220w, https://asvw.de/wp-content/uploads/2026/02/PHOTO-2026-02-06-17-35-22-1.jpg 1200w\" sizes=\"auto, (max-width: 768px) 100vw, 768px\" /></a></figure></figure>\n</div>\n\n\n<p class=\"wp-block-paragraph\">Die Ausschreibung folgt in Kürze.</p>\n",
+   "protected": false
+  },
+  "excerpt": {
+   "rendered": "<p>Hinweis: Aufgrund von vielfältigen Rückmeldungen wurde beschlossen den Namen &#8222;Sail 360&#8220; beizubehalten. Sail 360 – von Warnemünde nach Oslo 16. August · Offshore-Regatta · Herausforderung mit Tradition&nbsp; Der Spätsommer zeigt sich von seiner besten Seite – und genau dann beginnt euer Abenteuer. Am 16. August fällt in Warnemünde der Startschuss zum Spätsommer Cup (Sail 360), <!-- more-link -->[&hellip;] <a href=\"https://asvw.de/der-spaetsommer-cup-ist-zurueck-in-neuem-format/\" class=\"more more-link\"></a></p>\n",
+   "protected": false
+  },
+  "author": 87,
+  "featured_media": 0,
+  "comment_status": "closed",
+  "ping_status": "closed",
+  "sticky": false,
+  "template": "",
+  "format": "standard",
+  "meta": {
+   "footnotes": ""
+  },
+  "categories": [
+   4
+  ],
+  "tags": [],
+  "class_list": [
+   "post-4100",
+   "post",
+   "type-post",
+   "status-publish",
+   "format-standard",
+   "hentry",
+   "category-sail360"
+  ],
+  "_links": {
+   "self": [
+    {
+     "href": "https://asvw.de/wp-json/wp/v2/posts/4100",
+     "targetHints": {
+      "allow": [
+       "GET"
+      ]
+     }
+    }
+   ],
+   "collection": [
+    {
+     "href": "https://asvw.de/wp-json/wp/v2/posts"
+    }
+   ],
+   "about": [
+    {
+     "href": "https://asvw.de/wp-json/wp/v2/types/post"
+    }
+   ],
+   "author": [
+    {
+     "embeddable": true,
+     "href": "https://asvw.de/wp-json/wp/v2/users/87"
+    }
+   ],
+   "replies": [
+    {
+     "embeddable": true,
+     "href": "https://asvw.de/wp-json/wp/v2/comments?post=4100"
+    }
+   ],
+   "version-history": [
+    {
+     "count": 8,
+     "href": "https://asvw.de/wp-json/wp/v2/posts/4100/revisions"
+    }
+   ],
+   "predecessor-version": [
+    {
+     "id": 4134,
+     "href": "https://asvw.de/wp-json/wp/v2/posts/4100/revisions/4134"
+    }
+   ],
+   "wp:attachment": [
+    {
+     "href": "https://asvw.de/wp-json/wp/v2/media?parent=4100"
+    }
+   ],
+   "wp:term": [
+    {
+     "taxonomy": "category",
+     "embeddable": true,
+     "href": "https://asvw.de/wp-json/wp/v2/categories?post=4100"
+    },
+    {
+     "taxonomy": "post_tag",
+     "embeddable": true,
+     "href": "https://asvw.de/wp-json/wp/v2/tags?post=4100"
+    }
+   ],
+   "curies": [
+    {
+     "name": "wp",
+     "href": "https://api.w.org/{rel}",
+     "templated": true
+    }
+   ]
+  },
+  "_embedded": {
+   "author": [
+    {
+     "id": 87,
+     "name": "Author 87"
+    }
+   ]
+  }
+ }
+]

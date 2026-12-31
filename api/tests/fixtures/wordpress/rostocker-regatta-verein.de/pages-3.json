@@ -1,0 +1,341 @@
+[
+ {
+  "id": 4078,
+  "date": "2020-11-08T21:25:42",
+  "date_gmt": "2020-11-08T20:25:42",
+  "guid": {
+   "rendered": "http://rostocker-regatta-verein.de/?page_id=4078"
+  },
+  "modified": "2020-11-09T22:57:37",
+  "modified_gmt": "2020-11-09T21:57:37",
+  "slug": "partner",
+  "status": "publish",
+  "type": "page",
+  "link": "https://rostocker-regatta-verein.de/partner/",
+  "title": {
+   "rendered": "Partner"
+  },
+  "content": {
+   "rendered": "\n<p class=\"wp-block-paragraph\">Segeln ist nicht nur eine der schönsten Sportarten, sondern leider auch sehr teuer. Deshalb freuen wir uns, starke Sponsoren und Partner gefunden zu haben, die uns helfen, den Segelsport in Rostock voran zu treiben.</p>\n\n\n\n<h2 class=\"wp-block-heading\">Sponsoren</h2>\n\n\n\n<figure class=\"wp-block-image size-large\"><img loading=\"lazy\" decoding=\"async\" width=\"150\" height=\"150\" src=\"http://rostocker-regatta-verein.de/wp-content/uploads/2020/11/gothaer_qu_150.jpg\" alt=\"\" class=\"wp-image-4785\"/></figure>\n\n\n\n<h2 class=\"wp-block-heading\">Partner</h2>\n\n\n\n<div class=\"wp-block-columns is-layout-flex wp-container-core-columns-is-layout-7387b849 wp-block-columns-is-layout-flex\">\n<div class=\"wp-block-column is-layout-flow wp-block-column-is-layout-flow\">\n<div class=\"wp-block-image\"><figure class=\"aligncenter size-large\"><img loading=\"lazy\" decoding=\"async\" width=\"1024\" height=\"1024\" src=\"http://rostocker-regatta-verein.de/wp-content/uploads/2020/11/wiro-1024x1024.jpg\" alt=\"\" class=\"wp-image-3933\" srcset=\"https://rostocker-regatta-verein.de/wp-content/uploads/2020/11/wiro-1024x1024.jpg 1024w, https://rostocker-regatta-verein.de/wp-content/uploads/2020/11/wiro-300x300.jpg 300w, https://rostocker-regatta-verein.de/wp-content/uploads/2020/11/wiro-150x150.jpg 150w, https://rostocker-regatta-verein.de/wp-content/uploads/2020/11/wiro-768x769.jpg 768w, https://rostocker-regatta-verein.de/wp-content/uploads/2020/11/wiro-1534x1536.jpg 1534w\" sizes=\"auto, (max-width: 1024px) 100vw, 1024px\" /></figure></div>\n</div>\n\n\n\n<div class=\"wp-block-column is-layout-flow wp-block-column-is-layout-flow\">\n<div class=\"wp-block-image\"><figure class=\"aligncenter size-large\"><img loading=\"lazy\" decoding=\"async\" width=\"1024\" height=\"318\" src=\"http://rostocker-regatta-verein.de/wp-content/uploads/2020/11/OSPA_kurz_rot-1024x318.jpg\" alt=\"\" class=\"wp-image-4084\" srcset=\"https://rostocker-regatta-verein.de/wp-content/uploads/2020/11/OSPA_kurz_rot-1024x318.jpg 1024w, https://rostocker-regatta-verein.de/wp-content/uploads/2020/11/OSPA_kurz_rot-300x93.jpg 300w, https://rostocker-regatta-verein.de/wp-content/uploads/2020/11/OSPA_kurz_rot-768x238.jpg 768w, https://rostocker-regatta-verein.de/wp-content/uploads/2020/11/OSPA_kurz_rot-1536x477.jpg 1536w, https://rostocker-regatta-verein.de/wp-content/uploads/2020/11/OSPA_kurz_rot.jpg 2008w\" sizes=\"auto, (max-width: 1024px) 100vw, 1024px\" /></figure></div>\n\n\n</div>\n</div>\n",
+   "protected": false
+  },
+  "excerpt": {
+   "rendered": "<p>Segeln ist nicht nur eine der schönsten Sportarten, sondern leider auch sehr teuer. Deshalb freuen wir uns, starke Sponsoren und Partner gefunden zu haben, die uns helfen, den Segelsport in Rostock voran zu treiben. Sponsoren Partner</p>\n",
+   "protected": false
+  },
+  "author": 1,
+  "featured_media": 4785,
+  "parent": 0,
+  "menu_order": 0,
+  "comment_status": "closed",
+  "ping_status": "closed",
+  "template": "",
+  "meta": {
+   "site-sidebar-layout": "default",
+   "site-content-layout": "default",
+   "ast-site-content-layout": "default",
+   "site-content-style": "default",
+   "site-sidebar-style": "default",
+   "ast-global-header-display": "",
+   "ast-banner-title-visibility": "",
+   "ast-main-header-display": "",
+   "ast-hfb-above-header-display": "",
+   "ast-hfb-below-header-display": "",
+   "ast-hfb-mobile-header-display": "",
+   "site-post-title": "",
+   "ast-breadcrumbs-content": "",
+   "ast-featured-img": "",
+   "footer-sml-layout": "",
+   "ast-disable-related-posts": "",
+   "theme-transparent-header-meta": "default",
+   "adv-header-id-meta": "",
+   "stick-header-meta": "",
+   "header-above-stick-meta": "",
+   "header-main-stick-meta": "",
+   "header-below-stick-meta": "",
+   "astra-migrate-meta-layouts": "default",
+   "ast-page-background-enabled": "default",
+   "ast-page-background-meta": {
+    "desktop": {
+     "background-color": "",
+     "background-image": "",
+     "background-repeat": "repeat",
+     "background-position": "center center",
+     "background-size": "auto",
+     "background-attachment": "scroll",
+     "background-type": "",
+     "background-media": "",
+     "overlay-type": "",
+     "overlay-color": "",
+     "overlay-opacity": "",
+     "overlay-gradient": ""
+    },
+    "tablet": {
+     "background-color": "",
+     "background-image": "",
+     "background-repeat": "repeat",
+     "background-position": "center center",
+     "background-size": "auto",
+     "background-attachment": "scroll",
+     "background-type": "",
+     "background-media": "",
+     "overlay-type": "",
+     "overlay-color": "",
+     "overlay-opacity": "",
+     "overlay-gradient": ""
+    },
+    "mobile": {
+     "background-color": "",
+     "background-image": "",
+     "background-repeat": "repeat",
+     "background-position": "center center",
+     "background-size": "auto",
+     "background-attachment": "scroll",
+     "background-type": "",
+     "background-media": "",
+     "overlay-type": "",
+     "overlay-color": "",
+     "overlay-opacity": "",
+     "overlay-gradient": ""
+    }
+   },
+   "ast-content-background-meta": {
+    "desktop": {
+     "background-color": "var(--ast-global-color-5)",
+     "background-image": "",
+     "background-repeat": "repeat",
+     "background-position": "center center",
+     "background-size": "auto",
+     "background-attachment": "scroll",
+     "background-type": "",
+     "background-media": "",
+     "overlay-type": "",
+     "overlay-color": "",
+     "overlay-opacity": "",
+     "overlay-gradient": ""
+    },
+    "tablet": {
+     "background-color": "var(--ast-global-color-5)",
+     "background-image": "",
+     "background-repeat": "repeat",
+     "background-position": "center center",
+     "background-size": "auto",
+     "background-attachment": "scroll",
+     "background-type": "",
+     "background-media": "",
+     "overlay-type": "",
+     "overlay-color": "",
+     "overlay-opacity": "",
+     "overlay-gradient": ""
+    },
+    "mobile": {
+     "background-color": "var(--ast-global-color-5)",
+     "background-image": "",
+     "background-repeat": "repeat",
+     "background-position": "center center",
+     "background-size": "auto",
+     "background-attachment": "scroll",
+     "background-type": "",
+     "background-media": "",
+     "overlay-type": "",
+     "overlay-color": "",
+     "overlay-opacity": "",
+     "overlay-gradient": ""
+    }
+   },
+   "jetpack_seo_llms_txt_always_include": false,
+   "_jetpack_hide_featured_image": false,
+   "_jetpack_featured_image_duplicate_dismissed": 0,
+   "footnotes": ""
+  },
+  "class_list": [
+   "post-4078",
+   "page",
+   "type-page",
+   "status-publish",
+   "has-post-thumbnail",
+   "hentry"
+  ],
+  "jetpack_sharing_enabled": true,
+  "jetpack_likes_enabled": false,
+  "_links": {
+   "self": [
+    {
+     "href": "https://rostocker-regatta-verein.de/wp-json/wp/v2/pages/4078",
+     "targetHints": {
+      "allow": [
+       "GET"
+      ]
+     }
+    }
+   ],
+   "collection": [
+    {
+     "href": "https://rostocker-regatta-verein.de/wp-json/wp/v2/pages"
+    }
+   ],
+   "about": [
+    {
+     "href": "https://rostocker-regatta-verein.de/wp-json/wp/v2/types/page"
+    }
+   ],
+   "author": [
+    {
+     "embeddable": true,
+     "href": "https://rostocker-regatta-verein.de/wp-json/wp/v2/users/1"
+    }
+   ],
+   "replies": [
+    {
+     "embeddable": true,
+     "href": "https://rostocker-regatta-verein.de/wp-json/wp/v2/comments?post=4078"
+    }
+   ],
+   "version-history": [
+    {
+     "count": 7,
+     "href": "https://rostocker-regatta-verein.de/wp-json/wp/v2/pages/4078/revisions"
+    }
+   ],
+   "predecessor-version": [
+    {
+     "id": 5319,
+     "href": "https://rostocker-regatta-verein.de/wp-json/wp/v2/pages/4078/revisions/5319"
+    }
+   ],
+   "wp:featuredmedia": [
+    {
+     "embeddable": true,
+     "href": "https://rostocker-regatta-verein.de/wp-json/wp/v2/media/4785"
+    }
+   ],
+   "wp:attachment": [
+    {
+     "href": "https://rostocker-regatta-verein.de/wp-json/wp/v2/media?parent=4078"
+    }
+   ],
+   "curies": [
+    {
+     "name": "wp",
+     "href": "https://api.w.org/{rel}",
+     "templated": true
+    }
+   ]
+  },
+  "_embedded": {
+   "author": [
+    {
+     "id": 1,
+     "name": "Author 1"
+    }
+   ],
+   "wp:featuredmedia": [
+    {
+     "id": 4785,
+     "date": "2020-11-08T23:16:54",
+     "slug": "gothaer_qu_150",
+     "type": "attachment",
+     "link": "https://rostocker-regatta-verein.de/2019/07/10/3464/gothaer_qu_150/",
+     "title": {
+      "rendered": "gothaer_qu_150"
+     },
+     "author": 1,
+     "featured_media": 0,
+     "jetpack_sharing_enabled": true,
+     "jetpack_likes_enabled": false,
+     "caption": {
+      "rendered": ""
+     },
+     "alt_text": "",
+     "media_type": "image",
+     "mime_type": "image/jpeg",
+     "media_details": {
+      "width": 150,
+      "height": 150,
+      "file": "2020/11/gothaer_qu_150.jpg",
+      "sizes": {
+       "thumbnail": {
+        "file": "gothaer_qu_150-150x150.jpg",
+        "width": 150,
+        "height": 150,
+        "mime_type": "image/jpeg",
+        "source_url": "https://rostocker-regatta-verein.de/wp-content/uploads/2020/11/gothaer_qu_150-150x150.jpg"
+       },
+       "full": {
+        "file": "gothaer_qu_150.jpg",
+        "width": 150,
+        "height": 150,
+        "mime_type": "image/jpeg",
+        "source_url": "https://rostocker-regatta-verein.de/wp-content/uploads/2020/11/gothaer_qu_150.jpg"
+       }
+      },
+      "image_meta": {
+       "aperture": "0",
+       "credit": "",
+       "camera": "",
+       "caption": "",
+       "created_timestamp": "0",
+       "copyright": "",
+       "focal_length": "0",
+       "iso": "0",
+       "shutter_speed": "0",
+       "title": "",
+       "orientation": "1",
+       "keywords": []
+      }
+     },
+     "source_url": "https://rostocker-regatta-verein.de/wp-content/uploads/2020/11/gothaer_qu_150.jpg",
+     "_links": {
+      "self": [
+       {
+        "href": "https://rostocker-regatta-verein.de/wp-json/wp/v2/media/4785",
+        "targetHints": {
+         "allow": [
+          "GET"
+         ]
+        }
+       }
+      ],
+      "collection": [
+       {
+        "href": "https://rostocker-regatta-verein.de/wp-json/wp/v2/media"
+       }
+      ],
+      "about": [
+       {
+        "href": "https://rostocker-regatta-verein.de/wp-json/wp/v2/types/attachment"
+       }
+      ],
+      "author": [
+       {
+        "embeddable": true,
+        "href": "https://rostocker-regatta-verein.de/wp-json/wp/v2/users/1"
+       }
+      ],
+      "replies": [
+       {
+        "embeddable": true,
+        "href": "https://rostocker-regatta-verein.de/wp-json/wp/v2/comments?post=4785"
+       }
+      ],
+      "wp:attached-to": [
+       {
+        "embeddable": true,
+        "post_type": "post",
+        "id": 3464,
+        "href": "https://rostocker-regatta-verein.de/wp-json/wp/v2/posts/3464"
+       }
+      ],
+      "curies": [
+       {
+        "name": "wp",
+        "href": "https://api.w.org/{rel}",
+        "templated": true
+       }
+      ]
+     }
+    }
+   ]
+  }
+ }
+]

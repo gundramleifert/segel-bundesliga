@@ -313,9 +313,19 @@ class TestRegisteringASquad:
         assert {m["id"] for m in afterwards.json()["members"]} == set(people[:2])
 
     async def test_a_club_that_is_not_theirs_registers_nobody(self, client, caplog):
-        team_id, club_id = await series_registration()
+        team_id, _ = await series_registration()
+        # Another club, made here — `club_id + 1` was one only while some test had made it.
+        async with SessionLocal() as session:
+            other_club = (
+                await session.execute(select(Club).where(Club.slug == "sq-not-theirs"))
+            ).scalar_one_or_none()
+            if other_club is None:
+                other_club = Club(slug="sq-not-theirs", name="Not Theirs Club", short_name="NTC")
+                session.add(other_club)
+                await session.commit()
+            other_id = other_club.id
         other = await as_role(
-            client, caplog, "kd6@example.com", Role.TEAM_MANAGER, club_id=club_id + 1
+            client, caplog, "kd6@example.com", Role.TEAM_MANAGER, club_id=other_id
         )
         response = await client.put(
             f"/api/admin/teams/{team_id}/members", headers=other, json={"members": []}

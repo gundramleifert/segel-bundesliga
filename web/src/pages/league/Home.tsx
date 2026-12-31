@@ -8,9 +8,10 @@ import { Card, CardRow, Columns, MediaCard, TextCard, tone } from "../../compone
 import { Block, DepthPage, useLeagues } from "../../components/site/Frame";
 import { Img } from "../../components/site/Media";
 import { JsonLd } from "../../components/JsonLd";
-import { ASSOCIATION_NAME, BOARD, MEMBER_LEAGUES, homeOf, leagueAbout, useAssociation, useLocalized, useNews, type ArticleSummary } from "../../content";
+import { MEMBER_LEAGUES, boardPhoto, homeOf, useLocalized, useNews, useSiteAbout, type ArticleSummary } from "../../content";
 import { sportsOrganization } from "../../lib/jsonLd";
 import { actsOf, currentAct, href } from "../../lib/site";
+import { useSite } from "../../lib/useSite";
 import { NewsTiles } from "./LeagueHome";
 import { StateBadge, actDates, useActTitle } from "./shared";
 
@@ -21,7 +22,9 @@ export function AssociationHome() {
   const localized = useLocalized();
   const actTitle = useActTitle();
   const leagues = useLeagues();
-  const association = useAssociation().data;
+  const site = useSite();
+  const association = useSiteAbout();
+  const board = association?.board ?? [];
   const news = useNews().data ?? [];
   // From the association's home a post opens in its first tag, Verein first (Story R-1).
   const articleHref = (n: ArticleSummary) => href.article(homeOf(n), n.slug);
@@ -32,7 +35,7 @@ export function AssociationHome() {
       id: "now",
       label: t("chapters.now"),
       // The page's one h1 names the page; every other chapter is titled with its name.
-      title: ASSOCIATION_NAME,
+      title: site?.name ?? "",
       // The competitions in one chapter: what each is sailing now and what each is, on
       // one card — once a list here and the same four leagues as cards in a second one.
       body: (
@@ -41,7 +44,7 @@ export function AssociationHome() {
           {leagues.map((l, i) => {
             const season = seasons[i]?.data;
             const act = season ? currentAct(actsOf(season)) : null;
-            const about = leagueAbout(l.slug);
+            const about = l.about;
             return (
               <li key={l.slug}>
                 <Card to={href.league(l.slug)} className="flex h-full flex-col p-5">
@@ -86,7 +89,7 @@ export function AssociationHome() {
       title: t("chapters.forClubs"),
       body: (
         <>
-        <TextCard className="text-lg">{association ? localized(association.service) : null}</TextCard>
+        <TextCard className="text-lg">{association?.service ? localized(association.service) : null}</TextCard>
         <CardRow testId="site-home-services">
           {(["pairing", "results", "live", "waivers", "expenses", "own"] as const).map((k) => (
             <li key={k}>
@@ -105,38 +108,42 @@ export function AssociationHome() {
       label: t("chapters.about"),
       title: t("chapters.about"),
       more: { to: href.about(), label: t("home.aboutMore") },
-      // The text and the board each a card, side by side on a wide screen.
-      body: (
+      // The text and the board each a card, side by side on a wide screen. Nothing said
+      // about the site (its row's `about` empty): no chapter.
+      body: association && (
         <Columns>
-          {association && (
-            <TextCard>
-              <p className="text-lg text-foreground">{t("home.founded", { date: localized(association.founded) })}</p>
-              <p className="mt-3 leading-relaxed">{localized(association.history)}</p>
-              <p className="mt-3 text-sm text-muted">{localized(association.record)}</p>
-            </TextCard>
+          <TextCard>
+            {association.founded && <p className="text-lg text-foreground">{t("home.founded", { date: localized(association.founded) })}</p>}
+            {association.history && <p className="mt-3 leading-relaxed">{localized(association.history)}</p>}
+            {association.record && <p className="mt-3 text-sm text-muted">{localized(association.record)}</p>}
+          </TextCard>
+          {board.length > 0 && (
+            <Card className="p-4 sm:p-5">
+              <ul className="space-y-3">
+                {board.map((b) => {
+                  const photo = boardPhoto(b, site?.name ?? "");
+                  return (
+                    <li key={b.name} className="flex items-center gap-3">
+                      <span className="size-12 shrink-0 overflow-hidden rounded-full bg-default">
+                        {photo && <Img photo={photo} />}
+                      </span>
+                      <span className="text-sm">
+                        <b className="block">{b.name}</b>
+                        <span className="text-muted">{localized(b.role)}</span>
+                      </span>
+                    </li>
+                  );
+                })}
+              </ul>
+            </Card>
           )}
-          <Card className="p-4 sm:p-5">
-            <ul className="space-y-3">
-              {BOARD.map((b) => (
-                <li key={b.name} className="flex items-center gap-3">
-                  <span className="size-12 shrink-0 overflow-hidden rounded-full bg-default">
-                    <Img photo={b.photo} />
-                  </span>
-                  <span className="text-sm">
-                    <b className="block">{b.name}</b>
-                    <span className="text-muted">{localized(b.role)}</span>
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </Card>
         </Columns>
       ),
     },
   ];
   return (
     <>
-      <JsonLd data={sportsOrganization(ASSOCIATION_NAME, window.location.origin, leagues)} testId="site-home-json-ld" />
+      <JsonLd data={sportsOrganization(site?.name ?? "", window.location.origin, leagues)} testId="site-home-json-ld" />
       <ChapterScroller chapters={chapters} />
     </>
   );
@@ -146,7 +153,8 @@ export function AssociationHome() {
 export function AssociationAboutPage() {
   const { t } = useTranslation("site");
   const localized = useLocalized();
-  const association = useAssociation().data;
+  const site = useSite();
+  const association = useSiteAbout();
   const members = useQueries({ queries: MEMBER_LEAGUES.map((l) => getGetLeagueSeasonQueryOptions(l)) });
   // The member leagues' clubs, once — each season names its own (Story B-14).
   // Sorted by abbreviation, as the league office asked (feedback #7).
@@ -154,24 +162,26 @@ export function AssociationAboutPage() {
     ...new Map(members.flatMap((m) => m.data?.clubs ?? []).map((c) => [c.id, c])).values(),
   ].sort((a, b) => a.short_name.localeCompare(b.short_name, "de"));
   return (
-    <DepthPage league={null} title={ASSOCIATION_NAME} kicker={t("home.aboutKicker")}>
+    <DepthPage league={null} title={site?.name ?? ""} kicker={t("home.aboutKicker")}>
       {association && (
         <>
           <TextCard className="mb-10">
-            <p className="text-lg leading-relaxed">{localized(association.history)}</p>
-            <p className={`mt-3 ${tone.faint}`}>{localized(association.record)}</p>
+            {association.history && <p className="text-lg leading-relaxed">{localized(association.history)}</p>}
+            {association.record && <p className={`mt-3 ${tone.faint}`}>{localized(association.record)}</p>}
           </TextCard>
         </>
       )}
-      <Block title={t("home.board")}>
-        <CardRow>
-          {BOARD.map((b) => (
-            <li key={b.name}>
-              <MediaCard image={b.photo} aspect="aspect-[4/5]" title={b.name} text={localized(b.role)} />
-            </li>
-          ))}
-        </CardRow>
-      </Block>
+      {(association?.board ?? []).length > 0 && (
+        <Block title={t("home.board")}>
+          <CardRow>
+            {(association?.board ?? []).map((b) => (
+              <li key={b.name}>
+                <MediaCard image={boardPhoto(b, site?.name ?? "")} aspect="aspect-[4/5]" title={b.name} text={localized(b.role)} />
+              </li>
+            ))}
+          </CardRow>
+        </Block>
+      )}
       {clubs.length > 0 && (
         <Block title={t("home.members", { count: clubs.length })}>
           <Card className="p-4">

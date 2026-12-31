@@ -289,3 +289,95 @@ Endpoints: `GET /api/media?league=`
 
 Tests: `api/tests/stories/test_media_public.py`,
 `e2e/media-public.spec.ts::R-3: the league's media page shows the library`
+
+## The site's own pages
+
+### R-4 ● Write the site's own pages
+As **editorial** I want to **write the site's own pages — *Über uns*, *Satzung*,
+*Jugendsport* — and order them**, so that **a club's site is its own pages without a line of
+code** (`docs/PLAN_CLUB_SITE.md` C-3).
+
+Acceptance criteria:
+- **The site's `editor` writes them** (and its `admin` through the model) — a series' or an
+  event's editor does not: the pages are the site's.
+- A page has a **title, a path** (`/<slug>`, flat — a child's too; made from the title,
+  changeable, unique; never a first segment the app uses — derived from its routes,
+  `app/reserved_paths.txt` — nor a league's), **a short preview**,
+  **the text** (rich text, cleaned on write like a post's), **a picture from the library**,
+  **its place** in the order and **a parent**, or none. A page is **a draft until published**;
+  the public site does not show a draft and its address answers 404.
+- **A page without a parent is a chapter** of the club's home page and an entry in the
+  top row; **its children are listed on its own page**.
+- **A changed path leaves the old one leading to the page** (an old address, Story
+  [A-17](administration.md#a-17--bring-a-clubs-wordpress-site-over)).
+- **A page is served at its path**: an address no route of the app knows is asked of the
+  pages, published only.
+- **Editorial keeps them in the league office's *Pages* section** (`/office/pages`): every
+  page, drafts too, as a tree in its order — each child under its parent, a draft and the
+  legal notice and privacy policy marked. **↑ / ↓ move a page among its siblings**; a new
+  page comes last among its siblings. ＋ opens `/office/pages/new`; a page is edited at
+  `/office/pages/<id>` — title, path, preview, the text in the editor posts are written
+  in, the picture from the library, the parent; saved as a draft, published, withdrawn,
+  deleted (its children move up).
+- **A refusal is worded**, never a bare code: a path the app uses (`site-page-path-reserved`),
+  another page's path (`site-page-path-taken`), unpublishing or deleting the legal notice
+  or the privacy policy (`site-page-is-legal`), a page under its own child
+  (`site-page-parent-loop`).
+- **The pen is on the page itself**: an editor reading a page at its path sees the pen on
+  it, leading to that page's editor (`EditPen`); a reader sees none.
+
+Frontend: `web/src/pages/site/PathFallback.tsx`, `web/src/pages/office/Pages.tsx`,
+`web/src/pages/office/PageEdit.tsx`, `web/src/pages/site/SitePage.tsx`, `web/src/lib/sitePages.ts`
+
+Tests: `api/tests/stories/test_site.py::TestTheSitesPages`,
+`api/tests/architecture/test_rules.py::test_reserved_paths_are_the_routes`,
+`e2e/club-site.spec.ts::R-4: editorial writes the site's own pages`,
+`e2e/club-site.spec.ts::A-16/R-4: the association's settings and pages in its office`,
+`web/tests/test_site_pages.ts`,
+`web/tests/test_workspace.ts`
+
+## News from other sites
+
+### R-5 ● Gather the news of other sites from their feeds
+As **editorial** I want to **name the feeds of other sites — the member clubs' — and have
+their newest headlines gathered on a page of ours**, so that **the site shows what happens
+in its clubs without anyone copying it over** (`docs/PLAN_CLUB_SITE.md` § 3.5, phase C-5;
+the RRV's *Vereinsleben*).
+
+Acceptance criteria:
+- **The site's `editor` keeps the feeds** (and its `admin` through the model) — a series'
+  or an event's editor does not. A feed is **an address (RSS or Atom), a label** — the
+  source a reader sees, *MYCR* — **optionally the club it belongs to, and its place** in
+  the order. Editorial adds, relabels, reorders and removes feeds; removing one removes
+  its headlines.
+- **The site fetches every feed each hour** by itself, on the server's own schedule (as
+  it fetches SAP's results), and editorial can **fetch one now**. A fetch goes only to
+  a public internet address, with a size and time limit, as a picture from a web address
+  does, and names the site, never a person.
+- **What is kept is a cache that links out**: per headline its title, its date, the
+  feed's own short summary as plain text — never the article — and the link to it. At
+  most 20 per feed, the newest; a headline the feed sends again is not kept twice (by
+  its id, else its link); older ones are dropped. Nothing gathered is edited here or
+  becomes a post of ours.
+- **A feed that fails keeps its headlines** and shows editorial **its last error** —
+  unreachable, not a feed, too large, not on the public internet — with when it was last
+  fetched and how many headlines it holds. A broken feed never breaks a page.
+- **Which page shows them is editorial's choice**: a page of the site's own (Story
+  [R-4](#r-4--write-the-sites-own-pages)) is marked *shows the gathered news*, and lists
+  them under its text (Story [B-25](visitor.md#b-25--news-gathered-from-other-sites)). A
+  site that names no feeds shows nothing — the association's, as before.
+- **Editorial keeps them in the league office's *Feeds* section** (`/office/feeds`):
+  each feed with its label, address, club, status and ↑ / ↓; ＋ adds one.
+- **A refusal is worded**: an address that is no web address (`feed-url-invalid`), a feed
+  the site already has (`feed-url-taken`), an unknown feed (`feed-not-found`).
+
+Endpoints: `GET/POST /api/admin/site/feeds`, `PATCH/DELETE /api/admin/site/feeds/{feed_id}`,
+`POST /api/admin/site/feeds/{feed_id}/fetch`
+
+Frontend: `web/src/pages/office/Feeds.tsx`, `web/src/pages/office/PageEdit.tsx`
+
+Tests: `api/tests/unit/test_feed_parsing.py`,
+`api/tests/stories/test_feeds.py::TestKeepingFeeds`,
+`api/tests/stories/test_feeds.py::TestFetching`,
+`e2e/gathered.spec.ts::R-5: editorial keeps the feeds of other sites`,
+`web/tests/test_workspace.ts`

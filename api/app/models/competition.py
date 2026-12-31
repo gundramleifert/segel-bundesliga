@@ -89,6 +89,9 @@ class League(Base, TimestampMixin):
     event_term: Mapped[str] = mapped_column(
         String(16), default=EventTerm.NAME, server_default=EventTerm.NAME
     )
+    # What the league is and what is at stake — an intro and its facts, each in the site's
+    # two languages (`schemas.public.LeagueAbout`): content, never code (Story A-16).
+    about: Mapped[dict[str, Any] | None] = mapped_column(JSON, default=None)
 
     series: Mapped[list[Series]] = relationship(back_populates="league")
 

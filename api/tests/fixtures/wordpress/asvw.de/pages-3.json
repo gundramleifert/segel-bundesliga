@@ -1,0 +1,328 @@
+[
+ {
+  "id": 3623,
+  "date": "2022-04-11T12:16:03",
+  "date_gmt": "2022-04-11T10:16:03",
+  "guid": {
+   "rendered": "https://asvw.de/?page_id=3623"
+  },
+  "modified": "2023-04-04T13:15:08",
+  "modified_gmt": "2023-04-04T11:15:08",
+  "slug": "mitgliederliste",
+  "status": "publish",
+  "type": "page",
+  "link": "https://asvw.de/mitgliederliste/",
+  "title": {
+   "rendered": "Mitgliederliste"
+  },
+  "content": {
+   "rendered": "",
+   "protected": true
+  },
+  "excerpt": {
+   "rendered": "",
+   "protected": true
+  },
+  "author": 59,
+  "featured_media": 0,
+  "parent": 0,
+  "menu_order": 0,
+  "comment_status": "closed",
+  "ping_status": "closed",
+  "template": "",
+  "meta": {
+   "footnotes": ""
+  },
+  "class_list": [
+   "post-3623",
+   "page",
+   "type-page",
+   "status-publish",
+   "post-password-required",
+   "hentry"
+  ],
+  "_links": {
+   "self": [
+    {
+     "href": "https://asvw.de/wp-json/wp/v2/pages/3623",
+     "targetHints": {
+      "allow": [
+       "GET"
+      ]
+     }
+    }
+   ],
+   "collection": [
+    {
+     "href": "https://asvw.de/wp-json/wp/v2/pages"
+    }
+   ],
+   "about": [
+    {
+     "href": "https://asvw.de/wp-json/wp/v2/types/page"
+    }
+   ],
+   "author": [
+    {
+     "embeddable": true,
+     "href": "https://asvw.de/wp-json/wp/v2/users/59"
+    }
+   ],
+   "replies": [
+    {
+     "embeddable": true,
+     "href": "https://asvw.de/wp-json/wp/v2/comments?post=3623"
+    }
+   ],
+   "version-history": [
+    {
+     "count": 5,
+     "href": "https://asvw.de/wp-json/wp/v2/pages/3623/revisions"
+    }
+   ],
+   "predecessor-version": [
+    {
+     "id": 3632,
+     "href": "https://asvw.de/wp-json/wp/v2/pages/3623/revisions/3632"
+    }
+   ],
+   "wp:attachment": [
+    {
+     "href": "https://asvw.de/wp-json/wp/v2/media?parent=3623"
+    }
+   ],
+   "curies": [
+    {
+     "name": "wp",
+     "href": "https://api.w.org/{rel}",
+     "templated": true
+    }
+   ]
+  },
+  "_embedded": {
+   "author": [
+    {
+     "id": 59,
+     "name": "Author 59"
+    }
+   ]
+  }
+ },
+ {
+  "id": 3607,
+  "date": "2022-03-29T20:31:38",
+  "date_gmt": "2022-03-29T18:31:38",
+  "guid": {
+   "rendered": "https://asvw.de/?page_id=3607"
+  },
+  "modified": "2022-04-11T12:58:30",
+  "modified_gmt": "2022-04-11T10:58:30",
+  "slug": "eintrag-mitgliederliste",
+  "status": "publish",
+  "type": "page",
+  "link": "https://asvw.de/eintrag-mitgliederliste/",
+  "title": {
+   "rendered": "Eintrag in Mitgliederliste"
+  },
+  "content": {
+   "rendered": "",
+   "protected": true
+  },
+  "excerpt": {
+   "rendered": "",
+   "protected": true
+  },
+  "author": 59,
+  "featured_media": 0,
+  "parent": 0,
+  "menu_order": 0,
+  "comment_status": "closed",
+  "ping_status": "closed",
+  "template": "",
+  "meta": {
+   "footnotes": ""
+  },
+  "class_list": [
+   "post-3607",
+   "page",
+   "type-page",
+   "status-publish",
+   "post-password-required",
+   "hentry"
+  ],
+  "_links": {
+   "self": [
+    {
+     "href": "https://asvw.de/wp-json/wp/v2/pages/3607",
+     "targetHints": {
+      "allow": [
+       "GET"
+      ]
+     }
+    }
+   ],
+   "collection": [
+    {
+     "href": "https://asvw.de/wp-json/wp/v2/pages"
+    }
+   ],
+   "about": [
+    {
+     "href": "https://asvw.de/wp-json/wp/v2/types/page"
+    }
+   ],
+   "author": [
+    {
+     "embeddable": true,
+     "href": "https://asvw.de/wp-json/wp/v2/users/59"
+    }
+   ],
+   "replies": [
+    {
+     "embeddable": true,
+     "href": "https://asvw.de/wp-json/wp/v2/comments?post=3607"
+    }
+   ],
+   "version-history": [
+    {
+     "count": 5,
+     "href": "https://asvw.de/wp-json/wp/v2/pages/3607/revisions"
+    }
+   ],
+   "predecessor-version": [
+    {
+     "id": 3618,
+     "href": "https://asvw.de/wp-json/wp/v2/pages/3607/revisions/3618"
+    }
+   ],
+   "wp:attachment": [
+    {
+     "href": "https://asvw.de/wp-json/wp/v2/media?parent=3607"
+    }
+   ],
+   "curies": [
+    {
+     "name": "wp",
+     "href": "https://api.w.org/{rel}",
+     "templated": true
+    }
+   ]
+  },
+  "_embedded": {
+   "author": [
+    {
+     "id": 59,
+     "name": "Author 59"
+    }
+   ]
+  }
+ },
+ {
+  "id": 11,
+  "date": "2014-09-13T15:46:51",
+  "date_gmt": "2014-09-13T13:46:51",
+  "guid": {
+   "rendered": "http://asvw.de/?page_id=11"
+  },
+  "modified": "2026-05-31T14:53:32",
+  "modified_gmt": "2026-05-31T12:53:32",
+  "slug": "impressum",
+  "status": "publish",
+  "type": "page",
+  "link": "https://asvw.de/impressum/",
+  "title": {
+   "rendered": "Impressum"
+  },
+  "content": {
+   "rendered": "<div id=\"fb-root\"></div>\n<h2>Angaben gemäß § 5 TMG:</h2>\n<p>Akademischer SegelVerein Warnemünde e.V.<br />\nYachthafen Mittelmole<br />\nAm Bahnhof 3<br />\n18119 Rostock &#8211; Warnemünde</p>\n<h2>Vertreten durch:</h2>\n<p>1. Johannes Höhn</p>\n<p>Mail: vorsitzender@asvw.de</p>\n<h2>Registereintrag:</h2>\n<p>Eintragung im Vereinsregister.<br />\nRegistergericht: Rostock<br />\nRegisternummer: VR 461</p>\n<h2>Bildquellen</h2>\n<p>Bild Startseite Kopfbereich: Ⓒ Felicitas Vorbeck</p>\n<h2>Haftungsausschluss (Disclaimer)</h2>\n<h3><strong>Haftung für Inhalte</strong></h3>\n<p>Als Diensteanbieter sind wir gemäß § 7 Abs.1 TMG für eigene Inhalte auf diesen Seiten nach den allgemeinen Gesetzen verantwortlich. Nach §§ 8 bis 10 TMG sind wir als Diensteanbieter jedoch nicht verpflichtet, übermittelte oder gespeicherte fremde Informationen zu überwachen oder nach Umständen zu forschen, die auf eine rechtswidrige Tätigkeit hinweisen. Verpflichtungen zur Entfernung oder Sperrung der Nutzung von Informationen nach den allgemeinen Gesetzen bleiben hiervon unberührt. Eine diesbezügliche Haftung ist jedoch erst ab dem Zeitpunkt der Kenntnis einer konkreten Rechtsverletzung möglich. Bei Bekanntwerden von entsprechenden Rechtsverletzungen werden wir diese Inhalte umgehend entfernen.</p>\n<h3><strong>Haftung für Links</strong></h3>\n<p>Unser Angebot enthält Links zu externen Webseiten Dritter, auf deren Inhalte wir keinen Einfluss haben. Deshalb können wir für diese fremden Inhalte auch keine Gewähr übernehmen. Für die Inhalte der verlinkten Seiten ist stets der jeweilige Anbieter oder Betreiber der Seiten verantwortlich. Die verlinkten Seiten wurden zum Zeitpunkt der Verlinkung auf mögliche Rechtsverstöße überprüft. Rechtswidrige Inhalte waren zum Zeitpunkt der Verlinkung nicht erkennbar. Eine permanente inhaltliche Kontrolle der verlinkten Seiten ist jedoch ohne konkrete Anhaltspunkte einer Rechtsverletzung nicht zumutbar. Bei Bekanntwerden von Rechtsverletzungen werden wir derartige Links umgehend entfernen.</p>\n<h3><strong>Urheberrecht</strong></h3>\n<p>Die durch die Seitenbetreiber erstellten Inhalte und Werke auf diesen Seiten unterliegen dem deutschen Urheberrecht. Die Vervielfältigung, Bearbeitung, Verbreitung und jede Art der Verwertung außerhalb der Grenzen des Urheberrechtes bedürfen der schriftlichen Zustimmung des jeweiligen Autors bzw. Erstellers. Downloads und Kopien dieser Seite sind nur für den privaten, nicht kommerziellen Gebrauch gestattet. Soweit die Inhalte auf dieser Seite nicht vom Betreiber erstellt wurden, werden die Urheberrechte Dritter beachtet. Insbesondere werden Inhalte Dritter als solche gekennzeichnet. Sollten Sie trotzdem auf eine Urheberrechtsverletzung aufmerksam werden, bitten wir um einen entsprechenden Hinweis. Bei Bekanntwerden von Rechtsverletzungen werden wir derartige Inhalte umgehend entfernen.</p>\n<p><em>Quellverweis: <a href=\"http://www.e-recht24.de/muster-disclaimer.html\" target=\"_blank\" rel=\"nofollow noopener\">eRecht24</a></em></p>\n",
+   "protected": false
+  },
+  "excerpt": {
+   "rendered": "<p>Angaben gemäß § 5 TMG: Akademischer SegelVerein Warnemünde e.V. Yachthafen Mittelmole Am Bahnhof 3 18119 Rostock &#8211; Warnemünde Vertreten durch: 1. Johannes Höhn Mail: vorsitzender@asvw.de Registereintrag: Eintragung im Vereinsregister. Registergericht: Rostock Registernummer: VR 461 Bildquellen Bild Startseite Kopfbereich: Ⓒ Felicitas Vorbeck Haftungsausschluss (Disclaimer) Haftung für Inhalte Als Diensteanbieter sind wir gemäß § 7 Abs.1 TMG <!-- more-link -->[&hellip;] <a href=\"https://asvw.de/impressum/\" class=\"more more-link\"></a></p>\n",
+   "protected": false
+  },
+  "author": 21,
+  "featured_media": 0,
+  "parent": 0,
+  "menu_order": 0,
+  "comment_status": "closed",
+  "ping_status": "closed",
+  "template": "",
+  "meta": {
+   "footnotes": ""
+  },
+  "class_list": [
+   "post-11",
+   "page",
+   "type-page",
+   "status-publish",
+   "hentry"
+  ],
+  "_links": {
+   "self": [
+    {
+     "href": "https://asvw.de/wp-json/wp/v2/pages/11",
+     "targetHints": {
+      "allow": [
+       "GET"
+      ]
+     }
+    }
+   ],
+   "collection": [
+    {
+     "href": "https://asvw.de/wp-json/wp/v2/pages"
+    }
+   ],
+   "about": [
+    {
+     "href": "https://asvw.de/wp-json/wp/v2/types/page"
+    }
+   ],
+   "author": [
+    {
+     "embeddable": true,
+     "href": "https://asvw.de/wp-json/wp/v2/users/21"
+    }
+   ],
+   "replies": [
+    {
+     "embeddable": true,
+     "href": "https://asvw.de/wp-json/wp/v2/comments?post=11"
+    }
+   ],
+   "version-history": [
+    {
+     "count": 19,
+     "href": "https://asvw.de/wp-json/wp/v2/pages/11/revisions"
+    }
+   ],
+   "predecessor-version": [
+    {
+     "id": 4155,
+     "href": "https://asvw.de/wp-json/wp/v2/pages/11/revisions/4155"
+    }
+   ],
+   "wp:attachment": [
+    {
+     "href": "https://asvw.de/wp-json/wp/v2/media?parent=11"
+    }
+   ],
+   "curies": [
+    {
+     "name": "wp",
+     "href": "https://api.w.org/{rel}",
+     "templated": true
+    }
+   ]
+  },
+  "_embedded": {
+   "author": [
+    {
+     "id": 21,
+     "name": "Author 21"
+    }
+   ]
+  }
+ }
+]

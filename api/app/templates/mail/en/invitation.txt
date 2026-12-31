@@ -1,11 +1,11 @@
 {#- Story V-16: a club invites someone to an account. -#}
 {% extends "en/_base.txt" %}
-{% block subject %}{{ club }} invites you to the Deutsche Segel-Liga{% endblock %}
+{% block subject %}{{ club }} invites you to {{ site_name }}{% endblock %}
 {% block reason %}your club {{ club }} invited you to an account on our website{% endblock %}
 {% block body %}
 Hello {{ first_name }},
 
-{{ inviter }} of {{ club }} invites you to the website of the Deutsche Segel-Liga. Open this
+{{ inviter }} of {{ club }} invites you to the website of {{ site_name }}. Open this
 link to get your account — your address is confirmed by it — and to become a member of
 {{ club }}:
 

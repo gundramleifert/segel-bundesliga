@@ -50,6 +50,7 @@ from app.models.racing import BOAT_COLORS
 from app.pairing.catalog import load_entry, shuffle_pairing
 from app.seed_junioren import seed_cup, seed_junioren
 from app.seed_posts import seed_posts
+from app.seed_site import seed_site
 from app.services import people
 from app.services.event_readiness import event_readiness
 from app.services.pairing_service import PairingDraft, publish_pairing
@@ -496,6 +497,8 @@ async def seed() -> None:
 
         # What the news and press pages showed when they were static content (Story R-1).
         await seed_posts(session)
+        # What the site is — the association's name, logo and legal notice (Story A-16).
+        await seed_site(session)
         await session.commit()
 
     print(

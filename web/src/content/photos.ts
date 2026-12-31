@@ -10,22 +10,3 @@ export type Photo = {
   /** Chosen as its league's home page picture (Story R-3). */
   backdrop?: boolean;
 };
-
-// WebP, at their own size and 480 px high (Story B-23): `<name>.webp`, `<name>-480.webp`.
-const own = (file: string, alt: string): Photo => ({
-  src: `/media/${file}.webp`,
-  srcset: `/media/${file}-480.webp 320w, /media/${file}.webp 683w`,
-  alt,
-  credit: "Deutsche Segel-Liga e.V.",
-  license: "the association's own",
-  page: "https://deutsche-segelliga.de/",
-});
-
-// From deutsche-segelliga.de — the user's own site, so these are copied, not linked. The
-// board's portraits only (decided 2026-10-23): every other picture on the site comes from
-// the media library (`useBackdrops`), never from a list in the code.
-export const OWN_PHOTOS = {
-  chair: own("DSF4018-2", "Peter Weichsel"),
-  viceChair: own("DSF3979", "Markus Westerwalbesloh"),
-  treasurer: own("DSF4037", "Tom Lukas Voigt"),
-} satisfies Record<string, Photo>;

@@ -37,6 +37,8 @@ class Report:
     conflicts: list[str] = field(default_factory=list)
     # Rows the source has that could not be tied to anything here.
     unassigned: list[str] = field(default_factory=list)
+    # What the source has and was left out on purpose — a member list (Story A-17).
+    skipped: list[str] = field(default_factory=list)
     warnings: list[str] = field(default_factory=list)
     errors: list[str] = field(default_factory=list)
 
@@ -52,6 +54,7 @@ class Report:
         self.unchanged.update(part.unchanged)
         self.conflicts.extend(part.conflicts)
         self.unassigned.extend(part.unassigned)
+        self.skipped.extend(part.skipped)
         self.warnings.extend(part.warnings)
         self.errors.extend(part.errors)
 
@@ -62,6 +65,7 @@ class Report:
             "unchanged": dict(self.unchanged),
             "conflicts": self.conflicts,
             "unassigned": self.unassigned,
+            "skipped": self.skipped,
             "warnings": self.warnings,
             "errors": self.errors,
         }
@@ -78,6 +82,7 @@ class Report:
         for title, items in (
             ("conflicts (kept ours)", self.conflicts),
             ("unassigned", self.unassigned),
+            ("skipped", self.skipped),
             ("warnings", self.warnings),
             ("errors", self.errors),
         ):

@@ -19,7 +19,7 @@ und jede Veranstaltung, zu der Sie gehören, ist ein **Kontext** mit eigenen **B
 |---|---|
 | **Kontextwechsler**, oben in der Seitenleiste | *Ich*, Ihre *Vereine*, *Serien* und *Veranstaltungen* (vergangene unter *Früher*), jeweils mit Ihrer Rolle und der Zahl dessen, was wartet; ab acht Einträgen ein Suchfeld |
 | **Seitenleiste** | die Bereiche des Kontexts – nur die, die Sie nutzen können. Auf dem Handy eine Leiste mit zwei Knöpfen: Kontextwechsler, dann Bereiche |
-| **Brotkrumen** | wo Sie sind, etwa *ASVW › Segeln › Kader* |
+| **Brotkrumen** | wo Sie sind, etwa *Ihr Verein › Segeln › Kader* |
 
 ### Ich › Übersicht {#my-space-overview}
 

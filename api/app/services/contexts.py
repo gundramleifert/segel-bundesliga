@@ -176,6 +176,9 @@ class Section(StrEnum):
     MEDIA = "media"
     IMPORTS = "imports"
     FEEDBACK = "feedback"
+    PAGES = "pages"  # the site's own pages (Story R-4)
+    FEEDS = "feeds"  # the feeds of other sites, gathered on a page (Story R-5)
+    SITE = "site"  # what the site is, its settings row (Story A-16)
     # The jury office (#91) — its `events` is the series' key above
     POOL = "pool"
     SEASON = "season"

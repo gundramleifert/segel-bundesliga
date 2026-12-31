@@ -34,6 +34,9 @@ export default defineConfig({
   fullyParallel: true,
   workers: 4,
   forbidOnly: !!process.env.CI,
+  // One code, two profiles (docs/club-site-architecture.md § Tests): the club profile's
+  // groups are tagged `@club` and run only against its stacks, every other only without.
+  ...(process.env.SBL_E2E_PROFILE === "club" ? { grep: /@club\b/ } : { grepInvert: /@club\b/ }),
   retries: process.env.CI ? 1 : 0,
   reporter: evidence
     ? [

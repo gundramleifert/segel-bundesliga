@@ -201,7 +201,7 @@ const PEOPLE: Person[] = [
   {
     row: "Site editor (redaktion@)",
     who: "redaktion@sbl.example.com",
-    office: ["overview", "news", "media"],
+    office: ["overview", "news", "media", "pages", "feeds"],
     contexts: [],
   },
   {
@@ -214,7 +214,7 @@ const PEOPLE: Person[] = [
     row: "Site admin",
     who: "admin@sbl.example.com",
     // Complete, but for Imports, which has no screen (run from the command line).
-    office: ["overview", "clubs", "series", "events", "people", "accounts", "news", "media", "feedback"],
+    office: ["overview", "clubs", "series", "events", "people", "accounts", "news", "media", "pages", "feeds", "site", "feedback"],
     // A jury organizer by the model: the jury office of its own (#91).
     jury: ["overview", "events", "pool", "season"],
     contexts: [],

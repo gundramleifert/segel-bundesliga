@@ -102,7 +102,7 @@ An assistant that changes an event, a club, a series, a person, an account or a 
 gives its name beside its number — "Kiel 2027" beside event 38. Should the two not belong
 together, nothing is changed and the assistant is told to look up the right number. Case,
 umlauts, punctuation and a club's "e. V." do not matter; a club's short name or a
-distinctive part of a name ("Warnemünde") is enough.
+distinctive part of a name ("Kiel") is enough.
 
 ### What a token never does {#ai-assistant-never}
 

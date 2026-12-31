@@ -27,7 +27,7 @@ planned event's *Overview*, lists what blocks the draw and the start; when empty
 | no pre-computed list for this size, or the boats do not match | *General*: pick another *Teams and boats*, then *Save*; colours and names are under *Boats* |
 
 Several teams of one club: raise *Teams per club* (*General* or *Clubs*), then set *Teams
-of …* for it; `ASVW`, `ASVW 2`, … all line up from its one squad.
+of …* for it; `XYZ`, `XYZ 2`, … all line up from its one squad.
 
 ![The event's *Publication*: whether it is ready, and *Publish* or *Unpublish*](shot:help-event-readiness)
 

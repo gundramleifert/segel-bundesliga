@@ -30,6 +30,7 @@ dependencies = [
     "jinja2>=3.1.6",
     "fastapi-pagination==0.17.0",
     "fastmcp>=4.2.11",
+    "feedparser>=6.0.12",
 ]
 
 [dependency-groups]

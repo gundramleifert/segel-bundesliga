@@ -24,7 +24,10 @@ _TEST_DB_DIR = Path(tempfile.mkdtemp(prefix="sbl-tests-"))
 _SERVER_URL = os.environ.get(
     "SBL_TEST_DATABASE_URL", "postgresql+asyncpg://sbl:sbl@localhost:5432/sbl"
 )
-_WORKER = os.environ.get("PYTEST_XDIST_WORKER", "main")
+# `SBL_TEST_RUN` tags the databases of one checkout's run, so two checkouts on one server
+# (agents in parallel worktrees) do not seed each other's `gw0`: xdist names the workers
+# the same in every run.
+_WORKER = os.environ.get("SBL_TEST_RUN", "") + os.environ.get("PYTEST_XDIST_WORKER", "main")
 
 
 async def _fresh_database(name: str) -> str:
@@ -69,6 +72,7 @@ os.environ["SBL_UPLOADS_DIR"] = str(_TEST_DB_DIR / "uploads")
 # the client (`app/routers/sap.py::sap_client`).
 os.environ["SBL_SAP_POLL_SECONDS"] = "0"
 os.environ["SBL_RETENTION_PURGE_HOURS"] = "0"
+os.environ["SBL_FEED_POLL_MINUTES"] = "0"
 os.environ["SBL_SAP_BOATS"] = json.dumps(
     {c: f"sap-boat-{c.lower()}" for c in ("BLACK", "GREEN", "DARKBLUE", "RED", "GRAY", "ORANGE")}
 )

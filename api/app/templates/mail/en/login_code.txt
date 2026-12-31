@@ -1,5 +1,5 @@
 {% extends "en/_base.txt" %}
-{% block subject %}Your login code for Deutsche Segel-Liga{% endblock %}
+{% block subject %}Your login code for {{ site_name }}{% endblock %}
 {% block reason %}a login code for this address was requested on our website{% endblock %}
 {% block body %}
 Hello,

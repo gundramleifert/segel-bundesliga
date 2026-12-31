@@ -173,7 +173,7 @@ async def smtp_config() -> SmtpConfigOut:
         smtp_starttls=settings.smtp_starttls,
         smtp_user=settings.smtp_user,
         smtp_password_set=bool(settings.smtp_password),
-        mail_from=settings.mail_from,
+        mail_from=settings.mail_sender,
     )
 
 

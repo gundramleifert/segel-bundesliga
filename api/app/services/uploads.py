@@ -99,9 +99,14 @@ async def validated(
         decoded = await asyncio.to_thread(_image_format, raw)
     except ValueError as error:
         raise Problem(422, f"{code}-invalid", "This file is not a readable image.") from error
-    if {"PNG": "image/png", "JPEG": "image/jpeg", "WEBP": "image/webp"}.get(decoded or "") != found:
+    if _DECODED_AS.get(decoded or "") != found:
         raise Problem(422, f"{code}-invalid", "This file is not a readable image.")
     return found
+
+
+#: Pillow's format names → the media type. A camera's multi-picture JPEG (MPO: a JPEG
+#: with a second picture behind it) is a JPEG to every browser, and Pillow calls it MPO.
+_DECODED_AS = {"PNG": "image/png", "JPEG": "image/jpeg", "MPO": "image/jpeg", "WEBP": "image/webp"}
 
 
 def _image_format(raw: bytes) -> str | None:

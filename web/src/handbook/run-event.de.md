@@ -28,7 +28,7 @@ blockiert; ist es leer: *Bereit: diese Veranstaltung kann ausgelost und gestarte
 | keine vorberechnete Liste für diesen Zuschnitt, oder die Boote passen nicht | *Allgemein*: andere *Teams und Boote* wählen, dann *Speichern*; Farben und Namen stehen unter *Boote* |
 
 Mehrere Teams eines Vereins: *Teams pro Verein* erhöhen (*Allgemein* oder *Vereine*),
-dann für ihn *Teams von …* wählen; `ASVW`, `ASVW 2`, … stellen alle aus seinem einen
+dann für ihn *Teams von …* wählen; `XYZ`, `XYZ 2`, … stellen alle aus seinem einen
 Kader auf.
 
 ![Die *Veröffentlichung* der Veranstaltung: ob sie bereit ist, und *Veröffentlichen* oder *Zurückziehen*](shot:help-event-readiness)

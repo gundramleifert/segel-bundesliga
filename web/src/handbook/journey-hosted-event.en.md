@@ -26,7 +26,7 @@ training weekend — outside any series.
 | J-8.2 | Club admin | the event exists as a draft, hosted by the club, in no series; the admin names the team manager its organizer — hosting alone makes nobody an organizer | [Create an event](#create-event-wizard) |
 | J-8.3 | Club admin | the race officer holds that role on the event — only an admin names the event's people | [People on the event](#run-event-helpers) |
 | J-8.4 | Event organizer | the event is published, though its field is not complete | [Publish](#run-event-publish) |
-| J-8.5 | Event organizer | the invited clubs and the host club twice (`ASVW`, `ASVW 2`) are entered | [What is still missing](#run-event-readiness) |
+| J-8.5 | Event organizer | the invited clubs and the host club twice (`XYZ`, `XYZ 2`) are entered | [What is still missing](#run-event-readiness) |
 | J-8.6 | Team manager | another club has applied — not entered yet | [How a club gets in](#squad-and-lineup-apply) |
 | J-8.7 | Event organizer | the application is accepted: the club is entered | [Clubs that apply](#run-event-applications) |
 | J-8.10 | Event organizer | the date is set; nothing is missing | [What is still missing](#run-event-readiness) |

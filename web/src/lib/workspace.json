@@ -19,7 +19,7 @@
       "paths": [
         "/api/admin/clubs", "/api/admin/series", "/api/admin/people", "/api/admin/feedback",
         "/api/admin/import-keys", "/api/import", "/api/admin/waiver", "/api/admin/applications",
-        "/api/auth", "GET /api/admin/events"
+        "/api/auth", "/api/admin/site", "/api/site", "GET /api/admin/events"
       ]
     },
     "club": {
@@ -254,6 +254,35 @@
             "routes": [
               "GET /api/admin/media"
             ]
+          },
+          "pages": {
+            "for": [
+              "admin",
+              "editor"
+            ],
+            "routes": [
+              "GET /api/admin/site/pages"
+            ],
+            "note": "The site's own pages (Story R-4)."
+          },
+          "feeds": {
+            "for": [
+              "admin",
+              "editor"
+            ],
+            "routes": [
+              "GET /api/admin/site/feeds"
+            ],
+            "note": "The feeds of other sites, gathered on one of the site's pages (R-5)."
+          },
+          "site": {
+            "for": [
+              "admin"
+            ],
+            "routes": [
+              "PUT /api/admin/site"
+            ],
+            "note": "What the site is, its settings row (A-16)."
           },
           "imports": {
             "for": [

@@ -131,12 +131,11 @@ void i18n
     },
   });
 
-// Keep the document's language attribute and tab title in sync with the active locale —
-// otherwise a screen reader or the browser tab would keep announcing the wrong language
-// after someone switches it.
+// Keep the document's language attribute in sync with the active locale — otherwise a
+// screen reader would keep announcing the wrong language after someone switches it. The
+// tab's title is the site's name, from its settings (`useSiteDocument`, Story A-16).
 function syncDocument() {
   document.documentElement.lang = i18n.resolvedLanguage ?? i18n.language;
-  document.title = i18n.t("common:siteTitle");
 }
 i18n.on("languageChanged", syncDocument);
 i18n.on("initialized", syncDocument);

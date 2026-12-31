@@ -31,6 +31,7 @@ from app.models.competition import (
 )
 from app.models.org import CrewRole, InvitationState, MembershipStatus, Person
 from app.models.racing import PreparatoryFlag, RaceStatus
+from app.schemas.site import LeagueAbout
 
 
 class ClubOut(BaseModel):
@@ -87,6 +88,8 @@ class LeagueOut(BaseModel):
     tagline: str | None = None
     #: What its series call their numbered events on screen.
     event_term: EventTerm = EventTerm.NAME
+    #: What it is and what is at stake (Story A-16); null: the league has no text yet.
+    about: LeagueAbout | None = None
 
 
 class LeagueSeason(BaseModel):

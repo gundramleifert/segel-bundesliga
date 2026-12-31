@@ -4,12 +4,12 @@ import { teamLabel } from "../lib/format";
 import { href } from "../lib/site";
 import { Tip } from "./Tip";
 
-/** A club's name where it is shown to read, opening the club's page — "everywhere you see
- *  'ASVW' or another club, it should be a link" (the league office, 2026-12-22).
+/** A club's name where it is shown to read, opening the club's page — everywhere a club
+ *  is named, it should be a link (the league office, 2026-12-22).
  *
  *      <ClubLink club={team.club} team={team} testId={`…-club-link-${team.id}`} />
  *
- *  Shows the abbreviation (or `teamLabel(team)` given a team, "ASVW 2") unless children
+ *  Shows the abbreviation (or `teamLabel(team)` given a team, "ABC 2") unless children
  *  say otherwise; the full name is the tooltip. Never inside a button, a select or another
  *  link — a link in a link is invalid HTML; there the name stays plain text. */
 export function ClubLink({

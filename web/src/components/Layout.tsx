@@ -11,6 +11,7 @@ import { BAR_SHADE } from "./site/Cards";
 import { GlassFooter } from "./site/Footer";
 import { TopBar } from "./site/Frame";
 import { useTheme } from "./site/settings";
+import { useSiteDocument } from "../lib/useSite";
 
 /** Around every page: the development tools, wherever they are built in (`DEV_TOOLS`) —
  *  the role switcher bottom right, the DEV switch for the open variants bottom left
@@ -19,6 +20,7 @@ export function SiteShell() {
   const { t } = useTranslation();
   useScrollToTop();
   useDocumentTheme();
+  useSiteDocument();
   return (
     <>
       {/* Once, for every page: the chapter pages and the depth pages draw their own frame,

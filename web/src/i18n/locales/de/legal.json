@@ -1,392 +1,13 @@
 {
   "openQuestionLabel": "Offene Frage:",
-  "legalNotice": {
-    "title": "Impressum",
-    "lastUpdated": "Stand: 7. November 2026",
-    "sections": [
-      {
-        "heading": "Anbieter",
-        "paragraphs": [
-          "Deutsche Segel-Liga e.V.\nc/o Düsseldorfer Yacht-Club\nRotterdamer Straße 30\n40474 Düsseldorf"
-        ]
-      },
-      {
-        "heading": "Vertreten durch den Vorstand",
-        "paragraphs": [
-          "Vorsitzender: Peter Weichsel\nStellvertretender Vorsitzender: Markus Westerwalbesloh\nSchatzmeister: Tom Lukas Voigt"
-        ]
-      },
-      {
-        "heading": "Kontakt",
-        "paragraphs": [
-          "E-Mail: vorstand@deutsche-segelliga.de"
-        ]
-      },
-      {
-        "heading": "Registereintrag",
-        "paragraphs": [
-          "Eingetragen im Vereinsregister.",
-          "Registergericht: «folgt»\nVereinsregisternummer: «folgt»",
-          "Registergericht und Registernummer sind noch nicht veröffentlicht. Für einen eingetragenen Verein verlangt § 5 DDG diese Angaben; sie werden hier ergänzt, sobald sie vorliegen."
-        ],
-        "open": "Registergericht und Vereinsregisternummer müssen nachgetragen werden. Sie stehen auch auf deutsche-segelliga.de bisher als „[folgt]“ und dürfen nicht erfunden werden."
-      },
-      {
-        "heading": "Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV",
-        "paragraphs": [
-          "Peter Weichsel\nc/o Düsseldorfer Yacht-Club\nRotterdamer Straße 30\n40474 Düsseldorf"
-        ]
-      },
-      {
-        "heading": "Streitbeilegung",
-        "paragraphs": [
-          "Wir sind nicht bereit und nicht verpflichtet, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.",
-          "Die frühere Pflichtangabe zur Plattform der EU-Kommission für Online-Streitbeilegung entfällt: Diese OS-Plattform wurde im Juli 2025 eingestellt."
-        ]
-      },
-      {
-        "heading": "Haftung für Inhalte",
-        "paragraphs": [
-          "Als Diensteanbieter sind wir für eigene Inhalte auf diesen Seiten nach den allgemeinen Gesetzen verantwortlich. Wir sind nicht verpflichtet, übermittelte oder gespeicherte fremde Informationen zu überwachen oder nach Umständen zu forschen, die auf eine rechtswidrige Tätigkeit hinweisen (§§ 7 bis 10 DDG). Sobald wir von einer konkreten Rechtsverletzung Kenntnis erlangen, entfernen wir den betroffenen Inhalt unverzüglich.",
-          "Ergebnisse, Tabellen und Wettfahrtdaten werden nach bestem Wissen erfasst. Verbindlich ist allein das Ergebnis, das die Wettfahrtleitung der jeweiligen Veranstaltung veröffentlicht."
-        ]
-      },
-      {
-        "heading": "Haftung für Links",
-        "paragraphs": [
-          "Unser Angebot verweist auf externe Seiten, auf deren Inhalte wir keinen Einfluss haben. Für diese Inhalte ist stets der jeweilige Anbieter verantwortlich. Zum Zeitpunkt der Verlinkung waren keine rechtswidrigen Inhalte erkennbar; ohne konkreten Anlass ist eine dauerhafte inhaltliche Kontrolle nicht zumutbar."
-        ]
-      },
-      {
-        "heading": "Urheberrecht",
-        "paragraphs": [
-          "Texte, Ergebnislisten und Tabellen, die wir auf diesen Seiten veröffentlichen, dürfen frei verwendet werden, auch kommerziell, unter der Lizenz Creative Commons Namensnennung 4.0 International (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/deed.de) — nennen Sie als Quelle „Deutsche Segel-Liga e.V.“ und verlinken Sie online auf die Seite. Das gilt auch für unsere Nachrichten und Pressemitteilungen.",
-          "Ausgenommen sind Fotos, die Werke der jeweils genannten Fotografinnen und Fotografen bleiben, sowie Vereinswappen und Logos, die Eigentum ihrer Vereine sind. Deren Rechte können wir nicht einräumen; fragen Sie die Rechteinhaber."
-        ]
-      }
-    ]
-  },
-  "privacy": {
-    "title": "Datenschutzerklärung",
-    "lastUpdated": "Stand: 23. Dezember 2026",
-    "sections": [
-      {
-        "heading": "Geltungsbereich",
-        "paragraphs": [
-          "Diese Erklärung beschreibt, welche personenbezogenen Daten diese Website und die Werkzeuge dahinter verarbeiten und auf welcher Grundlage. Betrieben wird die Website vom Deutsche Segel-Liga e.V.",
-          "Sie wird auf verschiedene Weise genutzt: Besucher lesen öffentliche Seiten ohne Konto; Seglerinnen, Segler und Vereinsverantwortliche melden sich an, um Mitglieder, Kader, Profile, Haftungserklärungen, Abrechnungen und Zahlungen zu pflegen; die Wettfahrtleitung erfasst Ergebnisse; der Verband besetzt die Jury seiner Veranstaltungen aus einem Pool von Schiedsrichterinnen und Schiedsrichtern; die Redaktion veröffentlicht Nachrichten, Pressemitteilungen und Bilder; und ein Verein kann hier eine eigene Veranstaltung durchführen. Was wir verarbeiten, hängt davon ab, was davon auf Sie zutrifft."
-        ]
-      },
-      {
-        "heading": "Verantwortlicher",
-        "paragraphs": [
-          "Deutsche Segel-Liga e.V.\nc/o Düsseldorfer Yacht-Club\nRotterdamer Straße 30\n40474 Düsseldorf",
-          "Vertretungsberechtigt: der Vorstand (siehe Impressum)\nE-Mail: vorstand@deutsche-segelliga.de\nImpressum: https://www.deutsche-segelliga.de/legal-notice",
-          "Einen Datenschutzbeauftragten haben wir nicht benannt: Der Verein ist dazu nicht verpflichtet (Art. 37 DSGVO, § 38 BDSG). Bei jeder Frage zu Ihren Daten schreiben Sie an den Vorstand unter der oben genannten Adresse."
-        ]
-      },
-      {
-        "heading": "Wer verantwortlich ist: Ihr Verein oder der Verband",
-        "paragraphs": [
-          "Für einen Teil der Daten auf dieser Website ist nicht der Verband verantwortlich, sondern Ihr Verein. Jeder Verein, der hier mit seinen Mitgliedern arbeitet, nimmt vorher einen Auftragsverarbeitungsvertrag an (Art. 28 DSGVO): Für diese Daten ist der Verein Verantwortlicher, und der Deutsche Segel-Liga e.V. verarbeitet sie nur in seinem Auftrag.",
-          "Der Verein ist Verantwortlicher für die Verwaltung seiner Mitglieder (Mitgliedschaften, Einladungen, Beitrittsanfragen, Rollen im Verein), für Kader, Crews und Aufstellungen, für die Haftungserklärungen, für die Abrechnungen und Zahlungen des Vereins mit seiner Bankverbindung und den SEPA-Dateien sowie für seine eigenen Veranstaltungen, die zu keiner Serie des Verbandes gehören.",
-          "Der Deutsche Segel-Liga e.V. ist Verantwortlicher für Konten und Anmeldung, für seine eigenen Wettbewerbe — Meldungen, Ergebnisse, Tabellen und die öffentliche Teilnahme, auch wenn ein Verein eine Veranstaltung davon ausrichtet —, für den Schiedsrichter- und Jurypool, für Abrechnungen, über die er selbst entscheidet, und für das Feedback, das über die Website geschickt wird.",
-          "Ihre Rechte zu Daten, für die Ihr Verein verantwortlich ist, richten Sie an Ihren Verein, bei einer eigenen Veranstaltung an den ausrichtenden Verein. Erreicht uns ein solches Anliegen, leiten wir es an den Verein weiter."
-        ]
-      },
-      {
-        "heading": "Arten der verarbeiteten Daten",
-        "paragraphs": [
-          "Je nachdem, wie Sie die Website nutzen:"
-        ],
-        "items": [
-          "Kontodaten: E-Mail-Adresse, Anzeigename, ob die Adresse bestätigt ist, und der Zeitpunkt Ihrer letzten Anmeldung.",
-          "Anmeldedaten: welches Verfahren Sie nutzen (Google, Microsoft, Code per E-Mail oder Passwort) und die Kennung des Anbieters für Sie; Einmalcodes und Passwörter nur als Hash.",
-          "Personendaten: Vor- und Nachname, Geburtsdatum, optional E-Mail-Adresse und DSV-Nummer, ob die Profilseite öffentlich ist, und ein Profilfoto. Ein Verein kann eine Person ohne Konto erfassen — ein Kind, ein Crewmitglied, das sich nie anmeldet.",
-          "Mitgliedschafts- und Rollendaten: in welchen Vereinen Sie Mitglied sind und welche Rolle Sie in Vereinen, Serien und Veranstaltungen haben (etwa Organisation, Verwaltung, Wettfahrtleitung, Jury, Helfer, Kasse, Redaktion); bei Eltern die Verknüpfung als Erziehungsberechtigte eines Kindes.",
-          "Sportliche Daten: Kader- und Aufstellungseinträge, Bootszuteilungen und Wettfahrtergebnisse je Team.",
-          "Haftungserklärungen: welche Fassung des Textes bestätigt wurde, wann, in welcher Sprache, auf welchem Weg, von welchem Konto, die Browserkennung dieser Bestätigung und bei Minderjährigen der Name der erziehungsberechtigten Person und der Scan des unterschriebenen Formulars.",
-          "Geld: Abrechnungen von Auslagen mit Positionen und Belegen, Name und IBAN des Kontos, auf das ausgezahlt wird, die Entscheidungen darüber und die Zahlungen; die SEPA-Dateien, mit denen ein Verein sie anweist; Ihre gespeicherte Bankverbindung (Inhaber, IBAN, BIC) und die eines Vereins.",
-          "Persönliche Dokumente, die Sie selbst hochladen: Scheine und Nachweise mit Art, Titel und Ablaufdatum.",
-          "Jury: ob Sie im Schiedsrichterpool des Verbandes sind, die Lizenzen, die Sie selbst angeben, und zu jeder Veranstaltung Anfrage, Antwort und Berufung.",
-          "Redaktionelle Inhalte: Beiträge mit dem Namen der Autorin oder des Autors, wie angegeben, und Bilder mit dem Namen der Fotografin oder des Fotografen.",
-          "Feedback, das Sie über die Website schicken, mit der Seite, von der es kam, Sprache, Programmversion, Fenstergröße und Browserkennung.",
-          "Technische Daten: die IP-Adresse, mit der Ihr Gerät die Seite erreicht, Zeitpunkt und aufgerufene Adresse im Anfrageprotokoll des Servers."
-        ]
-      },
-      {
-        "heading": "Zwecke der Verarbeitung",
-        "paragraphs": [
-          "Die Zwecke sind die eines Segelligabetriebs und seiner Website:"
-        ],
-        "items": [
-          "Durchführung des Wettbewerbs: Meldungen, Kader, Aufstellungen, Pairing-Listen, Ergebnisse und Tabellen.",
-          "Veröffentlichung der sportlichen Ergebnisse und der Teilnahme sowie von Nachrichten, Pressemitteilungen und Bildern zu den Regatten.",
-          "Anmeldung und Zugriffskontrolle, damit nur die Richtigen Daten sehen und ändern können.",
-          "Dokumentation der Haftungserklärungen als Nachweis, dass sie erteilt wurden.",
-          "Erstattung von Auslagen: Abrechnungen entscheiden und an das richtige Konto zahlen.",
-          "Damit die Organisation eines Vereins oder einer Veranstaltung die Scheine der für sie Tätigen prüfen kann.",
-          "Die Jury der Veranstaltungen besetzen: Schiedsrichterinnen und Schiedsrichter anfragen, ihre Antworten sammeln und sie berufen.",
-          "Feedback zur Website lesen und beantworten.",
-          "Sicherheit, Fehlersuche und gesetzliche Aufbewahrungspflichten, wo sie bestehen."
-        ]
-      },
-      {
-        "heading": "Maßgebliche Rechtsgrundlagen",
-        "paragraphs": [
-          "Wir verarbeiten personenbezogene Daten auf folgenden Grundlagen der DSGVO:",
-          "Neben der DSGVO gelten nationale Regelungen, insbesondere das Bundesdatenschutzgesetz (BDSG) mit eigenen Vorgaben zu Auskunft, Löschung, Widerspruch, besonderen Datenkategorien und automatisierter Entscheidungsfindung. Zusätzlich können Landesdatenschutzgesetze zur Anwendung kommen."
-        ],
-        "items": [
-          "Einwilligung, Art. 6 Abs. 1 lit. a DSGVO — wo wir ausdrücklich danach fragen, insbesondere für das geplante, noch nicht genutzte Positions-Tracking.",
-          "Vertrag und Mitgliedschaft, Art. 6 Abs. 1 lit. b DSGVO — Erstattung der Auslagen derer, die für einen Verein oder eine Veranstaltung tätig sind, und die Mitgliedschaft in einem Verein.",
-          "Berechtigte Interessen, Art. 6 Abs. 1 lit. f DSGVO — Betrieb und Absicherung der Seite, Durchführung des Wettbewerbs sowie Veröffentlichung der sportlichen Ergebnisse und der Teilnahme. Das gilt auch für Teilnehmende unter 18; ihre Fotos sind ausgenommen und werden nie öffentlich gezeigt.",
-          "Rechtliche Verpflichtung, Art. 6 Abs. 1 lit. c DSGVO — soweit handels- oder steuerrechtliche Aufbewahrungspflichten bestehen."
-        ]
-      },
-      {
-        "heading": "Sicherheitsmaßnahmen",
-        "paragraphs": [
-          "Wir treffen technische und organisatorische Maßnahmen, die dem Risiko angemessen sind, und berücksichtigen den Datenschutz schon bei Auswahl und Bau der Software. Insbesondere:"
-        ],
-        "items": [
-          "Die Identität kommt von Google, Microsoft, einem per E-Mail gesendeten Einmalcode oder einem Passwort, das Sie selbst gesetzt haben. Ein Passwort wird nur als Argon2id-Hash gespeichert — nie lesbar —, und nach fünf Fehlversuchen wird das Konto für eine wachsende Zeit gesperrt.",
-          "Einmalcodes werden nur als Argon2-Hash gespeichert, laufen nach zehn Minuten ab, erlauben fünf Versuche und gelten einmal.",
-          "Der gesamte Verkehr läuft über HTTPS (TLS).",
-          "Berechtigungen werden bei jeder einzelnen Anfrage gegen die Datenbank geprüft; ein Entzug wirkt sofort, nicht erst bei der nächsten Anmeldung.",
-          "Scans von Haftungserklärungen, Belege und persönliche Dokumente liegen unter zufälligen Namen, nie unter einer öffentlichen Adresse, und werden nur über je einen Endpunkt ausgeliefert, der prüft, wer fragt. Jeder Blick auf einen Scan wird protokolliert, ebenso jeder Blick auf den Beleg oder das Dokument eines anderen.",
-          "Profilfotos und die auf der Website gezeigten Bilder werden neu kodiert; dabei fallen die ursprünglichen Metadaten weg — auch ein Aufnahmeort, den die Kamera gespeichert hat. Die Bildbibliothek der Redaktion bewahrt das hochgeladene Original mit seinen Metadaten privat auf und zeigt es nie.",
-          "Das Profilfoto einer minderjährigen Person wird überhaupt nicht öffentlich ausgeliefert (siehe unten)."
-        ]
-      },
-      {
-        "heading": "Empfänger und Auftragsverarbeiter",
-        "paragraphs": [
-          "Wir setzen Dienstleister ein, die Daten in unserem Auftrag verarbeiten. Sie sind an unsere Weisungen gebunden und dürfen die Daten nicht für eigene Zwecke nutzen. Die hier hochgeladenen Dateien — Fotos, Scans, Belege, Dokumente — liegen auf unserem eigenen Server, nicht bei einem weiteren Anbieter.",
-          "Über diese Dienstleister hinaus sehen Daten diejenigen, die sie für ihre Aufgabe brauchen: die Verantwortlichen eines Vereins dessen Mitglieder, die Organisation eines Vereins oder einer Veranstaltung deren Teilnehmende, Aufstellungen, den Stand der Haftungserklärungen und die Scheine der dort Tätigen, eine Kasse die Abrechnungen, über die sie entscheidet, die Kasse und die Verwaltung eines Vereins dessen Zahlungsläufe und SEPA-Dateien, die Wettfahrtleitung die Scans einer Veranstaltung, der Jury-Organisator des Verbandes den Schiedsrichterpool und die Empfänger des Feedbacks das Feedback."
-        ],
-        "items": [
-          "Hetzner Online GmbH, Gunzenhausen — der Server, auf dem Website, Datenbank und Dateien laufen, in einem Rechenzentrum in Deutschland; Vertrag zur Auftragsverarbeitung nach Art. 28 DSGVO geschlossen am 22. Dezember 2026.",
-          "STRATO GmbH, Berlin — Postfach und SMTP-Server für ausgehende E-Mails; Vertrag zur Auftragsverarbeitung nach Art. 28 DSGVO geschlossen, zuletzt erneuert am 24. Juli 2025."
-        ]
-      },
-      {
-        "heading": "Internationale Datentransfers",
-        "paragraphs": [
-          "Website, Datenbank und Dateien laufen in Deutschland, und unsere E-Mails gehen über einen deutschen Anbieter hinaus; wir übermitteln Ihre Daten in kein Land außerhalb der EU oder des EWR.",
-          "Die einzige Ausnahme ist Ihre eigene Wahl: Die Anmeldung mit Google oder Microsoft ist eine Verarbeitung durch diesen Anbieter und kann eine Übermittlung in die USA einschließen (siehe unten)."
-        ]
-      },
-      {
-        "heading": "Speicherdauer und Löschung",
-        "paragraphs": [
-          "Wir löschen personenbezogene Daten, sobald der Zweck ihrer Erhebung entfällt, sofern keine gesetzliche Pflicht eine längere Aufbewahrung verlangt — handels- und steuerrechtliche Unterlagen wie ausgezahlte Abrechnungen sind nach deutschem Recht bis zu zehn Jahre aufzubewahren.",
-          "Sie können Ihr Konto jederzeit selbst löschen. Anmeldewege, Rollen, Passwort, persönliche Dokumente und Bankverbindung gehen mit, ebenso nie eingereichte Abrechnungen. Ihr Personeneintrag bleibt, vom Konto gelöst, weil Ergebnisse, Kader und Haftungserklärungen zum sportlichen Protokoll gehören; eingereichte Abrechnungen behalten für die Buchhaltung Namen und IBAN, auf die gezahlt wurde. Ein von der Verwaltung entferntes Konto wird deaktiviert, nicht gelöscht.",
-          "Automatisch gelöscht werden heute nur die Einmalcodes, das Anfrageprotokoll und das Änderungsprotokoll. Die Fristen für Haftungserklärungen und Abrechnungen gelten ebenso; die Löschung nach ihrem Ablauf nimmt der Verband vor — eine automatische Routine dafür gibt es noch nicht. Die erste dieser Fristen läuft 2029 ab.",
-          "Konkret gelten diese Fristen:"
-        ],
-        "items": [
-          "Einmalcodes für die Anmeldung: 7 Tage nach ihrem Ablauf — automatisch gelöscht.",
-          "Anfrageprotokoll des Servers (mit IP-Adresse): 14 Tage — automatisch gelöscht.",
-          "Internes Änderungsprotokoll: 3 Jahre — automatisch gelöscht.",
-          "Bestätigungen und Scans von Haftungserklärungen: 3 Jahre nach Ende der Saison, für die sie gelten — so lange können Ansprüche daraus geltend gemacht werden (§ 195 BGB).",
-          "Abrechnungen, ihre Belege, die Zahlungen und die SEPA-Dateien der Zahlungsläufe: 10 Jahre (§ 147 AO).",
-          "Hochgeladene Fotos, Beiträge und persönliche Dokumente: bis sie gelöscht werden — von Ihnen, der Redaktion oder mit Ihrem Konto.",
-          "Feedback: bis es gelöscht wird, spätestens mit dem Konto, von dem es kam."
-        ]
-      },
-      {
-        "heading": "Rechte der betroffenen Personen",
-        "paragraphs": [
-          "Nach Art. 15 bis 21 DSGVO haben Sie das Recht auf:",
-          "Zur Wahrnehmung genügt eine E-Mail an vorstand@deutsche-segelliga.de. Außerdem haben Sie das Recht, sich bei einer Datenschutz-Aufsichtsbehörde zu beschweren, insbesondere in dem Mitgliedstaat Ihres Aufenthaltsorts, Ihres Arbeitsplatzes oder des vermuteten Verstoßes."
-        ],
-        "items": [
-          "Auskunft — Bestätigung, ob wir Daten über Sie verarbeiten, und eine Kopie dieser Daten;",
-          "Berichtigung — Korrektur unrichtiger und Vervollständigung unvollständiger Daten;",
-          "Löschung — Entfernung Ihrer Daten, soweit keine Aufbewahrungspflicht entgegensteht;",
-          "Einschränkung der Verarbeitung als Alternative zur Löschung;",
-          "Datenübertragbarkeit — die von Ihnen bereitgestellten Daten in einem strukturierten, gängigen, maschinenlesbaren Format;",
-          "Widerspruch — gegen eine Verarbeitung auf Grundlage berechtigter Interessen, aus Gründen Ihrer besonderen Situation;",
-          "Widerruf einer Einwilligung — jederzeit, ohne dass die Rechtmäßigkeit der Verarbeitung bis zum Widerruf berührt wird."
-        ]
-      },
-      {
-        "heading": "Bereitstellung des Onlineangebots",
-        "paragraphs": [
-          "Um die Seiten auszuliefern, wird die IP-Adresse Ihres Geräts verarbeitet — technisch unvermeidlich, denn ohne sie erreicht Sie keine Antwort.",
-          "Das Anfrageprotokoll des Servers verzeichnet zu jeder Anfrage Ihre IP-Adresse, den Zeitpunkt und die aufgerufene Adresse. Es dient nur der Fehlersuche und der Sicherheit, wird von niemand anderem gelesen und zu keinem anderen Zweck ausgewertet. Es gibt keine Webanalyse, keine Werbung, kein Tracking-Pixel und keine Profilbildung über Besucher auf dieser Website.",
-          "Das Protokoll wird nach 14 Tagen automatisch gelöscht."
-        ]
-      },
-      {
-        "heading": "Lokaler Speicher statt Cookies",
-        "paragraphs": [
-          "Diese Seite setzt keine Cookies. Sie speichert genau zwei Werte im lokalen Speicher Ihres Browsers:",
-          "Beide sind für von Ihnen gewünschte Funktionen unbedingt erforderlich; ein Einwilligungsbanner ist deshalb nach § 25 Abs. 2 TDDDG nicht nötig. Keiner der Werte wird an Dritte weitergegeben oder dazu genutzt, Sie über Websites hinweg wiederzuerkennen. Ist keine Sprache gespeichert, entscheidet die Spracheinstellung Ihres Browsers."
-        ],
-        "items": [
-          "Ihr Zugangstoken, damit Sie angemeldet bleiben — es wird beim Abmelden entfernt;",
-          "die von Ihnen gewählte Sprache der Oberfläche."
-        ]
-      },
-      {
-        "heading": "Konto und Anmeldung",
-        "paragraphs": [
-          "Ein Konto enthält Ihre E-Mail-Adresse (kleingeschrieben gespeichert), Ihren Anzeigenamen, ob die Adresse bestätigt ist, und den Zeitpunkt Ihrer letzten Anmeldung. Zu jedem Konto gehört genau ein Personeneintrag; Ihre Vereine und Rollen hängen an ihm, nicht am Konto.",
-          "Melden Sie sich mit einem Code per E-Mail an, speichern wir die Adresse, einen Hash des Codes, seinen Ablauf, die Zahl der Versuche und ob er verwendet wurde. Setzen Sie ein Passwort, speichern wir seinen Argon2id-Hash, wann es zuletzt geändert wurde, die Zahl der Fehlversuche und eine daraus folgende Sperre; Setzen, Ändern und Entfernen werden ohne das Passwort protokolliert. Nach erfolgreicher Anmeldung hält Ihr Browser ein Zugangstoken, das zwölf Stunden gilt; auf unseren Servern wird es nicht gespeichert.",
-          "Verwendete und abgelaufene Einmalcode-Einträge werden 7 Tage nach ihrem Ablauf automatisch gelöscht."
-        ]
-      },
-      {
-        "heading": "Anmeldung über Google oder Microsoft",
-        "paragraphs": [
-          "Wählen Sie diesen Weg, melden Sie sich bei Google oder Microsoft an, und wir erhalten von dort ein Identitätstoken, das wir prüfen. Aus diesem Token lesen und speichern wir nur drei Angaben: Ihre E-Mail-Adresse, die dauerhafte Kennung des Anbieters für Sie und Ihren Namen.",
-          "Zur Prüfung der Signatur ruft unser Server die öffentlichen Schlüssel des Anbieters ab; Daten über Sie übermitteln wir dabei nicht. Ihre Nutzung des Anmeldedienstes ist gleichwohl eine Verarbeitung durch diesen Anbieter nach dessen eigener Datenschutzerklärung und kann eine Übermittlung in die USA umfassen. Wer das vermeiden möchte, nutzt stattdessen den Code per E-Mail — er führt zum selben Konto."
-        ]
-      },
-      {
-        "heading": "Vereinsmitgliedschaft und Rollen",
-        "paragraphs": [
-          "Die Mitgliedschaft in einem Verein ist ein Eintrag, den die Vereinsverwaltung schreibt: der betroffene Verein, dass Sie Mitglied sind, und wann der Eintrag geschrieben wurde. Verantwortlich dafür ist Ihr Verein (siehe oben). Sie können den Eintrag jederzeit selbst beenden. Jeder Eintrag und jede Löschung wird mit handelndem Konto und Zeitpunkt protokolliert.",
-          "Ihre E-Mail-Adresse sehen die Vereinsverwaltung und die Geschäftsstelle, nicht die übrigen Mitglieder. Mitglieder desselben Vereins sehen Ihren Anzeigenamen und ob Sie eine Verwaltungsrolle haben."
-        ]
-      },
-      {
-        "heading": "Seglerprofile, Veröffentlichung und Ergebnisse",
-        "paragraphs": [
-          "Ein Seglerdatensatz enthält Vor- und Nachnamen, das Geburtsdatum, optional eine E-Mail-Adresse, die das Profil mit einem Konto verbindet, und eine Verbandsnummer, sofern erfasst.",
-          "Öffentlich — also ohne jede Anmeldung — werden nur Name und Rolle gezeigt, dazu der Verein, die Kader und die Acts, an denen eine Person teilgenommen hat. E-Mail-Adresse, Geburtsdatum und Verbandsnummer werden nie veröffentlicht.",
-          "Tabellen und Ergebnisse werden je Team erfasst, nicht je Person. Namen werden über Kader- und Aufstellungslisten Teil des öffentlichen Bestands.",
-          "Rechtsgrundlage ist unser berechtigtes Interesse (Art. 6 Abs. 1 lit. f DSGVO), auch für Teilnehmende unter 18: Ergebnisse und Aufstellungen eines öffentlichen Wettbewerbs nennen, wer gesegelt ist. Sie können dem nach Art. 21 DSGVO widersprechen — eine E-Mail an vorstand@deutsche-segelliga.de genügt; wir prüfen dann im Einzelfall, ob Ihr Name nur noch als Text ohne Profilseite oder gar nicht mehr erscheint."
-        ]
-      },
-      {
-        "heading": "Profilfotos und Schutz Minderjähriger",
-        "paragraphs": [
-          "Ein Foto kann nur die Seglerin oder der Segler selbst hochladen, aus dem eigenen bestätigten Konto, und jederzeit wieder löschen. Es wird verkleinert, quadratisch zugeschnitten und neu kodiert; dabei fallen die ursprünglichen Metadaten weg — auch ein Aufnahmeort, den die Kamera gespeichert hat.",
-          "Das Foto eines Erwachsenen ist öffentlich sichtbar, sofern die Person ihre Profilseite nicht abgeschaltet hat. Das Foto einer minderjährigen Person nicht: Es wird nur ihr selbst, der Verwaltung und der Organisation der Vereine ausgeliefert, in denen sie Mitglied ist. Alle anderen werden abgewiesen, auch angemeldete Fremde.",
-          "Das Alter ergibt sich aus dem Geburtsdatum im Eintrag, mit 18 als Grenze. Ohne Geburtsdatum wird ein Foto wie das einer minderjährigen Person geschützt."
-        ]
-      },
-      {
-        "heading": "Haftungserklärungen",
-        "paragraphs": [
-          "Wird eine Haftungserklärung für eine Serie oder eine Veranstaltung bestätigt, bewahren wir die Bestätigung als Nachweis auf. Sie wird nachträglich nicht verändert; eine korrigierte Erklärung ist eine neue Bestätigung. Sie enthält:",
-          "Minderjährige können eine Haftungserklärung nicht selbst bestätigen. Entweder unterschreibt eine erziehungsberechtigte Person das gedruckte Formular und der Scan wird hochgeladen, oder ein Elternteil, den der Verein des Kindes als erziehungsberechtigt verknüpft hat, nimmt online aus dem eigenen Konto an. Eine IP-Adresse wird mit einer Bestätigung nicht gespeichert.",
-          "Einen Scan sehen nur die Seglerin oder der Segler selbst, die Organisation ihrer Vereine, Organisation und Wettfahrtleitung der Veranstaltung und die Verwaltung — und jeder einzelne Blick darauf wird protokolliert.",
-          "Bestätigungen und Scans werden 3 Jahre nach Ende der Saison, für die sie gelten, gelöscht — so lange können Ansprüche aus der Veranstaltung geltend gemacht werden. Die Löschung nimmt der Verband vor; automatisch geschieht sie noch nicht (siehe „Speicherdauer und Löschung“)."
-        ],
-        "items": [
-          "welche Person und welche genaue Fassung des Textes;",
-          "der Zeitpunkt der Bestätigung und die Sprache, in der der Text gezeigt wurde;",
-          "ob online, von einer erziehungsberechtigten Person online oder von ihr auf Papier bestätigt wurde;",
-          "welches Konto sie erfasst hat, und die Browserkennung, mit der sie abgegeben wurde;",
-          "bei Minderjährigen: der Name der erziehungsberechtigten Person und bei einem Papierformular der Scan."
-        ]
-      },
-      {
-        "heading": "Abrechnungen und Bankverbindung",
-        "paragraphs": [
-          "Wer bei einer Veranstaltung tätig oder Mitglied eines Vereins ist, kann seine Auslagen abrechnen. Eine Abrechnung enthält ihre Positionen (Fahrt, Unterkunft, sonstige Kosten), die dazu hochgeladenen Belege und die Entscheidung mit Datum und Vermerk. Beim Einreichen werden Name und IBAN Ihrer gespeicherten Bankverbindung in die Abrechnung übernommen, damit eine spätere Änderung eine schon entschiedene Abrechnung nicht verändert.",
-          "Ihre gespeicherte Bankverbindung lesen nur Sie. Eine Abrechnung, ihre Belege und die IBAN darauf sehen Sie und diejenigen, die über sie entscheiden — Organisation oder Kasse der Veranstaltung oder die Kasse des Vereins; der Blick auf den Beleg eines anderen wird protokolliert. Wir melden uns nie bei einer Bank an.",
-          "Die Zahlung geht als SEPA-Datei an die Bank, die die Kasse im Online-Banking des Vereins hochlädt. Die Datei wird mit dem Zahlungslauf gespeichert, damit ein erneutes Herunterladen genau die Datei ergibt, die die Bank erhalten hat. Sie enthält Namen, IBAN und Beträge der Zahlungsempfänger und die Bankverbindung des Vereins, ist nur für die Kasse und die Verwaltung des Vereins abrufbar und wird wie die Zahlung aufbewahrt: 10 Jahre (§ 147 AO)."
-        ]
-      },
-      {
-        "heading": "Persönliche Dokumente",
-        "paragraphs": [
-          "Sie können Ihre Scheine und Nachweise hochladen — Sportbootführerscheine, Funkzeugnis, Erste Hilfe, Schiedsrichter- oder Wettfahrtleiterlizenz — mit Ablaufdatum, damit Sie sie nicht für jede Veranstaltung neu schicken müssen.",
-          "Sie sehen Sie selbst, die Organisation der Vereine, in denen Sie Mitglied sind, und die Organisation der Veranstaltungen, bei denen Sie tätig sind. Jeder Blick durch jemand anderen als Sie wird protokolliert. Ein abgelaufenes Dokument wird gekennzeichnet, nicht gelöscht."
-        ]
-      },
-      {
-        "heading": "Schiedsrichter- und Jurypool",
-        "paragraphs": [
-          "Der Verband besetzt die Jury seiner Veranstaltungen aus einem Pool von Schiedsrichterinnen und Schiedsrichtern. Verantwortlicher dafür ist der Deutsche Segel-Liga e.V. In den Pool nimmt Sie der Jury-Organisator des Verbandes auf, und er kann Sie wieder herausnehmen.",
-          "Verarbeitet wird, dass Sie im Pool sind; die Lizenzen, die Sie selbst angeben (Umpire, nationaler oder regionaler Schiedsrichter) — niemand prüft sie; und zu jeder Veranstaltung, für die Sie angefragt werden, wann gefragt wurde, Ihre Antwort und wann Sie geantwortet haben, und ob und wann Sie berufen wurden. Der Hinweis in einer Anfrage und Mitteilungen des Jury-Organisators gehen nur per E-Mail an Sie und werden nicht gespeichert.",
-          "Zweck ist, jede Veranstaltung mit einer Jury zu besetzen. Rechtsgrundlage ist unser berechtigtes Interesse an einem geordneten Wettbewerb (Art. 6 Abs. 1 lit. f DSGVO); sobald Sie berufen sind, Ihre Tätigkeit für die Veranstaltung (Art. 6 Abs. 1 lit. b DSGVO).",
-          "Den Pool mit Name, E-Mail-Adresse, Lizenzen und dem Stand jeder Anfrage sieht nur der Jury-Organisator des Verbandes; Sie sehen Ihre eigenen Anfragen. Mit der Berufung sind Sie Jury der Veranstaltung: Sie erscheint in Ihrem Bereich, Sie können dort Auslagen abrechnen, und die Kasse des ausrichtenden Vereins entscheidet darüber.",
-          "Nimmt der Jury-Organisator Sie aus dem Pool, werden Ihre offenen Anfragen gelöscht; eine Berufung bleibt Teil der Veranstaltung. Ihre Lizenzangaben können Sie, solange Sie im Pool sind, selbst ändern und entfernen. Im Übrigen bleiben Angaben, Antworten und Berufungen gespeichert; eine Löschfrist ist dafür noch nicht festgelegt, und eine automatische Löschung gibt es nicht. Einen Löschwunsch richten Sie an vorstand@deutsche-segelliga.de."
-        ]
-      },
-      {
-        "heading": "E-Mails, die wir versenden",
-        "paragraphs": [
-          "Die Website sendet E-Mails nur, wenn etwas Sie unmittelbar betrifft. Es gibt keinen Newsletter und keine Werbung. Jede E-Mail sagt, warum sie kam und an wen Sie sich wenden können.",
-          "E-Mails gehen über den SMTP-Server unseres Postfachanbieters hinaus. Die Empfängeradresse steht im Betriebsprotokoll, solange dieses aufbewahrt wird. Wir senden:"
-        ],
-        "items": [
-          "Anmeldecodes, wenn Sie selbst einen anfordern;",
-          "die Einladung eines Vereins zu einem Konto, die die Vereinsverwaltung an die Adresse eines künftigen Mitglieds schickt;",
-          "an Schiedsrichterinnen und Schiedsrichter im Pool: Jury-Anfragen, Mitteilungen des Jury-Organisators und die Nachricht über die Berufung in die Jury einer Veranstaltung;",
-          "an die Empfänger des Feedbacks im Verband: jedes neue Feedback, mit Name und E-Mail-Adresse des Absenders, der Seite, von der es kam, Sprache, Programmversion, Fenstergröße und Browserkennung."
-        ]
-      },
-      {
-        "heading": "Protokolldaten und internes Änderungsprotokoll",
-        "paragraphs": [
-          "Das Anfrageprotokoll des Servers verzeichnet IP-Adresse, Zeitpunkt und Adresse jeder Anfrage (siehe „Bereitstellung der Website“); das Betriebsprotokoll die Empfängeradresse jeder gesendeten E-Mail.",
-          "Änderungen — etwa an Mitgliedschaften, Rollen, Haftungserklärungen, Abrechnungen und Zahlungen — und jeder Blick auf einen Scan oder auf den Beleg oder das Dokument eines anderen werden mit der E-Mail-Adresse des handelnden Kontos in ein internes Änderungsprotokoll geschrieben, damit sie sich nachvollziehen lassen. Es speichert keine IP-Adresse.",
-          "Einträge des Änderungsprotokolls werden nach 3 Jahren automatisch gelöscht; das Betriebsprotokoll mit dem Anfrageprotokoll nach 14 Tagen."
-        ]
-      },
-      {
-        "heading": "Zugangstokens für KI-Assistenten (MCP)",
-        "paragraphs": [
-          "Wo diese Website es anbietet – Sie finden dann „KI-Zugang“ unter „Ich“ –, können Sie Zugangstokens erstellen, mit denen ein KI-Assistent Ihrer Wahl (etwa Claude oder ein anderer Client des Model Context Protocol, MCP) mit Ihren Rechten auf dieser Website arbeitet. Ein Token mit dem Umfang „Lesen“ lässt den Assistenten lesen, was Sie lesen dürfen; eines mit „Lesen und schreiben“ lässt ihn auch ändern, was Sie ändern dürfen. Wo Sie abgewiesen würden, wird auch er abgewiesen, und einiges kann er nie: Ihr Konto löschen, Ihre Erklärungen abgeben (die Verpflichtung zur Vertraulichkeit, den Auftragsverarbeitungsvertrag eines Vereins), Ihre Anmeldung ändern oder Zahlungen anlegen oder als bezahlt markieren.",
-          "Ein Token hat einen Namen, einen Umfang und ein Ablaufdatum von höchstens einem Jahr. Es wird Ihnen einmal angezeigt, beim Erstellen; wir speichern nur einen kryptografischen Hashwert davon (SHA-256), nie das Token selbst. Sie können es jederzeit unter „Ich › KI-Zugang“ widerrufen; widerrufen oder abgelaufen, wird es ab dem nächsten Aufruf abgewiesen. Änderungen mit einem Token werden mit Ihrer E-Mail-Adresse und dem Vermerk „via MCP“ in das interne Änderungsprotokoll geschrieben. Aufrufe mit einem Token sind in ihrer Häufigkeit begrenzt.",
-          "Eine KI-App kann Sie auch bitten, sich für sie anzumelden (OAuth): Sie melden sich wie immer auf dieser Website an und entscheiden auf einer Seite von uns, was sie darf – lesen oder lesen und schreiben, welche Bereiche, bis wann; das Ergebnis ist ein solches Token, gelistet und widerrufbar wie die anderen. Wir speichern, was die App bei ihrer Registrierung angibt (ihren Namen und die Adressen, an die sie Sie zurückschickt), und von den Tokens, die sie erhält, nur Hashwerte; ein Zugangstoken gilt eine Stunde und wird von der App innerhalb des von Ihnen gewählten Ablaufdatums erneuert.",
-          "Was der Assistent mit dem Gelesenen tut – insbesondere, was er an seinen Anbieter sendet (bei Claude etwa Anthropic), der es auch außerhalb der EU verarbeiten kann –, ist Ihre eigene Entscheidung und Ihre eigene Verantwortung, nicht unsere: Wir geben Daten nur an den Assistenten, der Ihr Token vorlegt. Geben Sie ein Token nur einem Assistenten, dem Sie vertrauen, wählen Sie „Lesen“, wo das genügt, und widerrufen Sie es, wenn Sie es nicht mehr brauchen.",
-          "Ohne Token liefert dieselbe Adresse (/api/mcp) nur, was die öffentlichen Seiten zeigen – veröffentlichte Serien, Tabellen, Veranstaltungen, Ergebnisse, Aushänge und Nachrichten – und über Personen nichts, was diese Seiten nicht zeigen. Solche Aufrufe sind je IP-Adresse in ihrer Häufigkeit begrenzt; die IP-Adresse wird verarbeitet wie bei jeder Seite (siehe „Bereitstellung der Website“)."
-        ],
-        "feature": "mcp"
-      },
-      {
-        "heading": "Geplant: Positionsdaten von Teilnehmer-Telefonen",
-        "paragraphs": [
-          "Geplant ist eine Live-Verfolgung der Boote über die Telefone der Teilnehmenden. Sie ist nicht gebaut: Heute werden keine Positionsdaten erhoben, gespeichert oder übermittelt.",
-          "Wird sie gebaut, verarbeitet sie während einer Wettfahrt eine Gerätekennung, einen Zeitstempel, Breite und Länge, Geschwindigkeit und Kurs und übergibt diese an das für die Liga genutzte Zeitnahme- und Analysesystem. Positionsdaten sind Bewegungsdaten und können erheblich mehr zeigen als eine Regattaspur — sie werden deshalb auf Ihrer ausdrücklichen, je Veranstaltung erteilten und widerruflichen Einwilligung beruhen und niemals stillschweigend eingeschaltet."
-        ],
-        "open": "Das Löschkonzept für Positionsdaten, der genaue Wortlaut der Einwilligung im Tracker und die Frage, wie lange Spuren für Wiederholungen aufbewahrt werden dürfen, sind offen. Das muss geklärt sein, bevor die Funktion eingeschaltet wird; diese Erklärung ist keine Freigabe dafür. Vor dem Einschalten ist eine Datenschutz-Folgenabschätzung (Art. 35 DSGVO) fällig — und mit ihr nach § 38 Abs. 1 BDSG ein Datenschutzbeauftragter."
-      },
-      {
-        "heading": "Importe, Exporte und redaktionelle Inhalte",
-        "paragraphs": [
-          "Ergebnisse, Vereine und Teams werden aus der Wertung der Liga und aus Manage2Sail übernommen. Diese Importe enthalten Vereine, Teamnamen, Segelnummern und Ergebnisse — keine Namen von Seglerinnen und Seglern. Das Schwarze Brett verlinkt die Dokumente, die Manage2Sail veröffentlicht; wir kopieren sie nicht.",
-          "Die Redaktion veröffentlicht Nachrichten, Pressemitteilungen und Bilder. Ein Beitrag nennt seine Autorin oder seinen Autor, wie angegeben; ein Bild seine Fotografin oder seinen Fotografen. Fotografen können Bilder ohne Konto über einen Upload-Link liefern; wir speichern nur den Namen, unter dem sie veröffentlicht werden. Wer ein Foto einer erkennbaren Person veröffentlicht, muss sicherstellen, dass die nötige Einwilligung vorliegt."
-        ],
-        "open": "Ein Weg, ein Foto oder einen Beitrag entfernen zu lassen, gegen den jemand Einwände hat, ist noch festzulegen. Die Übergabe von Ergebnissen an ein externes Zeitnahme- und Analysesystem ist geplant und nicht aktiv."
-      },
-      {
-        "heading": "Änderung und Aktualisierung",
-        "paragraphs": [
-          "Wir passen diese Erklärung an, wenn sich die Website ändert. Solange neue Funktionen hinzukommen — insbesondere die Positionsverfolgung —, wird sie sich weiter ändern; das Datum oben zeigt, welche Fassung Sie lesen."
-        ]
-      },
-      {
-        "heading": "Begriffsdefinitionen",
-        "paragraphs": [
-          "Kurz und ohne juristische Feinheiten:"
-        ],
-        "items": [
-          "Personenbezogene Daten — alle Angaben zu einer identifizierbaren Person: ein Name, eine E-Mail-Adresse oder eine Position auf dem Wasser gleichermaßen.",
-          "Verarbeitung — alles, was mit solchen Daten geschieht: erheben, speichern, anzeigen, übermitteln, löschen.",
-          "Verantwortlicher — wer entscheidet, warum und wie Daten verarbeitet werden; hier die Deutsche Segel-Liga e.V. oder, für die Daten seiner Mitglieder, Ihr Verein (siehe oben).",
-          "Auftragsverarbeiter — wer Daten nach Weisung des Verantwortlichen verarbeitet: der Verband für die Daten eines Vereins, der Hosting- oder Mailanbieter für den Verband.",
-          "Betroffene Person — die Person, um deren Daten es geht; Sie."
-        ]
-      }
-    ]
-  },
   "dpa": {
     "sections": [
       {
         "heading": "1. Parteien und Gegenstand",
         "paragraphs": [
-          "Verantwortlicher ist der Verein, der diesen Vertrag annimmt. Auftragsverarbeiter ist die Deutsche Segel-Liga e.V. (siehe Impressum).",
+          "Verantwortlicher ist der Verein, der diesen Vertrag annimmt. Auftragsverarbeiter ist der Betreiber dieser Website, {processor} (siehe Impressum).",
           "Gegenstand ist der Betrieb dieser Website, auf der der Verein seine Mitglieder verwaltet, Kader und Crews meldet, Haftungserklärungen einholt, Auslagen abrechnet und eigene Veranstaltungen ausrichtet. Der Vertrag gilt, solange der Verein die Website nutzt.",
-          "Dieser Vertrag gilt für die Daten, die der Verein oder die für ihn Handelnden über seine Mitglieder und die für ihn Tätigen auf der Website verarbeiten: Mitgliederverwaltung, Kader, Crews und Aufstellungen, Haftungserklärungen, Auslagen und Zahlungen des Vereins sowie eigene Veranstaltungen des Vereins. Für Benutzerkonten und Anmeldung, die Durchführung und Veröffentlichung der eigenen Wettbewerbe der Deutschen Segel-Liga (Meldungen, Ergebnisse, Tabellen, öffentliche Teilnahme), den Schiedsrichter- und Jurypool sowie Abrechnungen, über die sie selbst entscheidet, ist die Deutsche Segel-Liga selbst Verantwortliche; diese Daten bleiben vom Ende dieses Vertrags unberührt."
+          "Dieser Vertrag gilt für die Daten, die der Verein oder die für ihn Handelnden über seine Mitglieder und die für ihn Tätigen auf der Website verarbeiten: Mitgliederverwaltung, Kader, Crews und Aufstellungen, Haftungserklärungen, Auslagen und Zahlungen des Vereins sowie eigene Veranstaltungen des Vereins. Für Benutzerkonten und Anmeldung, die Durchführung und Veröffentlichung der eigenen Wettbewerbe des Auftragsverarbeiters (Meldungen, Ergebnisse, Tabellen, öffentliche Teilnahme), den Schiedsrichter- und Jurypool sowie Abrechnungen, über die er selbst entscheidet, ist der Auftragsverarbeiter selbst Verantwortlicher; diese Daten bleiben vom Ende dieses Vertrags unberührt."
         ]
       },
       {
@@ -405,17 +26,17 @@
         ]
       },
       {
-        "heading": "3. Pflichten der Deutschen Segel-Liga",
+        "heading": "3. Pflichten des Auftragsverarbeiters",
         "paragraphs": [],
         "items": [
-          "Sie verarbeitet die Daten nur auf dokumentierte Weisung des Vereins und nicht für eigene Zwecke. Weisungen sind dieser Vertrag und die Eingaben und Einstellungen, die die Berechtigten des Vereins auf der Website vornehmen; weitere Weisungen erteilt der Verein in Textform an vorstand@deutsche-segelliga.de. Eine Verarbeitung außerhalb der Weisung findet nur statt, wenn das Recht der Union oder Deutschlands sie verlangt; darüber informiert sie den Verein vorab, soweit das Recht dies nicht verbietet. Hält sie eine Weisung für rechtswidrig, teilt sie das dem Verein unverzüglich mit und darf die Ausführung bis zur Klärung aussetzen.",
+          "Er verarbeitet die Daten nur auf dokumentierte Weisung des Vereins und nicht für eigene Zwecke. Weisungen sind dieser Vertrag und die Eingaben und Einstellungen, die die Berechtigten des Vereins auf der Website vornehmen; weitere Weisungen erteilt der Verein in Textform an {contact}. Eine Verarbeitung außerhalb der Weisung findet nur statt, wenn das Recht der Union oder Deutschlands sie verlangt; darüber informiert er den Verein vorab, soweit das Recht dies nicht verbietet. Hält er eine Weisung für rechtswidrig, teilt er das dem Verein unverzüglich mit und darf die Ausführung bis zur Klärung aussetzen.",
           "Die Daten werden ausschließlich in Deutschland bzw. innerhalb der EU/des EWR verarbeitet; eine Übermittlung in ein Drittland erfolgt nicht.",
           "Alle Personen, die Zugang zu den Daten haben, sind zur Vertraulichkeit verpflichtet oder unterliegen einer gesetzlichen Verschwiegenheitspflicht; die Pflicht besteht nach Ende ihrer Tätigkeit fort.",
-          "Sie trifft die in der Anlage „Technische und organisatorische Maßnahmen“ beschriebenen Maßnahmen nach Art. 32 DSGVO. Sie darf sie weiterentwickeln, solange das Schutzniveau nicht unterschritten wird; wesentliche Änderungen teilt sie dem Verein mit.",
-          "Eine Verletzung des Schutzes der Daten des Vereins meldet sie dem Verein unverzüglich nach Bekanntwerden an die Administratoren des Vereins – mit Art der Verletzung, betroffenen Datenarten und ungefährer Zahl der Betroffenen, wahrscheinlichen Folgen und ergriffenen Maßnahmen, soweit bekannt; fehlende Angaben reicht sie nach. Sie unterstützt den Verein bei seinen Pflichten nach Art. 32 bis 36 DSGVO (Sicherheit, Meldung an Aufsichtsbehörde und Betroffene, Datenschutz-Folgenabschätzung, vorherige Konsultation) mit den ihr vorliegenden Informationen.",
-          "Wendet sich eine betroffene Person mit einem Anliegen zu Daten des Vereins an die Deutsche Segel-Liga, leitet sie es unverzüglich an den Verein weiter und beantwortet es nicht selbst. Sie unterstützt den Verein mit den Mitteln der Website (Einsicht, Berichtigung, Löschung, Beenden der Mitgliedschaft) und auf Anfrage mit einer Auskunft über die zu einer Person gespeicherten Daten, die sie von Hand zusammenstellt.",
+          "Er trifft die in der Anlage „Technische und organisatorische Maßnahmen“ beschriebenen Maßnahmen nach Art. 32 DSGVO. Er darf sie weiterentwickeln, solange das Schutzniveau nicht unterschritten wird; wesentliche Änderungen teilt er dem Verein mit.",
+          "Eine Verletzung des Schutzes der Daten des Vereins meldet er dem Verein unverzüglich nach Bekanntwerden an die Administratoren des Vereins – mit Art der Verletzung, betroffenen Datenarten und ungefährer Zahl der Betroffenen, wahrscheinlichen Folgen und ergriffenen Maßnahmen, soweit bekannt; fehlende Angaben reicht er nach. Er unterstützt den Verein bei seinen Pflichten nach Art. 32 bis 36 DSGVO (Sicherheit, Meldung an Aufsichtsbehörde und Betroffene, Datenschutz-Folgenabschätzung, vorherige Konsultation) mit den ihm vorliegenden Informationen.",
+          "Wendet sich eine betroffene Person mit einem Anliegen zu Daten des Vereins an den Auftragsverarbeiter, leitet er es unverzüglich an den Verein weiter und beantwortet es nicht selbst. Er unterstützt den Verein mit den Mitteln der Website (Einsicht, Berichtigung, Löschung, Beenden der Mitgliedschaft) und auf Anfrage mit einer Auskunft über die zu einer Person gespeicherten Daten, die er von Hand zusammenstellt.",
           {
-            "text": "Zugangstokens für KI-Assistenten (MCP): Wo die Website sie anbietet, kann eine Person, die für den Verein handelt, ein Token erstellen, mit dem ein KI-Assistent ihrer Wahl mit ihren Rechten auf der Website handelt – nur lesend oder lesend und schreibend. Ein Token erreicht nichts, was die Person nicht erreicht, nie die Erklärungen des Vereins oder Zahlungen, wird nur als Hashwert gespeichert, läuft nach höchstens einem Jahr ab und kann von der Person jederzeit widerrufen werden. Was der Assistent an seinen Anbieter sendet, ist keine Verarbeitung durch die Deutsche Segel-Liga im Auftrag des Vereins: Der Verein entscheidet als Verantwortlicher, ob seine Leute solche Assistenten mit seinen Daten nutzen dürfen. Ein Token kann auch aus der Anmeldung in einer KI-App stammen (OAuth), mit denselben Grenzen, gelistet und widerrufbar wie die anderen.",
+            "text": "Zugangstokens für KI-Assistenten (MCP): Wo die Website sie anbietet, kann eine Person, die für den Verein handelt, ein Token erstellen, mit dem ein KI-Assistent ihrer Wahl mit ihren Rechten auf der Website handelt – nur lesend oder lesend und schreibend. Ein Token erreicht nichts, was die Person nicht erreicht, nie die Erklärungen des Vereins oder Zahlungen, wird nur als Hashwert gespeichert, läuft nach höchstens einem Jahr ab und kann von der Person jederzeit widerrufen werden. Was der Assistent an seinen Anbieter sendet, ist keine Verarbeitung durch den Auftragsverarbeiter im Auftrag des Vereins: Der Verein entscheidet als Verantwortlicher, ob seine Leute solche Assistenten mit seinen Daten nutzen dürfen. Ein Token kann auch aus der Anmeldung in einer KI-App stammen (OAuth), mit denselben Grenzen, gelistet und widerrufbar wie die anderen.",
             "feature": "mcp"
           }
         ]
@@ -423,8 +44,8 @@
       {
         "heading": "4. Unterauftragsverarbeiter",
         "paragraphs": [
-          "Der Verein genehmigt allgemein den Einsatz von Unterauftragsverarbeitern und ist mit den folgenden einverstanden. Einen neuen oder ersetzten Unterauftragsverarbeiter teilt die Deutsche Segel-Liga den Administratoren des Vereins vor dem Wechsel in Textform mit, so rechtzeitig, dass der Verein widersprechen kann. Der Verein kann in Textform widersprechen; lässt sich der Widerspruch nicht ausräumen, kann jede Seite den Vertrag zum Zeitpunkt des Wechsels kündigen.",
-          "Mit jedem Unterauftragsverarbeiter besteht ein Vertrag nach Art. 28 Abs. 4 DSGVO; für dessen Pflichtverletzungen haftet die Deutsche Segel-Liga dem Verein wie für eigene. Die Unterauftragsverarbeiter sind:"
+          "Der Verein genehmigt allgemein den Einsatz von Unterauftragsverarbeitern und ist mit den folgenden einverstanden. Einen neuen oder ersetzten Unterauftragsverarbeiter teilt der Auftragsverarbeiter den Administratoren des Vereins vor dem Wechsel in Textform mit, so rechtzeitig, dass der Verein widersprechen kann. Der Verein kann in Textform widersprechen; lässt sich der Widerspruch nicht ausräumen, kann jede Seite den Vertrag zum Zeitpunkt des Wechsels kündigen.",
+          "Mit jedem Unterauftragsverarbeiter besteht ein Vertrag nach Art. 28 Abs. 4 DSGVO; für dessen Pflichtverletzungen haftet der Auftragsverarbeiter dem Verein wie für eigene. Die Unterauftragsverarbeiter sind:"
         ],
         "items": [
           "Hetzner Online GmbH, Gunzenhausen – Server und Speicher in einem Rechenzentrum in Deutschland; auf Grundlage des Standard-Auftragsverarbeitungsvertrags von Hetzner, geschlossen über dessen Kundenportal am 22. Dezember 2026;",
@@ -440,13 +61,13 @@
       {
         "heading": "6. Ende des Vertrags",
         "paragraphs": [
-          "Der Vertrag endet, wenn der Verein die Nutzung in Textform beendet oder die Deutsche Segel-Liga den Zugang des Vereins schließt. Auf Verlangen gibt sie dem Verein dann innerhalb angemessener Frist seine Daten in einem gängigen Format heraus und löscht sie anschließend. In Sicherungskopien bleiben sie enthalten, bis diese gelöscht werden. Ausgenommen sind Daten, die sie aufgrund gesetzlicher Pflicht aufbewahren muss (insbesondere ausgezahlte Abrechnungen und Belege, § 147 AO), und Daten, für die sie selbst Verantwortliche ist (Abschnitt 1)."
+          "Der Vertrag endet, wenn der Verein die Nutzung in Textform beendet oder der Auftragsverarbeiter den Zugang des Vereins schließt. Auf Verlangen gibt er dem Verein dann innerhalb angemessener Frist seine Daten in einem gängigen Format heraus und löscht sie anschließend. In Sicherungskopien bleiben sie enthalten, bis diese gelöscht werden. Ausgenommen sind Daten, die er aufgrund gesetzlicher Pflicht aufbewahren muss (insbesondere ausgezahlte Abrechnungen und Belege, § 147 AO), und Daten, für die er selbst Verantwortlicher ist (Abschnitt 1)."
         ]
       },
       {
         "heading": "7. Nachweise und Überprüfungen",
         "paragraphs": [
-          "Sie stellt dem Verein alle Informationen zur Verfügung, die er zum Nachweis der Pflichten aus Art. 28 DSGVO braucht – insbesondere diesen Vertrag mit seiner Anlage, die Betriebsdokumentation und den öffentlich einsehbaren Quellcode der Website –, und ermöglicht Überprüfungen durch den Verein oder einen von ihm beauftragten, zur Verschwiegenheit verpflichteten Prüfer: nach Ankündigung mit angemessener Frist, durch schriftliche Auskunft und Einsicht in die Dokumentation."
+          "Er stellt dem Verein alle Informationen zur Verfügung, die er zum Nachweis der Pflichten aus Art. 28 DSGVO braucht – insbesondere diesen Vertrag mit seiner Anlage, die Betriebsdokumentation und den öffentlich einsehbaren Quellcode der Website –, und ermöglicht Überprüfungen durch den Verein oder einen von ihm beauftragten, zur Verschwiegenheit verpflichteten Prüfer: nach Ankündigung mit angemessener Frist, durch schriftliche Auskunft und Einsicht in die Dokumentation."
         ]
       },
       {
@@ -480,7 +101,7 @@
           "Ich verpflichte mich, alle personenbezogenen Daten, die ich durch meine Rolle auf dieser Website kennenlerne, vertraulich zu behandeln.",
           "Ich nutze sie nur für die Aufgaben dieser Rolle und gebe sie nicht an andere weiter.",
           "Diese Pflicht gilt auch nach dem Ende der Rolle fort.",
-          "Grundlage sind Art. 28 Abs. 3 lit. b und Art. 29 DSGVO: Wer für die Deutsche Segel-Liga e.V. Zugang zu den Daten der Vereine hat, ist zur Vertraulichkeit verpflichtet und verarbeitet sie nur auf Weisung."
+          "Grundlage sind Art. 28 Abs. 3 lit. b und Art. 29 DSGVO: Wer für den Betreiber dieser Website Zugang zu den Daten der Vereine hat, ist zur Vertraulichkeit verpflichtet und verarbeitet sie nur auf Weisung."
         ]
       }
     ]

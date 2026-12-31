@@ -14,7 +14,7 @@ export function mcpUrl(origin: string = window.location.origin, area: McpEndpoin
 }
 
 /** The name Claude Code files the server under: this site's host (and the area), so that
- *  the code names no site (`deutsche-segelliga-de-race` here, a club's host elsewhere). */
+ *  the code names no site (`example-org-race` on example.org, each installation its own host). */
 export function serverName(origin: string = window.location.origin, area: McpEndpoint = null): string {
   return new URL(origin).hostname.replace(/[^a-z0-9]+/gi, "-") + (area ? `-${area}` : "");
 }

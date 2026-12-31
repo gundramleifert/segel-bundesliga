@@ -1,0 +1,827 @@
+[
+ {
+  "id": 1069,
+  "date": "2014-11-05T09:03:43",
+  "date_gmt": "2014-11-05T08:03:43",
+  "guid": {
+   "rendered": "http://rostockerregattaverein.wordpress.com/?page_id=1069"
+  },
+  "modified": "2014-11-05T09:03:43",
+  "modified_gmt": "2014-11-05T08:03:43",
+  "slug": "kontakt",
+  "status": "publish",
+  "type": "page",
+  "link": "https://rostocker-regatta-verein.de/ljm-2015/kontakt/",
+  "title": {
+   "rendered": "Kontakt"
+  },
+  "content": {
+   "rendered": "<p>Sollten Sie Fragen haben, senden Sie bitte eine<strong> Mail </strong>an<strong> <a href=\"mailto:ljm2015@rostocker-regatta-verein.com\">ljm2015@rostocker-regatta-verein.com</a> </strong>oder verwenden Sie ganz einfach das <strong><strong>Kontaktformular:</strong><a href=\"mailto:ljm2015@rostocker-regatta-verein.com\"><br />\n</a></strong></p>\n<p style=\"padding-left:60px;\"><div data-test='contact-form'\n\t\t\tid='contact-form-1069'\n\t\t\tclass='jetpack-contact-form-container '\n\t\t\tdata-wp-interactive='jetpack/form' data-wp-context='{\"formId\":\"1069\",\"formHash\":\"54914caae74a084adef3d209baafd713fafdbff6\",\"showErrors\":false,\"errors\":&#x5b;&#x5d;,\"fields\":&#x5b;&#x5d;,\"isMultiStep\":false,\"useAjax\":true,\"submissionData\":null,\"formattedSubmissionData\":&#x5b;&#x5d;,\"submissionSuccess\":false,\"submissionError\":null,\"elementId\":\"jp-form-54914caae74a084adef3d209baafd713fafdbff6\",\"isSingleInputForm\":false,\"isForcedHorizontal\":false,\"conditionalLogic\":&#x5b;&#x5d;}'\n\t\t\tdata-wp-on--focusin=\"actions.trackFirstInteraction\"\n\t\t\tdata-wp-watch--scroll-to-wrapper=\"callbacks.scrollToWrapper\"\n\t\t>\n<div class=\"contact-form-submission contact-form-ajax-submission\" data-wp-bind--aria-hidden=\"state.isSuccessMessageAriaHidden\" data-wp-class--submission-success=\"context.submissionSuccess\" id=\"contact-form-success-54914caae74a084adef3d209baafd713fafdbff6\" tabindex=\"-1\" aria-labelledby=\"contact-form-success-header-54914caae74a084adef3d209baafd713fafdbff6\"><p class=\"go-back-message\"><a class=\"link\" role=\"button\" tabindex=\"0\" data-wp-on--click=\"actions.goBack\" href=\"/wp-json/wp/v2/pages?include=3569%2C202%2C1061%2C1069%2C212%2C5357%2C4078&#038;orderby=include&#038;per_page=3&#038;page=2&#038;_embed=author%2Cwp%3Afeaturedmedia\">← Zurück</a></p><h4 data-wp-bind--aria-hidden=\"state.isSuccessMessageAriaHidden\" id=\"contact-form-success-header-54914caae74a084adef3d209baafd713fafdbff6\">Vielen Dank für deine Antwort. ✨</h4>\n\n<template data-wp-each--submission=\"context.formattedSubmissionData\">\n\t\t\t\t\t<div class=\"jetpack_forms_contact-form-success-summary\">\n\t\t\t\t\t\t<div class=\"field-name-wrapper\">\n\t\t\t\t\t\t\t<div class=\"field-type-icon\" data-wp-watch=\"callbacks.watchFieldTypeIcon\"></div>\n\t\t\t\t\t\t\t<div class=\"field-name\" data-wp-text=\"context.submission.label\" data-wp-bind--hidden=\"!context.submission.label\"></div>\n\t\t\t\t\t\t</div>\n\t\t\t\t\t\t<div class=\"field-value\" data-wp-text=\"context.submission.value\" data-wp-bind--hidden=\"!context.submission.showPlainValue\"></div>\n\t\t\t\t\t\t<a class=\"field-url\" data-wp-bind--href=\"context.submission.url\" data-wp-text=\"context.submission.value\" data-wp-bind--hidden=\"!context.submission.url\" target=\"_blank\" rel=\"noopener noreferrer\"></a>\n\t\t\t\t\t\t<div class=\"field-rating\" data-wp-bind--hidden=\"!context.submission.rating\" data-wp-watch=\"callbacks.watchRatingIcons\"></div>\n\t\t\t\t\t\t<div class=\"field-images\" data-wp-bind--hidden=\"!context.submission.images\">\n\t\t\t\t\t\t\t<template data-wp-each--image=\"context.submission.images\">\n\t\t\t\t\t\t\t\t<div class=\"field-image-option\" data-wp-class--is-empty=\"!context.image.src\">\n\t\t\t\t\t\t\t\t\t<figure class=\"field-image-option__image\" data-wp-class--is-empty=\"!context.image.src\">\n\t\t\t\t\t\t\t\t\t\t<img alt=\"\" data-wp-bind--src=\"context.image.src\" data-wp-bind--hidden=\"!context.image.src\" />\n\t\t\t\t\t\t\t\t\t\t<img decoding=\"async\" alt=\"\" src=\"data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=\" data-wp-bind--hidden=\"context.image.src\" />\n\t\t\t\t\t\t\t\t\t</figure>\n\t\t\t\t\t\t\t\t\t<div class=\"field-image-option__label-wrapper\">\n\t\t\t\t\t\t\t\t\t\t<span class=\"field-image-option__label-code\" data-wp-text=\"context.image.letterCode\"></span>\n\t\t\t\t\t\t\t\t\t\t<span class=\"field-image-option__label\" data-wp-text=\"context.image.label\" data-wp-bind--hidden=\"!context.image.label\"></span>\n\t\t\t\t\t\t\t\t\t</div>\n\t\t\t\t\t\t\t\t</div>\n\t\t\t\t\t\t\t</template>\n\t\t\t\t\t\t</div>\n\t\t\t\t\t\t<div class=\"field-files\" data-wp-bind--hidden=\"!context.submission.files\">\n\t\t\t\t\t\t\t<template data-wp-each--file=\"context.submission.files\">\n\t\t\t\t\t\t\t\t<div class=\"field-file\">\n\t\t\t\t\t\t\t\t\t<div class=\"field-file__thumbnail\" data-wp-style--background-image=\"context.file.previewUrl\" data-wp-style--mask-image=\"context.file.iconUrl\" data-wp-bind--hidden=\"!context.file.hasPreview\"></div>\n\t\t\t\t\t\t\t\t\t<svg class=\"field-file__icon\" data-wp-bind--hidden=\"context.file.hasPreview\" width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\">\n\t\t\t\t\t\t\t\t\t\t<path d=\"M14 2H6C4.9 2 4 2.9 4 4V20C4 21.1 4.89 22 5.99 22H18C19.1 22 20 21.1 20 20V8L14 2ZM18 20H6V4H13V9H18V20Z\" fill=\"currentColor\"/>\n\t\t\t\t\t\t\t\t\t</svg>\n\t\t\t\t\t\t\t\t\t<span class=\"field-file__name\" data-wp-text=\"context.file.name\"></span>\n\t\t\t\t\t\t\t\t\t<span class=\"field-file__size\" data-wp-text=\"context.file.size\"></span>\n\t\t\t\t\t\t\t\t</div>\n\t\t\t\t\t\t\t</template>\n\t\t\t\t\t\t</div>\n\t\t\t\t\t</div>\n\t\t\t\t</template></div><form action='https://rostocker-regatta-verein.de/ljm-2015/kontakt/'\n\t\t\t\tid='jp-form-54914caae74a084adef3d209baafd713fafdbff6'\n\t\t\t\tmethod='post'\n\t\t\t\tclass='contact-form commentsblock jetpack-contact-form__form has-no-jetpack-form-layout' aria-label=\"Kontakt\"\n\t\t\t\tdata-wp-on--submit=\"actions.onFormSubmit\"\n\t\t\t\tdata-wp-on--reset=\"actions.onFormReset\"\n\t\t\t\tdata-wp-class--submission-success=\"context.submissionSuccess\"\n\t\t\t\tdata-wp-class--is-first-step=\"state.isFirstStep\"\n\t\t\t\tdata-wp-class--is-last-step=\"state.isLastStep\"\n\t\t\t\tdata-wp-class--is-ajax-form=\"context.useAjax\"\n\t\t\t\tnovalidate >\n<input type='hidden' name='jetpack_contact_form_jwt' value='eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJlbmNyeXB0ZWRfYXR0cmlidXRlcyI6IjN3SGpLR1E1VVY5NEtHT1FRSU9XK1BDN0p0S1lnV0JaaDdzS01rTk84V2tRc1dIOGtiSi9DM3NlK3d4MzhZSHpPb1V6QmlDMk5ZVHI1NDdmbFVGUnF1ZzV0K3dEc2U3NUNhMnlsdDVHOUppZG8ydFhHT0pONGl2R21PR1Z0M0xsajczM3B6enJsVzlyZCtDWUZCdW90TE9HMHBGNFByVjhOL092Nm4yL0dIOHVKSnpRMkFZTUNpcE1KM2Z0Z2RjbnlVWEhKQjVZY0NEbDNmcEZ5RURyakZYVGxkSVprSmFPcWljVi9wdGJaWFZUeE9tMG03aXVSb2cyanBpUXZEaXBjb08zWGpvUlZJRXBCdGNuRTZ2b0FHMGdnWG9Hb1JlR3lMeXZzRTFXZCtjOHdnaGh6cndDTEZwTjFjbGlML2hjRkduV2EzNkxhOENUeVdVLzh4SWZqN1NqQVJYdmNXMmJxbTFwaXRRenpDaFg2aWdUTXQ3ZDcyWjhNMHU5cUhtRmM3TnRzWkxoM1V1cUx2K1hTQXpZcmZwZlNlOUtLVThTdGxHN3VieTJNWDJNS2pKRkNuN256UXk4T2JzK0h2cFBwKzhGcm5RRUJ0MzQ2Q01MVXByL0Z4NWUxN1U5TzgvdmxKcndwS2h4VHVDU1hmY3RlQlNCRCs0TnN2Q1M4a1ZZdDJ3eVpGcGVUd213YnV0TkV3U0dwODJHOVRoSEhLVFV0WVc3NEtUTzRXWTdxVFN4QmJuOEc3OTZyWmpIREppKzhYamhsNVRzZHJvUFd6UWFySnRsMUNublRRUlVVVjF3VHVNVTVDdjV1TUUxV2NXanlQUkljWC82bks1YXhpdDd3UXhLaWVFSmpqcWlkQjd1enYybXB6M2xIcGd2cE9kRkhGaWN5b3Z3ODNDS09SL1R2QVpaUWdUUUdmQWhWejRhQ002UU5COCtZcVRnUDFFQjVidW52WVdCTHZWd1BmcXhEQzRxL2hSS3YzaWIyQTdjdWFmeWROWitPL3RPWnAyV0NSQ3lTeVExL3pIUG5aWGpobVZac3dhTTNCdlQydkxEc096ZlgyYkd5K0wyNU9kNmt5ZngzQUREMjcrT3pJZ0dzOHZBQ09zYzFDZWJYYyswWm5HbDVWMDhDaEVXMnFwNitPMnpsZVo3N3ZvWTNZMHNwLzJBai9icUZ4djgwM0ZncXhTOFQrbHNOajJkZ25QRncwQnYweWx0d2wzNmp3PT0iLCJjb250ZW50IjoiW2NvbnRhY3QtZmllbGQgbGFiZWw9J05hbWUnIHR5cGU9J25hbWUnIHJlcXVpcmVkPScxJy9dW2NvbnRhY3QtZmllbGQgbGFiZWw9J0UtTWFpbCcgdHlwZT0nZW1haWwnIHJlcXVpcmVkPScxJy9dW2NvbnRhY3QtZmllbGQgbGFiZWw9J0tvbW1lbnRhcicgdHlwZT0ndGV4dGFyZWEnIHJlcXVpcmVkPScxJy9dIiwiaGFzaCI6IjU0OTE0Y2FhZTc0YTA4NGFkZWYzZDIwOWJhYWZkNzEzZmFmZGJmZjYiLCJzb3VyY2UiOnsiZW50cnlfdGl0bGUiOiJLb250YWt0IiwiZW50cnlfcGFnZSI6MSwic291cmNlX2lkIjoxMDY5LCJzb3VyY2VfdHlwZSI6InNpbmdsZSIsInJlcXVlc3RfdXJsIjoiaHR0cHM6Ly9yb3N0b2NrZXItcmVnYXR0YS12ZXJlaW4uZGUvd3AtanNvbi93cC92Mi9wYWdlcyJ9LCJ2ZXJzaW9uIjoyLCJjaXBoZXIiOiJhZXMtMjU2LWdjbSJ9.YFWgP93KG-_dRPvjzsHHTCKlG6gFa7hNr9NJwbUUvU8' />\n<input type='hidden' name='jetpack_form_fill_duration' value='' />\n\n<div style=\"\"  data-wp-interactive=\"jetpack/form\" data-wp-context='{\"fieldId\":\"g1069-name\",\"fieldType\":\"name\",\"fieldLabel\":\"Name\",\"fieldValue\":\"\",\"fieldPlaceholder\":\"\",\"fieldIsRequired\":\"1\",\"fieldErrorMessage\":\"\",\"fieldExtra\":&#x5b;&#x5d;,\"formHash\":\"54914caae74a084adef3d209baafd713fafdbff6\"}'  class='grunion-field-name-wrap grunion-field-wrap'  data-jp-field-id='g1069-name' data-jp-visibility-root='g1069-name' data-wp-class--jetpack-field--conditionally-hidden=\"state.isFieldHidden\" data-wp-watch--conditional-focus=\"callbacks.manageConditionalFocus\" data-wp-init='callbacks.initializeField' data-wp-on--jetpack-form-reset='callbacks.initializeField' >\n<label\n\t\t\t\tfor='g1069-name' class=\"grunion-field-label name\" >Name<span class=\"grunion-label-required\" aria-hidden=\"true\">(erforderlich)</span></label>\n<input\n\t\t\t\t\ttype='text'\n\t\t\t\t\tname='g1069-name'\n\t\t\t\t\tid='g1069-name'\n\t\t\t\t\tvalue=''\n\n\t\t\t\t\tdata-wp-bind--aria-invalid='state.fieldAriaInvalid'\n\t\t\t\t\tdata-wp-bind--value='state.getFieldValue'\n\t\t\t\t\taria-describedby='g1069-name-text-error-message'\n\t\t\t\t\tdata-wp-on--input='actions.onFieldChange'\n\t\t\t\t\tdata-wp-on--blur='actions.onFieldBlur'\n\t\t\t\t\tdata-wp-class--has-value='state.hasFieldValue'\n\n\t\t\t\t\tclass='name  grunion-field' \n\t\t\t\t\trequired='true' aria-required='true'  />\n \n\t\t\t<div id=\"g1069-name-text-error\" class=\"contact-form__input-error\" data-wp-class--has-errors=\"state.fieldHasErrors\">\n\t\t\t\t<span class=\"contact-form__warning-icon\" aria-hidden=\"true\">\n\t\t\t\t\t<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\">\n\t\t\t\t\t\t<path d=\"M8.50015 11.6402H7.50015V10.6402H8.50015V11.6402Z\" />\n\t\t\t\t\t\t<path d=\"M7.50015 9.64018H8.50015V6.30684H7.50015V9.64018Z\" />\n\t\t\t\t\t\t<path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M6.98331 3.0947C7.42933 2.30177 8.57096 2.30177 9.01698 3.09469L13.8771 11.7349C14.3145 12.5126 13.7525 13.4735 12.8602 13.4735H3.14004C2.24774 13.4735 1.68575 12.5126 2.12321 11.7349L6.98331 3.0947ZM8.14541 3.58496C8.08169 3.47168 7.9186 3.47168 7.85488 3.58496L2.99478 12.2251C2.93229 12.3362 3.01257 12.4735 3.14004 12.4735H12.8602C12.9877 12.4735 13.068 12.3362 13.0055 12.2251L8.14541 3.58496Z\" />\n\t\t\t\t\t</svg>\n\t\t\t\t</span>\n\t\t\t\t<span data-wp-text=\"state.errorMessage\" id=\"g1069-name-text-error-message\"></span>\n\t\t\t</div> \n\t</div>\n\n<div style=\"\"  data-wp-interactive=\"jetpack/form\" data-wp-context='{\"fieldId\":\"g1069-email\",\"fieldType\":\"email\",\"fieldLabel\":\"E-Mail\",\"fieldValue\":\"\",\"fieldPlaceholder\":\"\",\"fieldIsRequired\":\"1\",\"fieldErrorMessage\":\"\",\"fieldExtra\":&#x5b;&#x5d;,\"formHash\":\"54914caae74a084adef3d209baafd713fafdbff6\"}'  class='grunion-field-email-wrap grunion-field-wrap'  data-jp-field-id='g1069-email' data-jp-visibility-root='g1069-email' data-wp-class--jetpack-field--conditionally-hidden=\"state.isFieldHidden\" data-wp-watch--conditional-focus=\"callbacks.manageConditionalFocus\" data-wp-init='callbacks.initializeField' data-wp-on--jetpack-form-reset='callbacks.initializeField' >\n<label\n\t\t\t\tfor='g1069-email' class=\"grunion-field-label email\" >E-Mail<span class=\"grunion-label-required\" aria-hidden=\"true\">(erforderlich)</span></label>\n<input\n\t\t\t\t\ttype='email'\n\t\t\t\t\tname='g1069-email'\n\t\t\t\t\tid='g1069-email'\n\t\t\t\t\tvalue=''\n\n\t\t\t\t\tdata-wp-bind--aria-invalid='state.fieldAriaInvalid'\n\t\t\t\t\tdata-wp-bind--value='state.getFieldValue'\n\t\t\t\t\taria-describedby='g1069-email-email-error-message'\n\t\t\t\t\tdata-wp-on--input='actions.onFieldChange'\n\t\t\t\t\tdata-wp-on--blur='actions.onFieldBlur'\n\t\t\t\t\tdata-wp-class--has-value='state.hasFieldValue'\n\n\t\t\t\t\tclass='email  grunion-field' \n\t\t\t\t\trequired='true' aria-required='true'  />\n \n\t\t\t<div id=\"g1069-email-email-error\" class=\"contact-form__input-error\" data-wp-class--has-errors=\"state.fieldHasErrors\">\n\t\t\t\t<span class=\"contact-form__warning-icon\" aria-hidden=\"true\">\n\t\t\t\t\t<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\">\n\t\t\t\t\t\t<path d=\"M8.50015 11.6402H7.50015V10.6402H8.50015V11.6402Z\" />\n\t\t\t\t\t\t<path d=\"M7.50015 9.64018H8.50015V6.30684H7.50015V9.64018Z\" />\n\t\t\t\t\t\t<path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M6.98331 3.0947C7.42933 2.30177 8.57096 2.30177 9.01698 3.09469L13.8771 11.7349C14.3145 12.5126 13.7525 13.4735 12.8602 13.4735H3.14004C2.24774 13.4735 1.68575 12.5126 2.12321 11.7349L6.98331 3.0947ZM8.14541 3.58496C8.08169 3.47168 7.9186 3.47168 7.85488 3.58496L2.99478 12.2251C2.93229 12.3362 3.01257 12.4735 3.14004 12.4735H12.8602C12.9877 12.4735 13.068 12.3362 13.0055 12.2251L8.14541 3.58496Z\" />\n\t\t\t\t\t</svg>\n\t\t\t\t</span>\n\t\t\t\t<span data-wp-text=\"state.errorMessage\" id=\"g1069-email-email-error-message\"></span>\n\t\t\t</div> \n\t</div>\n\n<div style=\"\"  data-wp-interactive=\"jetpack/form\" data-wp-context='{\"fieldId\":\"g1069-kommentar\",\"fieldType\":\"textarea\",\"fieldLabel\":\"Kommentar\",\"fieldValue\":\"\",\"fieldPlaceholder\":\"\",\"fieldIsRequired\":\"1\",\"fieldErrorMessage\":\"\",\"fieldExtra\":&#x5b;&#x5d;,\"formHash\":\"54914caae74a084adef3d209baafd713fafdbff6\"}'  class='grunion-field-textarea-wrap grunion-field-wrap'  data-jp-field-id='g1069-kommentar' data-jp-visibility-root='g1069-kommentar' data-wp-class--jetpack-field--conditionally-hidden=\"state.isFieldHidden\" data-wp-watch--conditional-focus=\"callbacks.manageConditionalFocus\" data-wp-init='callbacks.initializeField' data-wp-on--jetpack-form-reset='callbacks.initializeField' >\n<label\n\t\t\t\tfor='contact-form-comment-g1069-kommentar' class=\"grunion-field-label textarea\" >Kommentar<span class=\"grunion-label-required\" aria-hidden=\"true\">(erforderlich)</span></label>\n<textarea\n\t\t                style=''\n\t\t                name='g1069-kommentar'\n\t\t                id='contact-form-comment-g1069-kommentar'\n\t\t                rows='20'\n\t\t\t\t\t\tdata-wp-text='state.getFieldValue'\n\t\t\t\t\t\tdata-wp-on--input='actions.onFieldChange'\n\t\t\t\t\t\tdata-wp-on--blur='actions.onFieldBlur'\n\t\t\t\t\t\tdata-wp-class--has-value='state.hasFieldValue'\n\t\t\t\t\t\taria-describedby='g1069-kommentar-textarea-error-message'\n\t\t\t\t\t\tdata-wp-bind--aria-invalid='state.fieldAriaInvalid'\n\t\t\t\t\t\tclass='textarea  grunion-field'  required aria-required='true'></textarea>\n \n\t\t\t<div id=\"g1069-kommentar-textarea-error\" class=\"contact-form__input-error\" data-wp-class--has-errors=\"state.fieldHasErrors\">\n\t\t\t\t<span class=\"contact-form__warning-icon\" aria-hidden=\"true\">\n\t\t\t\t\t<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\">\n\t\t\t\t\t\t<path d=\"M8.50015 11.6402H7.50015V10.6402H8.50015V11.6402Z\" />\n\t\t\t\t\t\t<path d=\"M7.50015 9.64018H8.50015V6.30684H7.50015V9.64018Z\" />\n\t\t\t\t\t\t<path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M6.98331 3.0947C7.42933 2.30177 8.57096 2.30177 9.01698 3.09469L13.8771 11.7349C14.3145 12.5126 13.7525 13.4735 12.8602 13.4735H3.14004C2.24774 13.4735 1.68575 12.5126 2.12321 11.7349L6.98331 3.0947ZM8.14541 3.58496C8.08169 3.47168 7.9186 3.47168 7.85488 3.58496L2.99478 12.2251C2.93229 12.3362 3.01257 12.4735 3.14004 12.4735H12.8602C12.9877 12.4735 13.068 12.3362 13.0055 12.2251L8.14541 3.58496Z\" />\n\t\t\t\t\t</svg>\n\t\t\t\t</span>\n\t\t\t\t<span data-wp-text=\"state.errorMessage\" id=\"g1069-kommentar-textarea-error-message\"></span>\n\t\t\t</div>\n\t</div>\n\t<p class='contact-submit'>\n<div class=\"contact-form__error\" data-wp-class--show-errors=\"state.showFormErrors\"><span class=\"contact-form__warning-icon\" aria-hidden=\"true\"><i></i></span><span class=\"contact-form__error-message\" tabindex=\"-1\" data-wp-watch=\"callbacks.focusOnValidationError\" data-wp-text=\"state.getFormErrorMessage\"></span><ul aria-label=\"Formularfehler\">\n\t\t\t\t<template data-wp-each=\"state.getErrorList\" data-wp-key=\"context.item.id\">\n\t\t\t\t\t<li><a data-wp-bind--href=\"context.item.anchor\" data-wp-on--click=\"actions.scrollIntoView\" data-wp-text=\"context.item.label\"></a></li>\n\t\t\t\t</template>\n\t\t\t\t</ul></div><div class=\"contact-form__error\" data-wp-class--show-errors=\"state.showSubmissionError\" data-wp-text=\"context.submissionError\" tabindex=\"-1\" data-wp-watch=\"callbacks.focusOnSubmissionError\"></div>\t\t<button type='submit' class='pushbutton-wide'>Absenden</button>\t\t<input type='hidden' name='contact-form-id' value='1069' />\n\t\t<input type='hidden' name='action' value='grunion-contact-form' />\n\t\t<input type='hidden' name='contact-form-hash' value='54914caae74a084adef3d209baafd713fafdbff6' />\n\t</p>\n</form>\n</div>\n<p style=\"padding-left:60px;\"><a href=\"http://rostocker-regatta-verein.de/wp-content/uploads/2015/08/sponsoren_ljm.jpg\"><img loading=\"lazy\" decoding=\"async\" class=\"size-large wp-image-1481 alignleft\" src=\"http://rostocker-regatta-verein.de/wp-content/uploads/2015/08/sponsoren_ljm.jpg?w=660\" alt=\"sponsoren_ljm\" width=\"660\" height=\"58\" /></a></p>\n",
+   "protected": false
+  },
+  "excerpt": {
+   "rendered": "<p>Sollten Sie Fragen haben, senden Sie bitte eine Mail an ljm2015@rostocker-regatta-verein.com oder verwenden Sie ganz einfach das Kontaktformular:</p>\n",
+   "protected": false
+  },
+  "author": 2,
+  "featured_media": 1481,
+  "parent": 1061,
+  "menu_order": 0,
+  "comment_status": "closed",
+  "ping_status": "closed",
+  "template": "",
+  "meta": {
+   "site-sidebar-layout": "default",
+   "site-content-layout": "",
+   "ast-site-content-layout": "default",
+   "site-content-style": "default",
+   "site-sidebar-style": "default",
+   "ast-global-header-display": "",
+   "ast-banner-title-visibility": "",
+   "ast-main-header-display": "",
+   "ast-hfb-above-header-display": "",
+   "ast-hfb-below-header-display": "",
+   "ast-hfb-mobile-header-display": "",
+   "site-post-title": "",
+   "ast-breadcrumbs-content": "",
+   "ast-featured-img": "",
+   "footer-sml-layout": "",
+   "ast-disable-related-posts": "",
+   "theme-transparent-header-meta": "",
+   "adv-header-id-meta": "",
+   "stick-header-meta": "",
+   "header-above-stick-meta": "",
+   "header-main-stick-meta": "",
+   "header-below-stick-meta": "",
+   "astra-migrate-meta-layouts": "default",
+   "ast-page-background-enabled": "default",
+   "ast-page-background-meta": {
+    "desktop": {
+     "background-color": "",
+     "background-image": "",
+     "background-repeat": "repeat",
+     "background-position": "center center",
+     "background-size": "auto",
+     "background-attachment": "scroll",
+     "background-type": "",
+     "background-media": "",
+     "overlay-type": "",
+     "overlay-color": "",
+     "overlay-opacity": "",
+     "overlay-gradient": ""
+    },
+    "tablet": {
+     "background-color": "",
+     "background-image": "",
+     "background-repeat": "repeat",
+     "background-position": "center center",
+     "background-size": "auto",
+     "background-attachment": "scroll",
+     "background-type": "",
+     "background-media": "",
+     "overlay-type": "",
+     "overlay-color": "",
+     "overlay-opacity": "",
+     "overlay-gradient": ""
+    },
+    "mobile": {
+     "background-color": "",
+     "background-image": "",
+     "background-repeat": "repeat",
+     "background-position": "center center",
+     "background-size": "auto",
+     "background-attachment": "scroll",
+     "background-type": "",
+     "background-media": "",
+     "overlay-type": "",
+     "overlay-color": "",
+     "overlay-opacity": "",
+     "overlay-gradient": ""
+    }
+   },
+   "ast-content-background-meta": {
+    "desktop": {
+     "background-color": "var(--ast-global-color-5)",
+     "background-image": "",
+     "background-repeat": "repeat",
+     "background-position": "center center",
+     "background-size": "auto",
+     "background-attachment": "scroll",
+     "background-type": "",
+     "background-media": "",
+     "overlay-type": "",
+     "overlay-color": "",
+     "overlay-opacity": "",
+     "overlay-gradient": ""
+    },
+    "tablet": {
+     "background-color": "var(--ast-global-color-5)",
+     "background-image": "",
+     "background-repeat": "repeat",
+     "background-position": "center center",
+     "background-size": "auto",
+     "background-attachment": "scroll",
+     "background-type": "",
+     "background-media": "",
+     "overlay-type": "",
+     "overlay-color": "",
+     "overlay-opacity": "",
+     "overlay-gradient": ""
+    },
+    "mobile": {
+     "background-color": "var(--ast-global-color-5)",
+     "background-image": "",
+     "background-repeat": "repeat",
+     "background-position": "center center",
+     "background-size": "auto",
+     "background-attachment": "scroll",
+     "background-type": "",
+     "background-media": "",
+     "overlay-type": "",
+     "overlay-color": "",
+     "overlay-opacity": "",
+     "overlay-gradient": ""
+    }
+   },
+   "jetpack_seo_llms_txt_always_include": false,
+   "_jetpack_hide_featured_image": false,
+   "_jetpack_featured_image_duplicate_dismissed": 0,
+   "footnotes": ""
+  },
+  "class_list": [
+   "post-1069",
+   "page",
+   "type-page",
+   "status-publish",
+   "has-post-thumbnail",
+   "hentry"
+  ],
+  "jetpack_sharing_enabled": false,
+  "jetpack_likes_enabled": false,
+  "_links": {
+   "self": [
+    {
+     "href": "https://rostocker-regatta-verein.de/wp-json/wp/v2/pages/1069",
+     "targetHints": {
+      "allow": [
+       "GET"
+      ]
+     }
+    }
+   ],
+   "collection": [
+    {
+     "href": "https://rostocker-regatta-verein.de/wp-json/wp/v2/pages"
+    }
+   ],
+   "about": [
+    {
+     "href": "https://rostocker-regatta-verein.de/wp-json/wp/v2/types/page"
+    }
+   ],
+   "author": [
+    {
+     "embeddable": true,
+     "href": "https://rostocker-regatta-verein.de/wp-json/wp/v2/users/2"
+    }
+   ],
+   "replies": [
+    {
+     "embeddable": true,
+     "href": "https://rostocker-regatta-verein.de/wp-json/wp/v2/comments?post=1069"
+    }
+   ],
+   "version-history": [
+    {
+     "count": 0,
+     "href": "https://rostocker-regatta-verein.de/wp-json/wp/v2/pages/1069/revisions"
+    }
+   ],
+   "up": [
+    {
+     "embeddable": true,
+     "href": "https://rostocker-regatta-verein.de/wp-json/wp/v2/pages/1061"
+    }
+   ],
+   "wp:featuredmedia": [
+    {
+     "embeddable": true,
+     "href": "https://rostocker-regatta-verein.de/wp-json/wp/v2/media/1481"
+    }
+   ],
+   "wp:attachment": [
+    {
+     "href": "https://rostocker-regatta-verein.de/wp-json/wp/v2/media?parent=1069"
+    }
+   ],
+   "curies": [
+    {
+     "name": "wp",
+     "href": "https://api.w.org/{rel}",
+     "templated": true
+    }
+   ]
+  },
+  "_embedded": {
+   "author": [
+    {
+     "id": 2,
+     "name": "Author 2"
+    }
+   ],
+   "wp:featuredmedia": [
+    {
+     "id": 1481,
+     "date": "2015-08-20T12:01:15",
+     "slug": "sponsoren_ljm",
+     "type": "attachment",
+     "link": "https://rostocker-regatta-verein.de/ljm-2015/kontakt/sponsoren_ljm/",
+     "title": {
+      "rendered": "sponsoren_ljm"
+     },
+     "author": 2,
+     "featured_media": 0,
+     "jetpack_sharing_enabled": true,
+     "jetpack_likes_enabled": false,
+     "caption": {
+      "rendered": ""
+     },
+     "alt_text": "",
+     "media_type": "image",
+     "mime_type": "image/jpeg",
+     "media_details": {
+      "width": 2560,
+      "height": 224,
+      "file": "2015/08/sponsoren_ljm-scaled.jpg",
+      "sizes": {
+       "medium": {
+        "file": "sponsoren_ljm-300x26.jpg",
+        "width": 300,
+        "height": 26,
+        "mime_type": "image/jpeg",
+        "source_url": "https://rostocker-regatta-verein.de/wp-content/uploads/2015/08/sponsoren_ljm-300x26.jpg"
+       },
+       "large": {
+        "file": "sponsoren_ljm-1024x90.jpg",
+        "width": 1024,
+        "height": 90,
+        "mime_type": "image/jpeg",
+        "source_url": "https://rostocker-regatta-verein.de/wp-content/uploads/2015/08/sponsoren_ljm-1024x90.jpg"
+       },
+       "thumbnail": {
+        "file": "sponsoren_ljm-150x150.jpg",
+        "width": 150,
+        "height": 150,
+        "mime_type": "image/jpeg",
+        "source_url": "https://rostocker-regatta-verein.de/wp-content/uploads/2015/08/sponsoren_ljm-150x150.jpg"
+       },
+       "medium_large": {
+        "file": "sponsoren_ljm-768x67.jpg",
+        "width": 768,
+        "height": 67,
+        "mime_type": "image/jpeg",
+        "source_url": "https://rostocker-regatta-verein.de/wp-content/uploads/2015/08/sponsoren_ljm-768x67.jpg"
+       },
+       "1536x1536": {
+        "file": "sponsoren_ljm-1536x134.jpg",
+        "width": 1536,
+        "height": 134,
+        "mime_type": "image/jpeg",
+        "source_url": "https://rostocker-regatta-verein.de/wp-content/uploads/2015/08/sponsoren_ljm-1536x134.jpg"
+       },
+       "2048x2048": {
+        "file": "sponsoren_ljm-2048x179.jpg",
+        "width": 2048,
+        "height": 179,
+        "mime_type": "image/jpeg",
+        "source_url": "https://rostocker-regatta-verein.de/wp-content/uploads/2015/08/sponsoren_ljm-2048x179.jpg"
+       },
+       "full": {
+        "file": "sponsoren_ljm-scaled.jpg",
+        "width": 2560,
+        "height": 224,
+        "mime_type": "image/jpeg",
+        "source_url": "https://rostocker-regatta-verein.de/wp-content/uploads/2015/08/sponsoren_ljm-scaled.jpg"
+       }
+      },
+      "image_meta": {
+       "aperture": "0",
+       "credit": "Picasa",
+       "camera": "",
+       "caption": "",
+       "created_timestamp": "79870662000",
+       "copyright": "",
+       "focal_length": "0",
+       "iso": "0",
+       "shutter_speed": "0",
+       "title": "",
+       "orientation": "0",
+       "keywords": []
+      },
+      "original_image": "sponsoren_ljm.jpg"
+     },
+     "source_url": "https://rostocker-regatta-verein.de/wp-content/uploads/2015/08/sponsoren_ljm-scaled.jpg",
+     "_links": {
+      "self": [
+       {
+        "href": "https://rostocker-regatta-verein.de/wp-json/wp/v2/media/1481",
+        "targetHints": {
+         "allow": [
+          "GET"
+         ]
+        }
+       }
+      ],
+      "collection": [
+       {
+        "href": "https://rostocker-regatta-verein.de/wp-json/wp/v2/media"
+       }
+      ],
+      "about": [
+       {
+        "href": "https://rostocker-regatta-verein.de/wp-json/wp/v2/types/attachment"
+       }
+      ],
+      "author": [
+       {
+        "embeddable": true,
+        "href": "https://rostocker-regatta-verein.de/wp-json/wp/v2/users/2"
+       }
+      ],
+      "replies": [
+       {
+        "embeddable": true,
+        "href": "https://rostocker-regatta-verein.de/wp-json/wp/v2/comments?post=1481"
+       }
+      ],
+      "wp:attached-to": [
+       {
+        "embeddable": true,
+        "post_type": "page",
+        "id": 1069,
+        "href": "https://rostocker-regatta-verein.de/wp-json/wp/v2/pages/1069"
+       }
+      ],
+      "curies": [
+       {
+        "name": "wp",
+        "href": "https://api.w.org/{rel}",
+        "templated": true
+       }
+      ]
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": 212,
+  "date": "2013-03-07T13:53:20",
+  "date_gmt": "2013-03-07T12:53:20",
+  "guid": {
+   "rendered": "http://rostockerregattaverein.wordpress.com/?page_id=212"
+  },
+  "modified": "2022-03-28T21:33:23",
+  "modified_gmt": "2022-03-28T19:33:23",
+  "slug": "impressum",
+  "status": "publish",
+  "type": "page",
+  "link": "https://rostocker-regatta-verein.de/impressum/",
+  "title": {
+   "rendered": "Impressum"
+  },
+  "content": {
+   "rendered": "\n<p>Rostocker Regatta Verein e.V.<br>\nWarnowufer 65<br>c/o Büro Hanse Sail Rostock<br>18057 Rostock</p>\n<p>Telefon: 0176-56780623<br>\nE-Mail: <a href=\"mailto:kontakt@rostocker-regatta-verein.de\">kontakt@rostocker-regatta-verein.de</a><br>\n</p>\n<p><strong>Vertreten durch:</strong><br>1. Vorsitzeder Jan Giese</p><p><strong>Registereintrag:</strong><br>Eingetragen im\nVereinsregister.<br>Registergericht: Rostock<br>Registernummer: VR 10285</p><br><br><h2>Disclaimer – rechtliche Hinweise</h2>\n§ 1 Warnhinweis zu Inhalten<br>\nDie kostenlosen und frei zugänglichen Inhalte dieser Webseite wurden mit\ngrößtmöglicher Sorgfalt erstellt. Der Anbieter dieser Webseite übernimmt jedoch\nkeine Gewähr für die Richtigkeit und Aktualität der bereitgestellten kostenlosen\nund frei zugänglichen journalistischen Ratgeber und Nachrichten. Namentlich\ngekennzeichnete Beiträge geben die Meinung des jeweiligen Autors und nicht immer\ndie Meinung des Anbieters wieder. Allein durch den Aufruf der kostenlosen und\nfrei zugänglichen Inhalte kommt keinerlei Vertragsverhältnis zwischen dem Nutzer\nund dem Anbieter zustande, insoweit fehlt es am Rechtsbindungswillen des\nAnbieters.<br>\n<br>\n§ 2 Externe Links<br>\nDiese Website enthält Verknüpfungen zu Websites Dritter (&#8222;externe Links&#8220;). Diese\nWebsites unterliegen der Haftung der jeweiligen Betreiber. Der Anbieter hat bei\nder erstmaligen Verknüpfung der externen Links die fremden Inhalte daraufhin\nüberprüft, ob etwaige Rechtsverstöße bestehen. Zu dem Zeitpunkt waren keine\nRechtsverstöße ersichtlich. Der Anbieter hat keinerlei Einfluss auf die aktuelle\nund zukünftige Gestaltung und auf die Inhalte der verknüpften Seiten. Das Setzen\nvon externen Links bedeutet nicht, dass sich der Anbieter die hinter dem Verweis\noder Link liegenden Inhalte zu Eigen macht. Eine ständige Kontrolle der externen\nLinks ist für den Anbieter ohne konkrete Hinweise auf Rechtsverstöße nicht\nzumutbar. Bei Kenntnis von Rechtsverstößen werden jedoch derartige externe Links\nunverzüglich gelöscht.<br>\n<br>\n§ 3 Urheber- und Leistungsschutzrechte<br>\nDie auf dieser Website veröffentlichten Inhalte unterliegen dem deutschen\nUrheber- und Leistungsschutzrecht. Jede vom deutschen Urheber- und\nLeistungsschutzrecht nicht zugelassene Verwertung bedarf der vorherigen\nschriftlichen Zustimmung des Anbieters oder jeweiligen Rechteinhabers. Dies gilt\ninsbesondere für Vervielfältigung, Bearbeitung, Übersetzung, Einspeicherung,\nVerarbeitung bzw. Wiedergabe von Inhalten in Datenbanken oder anderen\nelektronischen Medien und Systemen. Inhalte und Rechte Dritter sind dabei als\nsolche gekennzeichnet. Die unerlaubte Vervielfältigung oder Weitergabe einzelner\nInhalte oder kompletter Seiten ist nicht gestattet und strafbar. Lediglich die\nHerstellung von Kopien und Downloads für den persönlichen, privaten und nicht\nkommerziellen Gebrauch ist erlaubt.<br>\n<br>\nDie Darstellung dieser Website in fremden Frames ist nur mit schriftlicher\nErlaubnis zulässig.<br>\n<br>\n§ 4 Besondere Nutzungsbedingungen<br>\nSoweit besondere Bedingungen für einzelne Nutzungen dieser Website von den\nvorgenannten Paragraphen abweichen, wird an entsprechender Stelle ausdrücklich\ndarauf hingewiesen. In diesem Falle gelten im jeweiligen Einzelfall die\nbesonderen Nutzungsbedingungen.\n",
+   "protected": false
+  },
+  "excerpt": {
+   "rendered": "<p>Rostocker Regatta Verein e.V. Warnowufer 65c/o Büro Hanse Sail Rostock18057 Rostock Telefon: 0176-56780623 E-Mail: kontakt@rostocker-regatta-verein.de Vertreten durch:1. Vorsitzeder Jan Giese Registereintrag:Eingetragen im Vereinsregister.Registergericht: RostockRegisternummer: VR 10285 Disclaimer – rechtliche Hinweise § 1 Warnhinweis zu Inhalten Die kostenlosen und frei zugänglichen Inhalte dieser Webseite wurden mit größtmöglicher Sorgfalt erstellt. Der Anbieter dieser Webseite übernimmt jedoch keine [&hellip;]</p>\n",
+   "protected": false
+  },
+  "author": 1,
+  "featured_media": 0,
+  "parent": 0,
+  "menu_order": 6,
+  "comment_status": "closed",
+  "ping_status": "closed",
+  "template": "",
+  "meta": {
+   "site-sidebar-layout": "default",
+   "site-content-layout": "default",
+   "ast-site-content-layout": "default",
+   "site-content-style": "default",
+   "site-sidebar-style": "default",
+   "ast-global-header-display": "",
+   "ast-banner-title-visibility": "",
+   "ast-main-header-display": "",
+   "ast-hfb-above-header-display": "",
+   "ast-hfb-below-header-display": "",
+   "ast-hfb-mobile-header-display": "",
+   "site-post-title": "",
+   "ast-breadcrumbs-content": "",
+   "ast-featured-img": "",
+   "footer-sml-layout": "",
+   "ast-disable-related-posts": "",
+   "theme-transparent-header-meta": "default",
+   "adv-header-id-meta": "",
+   "stick-header-meta": "",
+   "header-above-stick-meta": "",
+   "header-main-stick-meta": "",
+   "header-below-stick-meta": "",
+   "astra-migrate-meta-layouts": "default",
+   "ast-page-background-enabled": "default",
+   "ast-page-background-meta": {
+    "desktop": {
+     "background-color": "",
+     "background-image": "",
+     "background-repeat": "repeat",
+     "background-position": "center center",
+     "background-size": "auto",
+     "background-attachment": "scroll",
+     "background-type": "",
+     "background-media": "",
+     "overlay-type": "",
+     "overlay-color": "",
+     "overlay-opacity": "",
+     "overlay-gradient": ""
+    },
+    "tablet": {
+     "background-color": "",
+     "background-image": "",
+     "background-repeat": "repeat",
+     "background-position": "center center",
+     "background-size": "auto",
+     "background-attachment": "scroll",
+     "background-type": "",
+     "background-media": "",
+     "overlay-type": "",
+     "overlay-color": "",
+     "overlay-opacity": "",
+     "overlay-gradient": ""
+    },
+    "mobile": {
+     "background-color": "",
+     "background-image": "",
+     "background-repeat": "repeat",
+     "background-position": "center center",
+     "background-size": "auto",
+     "background-attachment": "scroll",
+     "background-type": "",
+     "background-media": "",
+     "overlay-type": "",
+     "overlay-color": "",
+     "overlay-opacity": "",
+     "overlay-gradient": ""
+    }
+   },
+   "ast-content-background-meta": {
+    "desktop": {
+     "background-color": "var(--ast-global-color-5)",
+     "background-image": "",
+     "background-repeat": "repeat",
+     "background-position": "center center",
+     "background-size": "auto",
+     "background-attachment": "scroll",
+     "background-type": "",
+     "background-media": "",
+     "overlay-type": "",
+     "overlay-color": "",
+     "overlay-opacity": "",
+     "overlay-gradient": ""
+    },
+    "tablet": {
+     "background-color": "var(--ast-global-color-5)",
+     "background-image": "",
+     "background-repeat": "repeat",
+     "background-position": "center center",
+     "background-size": "auto",
+     "background-attachment": "scroll",
+     "background-type": "",
+     "background-media": "",
+     "overlay-type": "",
+     "overlay-color": "",
+     "overlay-opacity": "",
+     "overlay-gradient": ""
+    },
+    "mobile": {
+     "background-color": "var(--ast-global-color-5)",
+     "background-image": "",
+     "background-repeat": "repeat",
+     "background-position": "center center",
+     "background-size": "auto",
+     "background-attachment": "scroll",
+     "background-type": "",
+     "background-media": "",
+     "overlay-type": "",
+     "overlay-color": "",
+     "overlay-opacity": "",
+     "overlay-gradient": ""
+    }
+   },
+   "jetpack_seo_llms_txt_always_include": false,
+   "_jetpack_hide_featured_image": false,
+   "_jetpack_featured_image_duplicate_dismissed": 0,
+   "footnotes": ""
+  },
+  "class_list": [
+   "post-212",
+   "page",
+   "type-page",
+   "status-publish",
+   "hentry"
+  ],
+  "jetpack_sharing_enabled": true,
+  "jetpack_likes_enabled": false,
+  "_links": {
+   "self": [
+    {
+     "href": "https://rostocker-regatta-verein.de/wp-json/wp/v2/pages/212",
+     "targetHints": {
+      "allow": [
+       "GET"
+      ]
+     }
+    }
+   ],
+   "collection": [
+    {
+     "href": "https://rostocker-regatta-verein.de/wp-json/wp/v2/pages"
+    }
+   ],
+   "about": [
+    {
+     "href": "https://rostocker-regatta-verein.de/wp-json/wp/v2/types/page"
+    }
+   ],
+   "author": [
+    {
+     "embeddable": true,
+     "href": "https://rostocker-regatta-verein.de/wp-json/wp/v2/users/1"
+    }
+   ],
+   "replies": [
+    {
+     "embeddable": true,
+     "href": "https://rostocker-regatta-verein.de/wp-json/wp/v2/comments?post=212"
+    }
+   ],
+   "version-history": [
+    {
+     "count": 6,
+     "href": "https://rostocker-regatta-verein.de/wp-json/wp/v2/pages/212/revisions"
+    }
+   ],
+   "predecessor-version": [
+    {
+     "id": 5778,
+     "href": "https://rostocker-regatta-verein.de/wp-json/wp/v2/pages/212/revisions/5778"
+    }
+   ],
+   "wp:attachment": [
+    {
+     "href": "https://rostocker-regatta-verein.de/wp-json/wp/v2/media?parent=212"
+    }
+   ],
+   "curies": [
+    {
+     "name": "wp",
+     "href": "https://api.w.org/{rel}",
+     "templated": true
+    }
+   ]
+  },
+  "_embedded": {
+   "author": [
+    {
+     "id": 1,
+     "name": "Author 1"
+    }
+   ]
+  }
+ },
+ {
+  "id": 5357,
+  "date": "2020-11-11T20:33:40",
+  "date_gmt": "2020-11-11T19:33:40",
+  "guid": {
+   "rendered": "http://rostocker-regatta-verein.de/?page_id=5357"
+  },
+  "modified": "2020-11-11T20:33:41",
+  "modified_gmt": "2020-11-11T19:33:41",
+  "slug": "datenschutz",
+  "status": "publish",
+  "type": "page",
+  "link": "https://rostocker-regatta-verein.de/datenschutz/",
+  "title": {
+   "rendered": "Datenschutz"
+  },
+  "content": {
+   "rendered": "\n<h1 class=\"wp-block-heading\">Datenschutzerklärung</h1>\n\n\n\n<h2 class=\"wp-block-heading\">1. Datenschutz auf einen Blick</h2>\n\n\n\n<h3 class=\"wp-block-heading\">Allgemeine Hinweise</h3>\n\n\n\n<p class=\"wp-block-paragraph\">Die folgenden Hinweise geben einen einfachen Überblick darüber, was mit Ihren personenbezogenen Daten passiert, wenn Sie unsere Website besuchen. Personenbezogene Daten sind alle Daten, mit denen Sie persönlich identifiziert werden können. Ausführliche Informationen zum Thema Datenschutz entnehmen Sie unserer unter diesem Text aufgeführten Datenschutzerklärung.</p>\n\n\n\n<h3 class=\"wp-block-heading\">Datenerfassung auf unserer Website</h3>\n\n\n\n<p class=\"wp-block-paragraph\"><strong>Wer ist verantwortlich für die Datenerfassung auf dieser Website?</strong></p>\n\n\n\n<p class=\"wp-block-paragraph\">Die Datenverarbeitung auf dieser Website erfolgt durch den Websitebetreiber. Dessen Kontaktdaten können Sie dem Impressum dieser Website entnehmen.</p>\n\n\n\n<p class=\"wp-block-paragraph\"><strong>Wie erfassen wir Ihre Daten?</strong></p>\n\n\n\n<p class=\"wp-block-paragraph\">Ihre Daten werden zum einen dadurch erhoben, dass Sie uns diese mitteilen. Hierbei kann es sich z.B. um Daten handeln, die Sie in ein Kontaktformular eingeben.</p>\n\n\n\n<p class=\"wp-block-paragraph\">Andere Daten werden automatisch beim Besuch der Website durch unsere IT-Systeme erfasst. Das sind vor allem technische Daten (z.B. Internetbrowser, Betriebssystem oder Uhrzeit des Seitenaufrufs). Die Erfassung dieser Daten erfolgt automatisch, sobald Sie unsere Website betreten.</p>\n\n\n\n<p class=\"wp-block-paragraph\"><strong>Wofür nutzen wir Ihre Daten?</strong></p>\n\n\n\n<p class=\"wp-block-paragraph\">Ein Teil der Daten wird erhoben, um eine fehlerfreie Bereitstellung der Website zu gewährleisten. Andere Daten können zur Analyse Ihres Nutzerverhaltens verwendet werden.</p>\n\n\n\n<p class=\"wp-block-paragraph\"><strong>Welche Rechte haben Sie bezüglich Ihrer Daten?</strong></p>\n\n\n\n<p class=\"wp-block-paragraph\">Sie haben jederzeit das Recht unentgeltlich Auskunft über Herkunft, Empfänger und Zweck Ihrer gespeicherten personenbezogenen Daten zu erhalten. Sie haben außerdem ein Recht, die Berichtigung, Sperrung oder Löschung dieser Daten zu verlangen. Hierzu sowie zu weiteren Fragen zum Thema Datenschutz können Sie sich jederzeit unter der im Impressum angegebenen Adresse an uns wenden. Des Weiteren steht Ihnen ein Beschwerderecht bei der zuständigen Aufsichtsbehörde zu.</p>\n\n\n\n<p class=\"wp-block-paragraph\"><strong>Analyse-Tools und Tools von Drittanbietern</strong></p>\n\n\n\n<p class=\"wp-block-paragraph\">Beim Besuch unserer Website kann Ihr Surf-Verhalten statistisch ausgewertet werden. Das geschieht vor allem mit Cookies und mit sogenannten Analyseprogrammen. Die Analyse Ihres Surf-Verhaltens erfolgt in der Regel anonym; das Surf-Verhalten kann nicht zu Ihnen zurückverfolgt werden. Sie können dieser Analyse widersprechen oder sie durch die Nichtbenutzung bestimmter Tools verhindern. Detaillierte Informationen dazu finden Sie in der folgenden Datenschutzerklärung.</p>\n\n\n\n<p class=\"wp-block-paragraph\">Sie können dieser Analyse widersprechen. Über die Widerspruchsmöglichkeiten werden wir Sie in dieser Datenschutzerklärung informieren.</p>\n\n\n\n<h2 class=\"wp-block-heading\">2. Allgemeine Hinweise und Pflichtinformationen</h2>\n\n\n\n<h3 class=\"wp-block-heading\">Datenschutz</h3>\n\n\n\n<p class=\"wp-block-paragraph\">Die Betreiber dieser Seiten nehmen den Schutz Ihrer persönlichen Daten sehr ernst. Wir behandeln Ihre personenbezogenen Daten vertraulich und entsprechend der gesetzlichen Datenschutzvorschriften sowie dieser Datenschutzerklärung.</p>\n\n\n\n<p class=\"wp-block-paragraph\">Wenn Sie diese Website benutzen, werden verschiedene personenbezogene Daten erhoben. Personenbezogene Daten sind Daten, mit denen Sie persönlich identifiziert werden können. Die vorliegende Datenschutzerklärung erläutert, welche Daten wir erheben und wofür wir sie nutzen. Sie erläutert auch, wie und zu welchem Zweck das geschieht.</p>\n\n\n\n<p class=\"wp-block-paragraph\">Wir weisen darauf hin, dass die Datenübertragung im Internet (z.B. bei der Kommunikation per E-Mail) Sicherheitslücken aufweisen kann. Ein lückenloser Schutz der Daten vor dem Zugriff durch Dritte ist nicht möglich.</p>\n\n\n\n<h3 class=\"wp-block-heading\">Hinweis zur verantwortlichen Stelle</h3>\n\n\n\n<p class=\"wp-block-paragraph\">Die verantwortliche Stelle für die Datenverarbeitung auf dieser Website ist:</p>\n\n\n\n<p class=\"wp-block-paragraph\">Rostocker Regatta Verein e.V.<br>c/o Büro Hanse Sail Rostock<br>Warnowufer 65<br>D-18057 Rostock</p>\n\n\n\n<p class=\"wp-block-paragraph\">Verantwortliche Stelle ist die natürliche oder juristische Person, die allein oder gemeinsam mit anderen über die Zwecke und Mittel der Verarbeitung von personenbezogenen Daten (z.B. Namen, E-Mail-Adressen o. Ä.) entscheidet.</p>\n\n\n\n<h3 class=\"wp-block-heading\">Widerruf Ihrer Einwilligung zur Datenverarbeitung</h3>\n\n\n\n<p class=\"wp-block-paragraph\">Viele Datenverarbeitungsvorgänge sind nur mit Ihrer ausdrücklichen Einwilligung möglich. Sie können eine bereits erteilte Einwilligung jederzeit widerrufen. Dazu reicht eine formlose Mitteilung per E-Mail an uns. Die Rechtmäßigkeit der bis zum Widerruf erfolgten Datenverarbeitung bleibt vom Widerruf unberührt.</p>\n\n\n\n<h3 class=\"wp-block-heading\">Beschwerderecht bei der zuständigen Aufsichtsbehörde</h3>\n\n\n\n<p class=\"wp-block-paragraph\">Im Falle datenschutzrechtlicher Verstöße steht dem Betroffenen ein Beschwerderecht bei der zuständigen Aufsichtsbehörde zu. Zuständige Aufsichtsbehörde in datenschutzrechtlichen Fragen ist der Landesdatenschutzbeauftragte des Bundeslandes, in dem unser Unternehmen seinen Sitz hat. Eine Liste der Datenschutzbeauftragten sowie deren Kontaktdaten können folgendem Link entnommen werden: <a href=\"https://www.bfdi.bund.de/DE/Infothek/Anschriften_Links/anschriften_links-node.html\" target=\"_blank\" rel=\"noreferrer noopener\">https://www.bfdi.bund.de/DE/Infothek/Anschriften_Links/anschriften_links-node.html</a>.</p>\n\n\n\n<h3 class=\"wp-block-heading\">Recht auf Datenübertragbarkeit</h3>\n\n\n\n<p class=\"wp-block-paragraph\">Sie haben das Recht, Daten, die wir auf Grundlage Ihrer Einwilligung oder in Erfüllung eines Vertrags automatisiert verarbeiten, an sich oder an einen Dritten in einem gängigen, maschinenlesbaren Format aushändigen zu lassen. Sofern Sie die direkte Übertragung der Daten an einen anderen Verantwortlichen verlangen, erfolgt dies nur, soweit es technisch machbar ist.</p>\n\n\n\n<h3 class=\"wp-block-heading\">SSL- bzw. TLS-Verschlüsselung</h3>\n\n\n\n<p class=\"wp-block-paragraph\">Diese Seite nutzt aus Sicherheitsgründen und zum Schutz der Übertragung vertraulicher Inhalte, wie zum Beispiel Bestellungen oder Anfragen, die Sie an uns als Seitenbetreiber senden, eine SSL-bzw. TLS-Verschlüsselung. Eine verschlüsselte Verbindung erkennen Sie daran, dass die Adresszeile des Browsers von “http://” auf “https://” wechselt und an dem Schloss-Symbol in Ihrer Browserzeile.</p>\n\n\n\n<p class=\"wp-block-paragraph\">Wenn die SSL- bzw. TLS-Verschlüsselung aktiviert ist, können die Daten, die Sie an uns übermitteln, nicht von Dritten mitgelesen werden.</p>\n\n\n\n<h3 class=\"wp-block-heading\">Verschlüsselter Zahlungsverkehr auf dieser Website</h3>\n\n\n\n<p class=\"wp-block-paragraph\">Besteht nach dem Abschluss eines kostenpflichtigen Vertrags eine Verpflichtung, uns Ihre Zahlungsdaten (z.B. Kontonummer bei Einzugsermächtigung) zu übermitteln, werden diese Daten zur Zahlungsabwicklung benötigt.</p>\n\n\n\n<p class=\"wp-block-paragraph\">Der Zahlungsverkehr über die gängigen Zahlungsmittel (Visa/MasterCard, Lastschriftverfahren) erfolgt ausschließlich über eine verschlüsselte SSL- bzw. TLS-Verbindung. Eine verschlüsselte Verbindung erkennen Sie daran, dass die Adresszeile des Browsers von „http://“ auf „https://“ wechselt und an dem Schloss-Symbol in Ihrer Browserzeile.</p>\n\n\n\n<p class=\"wp-block-paragraph\">Bei verschlüsselter Kommunikation können Ihre Zahlungsdaten, die Sie an uns übermitteln, nicht von Dritten mitgelesen werden.</p>\n\n\n\n<h3 class=\"wp-block-heading\">Auskunft, Sperrung, Löschung</h3>\n\n\n\n<p class=\"wp-block-paragraph\">Sie haben im Rahmen der geltenden gesetzlichen Bestimmungen jederzeit das Recht auf unentgeltliche Auskunft über Ihre gespeicherten personenbezogenen Daten, deren Herkunft und Empfänger und den Zweck der Datenverarbeitung und ggf. ein Recht auf Berichtigung, Sperrung oder Löschung dieser Daten. Hierzu sowie zu weiteren Fragen zum Thema personenbezogene Daten können Sie sich jederzeit unter der im Impressum angegebenen Adresse an uns wenden.</p>\n\n\n\n<h3 class=\"wp-block-heading\">Widerspruch gegen Werbe-Mails</h3>\n\n\n\n<p class=\"wp-block-paragraph\">Der Nutzung von im Rahmen der Impressumspflicht veröffentlichten Kontaktdaten zur Übersendung von nicht ausdrücklich angeforderter Werbung und Informationsmaterialien wird hiermit widersprochen. Die Betreiber der Seiten behalten sich ausdrücklich rechtliche Schritte im Falle der unverlangten Zusendung von Werbeinformationen, etwa durch Spam-E-Mails, vor.</p>\n\n\n\n<h2 class=\"wp-block-heading\">3. Datenerfassung auf unserer Website</h2>\n\n\n\n<h3 class=\"wp-block-heading\">Cookies</h3>\n\n\n\n<p class=\"wp-block-paragraph\">Die Internetseiten verwenden teilweise so genannte Cookies. Cookies richten auf Ihrem Rechner keinen Schaden an und enthalten keine Viren. Cookies dienen dazu, unser Angebot nutzerfreundlicher, effektiver und sicherer zu machen. Cookies sind kleine Textdateien, die auf Ihrem Rechner abgelegt werden und die Ihr Browser speichert.</p>\n\n\n\n<p class=\"wp-block-paragraph\">Die meisten der von uns verwendeten Cookies sind so genannte “Session-Cookies”. Sie werden nach Ende Ihres Besuchs automatisch gelöscht. Andere Cookies bleiben auf Ihrem Endgerät gespeichert bis Sie diese löschen. Diese Cookies ermöglichen es uns, Ihren Browser beim nächsten Besuch wiederzuerkennen.</p>\n\n\n\n<p class=\"wp-block-paragraph\">Sie können Ihren Browser so einstellen, dass Sie über das Setzen von Cookies informiert werden und Cookies nur im Einzelfall erlauben, die Annahme von Cookies für bestimmte Fälle oder generell ausschließen sowie das automatische Löschen der Cookies beim Schließen des Browser aktivieren. Bei der Deaktivierung von Cookies kann die Funktionalität dieser Website eingeschränkt sein.</p>\n\n\n\n<p class=\"wp-block-paragraph\">Cookies, die zur Durchführung des elektronischen Kommunikationsvorgangs oder zur Bereitstellung bestimmter, von Ihnen erwünschter Funktionen (z.B. Warenkorbfunktion) erforderlich sind, werden auf Grundlage von Art. 6 Abs. 1 lit. f DSGVO gespeichert. Der Websitebetreiber hat ein berechtigtes Interesse an der Speicherung von Cookies zur technisch fehlerfreien und optimierten Bereitstellung seiner Dienste. Soweit andere Cookies (z.B. Cookies zur Analyse Ihres Surfverhaltens) gespeichert werden, werden diese in dieser Datenschutzerklärung gesondert behandelt.</p>\n\n\n\n<h3 class=\"wp-block-heading\">Server-Log-Dateien</h3>\n\n\n\n<p class=\"wp-block-paragraph\">Der Provider der Seiten erhebt und speichert automatisch Informationen in so genannten Server-Log-Dateien, die Ihr Browser automatisch an uns übermittelt. Dies sind:</p>\n\n\n\n<ul class=\"wp-block-list\"><li>Browsertyp und Browserversion</li><li>verwendetes Betriebssystem</li><li>Referrer URL</li><li>Hostname des zugreifenden Rechners</li><li>Uhrzeit der Serveranfrage</li><li>IP-Adresse</li></ul>\n\n\n\n<p class=\"wp-block-paragraph\">Eine Zusammenführung dieser Daten mit anderen Datenquellen wird nicht vorgenommen.</p>\n\n\n\n<p class=\"wp-block-paragraph\">Grundlage für die Datenverarbeitung ist Art. 6 Abs. 1 lit. b DSGVO, der die Verarbeitung von Daten zur Erfüllung eines Vertrags oder vorvertraglicher Maßnahmen gestattet.</p>\n\n\n\n<h3 class=\"wp-block-heading\">Kontaktformular</h3>\n\n\n\n<p class=\"wp-block-paragraph\">Wenn Sie uns per Kontaktformular Anfragen zukommen lassen, werden Ihre Angaben aus dem Anfrageformular inklusive der von Ihnen dort angegebenen Kontaktdaten zwecks Bearbeitung der Anfrage und für den Fall von Anschlussfragen bei uns gespeichert. Diese Daten geben wir nicht ohne Ihre Einwilligung weiter.</p>\n\n\n\n<p class=\"wp-block-paragraph\">Die Verarbeitung der in das Kontaktformular eingegebenen Daten erfolgt somit ausschließlich auf Grundlage Ihrer Einwilligung (Art. 6 Abs. 1 lit. a DSGVO). Sie können diese Einwilligung jederzeit widerrufen. Dazu reicht eine formlose Mitteilung per E-Mail an uns. Die Rechtmäßigkeit der bis zum Widerruf erfolgten Datenverarbeitungsvorgänge bleibt vom Widerruf unberührt.</p>\n\n\n\n<p class=\"wp-block-paragraph\">Die von Ihnen im Kontaktformular eingegebenen Daten verbleiben bei uns, bis Sie uns zur Löschung auffordern, Ihre Einwilligung zur Speicherung widerrufen oder der Zweck für die Datenspeicherung entfällt (z.B. nach abgeschlossener Bearbeitung Ihrer Anfrage). Zwingende gesetzliche Bestimmungen – insbesondere Aufbewahrungsfristen – bleiben unberührt.</p>\n\n\n\n<h3 class=\"wp-block-heading\">Registrierung auf dieser Website</h3>\n\n\n\n<p class=\"wp-block-paragraph\">Sie können sich auf unserer Website registrieren, um zusätzliche Funktionen auf der Seite zu nutzen. Die dazu eingegebenen Daten verwenden wir nur zum Zwecke der Nutzung des jeweiligen Angebotes oder Dienstes, für den Sie sich registriert haben. Die bei der Registrierung abgefragten Pflichtangaben müssen vollständig angegeben werden. Anderenfalls werden wir die Registrierung ablehnen.</p>\n\n\n\n<p class=\"wp-block-paragraph\">Für wichtige Änderungen etwa beim Angebotsumfang oder bei technisch notwendigen Änderungen nutzen wir die bei der Registrierung angegebene E-Mail-Adresse, um Sie auf diesem Wege zu informieren.</p>\n\n\n\n<p class=\"wp-block-paragraph\">Die Verarbeitung der bei der Registrierung eingegebenen Daten erfolgt auf Grundlage Ihrer Einwilligung (Art. 6 Abs. 1 lit. a DSGVO). Sie können eine von Ihnen erteilte Einwilligung jederzeit widerrufen. Dazu reicht eine formlose Mitteilung per E-Mail an uns. Die Rechtmäßigkeit der bereits erfolgten Datenverarbeitung bleibt vom Widerruf unberührt.</p>\n\n\n\n<p class=\"wp-block-paragraph\">Die bei der Registrierung erfassten Daten werden von uns gespeichert, solange Sie auf unserer Website registriert sind und werden anschließend gelöscht. Gesetzliche Aufbewahrungsfristen bleiben unberührt.</p>\n\n\n\n<h3 class=\"wp-block-heading\">Kommentarfunktion auf dieser Website</h3>\n\n\n\n<p class=\"wp-block-paragraph\">Für die Kommentarfunktion auf dieser Seite werden neben Ihrem Kommentar auch Angaben zum Zeitpunkt der Erstellung des Kommentars, Ihre E-Mail-Adresse und, wenn Sie nicht anonym posten, der von Ihnen gewählte Nutzername gespeichert.</p>\n\n\n\n<p class=\"wp-block-paragraph\"><strong>Speicherung der IP-Adresse</strong></p>\n\n\n\n<p class=\"wp-block-paragraph\">Unsere Kommentarfunktion speichert die IP-Adressen der Nutzer, die Kommentare verfassen. Da wir Kommentare auf unserer Seite nicht vor der Freischaltung prüfen, benötigen wir diese Daten, um im Falle von Rechtsverletzungen wie Beleidigungen oder Propaganda gegen den Verfasser vorgehen zu können.</p>\n\n\n\n<p class=\"wp-block-paragraph\"><strong>Abonnieren von Kommentaren</strong></p>\n\n\n\n<p class=\"wp-block-paragraph\">Als Nutzer der Seite können Sie nach einer Anmeldung Kommentare abonnieren. Sie erhalten eine Bestätigungsemail, um zu prüfen, ob Sie der Inhaber der angegebenen E-Mail-Adresse sind. Sie können diese Funktion jederzeit über einen Link in den Info-Mails abbestellen. Die im Rahmen des Abonnierens von Kommentaren eingegebenen Daten werden in diesem Fall gelöscht; wenn Sie diese Daten für andere Zwecke und an anderer Stelle (z.B. Newsletterbestellung) an uns übermittelt haben, verbleiben die jedoch bei uns.</p>\n\n\n\n<p class=\"wp-block-paragraph\"><strong>Speicherdauer der Kommentare</strong></p>\n\n\n\n<p class=\"wp-block-paragraph\">Die Kommentare und die damit verbundenen Daten (z.B. IP-Adresse) werden gespeichert und verbleiben auf unserer Website, bis der kommentierte Inhalt vollständig gelöscht wurde oder die Kommentare aus rechtlichen Gründen gelöscht werden müssen (z.B. beleidigende Kommentare).</p>\n\n\n\n<p class=\"wp-block-paragraph\"><strong>Rechtsgrundlage</strong></p>\n\n\n\n<p class=\"wp-block-paragraph\">Die Speicherung der Kommentare erfolgt auf Grundlage Ihrer Einwilligung (Art. 6 Abs. 1 lit. a DSGVO). Sie können eine von Ihnen erteilte Einwilligung jederzeit widerrufen. Dazu reicht eine formlose Mitteilung per E-Mail an uns. Die Rechtmäßigkeit der bereits erfolgten Datenverarbeitungsvorgänge bleibt vom Widerruf unberührt.</p>\n\n\n\n<h3 class=\"wp-block-heading\">Verarbeiten von Daten (Kunden- und Vertragsdaten)</h3>\n\n\n\n<p class=\"wp-block-paragraph\">Wir erheben, verarbeiten und nutzen personenbezogene Daten nur, soweit sie für die Begründung, inhaltliche Ausgestaltung oder Änderung des Rechtsverhältnisses erforderlich sind (Bestandsdaten). Dies erfolgt auf Grundlage von Art. 6 Abs. 1 lit. b DSGVO, der die Verarbeitung von Daten zur Erfüllung eines Vertrags oder vorvertraglicher Maßnahmen gestattet. Personenbezogene Daten über die Inanspruchnahme unserer Internetseiten (Nutzungsdaten) erheben, verarbeiten und nutzen wir nur, soweit dies erforderlich ist, um dem Nutzer die Inanspruchnahme des Dienstes zu ermöglichen oder abzurechnen.</p>\n\n\n\n<p class=\"wp-block-paragraph\">Die erhobenen Kundendaten werden nach Abschluss des Auftrags oder Beendigung der Geschäftsbeziehung gelöscht. Gesetzliche Aufbewahrungsfristen bleiben unberührt.</p>\n\n\n\n<h3 class=\"wp-block-heading\">Datenübermittlung bei Vertragsschluss für Online-Shops, Händler und Warenversand</h3>\n\n\n\n<p class=\"wp-block-paragraph\">Wir übermitteln personenbezogene Daten an Dritte nur dann, wenn dies im Rahmen der Vertragsabwicklung notwendig ist, etwa an die mit der Lieferung der Ware betrauten Unternehmen oder das mit der Zahlungsabwicklung beauftragte Kreditinstitut. Eine weitergehende Übermittlung der Daten erfolgt nicht bzw. nur dann, wenn Sie der Übermittlung ausdrücklich zugestimmt haben. Eine Weitergabe Ihrer Daten an Dritte ohne ausdrückliche Einwilligung, etwa zu Zwecken der Werbung, erfolgt nicht.</p>\n\n\n\n<p class=\"wp-block-paragraph\">Grundlage für die Datenverarbeitung ist Art. 6 Abs. 1 lit. b DSGVO, der die Verarbeitung von Daten zur Erfüllung eines Vertrags oder vorvertraglicher Maßnahmen gestattet.</p>\n\n\n\n<h3 class=\"wp-block-heading\">Datenübermittlung bei Vertragsschluss für Dienstleistungen und digitale Inhalte</h3>\n\n\n\n<p class=\"wp-block-paragraph\">Wir übermitteln personenbezogene Daten an Dritte nur dann, wenn dies im Rahmen der Vertragsabwicklung notwendig ist, etwa an das mit der Zahlungsabwicklung beauftragte Kreditinstitut.</p>\n\n\n\n<p class=\"wp-block-paragraph\">Eine weitergehende Übermittlung der Daten erfolgt nicht bzw. nur dann, wenn Sie der Übermittlung ausdrücklich zugestimmt haben. Eine Weitergabe Ihrer Daten an Dritte ohne ausdrückliche Einwilligung, etwa zu Zwecken der Werbung, erfolgt nicht.</p>\n\n\n\n<p class=\"wp-block-paragraph\">Grundlage für die Datenverarbeitung ist Art. 6 Abs. 1 lit. b DSGVO, der die Verarbeitung von Daten zur Erfüllung eines Vertrags oder vorvertraglicher Maßnahmen gestattet.</p>\n\n\n\n<h2 class=\"wp-block-heading\">4. Soziale Medien</h2>\n\n\n\n<h3 class=\"wp-block-heading\">Inhalte teilen über Plugins (Facebook, Google+1, Twitter &amp; Co.)</h3>\n\n\n\n<p class=\"wp-block-paragraph\">Die Inhalte auf unseren Seiten können datenschutzkonform in sozialen Netzwerken wie Facebook, Twitter oder Google+ geteilt werden. Diese Seite nutzt dafür das <a href=\"https://www.e-recht24.de/erecht24-safe-sharing.html#datenschutz\" target=\"_blank\" rel=\"noreferrer noopener\">eRecht24 Safe Sharing Tool</a>. Dieses Tool stellt den direkten Kontakt zwischen den Netzwerken und Nutzern erst dann her, wenn der Nutzer aktiv auf einen dieser Button klickt.</p>\n\n\n\n<p class=\"wp-block-paragraph\">Eine automatische Übertragung von Nutzerdaten an die Betreiber dieser Plattformen erfolgt durch dieses Tool nicht. Ist der Nutzer bei einem der sozialen Netzwerke angemeldet, erscheint bei der Nutzung der Social-Buttons von Facebook, Google+1, Twitter &amp; Co. ein Informations-Fenster, in dem der Nutzer den Text vor dem Absenden bestätigen kann.</p>\n\n\n\n<p class=\"wp-block-paragraph\">Unsere Nutzer können die Inhalte dieser Seite datenschutzkonform in sozialen Netzwerken teilen, ohne dass komplette Surf-Profile durch die Betreiber der Netzwerke erstellt werden.</p>\n\n\n\n<h3 class=\"wp-block-heading\">Facebook-Plugins (Like &amp; Share-Button)</h3>\n\n\n\n<p class=\"wp-block-paragraph\">Auf unseren Seiten sind Plugins des sozialen Netzwerks Facebook, Anbieter Facebook Inc., 1 Hacker Way, Menlo Park, California 94025, USA, integriert. Die Facebook-Plugins erkennen Sie an dem Facebook-Logo oder dem „Like-Button“ („Gefällt mir“) auf unserer Seite. Eine Übersicht über die Facebook-Plugins finden Sie hier: <a href=\"https://developers.facebook.com/docs/plugins/\" target=\"_blank\" rel=\"noreferrer noopener\">https://developers.facebook.com/docs/plugins/</a>.</p>\n\n\n\n<p class=\"wp-block-paragraph\">Wenn Sie unsere Seiten besuchen, wird über das Plugin eine direkte Verbindung zwischen Ihrem Browser und dem Facebook-Server hergestellt. Facebook erhält dadurch die Information, dass Sie mit Ihrer IP-Adresse unsere Seite besucht haben. Wenn Sie den Facebook „Like-Button“ anklicken während Sie in Ihrem Facebook-Account eingeloggt sind, können Sie die Inhalte unserer Seiten auf Ihrem Facebook-Profil verlinken. Dadurch kann Facebook den Besuch unserer Seiten Ihrem Benutzerkonto zuordnen. Wir weisen darauf hin, dass wir als Anbieter der Seiten keine Kenntnis vom Inhalt der übermittelten Daten sowie deren Nutzung durch Facebook erhalten. Weitere Informationen hierzu finden Sie in der Datenschutzerklärung von Facebook unter: <a href=\"https://de-de.facebook.com/policy.php\" target=\"_blank\" rel=\"noreferrer noopener\">https://de-de.facebook.com/policy.php</a>.</p>\n\n\n\n<p class=\"wp-block-paragraph\">Wenn Sie nicht wünschen, dass Facebook den Besuch unserer Seiten Ihrem Facebook-Nutzerkonto zuordnen kann, loggen Sie sich bitte aus Ihrem Facebook-Benutzerkonto aus.</p>\n\n\n\n<h3 class=\"wp-block-heading\">Twitter Plugin</h3>\n\n\n\n<p class=\"wp-block-paragraph\">Auf unseren Seiten sind Funktionen des Dienstes Twitter eingebunden. Diese Funktionen werden angeboten durch die Twitter Inc., 1355 Market Street, Suite 900, San Francisco, CA 94103, USA. Durch das Benutzen von Twitter und der Funktion „Re-Tweet“ werden die von Ihnen besuchten Websites mit Ihrem Twitter-Account verknüpft und anderen Nutzern bekannt gegeben. Dabei werden auch Daten an Twitter übertragen. Wir weisen darauf hin, dass wir als Anbieter der Seiten keine Kenntnis vom Inhalt der übermittelten Daten sowie deren Nutzung durch Twitter erhalten. Weitere Informationen hierzu finden Sie in der Datenschutzerklärung von Twitter unter: <a href=\"https://twitter.com/privacy\" target=\"_blank\" rel=\"noreferrer noopener\">https://twitter.com/privacy</a>.</p>\n\n\n\n<p class=\"wp-block-paragraph\">Ihre Datenschutzeinstellungen bei Twitter können Sie in den Konto-Einstellungen unter <a href=\"https://twitter.com/account/settings\" target=\"_blank\" rel=\"noreferrer noopener\">https://twitter.com/account/settings</a> ändern.</p>\n\n\n\n<h3 class=\"wp-block-heading\">Google+ Plugin</h3>\n\n\n\n<p class=\"wp-block-paragraph\">Unsere Seiten nutzen Funktionen von Google+. Anbieter ist die Google Inc., 1600 Amphitheatre Parkway, Mountain View, CA 94043, USA.</p>\n\n\n\n<p class=\"wp-block-paragraph\">Erfassung und Weitergabe von Informationen: Mithilfe der Google+-Schaltfläche können Sie Informationen weltweit veröffentlichen. Über die Google+-Schaltfläche erhalten Sie und andere Nutzer personalisierte Inhalte von Google und unseren Partnern. Google speichert sowohl die Information, dass Sie für einen Inhalt +1 gegeben haben, als auch Informationen über die Seite, die Sie beim Klicken auf +1 angesehen haben. Ihre +1 können als Hinweise zusammen mit Ihrem Profilnamen und Ihrem Foto in Google-Diensten, wie etwa in Suchergebnissen oder in Ihrem Google-Profil, oder an anderen Stellen auf Websites und Anzeigen im Internet eingeblendet werden.</p>\n\n\n\n<p class=\"wp-block-paragraph\">Google zeichnet Informationen über Ihre +1-Aktivitäten auf, um die Google-Dienste für Sie und andere zu verbessern. Um die Google+-Schaltfläche verwenden zu können, benötigen Sie ein weltweit sichtbares, öffentliches Google-Profil, das zumindest den für das Profil gewählten Namen enthalten muss. Dieser Name wird in allen Google-Diensten verwendet. In manchen Fällen kann dieser Name auch einen anderen Namen ersetzen, den Sie beim Teilen von Inhalten über Ihr Google-Konto verwendet haben. Die Identität Ihres Google-Profils kann Nutzern angezeigt werden, die Ihre E-Mail-Adresse kennen oder über andere identifizierende Informationen von Ihnen verfügen.</p>\n\n\n\n<p class=\"wp-block-paragraph\">Verwendung der erfassten Informationen: Neben den oben erläuterten Verwendungszwecken werden die von Ihnen bereitgestellten Informationen gemäß den geltenden Google-Datenschutzbestimmungen genutzt. Google veröffentlicht möglicherweise zusammengefasste Statistiken über die +1-Aktivitäten der Nutzer bzw. gibt diese an Nutzer und Partner weiter, wie etwa Publisher, Inserenten oder verbundene Websites.</p>\n\n\n\n<h3 class=\"wp-block-heading\">Instagram Plugin</h3>\n\n\n\n<p class=\"wp-block-paragraph\">Auf unseren Seiten sind Funktionen des Dienstes Instagram eingebunden. Diese Funktionen werden angeboten durch die Instagram Inc., 1601 Willow Road, Menlo Park, CA 94025, USA integriert.</p>\n\n\n\n<p class=\"wp-block-paragraph\">Wenn Sie in Ihrem Instagram-Account eingeloggt sind, können Sie durch Anklicken des Instagram-Buttons die Inhalte unserer Seiten mit Ihrem Instagram-Profil verlinken. Dadurch kann Instagram den Besuch unserer Seiten Ihrem Benutzerkonto zuordnen. Wir weisen darauf hin, dass wir als Anbieter der Seiten keine Kenntnis vom Inhalt der übermittelten Daten sowie deren Nutzung durch Instagram erhalten.</p>\n\n\n\n<p class=\"wp-block-paragraph\">Weitere Informationen hierzu finden Sie in der Datenschutzerklärung von Instagram: <a href=\"https://instagram.com/about/legal/privacy/\" target=\"_blank\" rel=\"noreferrer noopener\">https://instagram.com/about/legal/privacy/</a>.</p>\n\n\n\n<h2 class=\"wp-block-heading\">5. Analyse Tools und Werbung</h2>\n\n\n\n<h3 class=\"wp-block-heading\">Google reCAPTCHA</h3>\n\n\n\n<p class=\"wp-block-paragraph\">Wir nutzen “Google reCAPTCHA” (im Folgenden “reCAPTCHA”) auf unseren Websites. Anbieter ist die Google Inc., 1600 Amphitheatre Parkway, Mountain View, CA 94043, USA (“Google”).</p>\n\n\n\n<p class=\"wp-block-paragraph\">Mit reCAPTCHA soll überprüft werden, ob die Dateneingabe auf unseren Websites (z.B. in einem Kontaktformular) durch einen Menschen oder durch ein automatisiertes Programm erfolgt. Hierzu analysiert reCAPTCHA das Verhalten des Websitebesuchers anhand verschiedener Merkmale. Diese Analyse beginnt automatisch, sobald der Websitebesucher die Website betritt. Zur Analyse wertet reCAPTCHA verschiedene Informationen aus (z.B. IP-Adresse, Verweildauer des Websitebesuchers auf der Website oder vom Nutzer getätigte Mausbewegungen). Die bei der Analyse erfassten Daten werden an Google weitergeleitet.</p>\n\n\n\n<p class=\"wp-block-paragraph\">Die reCAPTCHA-Analysen laufen vollständig im Hintergrund. Websitebesucher werden nicht darauf hingewiesen, dass eine Analyse stattfindet.</p>\n\n\n\n<p class=\"wp-block-paragraph\">Die Datenverarbeitung erfolgt auf Grundlage von Art. 6 Abs. 1 lit. f DSGVO. Der Websitebetreiber hat ein berechtigtes Interesse daran, seine Webangebote vor missbräuchlicher automatisierter Ausspähung und vor SPAM zu schützen.</p>\n\n\n\n<p class=\"wp-block-paragraph\">Weitere Informationen zu Google reCAPTCHA sowie die Datenschutzerklärung von Google entnehmen Sie folgenden Links: <a href=\"https://www.google.com/intl/de/policies/privacy/\" target=\"_blank\" rel=\"noreferrer noopener\">https://www.google.com/intl/de/policies/privacy/</a> und <a href=\"https://www.google.com/recaptcha/intro/android.html\" target=\"_blank\" rel=\"noreferrer noopener\">https://www.google.com/recaptcha/intro/android.html</a>.</p>\n\n\n\n<h2 class=\"wp-block-heading\">6. Plugins und Tools</h2>\n\n\n\n<h3 class=\"wp-block-heading\">YouTube</h3>\n\n\n\n<p class=\"wp-block-paragraph\">Unsere Website nutzt Plugins der von Google betriebenen Seite YouTube. Betreiber der Seiten ist die YouTube, LLC, 901 Cherry Ave., San Bruno, CA 94066, USA.</p>\n\n\n\n<p class=\"wp-block-paragraph\">Wenn Sie eine unserer mit einem YouTube-Plugin ausgestatteten Seiten besuchen, wird eine Verbindung zu den Servern von YouTube hergestellt. Dabei wird dem YouTube-Server mitgeteilt, welche unserer Seiten Sie besucht haben.</p>\n\n\n\n<p class=\"wp-block-paragraph\">Wenn Sie in Ihrem YouTube-Account eingeloggt sind, ermöglichen Sie YouTube, Ihr Surfverhalten direkt Ihrem persönlichen Profil zuzuordnen. Dies können Sie verhindern, indem Sie sich aus Ihrem YouTube-Account ausloggen.</p>\n\n\n\n<p class=\"wp-block-paragraph\">Die Nutzung von YouTube erfolgt im Interesse einer ansprechenden Darstellung unserer Online-Angebote. Dies stellt ein berechtigtes Interesse im Sinne von Art. 6 Abs. 1 lit. f DSGVO dar.</p>\n\n\n\n<p class=\"wp-block-paragraph\">Weitere Informationen zum Umgang mit Nutzerdaten finden Sie in der Datenschutzerklärung von YouTube unter: <a href=\"https://www.google.de/intl/de/policies/privacy\" target=\"_blank\" rel=\"noreferrer noopener\">https://www.google.de/intl/de/policies/privacy</a>.</p>\n",
+   "protected": false
+  },
+  "excerpt": {
+   "rendered": "<p>Datenschutzerklärung 1. Datenschutz auf einen Blick Allgemeine Hinweise Die folgenden Hinweise geben einen einfachen Überblick darüber, was mit Ihren personenbezogenen Daten passiert, wenn Sie unsere Website besuchen. Personenbezogene Daten sind alle Daten, mit denen Sie persönlich identifiziert werden können. Ausführliche Informationen zum Thema Datenschutz entnehmen Sie unserer unter diesem Text aufgeführten Datenschutzerklärung. Datenerfassung auf unserer [&hellip;]</p>\n",
+   "protected": false
+  },
+  "author": 1,
+  "featured_media": 0,
+  "parent": 0,
+  "menu_order": 0,
+  "comment_status": "closed",
+  "ping_status": "closed",
+  "template": "",
+  "meta": {
+   "site-sidebar-layout": "default",
+   "site-content-layout": "default",
+   "ast-site-content-layout": "default",
+   "site-content-style": "default",
+   "site-sidebar-style": "default",
+   "ast-global-header-display": "",
+   "ast-banner-title-visibility": "",
+   "ast-main-header-display": "",
+   "ast-hfb-above-header-display": "",
+   "ast-hfb-below-header-display": "",
+   "ast-hfb-mobile-header-display": "",
+   "site-post-title": "",
+   "ast-breadcrumbs-content": "",
+   "ast-featured-img": "",
+   "footer-sml-layout": "",
+   "ast-disable-related-posts": "",
+   "theme-transparent-header-meta": "default",
+   "adv-header-id-meta": "",
+   "stick-header-meta": "",
+   "header-above-stick-meta": "",
+   "header-main-stick-meta": "",
+   "header-below-stick-meta": "",
+   "astra-migrate-meta-layouts": "default",
+   "ast-page-background-enabled": "default",
+   "ast-page-background-meta": {
+    "desktop": {
+     "background-color": "",
+     "background-image": "",
+     "background-repeat": "repeat",
+     "background-position": "center center",
+     "background-size": "auto",
+     "background-attachment": "scroll",
+     "background-type": "",
+     "background-media": "",
+     "overlay-type": "",
+     "overlay-color": "",
+     "overlay-opacity": "",
+     "overlay-gradient": ""
+    },
+    "tablet": {
+     "background-color": "",
+     "background-image": "",
+     "background-repeat": "repeat",
+     "background-position": "center center",
+     "background-size": "auto",
+     "background-attachment": "scroll",
+     "background-type": "",
+     "background-media": "",
+     "overlay-type": "",
+     "overlay-color": "",
+     "overlay-opacity": "",
+     "overlay-gradient": ""
+    },
+    "mobile": {
+     "background-color": "",
+     "background-image": "",
+     "background-repeat": "repeat",
+     "background-position": "center center",
+     "background-size": "auto",
+     "background-attachment": "scroll",
+     "background-type": "",
+     "background-media": "",
+     "overlay-type": "",
+     "overlay-color": "",
+     "overlay-opacity": "",
+     "overlay-gradient": ""
+    }
+   },
+   "ast-content-background-meta": {
+    "desktop": {
+     "background-color": "var(--ast-global-color-5)",
+     "background-image": "",
+     "background-repeat": "repeat",
+     "background-position": "center center",
+     "background-size": "auto",
+     "background-attachment": "scroll",
+     "background-type": "",
+     "background-media": "",
+     "overlay-type": "",
+     "overlay-color": "",
+     "overlay-opacity": "",
+     "overlay-gradient": ""
+    },
+    "tablet": {
+     "background-color": "var(--ast-global-color-5)",
+     "background-image": "",
+     "background-repeat": "repeat",
+     "background-position": "center center",
+     "background-size": "auto",
+     "background-attachment": "scroll",
+     "background-type": "",
+     "background-media": "",
+     "overlay-type": "",
+     "overlay-color": "",
+     "overlay-opacity": "",
+     "overlay-gradient": ""
+    },
+    "mobile": {
+     "background-color": "var(--ast-global-color-5)",
+     "background-image": "",
+     "background-repeat": "repeat",
+     "background-position": "center center",
+     "background-size": "auto",
+     "background-attachment": "scroll",
+     "background-type": "",
+     "background-media": "",
+     "overlay-type": "",
+     "overlay-color": "",
+     "overlay-opacity": "",
+     "overlay-gradient": ""
+    }
+   },
+   "jetpack_seo_llms_txt_always_include": false,
+   "_jetpack_hide_featured_image": false,
+   "_jetpack_featured_image_duplicate_dismissed": 0,
+   "footnotes": ""
+  },
+  "class_list": [
+   "post-5357",
+   "page",
+   "type-page",
+   "status-publish",
+   "hentry"
+  ],
+  "jetpack_sharing_enabled": true,
+  "jetpack_likes_enabled": false,
+  "_links": {
+   "self": [
+    {
+     "href": "https://rostocker-regatta-verein.de/wp-json/wp/v2/pages/5357",
+     "targetHints": {
+      "allow": [
+       "GET"
+      ]
+     }
+    }
+   ],
+   "collection": [
+    {
+     "href": "https://rostocker-regatta-verein.de/wp-json/wp/v2/pages"
+    }
+   ],
+   "about": [
+    {
+     "href": "https://rostocker-regatta-verein.de/wp-json/wp/v2/types/page"
+    }
+   ],
+   "author": [
+    {
+     "embeddable": true,
+     "href": "https://rostocker-regatta-verein.de/wp-json/wp/v2/users/1"
+    }
+   ],
+   "replies": [
+    {
+     "embeddable": true,
+     "href": "https://rostocker-regatta-verein.de/wp-json/wp/v2/comments?post=5357"
+    }
+   ],
+   "version-history": [
+    {
+     "count": 1,
+     "href": "https://rostocker-regatta-verein.de/wp-json/wp/v2/pages/5357/revisions"
+    }
+   ],
+   "predecessor-version": [
+    {
+     "id": 5358,
+     "href": "https://rostocker-regatta-verein.de/wp-json/wp/v2/pages/5357/revisions/5358"
+    }
+   ],
+   "wp:attachment": [
+    {
+     "href": "https://rostocker-regatta-verein.de/wp-json/wp/v2/media?parent=5357"
+    }
+   ],
+   "curies": [
+    {
+     "name": "wp",
+     "href": "https://api.w.org/{rel}",
+     "templated": true
+    }
+   ]
+  },
+  "_embedded": {
+   "author": [
+    {
+     "id": 1,
+     "name": "Author 1"
+    }
+   ]
+  }
+ }
+]

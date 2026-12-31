@@ -19,7 +19,7 @@ you are part of is a **context** with its own **sections**:
 |---|---|
 | **Switcher**, top of the sidebar | *Me*, your *Clubs*, *Series* and *Events* (past ones under *Earlier*), each with your role and a count of what waits; a search box from eight entries |
 | **Sidebar** | the context's sections — only those you can use. On a phone, a bar of two buttons: switcher, then sections |
-| **Breadcrumb** | where you are, such as *ASVW › Racing › Squads* |
+| **Breadcrumb** | where you are, such as *Your club › Racing › Squads* |
 
 ### Me › Overview {#my-space-overview}
 
