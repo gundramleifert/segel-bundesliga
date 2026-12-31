@@ -2,7 +2,7 @@ import type { Browser, Page } from "@playwright/test";
 
 import { describeJourney, expect, step, test } from "./fixtures";
 import { openSection } from "./layout";
-import { acceptConfidentialityIfAsked, codeFor, freshAddress, LEAGUE_OFFICE, tokenByMail } from "./mailbox";
+import { acceptConfidentialityIfAsked, codeFor, freshAddress, LEAGUE_OFFICE, mailMark, tokenByMail } from "./mailbox";
 
 /** Journey J-11 (`docs/journeys/onboarding.md`): a club from nothing to its first member —
  * the league office creates it, the person who will run it registers herself, is made its
@@ -48,7 +48,7 @@ describeJourney("J-11: a new club is onboarded", () => {
       });
 
       // The person, in a browser of her own: no account yet.
-      const since = new Date(Date.now() - 1000);
+      const before = await mailMark(page.request, email);
       await step("J-11.2", "the person registers with name and email", async () => {
         await page.goto("/account");
         await page.getByTestId("account-signin-tab-register").click();
@@ -61,7 +61,7 @@ describeJourney("J-11: a new club is onboarded", () => {
       });
 
       await step("J-11.3", "the person redeems the code from the email", async () => {
-        await page.getByTestId("account-signin-code-input").fill(await codeFor(page.request, email, since));
+        await page.getByTestId("account-signin-code-input").fill(await codeFor(page.request, email, before));
         await page.getByTestId("account-signin-verify-button").click();
         await expect(page.getByTestId("account-signin-card")).toHaveCount(0);
         await page.goto("/me");

@@ -2,7 +2,7 @@ import { createHash, randomBytes } from "node:crypto";
 
 import { describeStory, expect, test } from "./fixtures";
 import { expectNoSidewaysScroll } from "./layout";
-import { codeFor } from "./mailbox";
+import { codeFor, mailMark } from "./mailbox";
 import { bearer } from "./session";
 
 const ADMIN = "admin@sbl.example.com";
@@ -44,10 +44,10 @@ describeStory("S-11: signing in from an AI app — the site's sign-in, then the 
     await expect(page.getByTestId("oauth-consent-signin")).toBeVisible();
     const codeTab = page.getByTestId("account-signin-tab-signin");
     if (await codeTab.isVisible()) await codeTab.click();
-    const since = new Date(Date.now() - 1000);
+    const before = await mailMark(request, email);
     await page.getByTestId("account-signin-email-input").fill(email);
     await page.getByTestId("account-signin-send-code-button").click();
-    await page.getByTestId("account-signin-code-input").fill(await codeFor(request, email, since));
+    await page.getByTestId("account-signin-code-input").fill(await codeFor(request, email, before));
     await page.getByTestId("account-signin-verify-button").click();
 
     // The consent page: who asks, where it goes back, the race area preselected.

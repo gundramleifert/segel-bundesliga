@@ -24,18 +24,31 @@ export function freshAddress(who: string): string {
   return `${who}-${Date.now().toString(36)}${Math.floor(Math.random() * 1e4)}@example.com`;
 }
 
-/** The newest mail to `email` that arrived after `since`, waited for. */
-async function newestMail(request: APIRequestContext, email: string, since: Date): Promise<string> {
+/** The mails `email` already has, by id — taken before asking for a new one, so the new
+ * one is told apart by Mailpit's own ids. Not by time: this machine's clock and the
+ * server's differ (WSL drifts by seconds), and a mail stamped by the server before this
+ * clock's "now" was overlooked — three journeys red on staging, 2026-12-31. */
+export type MailMark = ReadonlySet<string>;
+
+async function mailsTo(request: APIRequestContext, email: string): Promise<Summary[]> {
+  const found = await request.get(`${MAILPIT}/api/v1/search`, {
+    params: { query: `to:"${email}"`, limit: 20 },
+  });
+  expect(found.ok(), `no Mailpit at ${MAILPIT} — see e2e/mailbox.ts`).toBeTruthy();
+  return ((await found.json()).messages ?? []) as Summary[];
+}
+
+export async function mailMark(request: APIRequestContext, email: string): Promise<MailMark> {
+  return new Set((await mailsTo(request, email)).map((m) => m.ID));
+}
+
+/** The newest mail to `email` not in `before`, waited for. */
+async function newestMail(request: APIRequestContext, email: string, before: MailMark): Promise<string> {
   let text = "";
   await expect
     .poll(
       async () => {
-        const found = await request.get(`${MAILPIT}/api/v1/search`, {
-          params: { query: `to:"${email}"`, limit: 5 },
-        });
-        expect(found.ok(), `no Mailpit at ${MAILPIT} — see e2e/mailbox.ts`).toBeTruthy();
-        const messages = ((await found.json()).messages ?? []) as Summary[];
-        const fresh = messages.find((m) => new Date(m.Created) >= since);
+        const fresh = (await mailsTo(request, email)).find((m) => !before.has(m.ID));
         if (!fresh) return false;
         text = (await (await request.get(`${MAILPIT}/api/v1/message/${fresh.ID}`)).json()).Text as string;
         return true;
@@ -47,9 +60,9 @@ async function newestMail(request: APIRequestContext, email: string, since: Date
   return text;
 }
 
-/** The one-time code of the newest login mail to `email` since `since`. */
-export async function codeFor(request: APIRequestContext, email: string, since: Date): Promise<string> {
-  const text = await newestMail(request, email, since);
+/** The one-time code of the newest login mail to `email` not in `before`. */
+export async function codeFor(request: APIRequestContext, email: string, before: MailMark): Promise<string> {
+  const text = await newestMail(request, email, before);
   const code = /(?:code is|lautet):\s*(\d{4,})/.exec(text)?.[1];
   expect(code, `no code in the mail to ${email}:\n${text}`).toBeTruthy();
   return code!;
@@ -62,12 +75,12 @@ export async function codeFor(request: APIRequestContext, email: string, since: 
  * locally (`scripts/dev-stack.sh`) and on staging (`scripts/staging-journeys.sh`) — so a
  * walk that signs in only this way can be walked on staging (`{ staging: true }`). */
 export async function tokenByMail(request: APIRequestContext, email: string, name = "Journey"): Promise<string> {
-  const since = new Date(Date.now() - 1000);
+  const before = await mailMark(request, email);
   const sent = await request.post("/api/auth/register", {
     data: { email, first_name: name, last_name: "Journey", birth_date: "1980-01-01" },
   });
   expect(sent.status(), await sent.text()).toBe(202);
-  const code = await codeFor(request, email, since);
+  const code = await codeFor(request, email, before);
   const verified = await request.post("/api/auth/email/verify", { data: { email, code } });
   expect(verified.ok(), await verified.text()).toBeTruthy();
   return ((await verified.json()) as { access_token: string }).access_token;

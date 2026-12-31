@@ -8,10 +8,9 @@ import { acceptConfidentialityIfAsked, LEAGUE_OFFICE, tokenByMail } from "./mail
 export type Session = { token: string; headers: Record<string, string> };
 
 /** The league office, signed in by mail once per walk — one code for the walk's API calls
- * and its browser alike (`useToken`), rather than one per use: two codes asked for the same
- * address within a second could be read off the same mail (`codeFor` takes the newest since
- * a second ago). Tried again on a failed redeem, for the same reason across stacks: locally
- * every stack's league office is one address in one Mailpit. */
+ * and its browser alike (`useToken`), rather than one per use. Tried again on a failed
+ * redeem: locally every stack's league office is one address in one Mailpit, and another
+ * stack's code can arrive between the mark and the read. */
 export async function officeSession(request: APIRequestContext): Promise<Session> {
   let last: unknown;
   for (let attempt = 0; attempt < 3; attempt++) {

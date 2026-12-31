@@ -2,7 +2,7 @@ import type { Page } from "@playwright/test";
 
 import { describeJourney, expect, step, test } from "./fixtures";
 import { openSection, openSwitcher } from "./layout";
-import { codeFor, freshAddress } from "./mailbox";
+import { codeFor, freshAddress, mailMark } from "./mailbox";
 import { officeSession } from "./staging-helpers";
 import { browserWith, clubWithOfficials } from "./staging-people";
 
@@ -47,7 +47,7 @@ describeJourney("J-3: a sailor joins their club", () => {
     const teams = await browserWith(browser, baseURL!, officials.teams.token);
 
     // The person, in the test's own browser: no account yet.
-    const since = new Date(Date.now() - 1000);
+    const before = await mailMark(page.request, email);
     await step("J-3.2", "the person registers with name, email and date of birth", async () => {
       await page.goto("/account");
       await page.getByTestId("account-signin-tab-register").click();
@@ -60,7 +60,7 @@ describeJourney("J-3: a sailor joins their club", () => {
     });
 
     await step("J-3.3", "the person redeems the code from the email", async () => {
-      await page.getByTestId("account-signin-code-input").fill(await codeFor(page.request, email, since));
+      await page.getByTestId("account-signin-code-input").fill(await codeFor(page.request, email, before));
       await page.getByTestId("account-signin-verify-button").click();
       await expect(page.getByTestId("account-signin-card")).toHaveCount(0);
       // Signed in, with no club yet.
