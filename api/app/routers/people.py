@@ -445,7 +445,7 @@ async def disconnect_person_from_club(
     if not authz.check(acting, Relation.ADMIN, on=ObjectRef(ObjectType.CLUB, club_id)):
         raise _not_yours(person)
     await dpa.ensure(session, acting, club_id)
-    await end(session, person, club_id)
+    await end(session, person, club_id, actor=acting)
     await session.commit()
     return PersonAdminOut.model_validate(person)
 

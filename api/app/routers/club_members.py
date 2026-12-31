@@ -331,8 +331,9 @@ async def remove_club_member(
 ) -> None:
     """Story Z-5: a member leaves — their own account ends their own membership — or the
     club's admin removes one; the same for an invitation or a request (V-15): withdrawn
-    or declined by either side, the row is gone. The roles their account holds on the
-    club are tuples and stay; whoever removes a member removes those one by one."""
+    or declined by either side, the row is gone. With an active membership go the
+    person's `admin` and `manager` on the club (Story A-8: they are always members) —
+    refused for the club's last admin; a treasurer's tuple stays."""
     club = await get_or_404(session, Club, club_id)
     person = await get_or_404(session, Person, person_id)
     leaving = person.user_id == acting.id
@@ -351,7 +352,7 @@ async def remove_club_member(
 
 async def _end(person: Person, club_id: int, acting: User, session: AsyncSession) -> None:
     """Deletes the person's row for the club — leaving, removing, declining, withdrawing."""
-    row = await end(session, person, club_id)
+    row = await end(session, person, club_id, actor=acting)
     if row is None:
         raise Problem(404, "membership-not-found", "This person is not in the club.")
     audit(

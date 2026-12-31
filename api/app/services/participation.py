@@ -28,6 +28,7 @@ from app.models import (
     Team,
     TeamStatus,
 )
+from app.models.auth import User
 from app.problems import Problem
 from app.services import grants
 
@@ -131,13 +132,19 @@ async def activate(session: AsyncSession, person: Person, club_id: int) -> None:
     await grants.set_member(session, person.user_id, club_id, member=True)
 
 
-async def end(session: AsyncSession, person: Person, club_id: int) -> ClubMembership | None:
+async def end(
+    session: AsyncSession, person: Person, club_id: int, *, actor: User | None
+) -> ClubMembership | None:
     """The person's row for the club goes, whatever its status — leaving, removed,
-    declined, withdrawn — and with an active one the ``member`` tuple. Returns the row
-    that went, ``None`` if there was none."""
+    declined, withdrawn — and with an active one the ``member`` tuple and the person's
+    ``admin`` and ``manager`` on the club (Story A-8: they are always members; refused
+    for its last admin, ``last-organizer``). Returns the row that went, ``None`` if there
+    was none."""
     row = membership_of(person, club_id)
     if row is None:
         return None
+    if row.status == MembershipStatus.ACTIVE:
+        await grants.end_organizing(session, person.user_id, club_id, actor=actor)
     person.club_memberships = [link for link in person.club_memberships if link is not row]
     if row.status == MembershipStatus.ACTIVE:
         await grants.set_member(session, person.user_id, club_id, member=False)

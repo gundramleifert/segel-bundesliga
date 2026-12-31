@@ -83,12 +83,6 @@ export async function newPerson(
   return { email, token };
 }
 
-/** The club's admin adds `email` to the club — a member at once, being in no other club. */
-export async function addMember(request: APIRequestContext, clubId: number, admin: Headers, email: string): Promise<void> {
-  const added = await request.post(`/api/clubs/${clubId}/members`, { headers: admin, data: { email } });
-  expect(added.status(), await added.text()).toBe(201);
-}
-
 /** A club of its own with its admin (the board) and its team manager, both members of
  * it, the agreement accepted by the admin — the starting point of a walk about a club's
  * people, as a club that has been on the site a while (Journeys J-11, J-2). */
@@ -106,7 +100,7 @@ export async function clubWithOfficials(
     relation: "manager",
     object: `club:${club.id}`,
   });
+  // Both are members already: a club's admin and manager always are (A-8).
   await acceptDpa(request, club.id, asBearer(board.token));
-  for (const person of [board, teams]) await addMember(request, club.id, asBearer(board.token), person.email);
   return { club, board, teams };
 }

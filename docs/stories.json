@@ -735,7 +735,7 @@
   "story": "A-8",
   "path": "main",
   "who": "club admin",
-  "what": "the person holds `manager` on the club — no acceptance step"
+  "what": "the person holds `manager` on the club and is a member of it — no acceptance step"
  },
  "J-2.8": {
   "journey": "J-2",

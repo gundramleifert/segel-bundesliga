@@ -102,7 +102,8 @@ Acceptance criteria:
 - The club's people are **one list**, the *People* section (`/me/club/:id/people`, #45),
   where *Members* and *Sailors* were two — everyone with a `ClubMembership` on the club,
   and for the organizers also whoever's account holds a role there without being a
-  member (organizers often never sail), with their roles, whether they have an account,
+  member (a treasurer the league office named; an admin or manager always is one, A-8),
+  with their roles, whether they have an account,
   and their date of birth. Narrowed on the server (`ClubPersonFilter`, A-13): search over
   name and email; filters role, account yes/no, minor, no date of birth, in a squad this
   year, status (active, invited, requested); sorted by name or date of birth; a page at a
@@ -111,8 +112,9 @@ Acceptance criteria:
   club, or someone on record by email, with roles at once (V-9). A new person is a
   member, and who is in the club is the admin's to decide (decided 2026-10-28).
 - **Membership is no role.** It has its own column (member, invited, asks to join, or
-  none for an organizer who is not a member), and the roles stand beside it as plain
-  marks.
+  none for a treasurer who is not a member), and the roles stand beside it as plain
+  marks. An admin or manager is always a member (A-8): ending their membership ends
+  their roles on the club.
 - **Every change to a row sits behind the row's "⋯"**, the club's admin's alone: accept or
   decline a request, withdraw an invitation, give or remove a role (the roles are
   separate tuples on the account, so only someone with an account holds one, and each goes
@@ -296,6 +298,10 @@ Acceptance criteria:
   club's `manager from club` edge, not in a squad, and does not see the roster.
 - A person in another club **whose account cannot sign in** cannot be invited (nobody could
   accept); the league office adds them, as before.
+- **A role is consent too** (decided 2026-12-31, A-8): naming someone the club's `admin`
+  or `manager` makes them an active member at once, whatever other club they are in —
+  an open invitation or request becomes the membership. Several active memberships are
+  allowed; a squad still takes a person for one club per series.
 - Every change of a membership — invite, ask, accept, decline, leave, remove — is in the
   audit log.
 - *Me › My clubs* lists my memberships with their status, the invitations to answer and

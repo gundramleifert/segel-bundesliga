@@ -600,7 +600,7 @@ class TestTuples:
     async def test_deleting_one_tuple_leaves_the_others_alone(self, client, caplog, ids):
         """A person is manager of two clubs and race officer of two events — four rows;
         deleting one is one row. The old set-roles endpoint rebuilt them all. Every write
-        and delete is audited."""
+        and delete is audited. Named manager of a club, they are its member too (A-8)."""
         headers = await _admin_headers(client, caplog)
         asvw, byc = ids.club("asvw"), ids.club("byc")
         act_1, act_3 = ids.event("dsbl-1-2026-act-1"), ids.event("dsbl-1-2026-act-3")
@@ -616,6 +616,7 @@ class TestTuples:
         assert sorted((t["relation"], t["object"]) for t in user["tuples"]) == sorted(
             [
                 ("manager", f"club:{byc}"),
+                ("member", f"club:{byc}"),
                 ("manager", f"club:{asvw}"),
                 ("race_officer", f"event:{act_1}"),
             ]
@@ -725,7 +726,7 @@ class TestOrganizers:
 
     async def test_a_clubs_admin_names_anyone_its_manager_nobody(self, client, caplog, ids):
         """On the club itself its admin writes tuples — an organizer for any account,
-        member or not (Story A-8: an organizer need not be a member). The manager decides
+        who then is a member too (Story A-8). The manager decides
         who sails, not who belongs, so they cannot write here at all."""
         headers = await _admin_headers(client, caplog)
         club = ids.club("byc")

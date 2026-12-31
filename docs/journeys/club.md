@@ -59,7 +59,7 @@ sequenceDiagram
 | J-2.11 | main | V-17 | club admin | the club has accepted the agreement in force — until then the club's side refuses with `dpa-required` (409), the crest, organizers and applications included |
 | J-2.5 | main | V-3 | club admin | the crest is stored; the club's `logo_url` points at it |
 | J-2.6 | last organizer | A-8 | club admin | refused with `last-organizer` (409); the club keeps its admin |
-| J-2.7 | main | A-8 | club admin | the person holds `manager` on the club — no acceptance step |
+| J-2.7 | main | A-8 | club admin | the person holds `manager` on the club and is a member of it — no acceptance step |
 | J-2.8 | main | V-5 | team manager | an application for the series, status `requested`; still not public |
 | J-2.9 | main | A-9 | league office | accepted: the club is a participant of the series |
 | J-2.10 | main | B-7 | visitor | the club is in the public list, and its page shows the series |

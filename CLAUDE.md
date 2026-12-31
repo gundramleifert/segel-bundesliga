@@ -154,7 +154,9 @@ check is the rule** — change the code, not the list.
   `test_a_section_shown_is_a_section_served`, #37).
 - **A series' event is organized by the series, whoever hosts it**; a host club's admin
   organizes only its own events, outside a series, its `manager` (the team manager) none
-  (review 4.1; `own_club` in `MODEL`). A club's treasurer is one of its members (review 4.3).
+  (review 4.1; `own_club` in `MODEL`). A club's treasurer is one of its members (review
+  4.3); its admin and manager always are — the role makes the membership, ending it ends
+  the role (A-8).
 - A member and a sailor are one `Person`, with an account always, and **one address — the
   account's** (`tests/stories/test_one_address.py`). An active `ClubMembership` is
   "member" and "sails for"; only the membership writes the `member` tuple. Who is in a

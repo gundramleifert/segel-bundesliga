@@ -18,7 +18,7 @@ from sqlalchemy.orm import selectinload
 
 from app import authz
 from app.authz import ObjectRef
-from app.models import Club, Event, Person, Series
+from app.models import Club, Event, MembershipStatus, Person, Series
 from app.models.auth import (
     GRANT_COLUMN,
     MEMBERSHIP,
@@ -127,7 +127,53 @@ async def grant(
         session, EntityType.USER, target.id, "grant", actor,
         relation=str(relation), object_type=object_type.value, object_id=object_id,
     )  # fmt: skip
+    if object_type is ObjectType.CLUB and relation in ORGANIZING:
+        assert object_id is not None
+        await _make_member(session, target, object_id, actor)
     return row
+
+
+#: The relations on a club whose holder is always one of its active members (Story A-8,
+#: decided 2026-12-31): granting one makes the membership, ending that takes them.
+ORGANIZING = (Relation.ADMIN, Relation.MANAGER)
+
+
+async def _make_member(
+    session: AsyncSession, target: User, club_id: int, actor: User | None
+) -> None:
+    """A club's admin and manager are its active members (Story A-8): the role is the
+    consent, so an open invitation or request becomes the membership and a person in
+    another club joins this one too (several memberships, V-15). Through the membership,
+    which writes the ``member`` tuple — never the tuple itself."""
+    # participation and people import this module; at call time both are loaded.
+    from app.services import participation, people
+
+    person = await people.person_for(session, target)
+    row = participation.membership_of(person, club_id)
+    if row is not None and row.status == MembershipStatus.ACTIVE:
+        return
+    await participation.activate(session, person, club_id)
+    audit(
+        session, EntityType.PERSON, person.id, "join_club", actor,
+        club_id=club_id, reason="organizer",
+    )  # fmt: skip
+
+
+async def end_organizing(
+    session: AsyncSession, user_id: int, club_id: int, *, actor: User | None
+) -> None:
+    """The person's membership of the club ends, so their ``admin`` and ``manager`` on
+    it go too (Story A-8) — one tuple at a time through :func:`revoke`, which refuses the
+    club's last admin (``last-organizer``). Called only by ``participation.end``, before
+    the row goes."""
+    target = (await session.execute(select(User).where(User.id == user_id))).scalar_one()
+    # The admin first: who holds both is checked as the last admin while still a manager.
+    held = sorted(
+        (g for g in target.grants if g.club_id == club_id and g.relation in ORGANIZING),
+        key=lambda g: g.relation != Relation.ADMIN,
+    )
+    for row in held:
+        await revoke(session, target, row, actor=actor)
 
 
 def _require_member_for_treasurer(
@@ -139,8 +185,8 @@ def _require_member_for_treasurer(
 ) -> None:
     """A club's admin names its treasurer among its own members — never any account on
     the site found by its address: the treasurer reads every claimant's IBAN (review 4.3).
-    Its organizers need not be members (Story A-8); the league office (and the system,
-    ``actor=None``) names anyone."""
+    Its admin and manager become members as they are named (Story A-8); the league office
+    (and the system, ``actor=None``) names anyone."""
     if object_type is not ObjectType.CLUB or relation is not Relation.TREASURER:
         return
     if actor is None or actor.can(Relation.ADMIN):
@@ -193,7 +239,7 @@ async def require_not_last_organizer(session: AsyncSession, user: User) -> None:
             )
 
 
-async def revoke(session: AsyncSession, target: User, row: Grant, *, actor: User) -> None:
+async def revoke(session: AsyncSession, target: User, row: Grant, *, actor: User | None) -> None:
     """Deletes exactly this tuple (not yet committed) and logs it. Every other tuple of
     the person stays — an earlier "set roles" endpoint rebuilt the rows from a list of
     names and silently dropped every per-club grant on any edit."""
@@ -208,6 +254,7 @@ async def revoke(session: AsyncSession, target: User, row: Grant, *, actor: User
     if (
         row.relation == Relation.ADMIN
         and row.object_type is ObjectType.SITE
+        and actor is not None
         and target.id == actor.id
     ):
         # Someone who revokes their own admin may lock everyone out.

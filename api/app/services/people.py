@@ -111,7 +111,7 @@ async def end_account(session: AsyncSession, user: User) -> None:
     person = await person_for(session, user)
     await erase_of(session, user)
     for link in list(person.club_memberships):
-        await end(session, person, link.club_id)
+        await end(session, person, link.club_id, actor=user)
     await passwords.remove_password(session, user)
     user.identities = []
     user.grants = []
