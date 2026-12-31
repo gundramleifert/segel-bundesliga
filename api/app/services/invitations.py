@@ -232,7 +232,7 @@ async def withdraw(session: AsyncSession, club: Club, person_id: int, acting: Us
     if row.status == MembershipStatus.ACTIVE:
         row.invitation_token_hash = row.invitation_expires_at = row.invited_by_id = None
     else:
-        await end(session, person, club.id)
+        await end(session, person, club.id, actor=acting)
         account = await people.account_of(session, person)
         if row.created_for_invitation and not person.club_memberships and not account.signs_in:
             # Made only for this invitation, never signed in to: the person and the

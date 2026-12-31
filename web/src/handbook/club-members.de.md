@@ -14,8 +14,7 @@ title: "Personen, Organisation und Vereinsseite"
 
 Jede Person des Vereins ist eine Zeile in [*Ihr Verein* › *Personen*](place:club.people).
 Mitglieder sehen die aktiven Mitglieder; die Organisation sieht zusätzlich offene
-Zeilen, Organisatoren ohne Mitgliedschaft und die Geburtsdaten. Suchen Sie über der
-Liste; der Trichter im Spaltenkopf filtert danach (Rolle, Konto, Kader, Alter), der
+Zeilen und die Geburtsdaten. Suchen Sie über der Liste; der Trichter im Spaltenkopf filtert danach (Rolle, Konto, Kader, Alter), der
 Spaltenname sortiert.
 
 ![*Personen*, wie die Vereinsverwaltung sie sieht](shot:help-club-members)
@@ -62,8 +61,11 @@ und ist eine Aufgabe in der Übersicht Ihres Vereins.
 
 ### Die Organisation benennen {#club-members-organizers}
 
-Vereinsverwaltung, im selben Dialog; entfernen Sie das Häkchen bei *Mitglied* für jemanden
-in der Organisation, der kein Mitglied ist.
+Vereinsverwaltung, im selben Dialog. Wer *Organisation* oder *Verwaltung* ist, ist immer
+auch Mitglied des Vereins — das Häkchen bei einer der beiden macht die Person dazu, auch
+wenn sie schon Mitglied eines anderen Vereins ist; eine Einladung braucht es nicht. Endet
+die Mitgliedschaft, enden diese Rollen mit, darum kann die letzte *Verwaltung* auch nicht
+austreten.
 
 | *Als* | für | Kennzeichen in *Personen* |
 |---|---|---|

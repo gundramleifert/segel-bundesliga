@@ -14,7 +14,8 @@ import { offeredRelations } from "../lib/features";
  *  account and what they are there (a new member who is also the treasurer: both at once).
  *  The relations offered are the ones the model lets a tuple name on the object's type,
  *  read from the server rather than copied here; a club's *member* is not among them — it
- *  is a membership, not a tuple (#40) — and comes first through `addMember` when given. Each ticked relation is its own tuple, written one
+ *  is a membership, not a tuple (#40) — and comes first through `addMember` when given,
+ *  unless *Admin* or *Manager* is ticked: those make the membership themselves. Each ticked relation is its own tuple, written one
  *  after the other — never a list replacing a person's rows (CLAUDE.md, Permissions). Lives
  *  in an `AddDialog`: `onWritten` refreshes what shows the tuples after each one, `onDone`
  *  closes the dialog once all are written. */
@@ -42,7 +43,11 @@ export function GrantForm({
   const relations: Relation[] = addMember ? [Relation.member, ...written] : written;
   const [email, setEmail] = useState("");
   const [ticked, setTicked] = useState<Relation[]>(addMember ? [Relation.member] : []);
-  const chosen = relations.filter((r) => ticked.includes(r));
+  // A club's admin and manager are always its members (Story A-8): the role makes the
+  // membership on the server, without an invitation — *Member* is implied, not asked.
+  const impliesMember = Boolean(addMember) && ticked.some((r) => r === Relation.admin || r === Relation.manager);
+  const isTicked = (r: Relation) => ticked.includes(r) || (r === Relation.member && impliesMember);
+  const chosen = relations.filter((r) => ticked.includes(r) && !(r === Relation.member && impliesMember));
   const toggle = (r: Relation) => setTicked((now) => (now.includes(r) ? now.filter((x) => x !== r) : [...now, r]));
   const write = useWriteTuple();
   const [memberError, setMemberError] = useState<unknown>(null);
@@ -94,7 +99,8 @@ export function GrantForm({
             <input
               type="checkbox"
               value={r}
-              checked={ticked.includes(r)}
+              checked={isTicked(r)}
+              disabled={r === Relation.member && impliesMember}
               onChange={() => toggle(r)}
               data-testid={`${testId}-relation-${r}`}
             />

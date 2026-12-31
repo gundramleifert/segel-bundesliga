@@ -182,8 +182,18 @@ These points were deliberately decided this way; bypassing them costs a lot late
   2026-10-28), but **only the membership writes it**: `participation.activate` writes
   it when a `ClubMembership` row turns active, `participation.end` deletes it with the
   row — never the tuple API (`MEMBERSHIP` in `app/models/auth.py`). Whether someone is
-  invited or asked stays on the row, outside the model. Membership implies nothing else:
-  a club's `admin` need not be its member.
+  invited or asked stays on the row, outside the model. Membership implies no role,
+  but **a club's `admin` and `manager` are always its active members** (decided
+  2026-12-31, "Weg 1"): `grants.grant` makes them one through `participation.activate`
+  — the role is the consent — and `participation.end` takes both roles with the
+  membership, refused for the club's last admin. Until then an organizer need not be a
+  member, and an admin or team manager who sails was missing from the club's squad
+  picker until searched for by name. Kept in the data, not the model: the model would
+  have to make `admin` imply `member`, and every "member" question (squads, waivers,
+  documents) would have changed with it. A person may be an active member of several
+  clubs (V-15), so naming them in a second club loses nothing; a squad still takes them
+  for one club per series. Migration `0014_organizers_are_members` brought the existing
+  organizers in, each with an audit row by `system`.
   A club always keeps one `admin` (Story A-8): removing the last one is refused even
   while managers remain, or nobody could add a member any more.
   Four foreign keys and one small interpreter are the whole model: no authorization

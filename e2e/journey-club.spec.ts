@@ -145,14 +145,17 @@ describeJourney("J-2: a new club gets going and runs itself", () => {
       await chair.getByTestId(`my-club-access-${clubId}-open`).click();
       await chair.getByTestId(`my-club-access-${clubId}-mode-email`).check();
       await chair.getByTestId(`my-club-access-${clubId}-email`).fill(managerEmail);
-      // A role, not a membership: who sails is the team manager's to say, not to be.
-      await chair.getByTestId(`my-club-access-${clubId}-relation-member`).uncheck();
       await chair.getByTestId(`my-club-access-${clubId}-relation-manager`).check();
+      // A club's manager is always its member (A-8): the role makes the membership.
+      const member = chair.getByTestId(`my-club-access-${clubId}-relation-member`);
+      await expect(member).toBeChecked();
+      await expect(member).toBeDisabled();
       await chair.getByTestId(`my-club-access-${clubId}-add`).click();
       // The dialog closes once the tuple is written — searching before that races the write.
       await expect(chair.getByTestId(`my-club-access-${clubId}-form`)).toHaveCount(0);
       await chair.getByTestId("my-club-people-search-input").fill(managerEmail);
       await expect(chair.locator('[data-testid^="my-club-member-relation-"][data-testid$="-manager"]')).toHaveCount(1);
+      await expect(chair.locator('[data-testid^="my-club-member-relation-"][data-testid$="-member"]')).toHaveCount(1);
     });
 
     await step("J-2.8", "the team manager applies for the series — waiting, still not public", async () => {

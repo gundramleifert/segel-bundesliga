@@ -339,7 +339,7 @@ Acceptance criteria:
   events it hosts outside a series. An event's manager sets it up but does not name its people. A club's
   admin names its **treasurer** only among the club's active members
   (`tuple-not-a-member`, review 4.3): the treasurer reads every claimant's IBAN. Its
-  organizers need not be members (A-8); the site's admin names anyone. Anyone else is refused (`tuple-forbidden`). Site
+  organizers become members as they are named (A-8); the site's admin names anyone. Anyone else is refused (`tuple-forbidden`). Site
   tuples are the site admin's alone.
 - A race officer of one event enters results there and is refused next door, cannot
   change that event's setup, and the admin event list shows only the events their
@@ -432,9 +432,19 @@ Acceptance criteria:
   this — the role alone is granted to them (*＋ Grant access*).
 - **The club's admin names more organizers for their own club.** *＋ Person* in the
   club's *People* section (Story Z-10, #45) writes `admin`, `manager` or `treasurer` on
-  this club for any account, by email — an organizer need not be a member, and is listed
-  there all the same. The **treasurer** is the exception: only a member of the club
-  (`tuple-not-a-member`, review 4.3), because they read every claimant's IBAN. **A person may organize
+  this club for any account, by email. The **treasurer** is named only among the club's
+  members (`tuple-not-a-member`, review 4.3), because they read every claimant's IBAN.
+- **A club's admin and manager are always its active members** (decided 2026-12-31):
+  writing `admin` or `manager` on a club makes the person an active member of it too, if
+  they are not yet — through the membership, which writes the `member` tuple (#52); the
+  role is the consent, no invitation is sent, and an invitation or request already open
+  becomes the membership. A person may be an active member of several clubs (V-15), so a
+  second club's role takes nothing away. An organizer who sails is then in the squad
+  picker like every member, not only when searched for. Ending the membership — leaving,
+  or the club's admin removing them — takes the person's `admin` and `manager` on that
+  club with it; the club's last admin can do neither (`last-organizer`, below). A
+  migration (`0014_organizers_are_members`) made every organizer on record before this a
+  member, with an audit row each. **A person may organize
   multiple clubs** — a second club no longer fails because they already organize a
   different one; it fails only if they already hold *this* relation on *this* one.
 - Revoking for one club is allowed too — but **at least one organizer (admin or manager)
@@ -450,6 +460,8 @@ Acceptance criteria:
 - **The whole account going is no way past it** (2026-10-24): deleting one's own
   account, or the league office deactivating it, is refused with `last-organizer` while
   it holds a club's last `admin` or last organizer relation.
+- **Nor is ending the membership** (2026-12-31): the club's last admin leaving the club,
+  or being removed from it, is refused with `last-organizer`.
 - Every grant and revoke is written to the audit log.
 
 Endpoints: the tuple endpoints of Story Z-2 — `GET /api/auth/tuples?object=club:<id>`,
@@ -460,6 +472,7 @@ Screen: the Members tab on `/me/club/:id` (Stories V-12, S-7), People panel; adm
 Accounts tab or the same panel.
 Tests: `e2e/access.spec.ts::A-8: the league office makes an account with its role`,
 `api/tests/stories/test_login_and_roles.py`, `api/tests/stories/test_club_members.py::TestOrganizers`,
+`api/tests/stories/test_club_members.py::TestOrganizersOnRecord`,
 `api/tests/stories/test_login_and_roles.py::TestTuples`
 
 ### Z-6 ● Removing an account deactivates it

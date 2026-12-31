@@ -14,12 +14,12 @@ in the suite).
 
 from uuid import uuid4
 
-from sqlalchemy import select
+from sqlalchemy import select, text
 
 from app import authz
 from app.db import SessionLocal
-from app.models import Club
-from app.models.auth import ObjectRef, ObjectType, Relation, Role, User
+from app.models import AuditLog, Club, ClubMembership, MembershipStatus, Person
+from app.models.auth import Grant, ObjectRef, ObjectType, Relation, Role, User
 from tests.stories.test_login_and_roles import (
     _admin_headers,
     _headers,
@@ -27,6 +27,7 @@ from tests.stories.test_login_and_roles import (
     _write,
     make_user,
 )
+from tests.stories.test_sailors_and_squads import _migration
 
 MINE = "/api/clubs/mine"
 
@@ -411,18 +412,95 @@ class TestOrganizers:
         _, admin = await _club_with_admin(client, caplog, "cm-oadmin-list@example.org")
         assert (await client.get("/api/auth/users", headers=admin)).status_code == 403
 
-    async def test_an_organizer_need_not_be_a_member(self, client, caplog):
-        """Story A-8: `manager` for a non-member is allowed — organizers often never sail."""
+    async def test_a_named_organizer_becomes_a_member(self, client, caplog):
+        """Story A-8 (decided 2026-12-31): `manager` or `admin` on a club makes the person
+        an active member of it — listed in the roster, in the squad picker's own list
+        without a search, and logged — with no invitation, even while they are a member
+        of another club (V-15: several memberships)."""
         club, admin = await _club_with_admin(client, caplog, "cm-oadmin2@example.org")
+        other, other_admin = await _club_with_admin(client, caplog, "cm-oadmin2b@example.org")
         await make_user("cm-max@example.org")
+        await make_user("cm-ida@example.org")
         maxi = await _headers(client, caplog, "cm-max@example.org")
+        ida = await _headers(client, caplog, "cm-ida@example.org")
+        await _add(client, other_admin, "cm-ida@example.org", other)
 
         await _write(client, admin, "cm-max@example.org", "manager", f"club:{club}")
+        await _write(client, admin, "cm-ida@example.org", "admin", f"club:{club}")
 
         entry = (await _mine(client, maxi))[club]
-        assert (entry["is_member"], entry["may_manage"]) == (False, True)
-        # Not a member, so not in the roster — and allowed to read it as an organizer.
-        assert await _roster(client, maxi, club) == []
+        assert (entry["is_member"], entry["may_manage"]) == (True, True)
+        assert {i for i, e in (await _mine(client, ida)).items() if e["is_member"]} == {
+            club,
+            other,
+        }
+        listed = await _roster(client, maxi, club)
+        roster = {m["display_name"]: sorted(m["relations"]) for m in listed}
+        assert roster == {"cm-max": ["manager", "member"], "cm-ida": ["admin", "member"]}
+        picker = await client.get(f"/api/admin/people?club_id={club}", headers=maxi)
+        assert picker.status_code == 200, picker.text
+        assert {p["email"] for p in picker.json()["items"]} == {
+            "cm-max@example.org",
+            "cm-ida@example.org",
+        }
+        async with SessionLocal() as session:
+            joined = (
+                (
+                    await session.execute(
+                        select(AuditLog.actor).where(
+                            AuditLog.entity_type == "person",
+                            AuditLog.action == "join_club",
+                            AuditLog.payload["club_id"].as_integer() == club,
+                        )
+                    )
+                )
+                .scalars()
+                .all()
+            )
+        assert sorted(joined) == ["cm-oadmin2@example.org"] * 2
+
+    async def test_ending_the_membership_ends_the_roles(self, client, caplog):
+        """Story A-8: whoever leaves the club, or is removed from it, holds no `admin` or
+        `manager` on it any more — the roles go with the membership."""
+        club, admin = await _club_with_admin(client, caplog, "cm-oadmin7@example.org")
+        await make_user("cm-leo@example.org")
+        await make_user("cm-mia@example.org")
+        leo = await _headers(client, caplog, "cm-leo@example.org")
+        await _write(client, admin, "cm-leo@example.org", "manager", f"club:{club}")
+        await _write(client, admin, "cm-mia@example.org", "admin", f"club:{club}")
+        await _write(client, admin, "cm-mia@example.org", "manager", f"club:{club}")
+        people = {m["display_name"]: m["person_id"] for m in await _roster(client, admin, club)}
+
+        left = await client.delete(f"/api/me/memberships/{club}", headers=leo)
+        assert left.status_code == 204, left.text
+        removed = await client.delete(
+            f"/api/clubs/{club}/members/{people['cm-mia']}", headers=admin
+        )
+        assert removed.status_code == 204, removed.text
+
+        assert club not in await _mine(client, leo)
+        async with SessionLocal() as session:
+            for email in ("cm-leo@example.org", "cm-mia@example.org"):
+                user = (await session.execute(select(User).where(User.email == email))).scalar_one()
+                assert [g for g in user.grants if g.club_id == club] == []
+
+    async def test_the_last_admin_cannot_leave(self, client, caplog):
+        """Story A-8: ending the membership is no way past "a club keeps one admin" —
+        neither leaving nor being removed, while nobody else holds `admin` on it."""
+        site = await _admin_headers(client, caplog, "cm-site-c@example.org")
+        club = await _fresh_club()
+        await make_user("cm-solo@example.org")
+        await _write(client, site, "cm-solo@example.org", "admin", f"club:{club}")
+        solo = await _headers(client, caplog, "cm-solo@example.org")
+        [me] = await _roster(client, solo, club)
+
+        for response in (
+            await client.delete(f"/api/me/memberships/{club}", headers=solo),
+            await client.delete(f"/api/clubs/{club}/members/{me['person_id']}", headers=site),
+        ):
+            assert response.status_code == 409, response.text
+            assert _problem_code(response) == "last-organizer"
+        assert (await _mine(client, solo))[club]["is_member"] is True
 
     async def test_the_last_organizer_cannot_be_removed(self, client, caplog):
         """Story A-8: at least one organizer — admin or manager — must remain."""
@@ -474,3 +552,67 @@ class TestOrganizers:
         assert removed.status_code == 204, removed.text
         managed = {i for i, e in (await _mine(client, otto)).items() if e["may_manage"]}
         assert managed == {first}
+
+
+class TestOrganizersOnRecord:
+    """Story A-8: the migration that made every organizer on record a member."""
+
+    async def test_every_organizer_on_record_became_a_member(self, client, caplog):
+        """A-8: an admin with no membership and a manager whose request was still open
+        are active members afterwards, each with the `member` tuple and one audit row by
+        `system`; a plain member is untouched, and a second run changes nothing."""
+        club = await _fresh_club()
+        admin_id = await make_user("cm-rec-admin@example.org", Role.CLUB_ADMIN, club_id=club)
+        manager_id = await make_user("cm-rec-manager@example.org", Role.TEAM_MANAGER, club_id=club)
+        migration = _migration("0014_organizers_are_members")
+        async with SessionLocal() as session:
+            # Written past the app, as the data stood before the migration.
+            manager = await session.get(User, manager_id)
+            manager.person.club_memberships.append(
+                ClubMembership(club_id=club, status=MembershipStatus.REQUESTED)
+            )
+            await session.commit()
+            try:
+                for _ in range(2):
+                    for statement in migration.MAP:
+                        await session.execute(text(statement))
+                session.expire_all()
+                rows = (
+                    await session.execute(
+                        select(Person.user_id, ClubMembership.status)
+                        .join(ClubMembership, ClubMembership.person_id == Person.id)
+                        .where(ClubMembership.club_id == club)
+                    )
+                ).all()
+                tuples = (
+                    (
+                        await session.execute(
+                            select(Grant.user_id).where(
+                                Grant.club_id == club, Grant.relation == Relation.MEMBER
+                            )
+                        )
+                    )
+                    .scalars()
+                    .all()
+                )
+                logged = (
+                    (
+                        await session.execute(
+                            select(AuditLog.actor).where(
+                                AuditLog.action == "join_club",
+                                AuditLog.payload["club_id"].as_integer() == club,
+                            )
+                        )
+                    )
+                    .scalars()
+                    .all()
+                )
+            finally:
+                # Every club's organizers in this database were touched: not this test's
+                # to keep.
+                await session.rollback()
+        assert sorted(rows) == sorted(
+            [(admin_id, MembershipStatus.ACTIVE), (manager_id, MembershipStatus.ACTIVE)]
+        )
+        assert sorted(tuples) == sorted([admin_id, manager_id])
+        assert logged == ["system", "system"]
