@@ -197,10 +197,10 @@ def walk_journeys(rc: str, commit: str) -> None:
 
 
 @app.command()
-def prod(
-    yes: Annotated[bool, typer.Option("--yes", "-y", help="Do not ask.")] = False,
-) -> None:
-    """Release what staging passed: tag vX.Y.Z on its commit and deploy staging's images."""
+def prod() -> None:
+    """Release what staging passed: tag vX.Y.Z on its commit and deploy staging's images.
+    No question asked: typing ``prod`` is the decision (decided by the owner 2026-12-31 —
+    a prompt only broke a run nobody sat at)."""
     git("fetch", "-q", "--tags", "--force", "origin")
     passed = remote("cat ~/staging-passed 2>/dev/null || true", capture=True).split()
     if len(passed) != 3 or not RC.match(passed[0]):
@@ -213,8 +213,6 @@ def prod(
 
     typer.echo(f"{rc} passed staging: {git('log', '--oneline', '-1', commit)}")
     typer.echo(f"migration {revision}; production becomes {release}")
-    if not yes:
-        typer.confirm(f"Deploy {release} to {SITES['prod']}?", abort=True)
 
     # Walked at `deploy.py staging` since 2026-12-22; walked here only for an rc staged
     # before that, or whose walk was red or cut short.
