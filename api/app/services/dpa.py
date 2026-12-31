@@ -19,7 +19,9 @@ from app.problems import Problem
 # table once the lawyer's text needs a history.
 # 2026-12-22: Art. 28 complete, the TOM annex, Hetzner and STRATO with their agreements —
 # released by the association's board (the owner); a new version makes every club accept again.
-DPA_VERSION = "2026-12-22"
+# 2026-12-31: the MCP paragraph (§ 3, access tokens for AI assistants) is in force — `mcp`
+# switched on in production (decided by the owner 2026-12-23: bump when it goes on there).
+DPA_VERSION = "2026-12-31"
 
 
 async def current(session: AsyncSession, club_id: int) -> ClubDpa | None:
