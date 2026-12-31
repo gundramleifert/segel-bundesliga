@@ -108,6 +108,7 @@ from app.services import (
     contexts,
     current_year,
     event_entries,
+    lookup,
     published_series_of_every_year,
     sized,
 )
@@ -327,6 +328,7 @@ async def list_series(
 async def get_series_table(
     series_id: int,
     session: AsyncSession = Depends(get_session),
+    user: User | None = Depends(optional_user),
 ) -> SeriesTable:
     """The series standings table: the placements of all matchdays, summed. Lower is better.
 
@@ -341,7 +343,7 @@ async def get_series_table(
         )
     ).scalar_one_or_none()
     if series is None:
-        raise Problem(404, "series-not-found", f"Series {series_id} not found.", id=series_id)
+        raise await lookup.hidden(session, Series, series_id, user)
 
     events = list(
         (
@@ -974,8 +976,9 @@ async def list_events(
 async def get_event(
     event_id: int,
     session: AsyncSession = Depends(get_session),
+    user: User | None = Depends(optional_user),
 ) -> EventDetail:
-    event = await _event_by_id(session, event_id)
+    event = await _event_by_id(session, event_id, user)
     teams = await _teams_of_event(session, event.id)
 
     scores = await compute_event(session, event.id)
@@ -1323,15 +1326,16 @@ def _pdf_title(event: Event) -> str:
     return event.title
 
 
-async def _event_by_id(session: AsyncSession, event_id: int) -> Event:
-    """The event, if a visitor may see it — a draft is a 404 here, like anywhere public."""
+async def _event_by_id(session: AsyncSession, event_id: int, user: User | None = None) -> Event:
+    """The event, if a visitor may see it — a draft is a 404 here, like anywhere public
+    (to the league office one that says so, given ``user``)."""
     event = (
         await session.execute(
             _only_public_events(select(Event).options(*_EVENT_LOAD).where(Event.id == event_id))
         )
     ).scalar_one_or_none()
     if event is None:
-        raise Problem(404, "event-not-found", f"Event {event_id} not found.", id=event_id)
+        raise await lookup.hidden(session, Event, event_id, user)
     return event
 
 

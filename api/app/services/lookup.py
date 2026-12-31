@@ -17,6 +17,8 @@ import re
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app import authz
+from app.models.auth import Relation
 from app.problems import Problem
 from app.text import slugify
 
@@ -42,6 +44,22 @@ async def get_or_404[Row](
             id=row_id,
         )
     return row
+
+
+async def hidden(session: AsyncSession, model: type, row_id: int, user: object | None) -> Problem:
+    """The 404 for a public page whose row is a draft or absent — ``<model>-not-found``,
+    or ``<model>-unpublished`` when the row exists and ``user`` is the site's admin, so
+    the league office does not mistake an unpublished season for a missing one (Story
+    VA-8, decided by the owner 2026-12-31). Everyone else learns nothing of a draft."""
+    name = model.__name__
+    code = not_found_code(model)
+    if (
+        user is not None
+        and authz.check(user, Relation.ADMIN)  # type: ignore[arg-type]
+        and await session.get(model, row_id) is not None
+    ):
+        code = code.removesuffix("-not-found") + "-unpublished"
+    return Problem(404, code, f"{name} {row_id} not found.", id=row_id)
 
 
 async def unique_slug(session: AsyncSession, model: type, base: str) -> str:

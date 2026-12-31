@@ -48,6 +48,8 @@
   "announcement-title-empty": "Eine Bekanntmachung braucht einen Titel.",
   "event-not-found": "Diese Veranstaltung gibt es nicht.",
   "series-not-found": "Diese Serie gibt es nicht.",
+  "series-unpublished": "Diese Serie ist noch nicht veröffentlicht.",
+  "event-unpublished": "Diese Veranstaltung ist noch nicht veröffentlicht.",
   "venue-not-found": "Dieses Revier gibt es nicht.",
   "team-not-found": "Dieses Team gibt es nicht.",
   "club-members-restricted-to-members": "Die Personen eines Vereins sehen nur seine Mitglieder und seine Leitung.",

@@ -48,6 +48,8 @@
   "announcement-title-empty": "An announcement needs a title.",
   "event-not-found": "This event does not exist.",
   "series-not-found": "This series does not exist.",
+  "series-unpublished": "This series is not published yet.",
+  "event-unpublished": "This event is not published yet.",
   "venue-not-found": "This venue does not exist.",
   "team-not-found": "This team does not exist.",
   "club-members-restricted-to-members": "Only a club's members and organizers can see its people.",
