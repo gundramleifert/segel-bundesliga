@@ -48,11 +48,11 @@ __all__ = ["ListDepends", "ListFilter", "announce_order"]
 
 
 def announce_order(role: Any) -> tuple[Any, ...]:
-    """A crew or squad as it is announced — helm, crew, substitute — then by name: the
+    """A crew or squad as it is announced — helm, then crew — then by name: the
     ``ORDER BY`` of a query over ``Person`` and the row holding ``role``."""
     from app.models.org import CrewRole, Person
 
-    rank = case({CrewRole.HELM: 0, CrewRole.CREW: 1, CrewRole.SUBSTITUTE: 2}, value=role, else_=3)
+    rank = case({CrewRole.HELM: 0, CrewRole.CREW: 1}, value=role, else_=2)
     return rank, Person.last_name, Person.first_name, Person.id
 
 

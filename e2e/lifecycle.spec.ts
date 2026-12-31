@@ -713,7 +713,7 @@ describeStory("V-12/V-4/VA-6: a team manager manages their own squad", () => {
       data: {
         members: season2.squads[String(clubId)].map((id, i) => ({
           person_id: id,
-          role: i === 0 ? "helm" : i < 4 ? "crew" : "substitute",
+          role: i === 0 ? "helm" : "crew",
         })),
       },
     });

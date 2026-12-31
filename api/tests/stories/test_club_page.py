@@ -172,12 +172,13 @@ class TestSailorPage:
             assert entry["event"]["title"]
             assert entry["role"] == "helm"
 
-    async def test_substitute_only_has_no_lineup(self, client):
-        """Ten on the squad, four in the lineup — that's a difference."""
+    async def test_in_the_squad_but_lined_up_nowhere(self, client):
+        """Ten on the squad, four in the lineup — that's a difference. There is no reserve
+        role (V-1): who sails nowhere is simply crew in no lineup, and registered all the same."""
         club = (await client.get(f"/api/clubs/{await first_club()}")).json()
-        substitutes = [m for m in squad_team(club)["members"] if m["role"] == "substitute"]
-        assert substitutes, "Seed should contain substitutes"
-
-        person = (await client.get(f"/api/people/{substitutes[0]['id']}")).json()
-        assert person["events"] == []
-        assert person["teams"], "Registered nonetheless"
+        members = squad_team(club)["members"]
+        assert {m["role"] for m in members} <= {"helm", "crew"}
+        people = [(await client.get(f"/api/people/{m['id']}")).json() for m in members]
+        idle = [p for p in people if not p["events"]]
+        assert idle, "Seed should contain squad members lined up nowhere"
+        assert idle[0]["teams"], "Registered nonetheless"

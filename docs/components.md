@@ -35,7 +35,7 @@ Everything shared lives in `web/src/components/`. A component never imports from
 | `FinishOrderPad.tsx` | `useFinishOrder`, `FinishChip`, `FinishOrderPad` — a race's result as taps (Stories WL-2, WL-3) |
 | `SquadPanel.tsx` | registering a squad (Story V-1), used by `/admin` and the club's page in my space (`/me/club/:id`) |
 | `Select.tsx` | `Select` — **the** dropdown: a native `<select>` that sets its own colours, sized `field` / `inline` / `row` / `touch`; `oxlint` refuses a bare `<select>` |
-| `RoleSelect.tsx` | `RoleSelect` — helm / crew / substitute beside a name on the right pane of `SquadPanel` and `LineupPanel`; their shared draft is `useRosterDraft` (`lib/useRosterDraft.ts`) |
+| `RoleSelect.tsx` | `RoleSelect` — helm / crew beside a name on the right pane of `SquadPanel` and `LineupPanel`; their shared draft is `useRosterDraft` (`lib/useRosterDraft.ts`) |
 | `ClubLink.tsx` | `ClubLink` — a club's name where it is shown to read: the abbreviation (or `teamLabel(team)`, or children) linking to `/clubs/:id`, the full name as `Tip` (Story B-15). Never hand-write a link to `/clubs/:id`; never inside a button, a select or another link |
 | `SailorName.tsx` | `SailorName` — a sailor's name in a squad or lineup: a link to their page, or plain text when they switched it off (Story S-4). Never hand-write a link to `/sailors/:id` |
 | `PersonDocuments.tsx` | `PersonDocuments` — a person's licences on demand, for their organizers, on a person's row (Story S-5); hides itself on `documents-forbidden`. `ExpiredBadge` |

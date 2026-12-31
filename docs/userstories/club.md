@@ -538,6 +538,10 @@ Acceptance criteria:
   reads them off the squad itself (`SquadOut.squad_min/max`), never off a constant.
 - Somebody is added **in the role they will sail**, not always as crew to be corrected
   afterwards.
+- **Two roles, helm and crew** — no reserve (decided 2026-12-31). Who is in the squad and
+  not lined up for a matchday is simply not in its lineup; a third role said nothing the
+  lineup does not. The former `substitute` is refused (422) by every endpoint taking a
+  role, and every stored one became `crew` (migration `0013_no_substitute`).
 - **The list to pick from says where each person already sails.** A name on its own does
   not identify anybody: eighteen people in this data share a surname, and a person is
   legitimately registered in **several clubs at once** — one `TeamMembership` row per

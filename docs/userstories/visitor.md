@@ -797,7 +797,7 @@ registrations**.
 
 Acceptance criteria:
 - Name, the club and series of each registration with role, the matchdays with role.
-- A substitute is registered but not placed anywhere — the page says so.
+- Someone in the squad who is lined up nowhere is registered all the same — the page says so.
 - No contact details, no birth year.
 - Accessible without login — **unless the sailor has switched their profile off**
   (Story S-4), in which case this page is theirs and their club's, and the rest of the

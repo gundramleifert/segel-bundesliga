@@ -167,7 +167,6 @@
     "loadingText": "Loading squad ...",
     "roleHelm": "Helm",
     "roleCrew": "Crew",
-    "roleSubstitute": "Substitute",
     "sizeHint": "{count} of {min}–{max} registered",
     "noHelmHint": "No helm registered yet.",
     "manyHelmsHint": "{count} helms registered — usually there is one.",

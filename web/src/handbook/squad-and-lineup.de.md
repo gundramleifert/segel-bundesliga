@@ -47,7 +47,7 @@ Ihr Verein ist für die Serie gemeldet.
 1. [*Ihr Verein* › *Kader*](place:club.series): Klicken Sie die Zeile der Serie — ihr Kader
    öffnet sich auf einer eigenen Seite (*← Kader* führt zurück).
 2. Klicken Sie Personen unter *Verfügbar* ① an; sie wandern nach *Ausgewählt*.
-3. Wählen Sie neben jedem Namen *Steuermann*, *Crew* oder *Reserve* ②.
+3. Wählen Sie neben jedem Namen *Steuermann* oder *Crew* ②.
 4. Drücken Sie *Kader speichern* ③.
 
 ![Ein Kader: eine Person unter Verfügbar ①, die Rolle ②, *Kader speichern* ③](shot:help-club-squad)

@@ -130,7 +130,7 @@ router = APIRouter(prefix="/api", tags=["public"])
 _EVENT_RELATIONSHIPS = ("series", "venue", "host_club")
 _EVENT_LOAD = tuple(selectinload(getattr(Event, name)) for name in _EVENT_RELATIONSHIPS)
 
-# Helm first, then crew, then substitute — the order a crew is announced.
+# Helm first, then crew — the order a crew is announced.
 
 
 def _only_public_events(stmt):

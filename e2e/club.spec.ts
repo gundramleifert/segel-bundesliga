@@ -48,7 +48,7 @@ describeStory("V-2/V-12/S-7: as a team manager I name the crew for a matchday fr
     const manager = await aTeamManager(request);
     const clubId = await managedClub(request, manager.email);
     // The practice crew of four again, as the season built it: an earlier run on this
-    // stack added a substitute, and the squad of ten would run out of people to add.
+    // stack added a fifth, and the squad of ten would run out of people to add.
     const squad = season2.squads[String(clubId)];
     const reset = await request.put(`/api/admin/events/${PLANNED_ACT}/crew`, {
       headers: await bearer(request, ADMIN),
@@ -86,7 +86,7 @@ describeStory("V-2/V-12/S-7: as a team manager I name the crew for a matchday fr
     await page.getByTestId(`${panes}-available-${firstId}`).click();
     await expect(page.getByTestId(`${panes}-selected-${firstId}`)).toBeVisible();
     await expect(available).toHaveCount(before - 1);
-    await page.getByTestId(`${prefix}-role-${firstId}`).selectOption("substitute");
+    await page.getByTestId(`${prefix}-role-${firstId}`).selectOption("helm");
     await expect(page.getByTestId(`${prefix}-unsaved`)).toBeVisible();
     await page.getByTestId(`${prefix}-save`).click();
     await expect(page.getByTestId(`${prefix}-message-success`)).toBeVisible();
@@ -94,7 +94,7 @@ describeStory("V-2/V-12/S-7: as a team manager I name the crew for a matchday fr
     // The lineup survives a reload — it was written, not kept in the page.
     await page.reload();
     await expect(page.getByTestId(`${panes}-selected-${firstId}`)).toBeVisible();
-    await expect(page.getByTestId(`${prefix}-role-${firstId}`)).toHaveValue("substitute");
+    await expect(page.getByTestId(`${prefix}-role-${firstId}`)).toHaveValue("helm");
 
     // And the public matchday page shows the same person in the crew tab.
     const teams = (await (await request.get(`/api/events/${PLANNED_ACT}/crew`)).json()) as {

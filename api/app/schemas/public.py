@@ -482,7 +482,7 @@ class TeamCrewOut(BaseModel):
     """
 
     team: TeamOut
-    #: Helm first, then crew, then substitute — the order a crew is announced. Empty while
+    #: Helm first, then crew — the order a crew is announced. Empty while
     #: nobody is named yet, which is an answer, not a missing row.
     crew: list[MemberOut] = Field(default_factory=list)
 

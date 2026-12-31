@@ -75,7 +75,7 @@ class Season:
     final: int
     live: int
     planned: int
-    #: Club id → its squad's person ids, in squad order (helm first, substitutes last).
+    #: Club id → its squad's person ids, in squad order (helm first).
     squads: dict[int, list[int]] = field(default_factory=dict)
     #: Club id → its registration for the series (the squad's team).
     registrations: dict[int, int] = field(default_factory=dict)
@@ -220,9 +220,7 @@ async def _build(session: AsyncSession, level: int, label: str) -> None:
 
 
 def _role(position: int) -> CrewRole:
-    if position == 0:
-        return CrewRole.HELM
-    return CrewRole.CREW if position < CREW else CrewRole.SUBSTITUTE
+    return CrewRole.HELM if position == 0 else CrewRole.CREW
 
 
 async def _results(session: AsyncSession, event: Event, status: str, rng: random.Random) -> None:

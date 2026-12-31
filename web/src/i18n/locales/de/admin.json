@@ -167,7 +167,6 @@
     "loadingText": "Kader wird geladen ...",
     "roleHelm": "Steuermann",
     "roleCrew": "Crew",
-    "roleSubstitute": "Ersatz",
     "sizeHint": "{count} von {min}–{max} gemeldet",
     "noHelmHint": "Noch kein Steuermann gemeldet.",
     "manyHelmsHint": "{count} Steuerleute gemeldet — üblich ist einer.",

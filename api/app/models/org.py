@@ -69,7 +69,6 @@ class TeamStatus(StrEnum):
 class CrewRole(StrEnum):
     HELM = "helm"
     CREW = "crew"
-    SUBSTITUTE = "substitute"
 
 
 class Club(Base, TimestampMixin):
