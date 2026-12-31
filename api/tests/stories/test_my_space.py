@@ -316,6 +316,40 @@ class TestMySpace:
         )
         assert _needs(_context(await _mine(client, member), "club", club)) == {}
 
+    async def test_the_row_that_waits_carries_the_same_mark(self, client, caplog):
+        """V-12: the club's *Squads* and *Events & crews* tables mark the row the badge
+        counts — same rule, same answer — so the organizer knows where to click."""
+        club = await _club()
+        series = await _series(squad_min=4)
+        short = await _team(club, series_id=series)  # registered, nobody in the squad yet
+        event = await _event(series_id=series, starts_on=SOON)
+        entry = await _team(club, series_id=series, event_id=event)  # no crew named
+
+        manager = await login(
+            client,
+            caplog,
+            f"v12-marks-{_tag()}@example.com",
+            Grant(relation=Relation.MANAGER, club_id=club),
+        )
+        badge = _needs(_context(await _mine(client, manager), "club", club))
+        clubs = (await client.get("/api/clubs/mine", headers=manager)).json()
+        mine = next(c for c in clubs if c["club"]["id"] == club)
+        assert [(s["team_id"], s["needs"]) for s in mine["squads"]] == [
+            (short, ["squad_below_min"])
+        ]
+        assert [(e["team_id"], e["needs"]) for e in mine["events"]] == [(entry, ["crew_missing"])]
+        assert badge == {"squad_below_min": 1, "crew_missing": 1}
+
+        member = await login(
+            client,
+            caplog,
+            f"v12-marks-member-{_tag()}@example.com",
+            Grant(relation=Relation.MEMBER, club_id=club),
+        )
+        clubs = (await client.get("/api/clubs/mine", headers=member)).json()
+        mine = next(c for c in clubs if c["club"]["id"] == club)
+        assert all(not row["needs"] for row in mine["squads"] + mine["events"])
+
     async def test_an_expired_document_needs_me(self, client, caplog):
         headers = await login(client, caplog, f"z8-docs-{_tag()}@example.com")
         await upload(client, headers, valid_until=(date.today() - timedelta(days=1)).isoformat())

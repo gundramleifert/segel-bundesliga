@@ -81,10 +81,14 @@ export function SquadPanel({
   const squad = useAsync(useGetSquad(teamId));
   const invalidate = useInvalidate();
   const [search, setSearch] = useState("");
-  // A page of matches is what a search wants; the left pane shows them as they come.
+  // Story V-1: without a search the left pane is the club's own members, narrowed on the
+  // server (`club_id`); a search finds anyone, greyed with the reason they cannot be added.
   const q = useDebounced(search.trim()) || undefined;
+  const club = squad.data?.club_id;
   const results = useAsyncRows(
-    useListPeople({ q }, { query: { enabled: !readOnly, placeholderData: keepPreviousData } }),
+    useListPeople(q ? { q } : { club_id: club }, {
+      query: { enabled: !readOnly && (Boolean(q) || club != null), placeholderData: keepPreviousData },
+    }),
   );
 
   const { hasRole } = useAccount();
@@ -242,6 +246,7 @@ export function SquadPanel({
             onFilterChange={setSearch}
             filterPlaceholder={t("squad.addPlaceholder")}
             availableLoading={results.loading}
+            availableEmpty={q ? undefined : t(mayAddPeople ? "squad.noMembersAdmin" : "squad.noMembers")}
             onSelect={(p) => roster.add(p.id, "crew")}
             onDeselect={(p) => roster.remove(p.id)}
             selectedExtra={(p) => (

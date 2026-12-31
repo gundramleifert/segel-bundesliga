@@ -31,6 +31,7 @@ from app.models.competition import (
 )
 from app.models.org import CrewRole, InvitationState, MembershipStatus, Person
 from app.models.racing import PreparatoryFlag, RaceStatus
+from app.services.contexts import NeedCode
 
 
 class ClubOut(BaseModel):
@@ -482,7 +483,7 @@ class TeamCrewOut(BaseModel):
     """
 
     team: TeamOut
-    #: Helm first, then crew, then substitute — the order a crew is announced. Empty while
+    #: Helm first, then crew — the order a crew is announced. Empty while
     #: nobody is named yet, which is an answer, not a missing row.
     crew: list[MemberOut] = Field(default_factory=list)
 
@@ -689,6 +690,30 @@ class MyEventOut(BaseModel):
     # with two teams there has two rows, each lined up on its own.
     number: int = 1
     team_name: str = ""
+    #: What waits on this row — the need the section's badge counts for it (Story V-12):
+    #: ``crew_missing``. Only for the club's organizer, as the badge.
+    needs: list[NeedCode] = Field(default_factory=list)
+
+
+class MySquadOut(BaseModel):
+    """One squad the club keeps — a series registration's, or a stand-alone event's, which
+    sits on the club's first team there (Stories V-1, V-12, VA-13)."""
+
+    team_id: int
+    #: The series' name, or the stand-alone event's title.
+    title: str
+    series: MySeriesOut | None = None
+    #: The stand-alone event the squad is for; empty for a series registration.
+    event_id: int | None = None
+    #: The span of the events it sails — the club's events in the series, or the event.
+    starts_on: date | None = None
+    ends_on: date | None = None
+    squad_size: int
+    squad_min: int = 4
+    squad_max: int = 10
+    #: What waits on this row — the need the section's badge counts for it (Story V-12):
+    #: ``squad_below_min``. Only for the club's organizer, as the badge.
+    needs: list[NeedCode] = Field(default_factory=list)
 
 
 class MyClubOut(BaseModel):
@@ -708,5 +733,9 @@ class MyClubOut(BaseModel):
     may_manage: bool
     may_admin: bool = False
     teams: list[MyTeamOut]
-    #: The club's event entries, next matchday first (Story V-12).
+    #: The club's event entries — upcoming first, the soonest on top, then the most
+    #: recent (Story V-12, `listing.upcoming_first`).
     events: list[MyEventOut] = Field(default_factory=list)
+    #: Every squad of the club, in the same order: each series registration and each
+    #: stand-alone event's squad, one list so the screen sorts nothing (Story V-12).
+    squads: list[MySquadOut] = Field(default_factory=list)

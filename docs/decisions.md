@@ -504,7 +504,7 @@ sorts by is `reading(n)` (`app/models/base.py`, migration `0010_reading_collatio
 plain `ORDER BY` is a reader's order on every server, and `text_order` is gone. Deterministic
 ICU, not a nondeterministic (case-insensitive) collation: Postgres 17 cannot `LIKE` under
 a nondeterministic one, and case only breaks ties at ICU's third level anyway. A crew is
-ordered in SQL too (`listing.announce_order`: helm, crew, substitute, then name).
+ordered in SQL too (`listing.announce_order`: helm, then crew, then name — two roles since 2026-12-31, no reserve).
 
 **The checks.** `test_rules.py::test_a_text_column_sorts_as_a_reader_reads` — every
 string column in an `order_by` anywhere in `app/`, and in every `ListFilter`'s sort, is

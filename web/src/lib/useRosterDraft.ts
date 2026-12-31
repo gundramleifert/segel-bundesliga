@@ -6,11 +6,10 @@ import { CrewRole } from "../api/types";
 export const ROSTER_ROLES: readonly CrewRole[] = Object.values(CrewRole);
 export type RosterRole = CrewRole;
 
-/** Helm first, then crew, then substitutes — the order both lists are shown in. */
+/** Helm first, then crew — the order both lists are shown in (two roles, no reserve: V-1). */
 const ORDER: Record<RosterRole, number> = {
   [CrewRole.helm]: 0,
   [CrewRole.crew]: 1,
-  [CrewRole.substitute]: 2,
 };
 
 /** One person on the list, as the endpoints take it. */

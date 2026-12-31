@@ -31,6 +31,7 @@ export function TransferList<T extends { id: number }>({
   onFilterChange,
   filterPlaceholder,
   availableLoading = false,
+  availableEmpty,
   more = 0,
   onSelect,
   onDeselect,
@@ -60,6 +61,8 @@ export function TransferList<T extends { id: number }>({
   filterPlaceholder?: string;
   /** The caller is still fetching what is available — say so instead of "no matches". */
   availableLoading?: boolean;
+  /** What an empty left pane says instead of "nothing available" — where to go next. */
+  availableEmpty?: ReactNode;
   /** How many more the server found than it sent — "type to narrow" under the list. */
   more?: number;
   onSelect: (item: T) => void;
@@ -152,7 +155,7 @@ export function TransferList<T extends { id: number }>({
               data-testid={`${testId}-available-${availableLoading ? "loading" : "empty"}`}
               className="px-2 py-3 text-center text-sm text-faint"
             >
-              {availableLoading ? t("common:transferList.loading") : t("common:transferList.noneAvailable")}
+              {availableLoading ? t("common:transferList.loading") : (availableEmpty ?? t("common:transferList.noneAvailable"))}
             </li>
           )}
         </ul>

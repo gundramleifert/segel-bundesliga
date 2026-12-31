@@ -167,7 +167,6 @@
     "loadingText": "Loading squad ...",
     "roleHelm": "Helm",
     "roleCrew": "Crew",
-    "roleSubstitute": "Substitute",
     "sizeHint": "{count} of {min}–{max} registered",
     "noHelmHint": "No helm registered yet.",
     "manyHelmsHint": "{count} helms registered — usually there is one.",
@@ -186,7 +185,9 @@
     "newPerson": "New person for our club …",
     "newPersonCreate": "Create and add",
     "newPersonCancel": "Cancel",
-    "notLinedUp": "Not lined up yet"
+    "notLinedUp": "Not lined up yet",
+    "noMembers": "No members left to add — search by name.",
+    "noMembersAdmin": "No members left to add — search by name, or add a new person below."
   },
   "auth": {
     "notSignedInError": "You must be signed in to use the league office.",

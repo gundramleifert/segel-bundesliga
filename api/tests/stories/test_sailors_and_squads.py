@@ -8,16 +8,29 @@ The rule in focus here: Sailing for multiple clubs is allowed, but **within a se
 a person competes only once.
 """
 
+import importlib.util
+from pathlib import Path
+
 import pytest
-from sqlalchemy import select
+from sqlalchemy import select, text
 from sqlalchemy.exc import IntegrityError
 
 from app.db import SessionLocal
 from app.models import Club, Event, Person, Series, Team, TeamMembership, TeamStatus
 from app.models.auth import Role
+from app.models.org import CrewRole
 from tests.pages import all_items
 from tests.stories.test_login_and_roles import login_as, make_user
 from tests.stories.test_registration import auth_headers
+
+
+def _migration(name: str):
+    """A migration module by its file name — `alembic/versions` is no package."""
+    path = Path(__file__).parents[2] / "alembic" / "versions" / f"{name}.py"
+    spec = importlib.util.spec_from_file_location(name, path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
 
 
 async def as_role(client, caplog, email: str, *roles: str, club_id: int | None = None):
@@ -311,6 +324,60 @@ class TestRegisteringASquad:
             json={"members": [{"person_id": s, "role": "crew"} for s in people[:2]]},
         )
         assert {m["id"] for m in afterwards.json()["members"]} == set(people[:2])
+
+    async def test_there_are_two_roles_and_no_reserve(self, client, caplog):
+        """V-1 (decided 2026-12-31): helm and crew, nothing else — who is in the squad and
+        not lined up is simply not in the lineup. A reserve is refused, not stored."""
+        team_id, club_id = await series_registration()
+        header = await as_role(
+            client, caplog, "kd-reserve@example.com", Role.TEAM_MANAGER, club_id=club_id
+        )
+        club_admin = await as_role(
+            client, caplog, "kd-reserve-admin@example.com", Role.CLUB_ADMIN, club_id=club_id
+        )
+        [person] = await self._new_people(client, club_admin, 1, "Res", club_id)
+        response = await client.put(
+            f"/api/admin/teams/{team_id}/members",
+            headers=header,
+            json={"members": [{"person_id": person, "role": "substitute"}]},
+        )
+        assert response.status_code == 422, response.text
+        assert [role.value for role in CrewRole] == ["helm", "crew"]
+
+    async def test_every_stored_reserve_became_crew(self, client, caplog):
+        """V-1: the migration that dropped the reserve maps every stored one to crew — in
+        the squads and in the lineups — and touches no other role."""
+        team_id, club_id = await series_registration()
+        club_admin = await as_role(
+            client, caplog, "kd-map-admin@example.com", Role.CLUB_ADMIN, club_id=club_id
+        )
+        reserve, helm = await self._new_people(client, club_admin, 2, "Map", club_id)
+        no_substitute = _migration("0013_no_substitute")
+        async with SessionLocal() as session:
+            # Written past the model, as the data stood before the migration.
+            session.add_all(
+                [
+                    TeamMembership(team_id=team_id, person_id=reserve, role="substitute"),
+                    TeamMembership(team_id=team_id, person_id=helm, role="helm"),
+                ]
+            )
+            await session.commit()
+            for statement in no_substitute.MAP:
+                await session.execute(text(statement))
+            await session.commit()
+            roles = dict(
+                (
+                    await session.execute(
+                        select(TeamMembership.person_id, TeamMembership.role).where(
+                            TeamMembership.person_id.in_([reserve, helm])
+                        )
+                    )
+                ).all()
+            )
+        assert roles == {reserve: "crew", helm: "helm"}
+        assert {"team_membership", "event_crew"} <= {
+            statement.split()[1] for statement in no_substitute.MAP
+        }
 
     async def test_a_club_that_is_not_theirs_registers_nobody(self, client, caplog):
         team_id, club_id = await series_registration()

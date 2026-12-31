@@ -33,7 +33,8 @@ looser:
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
+from datetime import date
 from typing import Any, ClassVar
 
 from fastapi_filter import FilterDepends
@@ -44,16 +45,33 @@ from sqlalchemy import Select, case
 from app.pagination import apply_search
 from app.problems import Problem
 
-__all__ = ["ListDepends", "ListFilter", "announce_order"]
+__all__ = ["ListDepends", "ListFilter", "announce_order", "upcoming_first"]
 
 
 def announce_order(role: Any) -> tuple[Any, ...]:
-    """A crew or squad as it is announced — helm, crew, substitute — then by name: the
+    """A crew or squad as it is announced — helm, then crew — then by name: the
     ``ORDER BY`` of a query over ``Person`` and the row holding ``role``."""
     from app.models.org import CrewRole, Person
 
-    rank = case({CrewRole.HELM: 0, CrewRole.CREW: 1, CrewRole.SUBSTITUTE: 2}, value=role, else_=3)
+    rank = case({CrewRole.HELM: 0, CrewRole.CREW: 1}, value=role, else_=2)
     return rank, Person.last_name, Person.first_name, Person.id
+
+
+def upcoming_first(spans: Iterable[tuple[date | None, date | None]], today: date) -> tuple:
+    """Story V-12: the sort key of something that happens on one or several date spans
+    (``starts_on``, ``ends_on``) — an event, or a squad by the events it sails.
+
+    Still to come first, the soonest on top; then what is over, the most recent on top;
+    nothing dated last. A span is still to come until its last day has passed, so a
+    running event is the first of all; of several spans the earliest still to come counts.
+    """
+    dated = [(start, end or start) for start, end in spans if start is not None]
+    ahead = [start for start, end in dated if end >= today]
+    if ahead:
+        return (0, min(ahead).toordinal())
+    if dated:
+        return (1, -max(end for _, end in dated).toordinal())
+    return (2, 0)
 
 
 def ListDepends(filter_class: type[ListFilter]):

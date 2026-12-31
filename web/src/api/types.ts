@@ -94,6 +94,7 @@ export type { RaceResultsOut } from "./generated/model/raceResultsOut";
 // My clubs (Stories B-10, V-12)
 export type { MyClubOut as MyClub } from "./generated/model/myClubOut";
 export type { MyEventOut as MyEvent } from "./generated/model/myEventOut";
+export type { MySquadOut as MySquad } from "./generated/model/mySquadOut";
 
 // Liability waiver (Stories S-1, S-3, VA-5)
 export type { MyWaivers } from "./generated/model/myWaivers";

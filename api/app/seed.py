@@ -410,13 +410,7 @@ async def seed() -> None:
                     TeamMembership(
                         team_id=team.id,
                         person_id=person.id,
-                        role=(
-                            CrewRole.HELM
-                            if position == 0
-                            else CrewRole.CREW
-                            if position < CREW
-                            else CrewRole.SUBSTITUTE
-                        ),
+                        role=CrewRole.HELM if position == 0 else CrewRole.CREW,
                     )
                 )
 
@@ -697,13 +691,7 @@ async def _junior_squads(session, juniors: Series, numbers: dict[str, int]) -> N
                 TeamMembership(
                     team_id=team.id,
                     person_id=person.id,
-                    role=(
-                        CrewRole.HELM
-                        if position == 0
-                        else CrewRole.CREW
-                        if position < CREW
-                        else CrewRole.SUBSTITUTE
-                    ),
+                    role=CrewRole.HELM if position == 0 else CrewRole.CREW,
                 )
             )
 

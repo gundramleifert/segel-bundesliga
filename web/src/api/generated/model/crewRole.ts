@@ -12,5 +12,4 @@ export type CrewRole = typeof CrewRole[keyof typeof CrewRole];
 export const CrewRole = {
   helm: 'helm',
   crew: 'crew',
-  substitute: 'substitute',
 } as const;

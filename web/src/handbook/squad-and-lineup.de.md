@@ -47,7 +47,7 @@ Ihr Verein ist für die Serie gemeldet.
 1. [*Ihr Verein* › *Kader*](place:club.series): Klicken Sie die Zeile der Serie — ihr Kader
    öffnet sich auf einer eigenen Seite (*← Kader* führt zurück).
 2. Klicken Sie Personen unter *Verfügbar* ① an; sie wandern nach *Ausgewählt*.
-3. Wählen Sie neben jedem Namen *Steuermann*, *Crew* oder *Reserve* ②.
+3. Wählen Sie neben jedem Namen *Steuermann* oder *Crew* ②.
 4. Drücken Sie *Kader speichern* ③.
 
 ![Ein Kader: eine Person unter Verfügbar ①, die Rolle ②, *Kader speichern* ③](shot:help-club-squad)
@@ -56,6 +56,7 @@ Ihr Verein ist für die Serie gemeldet.
 - *Segelt in dieser Serie schon für …*: nicht hinzuzufügen – ein Verein je Serie.
 - Wer für eine Veranstaltung aufgestellt ist, bleibt, bis die Aufstellung geändert ist.
 - Eine Veranstaltung ohne Serie hat eine eigene Zeile, markiert *Veranstaltung ohne Serie*.
+- Kommendes zuerst, dann Vergangenes. Eine Zeile, die Sie braucht, sagt es: *Unter Minimum*, *Crew fehlt*.
 
 ### Kadergröße {#squad-and-lineup-size}
 

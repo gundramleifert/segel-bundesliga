@@ -167,7 +167,6 @@
     "loadingText": "Kader wird geladen ...",
     "roleHelm": "Steuermann",
     "roleCrew": "Crew",
-    "roleSubstitute": "Ersatz",
     "sizeHint": "{count} von {min}–{max} gemeldet",
     "noHelmHint": "Noch kein Steuermann gemeldet.",
     "manyHelmsHint": "{count} Steuerleute gemeldet — üblich ist einer.",
@@ -186,7 +185,9 @@
     "newPerson": "Neue Person für unseren Verein …",
     "newPersonCreate": "Anlegen und hinzufügen",
     "newPersonCancel": "Abbrechen",
-    "notLinedUp": "Noch für keine Veranstaltung aufgestellt"
+    "notLinedUp": "Noch für keine Veranstaltung aufgestellt",
+    "noMembers": "Keine Mitglieder mehr zum Hinzufügen – suche nach Namen.",
+    "noMembersAdmin": "Keine Mitglieder mehr zum Hinzufügen – suche nach Namen oder lege unten eine neue Person an."
   },
   "auth": {
     "notSignedInError": "Für das Ligabüro müssen Sie angemeldet sein.",

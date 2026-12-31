@@ -46,7 +46,7 @@ Your club is in the series.
 1. [*your club* › *Squads*](place:club.series): click the series' row — its squad opens
    on a page of its own (*← Squads* leads back).
 2. Click people under *Available* ①; they move to *Selected*.
-3. Beside each name choose *Helm*, *Crew* or *Reserve* ②.
+3. Beside each name choose *Helm* or *Crew* ②.
 4. Press *Save squad* ③.
 
 ![A squad: a person under Available ①, the role ②, *Save squad* ③](shot:help-club-squad)
@@ -55,6 +55,7 @@ Your club is in the series.
 - *Already sailing for … in this series*: not addable — one club per series.
 - Someone lined up for an event stays until the lineup changes.
 - An event in no series has its own row, marked *Event outside a series*.
+- Upcoming first, then past. A row that needs you says so: *Below minimum*, *No crew named*.
 
 ### Squad size {#squad-and-lineup-size}
 

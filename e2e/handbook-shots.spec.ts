@@ -181,9 +181,11 @@ const SHOTS: Shot[] = [
     open: async (page) => {
       // A squad with people in it — the real 2026 registrations have none yet.
       await page
-        .locator('[data-testid^="my-club-team-open-"]')
+        .getByTestId("my-club-teams-list")
+        .locator("tbody tr")
         .filter({ has: page.locator('[data-testid^="my-club-team-size-"]', { hasText: /^[1-9]/ }) })
         .first()
+        .locator('[data-testid^="my-club-team-open-"]')
         .click();
     },
     waitFor: () => tid("admin-squad-management"),

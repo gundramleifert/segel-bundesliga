@@ -25,8 +25,7 @@
   },
   "crewRole": {
     "helm": "Helm",
-    "crew": "Crew",
-    "substitute": "Reserve"
+    "crew": "Crew"
   },
   "boatColor": {
     "BLACK": "Black",

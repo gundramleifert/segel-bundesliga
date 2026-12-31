@@ -13,6 +13,8 @@ says which. The club's series registrations come with it: the squad screen navig
 them, and fetching them separately would mean a request per club.
 """
 
+from datetime import date, timedelta
+
 from sqlalchemy import select
 
 from app.db import SessionLocal
@@ -151,9 +153,7 @@ class TestMatchdays:
         # Whether each is published is reported, not asserted: another story unpublishes a
         # seeded act on the shared database, and the row is right to say so.
         assert all(isinstance(a["published"], bool) for a in acts)
-        # Chronological, so the next matchday is where the eye lands first.
-        dated = [a["starts_on"] for a in acts if a["starts_on"] is not None]
-        assert dated == sorted(dated)
+        # The order (upcoming first, then the most recent) is TestOrder's.
 
     async def test_a_stand_alone_event_carries_its_own_squad(self, client, caplog):
         """An event in no series has no series registration, so its squad hangs off the
@@ -216,3 +216,60 @@ class TestMemberReadsTheSquad:
             f"/api/admin/teams/{team_id}/members", headers=headers, json={"members": []}
         )
         assert changed.status_code == 403
+
+
+class TestOrder:
+    """Story V-12 (2026-12-31): both tables come ordered from the server — what is still to
+    come first, the soonest on top; then what is over, the most recent on top."""
+
+    async def test_upcoming_first_then_the_most_recent(self, client, caplog):
+        admin = await _as(client, caplog, "mine-order-admin@example.com", Role.ADMIN)
+        club = await _club("wyc")
+        today = date.today()
+        # (name, starts in days, lasts days) — created out of order on purpose.
+        plan = [
+            ("Long ago", -40, 1),
+            ("Far ahead", 30, 1),
+            ("Running", -1, 3),
+            ("Last week", -7, 1),
+            ("Next week", 7, 2),
+        ]
+        ids = {}
+        for name, starts, days in plan:
+            created = await client.post(
+                "/api/admin/events",
+                headers=admin,
+                json={
+                    "title": f"Order {name}",
+                    "starts_on": (today + timedelta(days=starts)).isoformat(),
+                    "ends_on": (today + timedelta(days=starts + days - 1)).isoformat(),
+                },
+            )
+            assert created.status_code == 201, created.text
+            ids[name] = created.json()["id"]
+            entered = await client.put(
+                f"/api/admin/events/{ids[name]}/clubs", headers=admin, json={"clubs": [club.id]}
+            )
+            assert entered.status_code == 200, entered.text
+
+        manager = await _as(
+            client, caplog, "mine-order@example.com", Role.TEAM_MANAGER, club_id=club.id
+        )
+        mine = next(
+            e
+            for e in (await client.get(MINE, headers=manager)).json()
+            if e["club"]["id"] == club.id
+        )
+        expected = ["Running", "Next week", "Far ahead", "Last week", "Long ago"]
+        mine_ids = set(ids.values())
+
+        events = [e["event_id"] for e in mine["events"] if e["event_id"] in mine_ids]
+        assert events == [ids[name] for name in expected]
+
+        # Squads: one list, every series registration and every stand-alone event's squad,
+        # in the same order — each stand-alone squad carries its event and its size.
+        squads = [s for s in mine["squads"] if s["event_id"] in mine_ids]
+        assert [s["event_id"] for s in squads] == [ids[name] for name in expected]
+        assert all(s["series"] is None and s["squad_size"] == 0 for s in squads)
+        registrations = {t["team_id"] for t in mine["teams"]}
+        assert registrations <= {s["team_id"] for s in mine["squads"]}
