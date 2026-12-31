@@ -137,6 +137,10 @@ class PersonalToken(Base, TimestampMixin):
     # The MCP areas it may be used on (``app/mcp_areas.py``); ``None``: every one, and the
     # whole set at ``/api/mcp``.
     areas: Mapped[list[str] | None] = mapped_column(JSON, default=None)
+    # "Applies to": the one club, event or series a token of one area is narrowed to
+    # (``app/services/token_scope.py``); ``None``: everything the area reaches.
+    target_kind: Mapped[str | None] = mapped_column(String(16), default=None)
+    target_id: Mapped[int | None] = mapped_column(default=None)
     # A grant made by signing in from an AI app (OAuth, ``app/services/oauth.py``): its
     # client, the endpoint asked for (RFC 8707), the refresh token's hash, and the access
     # token's own short life within ``expires_at``. Until the code is exchanged, the code's

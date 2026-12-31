@@ -28,6 +28,7 @@ from app.models import PersonalToken, TokenScope
 from app.models.auth import User
 from app.models.base import utcnow
 from app.problems import Problem
+from app.services import token_scope
 from app.services.audit import EntityType, audit
 
 #: What every token starts with — a reader (and a secret scanner) recognises one.
@@ -77,18 +78,27 @@ async def make(
     scope: TokenScope,
     expires_on,
     areas: list[str] | None = None,
+    target_id: int | None = None,
     **grant: Any,
 ):
     """A new token of ``user``'s, valid through the end of ``expires_on`` (UTC), on the MCP
     ``areas`` named (``None``: all). Answered with the token itself, the only time it
     exists outside the person's hands. ``grant``: the OAuth columns of a grant made by
     signing in from an AI app (``app/services/oauth.py``), whose secrets come at the code's
-    exchange instead (:func:`rotate`)."""
+    exchange instead (:func:`rotate`). ``target_id``: the one object of its one area it
+    applies to (``app/services/token_scope.py``); ``None``: all."""
     if areas is not None:
         known = area_keys()
         if not areas or any(area not in known for area in areas):
             raise Problem(422, "token-area-unknown", "Unknown area.", areas=areas)
         areas = [area for area in known if area in areas]
+    target_kind = None
+    if target_id is not None:
+        if areas is None or len(areas) != 1:
+            raise Problem(
+                422, "token-target-none", "Only a token of one area applies to one object."
+            )
+        target_kind = await token_scope.accepted(session, user, areas[0], target_id)
     today = utcnow().date()
     if expires_on < today:
         raise Problem(422, "token-expiry-past", "The expiry date lies in the past.")
@@ -103,6 +113,8 @@ async def make(
         prefix=token[: len(TOKEN_PREFIX) + 4],
         expires_at=_end_of(expires_on),
         areas=areas,
+        target_kind=target_kind,
+        target_id=target_id,
         **grant,
     )
     session.add(row)
@@ -177,6 +189,8 @@ class Holder(NamedTuple):
     name: str
     #: The MCP areas it may be used on; ``None``: all.
     areas: tuple[str, ...] | None = None
+    #: The one object it applies to, as (kind, id); ``None``: all its areas reach.
+    target: tuple[str, int] | None = None
 
 
 async def valid(session: AsyncSession, *, token: str | None = None, token_id: int | None = None):
@@ -206,7 +220,8 @@ async def valid(session: AsyncSession, *, token: str | None = None, token_id: in
         return None
     found = row[0]
     areas = tuple(found.areas) if found.areas is not None else None
-    return Holder(found.id, found.user_id, TokenScope(found.scope), found.name, areas)
+    target = (found.target_kind, found.target_id) if found.target_kind else None
+    return Holder(found.id, found.user_id, TokenScope(found.scope), found.name, areas, target)
 
 
 def forwarded_session(holder: Holder) -> str:
