@@ -98,6 +98,13 @@ story ID in the docstring. New features are added to stories first, then tested.
   `sudo apt install -y libnss3 libnspr4 libasound2t64`). Chromium will not start without these
   system libraries.
 
+**Before a push, the fast list; the browser suite is CI's** (decided 2026-12-31).
+`scripts/check.sh --fast` plus the specs a change touches (`pnpm exec playwright test
+e2e/<spec>` on a stack of one's own) is what is run locally; the whole browser suite runs
+in CI, in four shards side by side (`check.yml`), and a deploy trusts CI's green on its
+commit (`scripts/deploy.py`, `docs/deploy-server.md`). A full local `check.sh` is for a
+change CI cannot see before it lands — a direct push to `main` of anything but docs.
+
 **The backend suite runs in parallel** — `uv run pytest -n auto` (pytest-xdist), as
 `check.sh` does. Every worker imports `conftest.py` and so builds its own database and
 uploads directory; anything a test reads from the environment must be **assigned** there,

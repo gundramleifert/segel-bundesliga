@@ -94,6 +94,40 @@ def pushed_main() -> str:
     return head
 
 
+def ci_verdict(commit: str, *, wait_minutes: int = 20) -> str:
+    """``green`` when GitHub's checks on ``commit`` — ``check`` and every ``e2e`` shard —
+    all passed; while any still runs, waited for (up to ``wait_minutes``: CI is faster than
+    running the suite again here); else what was found (``red``, ``none``, ``no gh`` …)."""
+    import json
+    import time
+
+    deadline = time.monotonic() + wait_minutes * 60
+    while True:
+        try:
+            answer = subprocess.run(
+                ["gh", "api", f"repos/{{owner}}/{{repo}}/commits/{commit}/check-runs?per_page=100"],
+                cwd=ROOT, capture_output=True, text=True, check=True,
+            ).stdout
+        except (OSError, subprocess.CalledProcessError):
+            return "no answer from GitHub"
+        runs = [
+            r for r in json.loads(answer)["check_runs"]
+            if r["name"] == "check" or r["name"].startswith("e2e")
+        ]
+        names = {r["name"] for r in runs}
+        if "check" not in names or not any(n.startswith("e2e") for n in names):
+            return "none"
+        if any(r["status"] != "completed" for r in runs):
+            if time.monotonic() > deadline:
+                return "still running"
+            step("CI still running on this commit — waiting for it")
+            time.sleep(30)
+            continue
+        if all(r["conclusion"] == "success" for r in runs):
+            return "green"
+        return "red"
+
+
 @app.command()
 def status() -> None:
     """What prod and staging run (tag, image, migration) and what staging last passed."""
@@ -117,12 +151,18 @@ def staging(
     tag = f"{release}-rc.{max(numbers, default=0) + 1}"
 
     if check:
-        step("scripts/check.sh")
-        # --reuse: a green run of this very tree (check.sh's stamp in .git/ — the merge commit
-        # of an up-to-date branch has the branch's tree) is not run again — check.sh says so;
-        # anything changed since, and it runs in full.
-        if subprocess.run([str(ROOT / "scripts" / "check.sh"), "--reuse"], cwd=ROOT).returncode:
-            fail("checks are red — nothing tagged")
+        verdict = ci_verdict(commit)
+        if verdict == "green":
+            # CI ran check.sh and the whole browser suite on exactly this commit — the same
+            # list (check.yml), where nobody can skip it; running it again here cost 10-15
+            # minutes a deploy for nothing (decided 2026-12-31).
+            step(f"CI is green on {commit[:7]} (check, e2e) — scripts/check.sh not run again")
+        else:
+            step(f"scripts/check.sh (CI on {commit[:7]}: {verdict})")
+            # --reuse: a green run of this very tree (check.sh's stamp in .git/) is not run
+            # again — check.sh says so; anything changed since, and it runs in full.
+            if subprocess.run([str(ROOT / "scripts" / "check.sh"), "--reuse"], cwd=ROOT).returncode:
+                fail("checks are red — nothing tagged")
 
     step(f"{tag} on {commit[:7]}")
     git("tag", "-a", tag, "-m", f"Release candidate {tag}", commit)

@@ -60,13 +60,16 @@ before it touches production.
 
 ```bash
 scripts/deploy.py status            # what prod and staging run: tag, image, migration
-scripts/deploy.py staging 1.2.0     # check.sh, tag v1.2.0-rc.N on main, run it on staging
+scripts/deploy.py staging 1.2.0     # CI green (else check.sh), tag v1.2.0-rc.N on main, run it on staging
 #   try it on https://staging.deutsche-segelliga.de; broken → fix on main, the same command again (rc.N+1)
 scripts/deploy.py prod              # tag v1.2.0 on the commit staging passed, deploy it
 scripts/deploy.py logs staging api  # the last lines of a service's log
 ```
 
-`staging` wants `main` checked out and pushed (a tag names what origin has), runs
+`staging` wants `main` checked out and pushed (a tag names what origin has). **When
+GitHub's CI passed on exactly that commit** — `check` and every `e2e (n/4)` shard, waited
+for while they still run — it runs nothing again and says so (decided 2026-12-31: the same
+list a second time cost 10–15 minutes a deploy); otherwise it runs
 `scripts/check.sh --reuse` unless `--no-check` — which skips the run, and says so, when
 check.sh already passed on exactly this tree (its stamp in `.git/`; since 2026-12-22 the tree,
 not the commit, so GitHub's merge commit of an up-to-date branch is not checked twice) —, picks the next `rc.N`, and pushes the tag. On the

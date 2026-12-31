@@ -32,6 +32,13 @@ jobs:
         run: scripts/check.sh
 
   e2e:
+    # Four shards side by side (decided 2026-12-31: one job took 7-9 minutes); each starts
+    # its own four stacks. The deploy waits for every shard (scripts/deploy.py ci_verdict).
+    name: e2e (${{ matrix.shard }}/4)
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     services:
@@ -44,7 +51,18 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup
-      - run: pnpm exec playwright install --with-deps chromium
+      - name: Playwright's version
+        id: pw
+        run: echo "version=$(pnpm exec playwright --version | cut -d' ' -f2)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        id: browsers
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.pw.outputs.version }}
+      - if: steps.browsers.outputs.cache-hit != 'true'
+        run: pnpm exec playwright install --with-deps chromium
+      - if: steps.browsers.outputs.cache-hit == 'true'
+        run: pnpm exec playwright install-deps chromium
       # Four stacks, one per Playwright worker (playwright.config.ts) — each its own
       # Postgres database, seeded once and copied (scripts/dev-stack.sh).
       - name: Start the stacks
@@ -57,13 +75,13 @@ jobs:
           done
           cat "$RUNNER_TEMP/stack.log"; exit 1
       - name: Playwright
-        run: pnpm exec playwright test
+        run: pnpm exec playwright test --shard=${{ matrix.shard }}/4
       - name: Server logs
         if: failure()
         run: tail -n 100 /tmp/sbl-dev-stack/*.log
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
-          name: playwright-results
+          name: playwright-results-${{ matrix.shard }}
           path: test-results/
           retention-days: 7
