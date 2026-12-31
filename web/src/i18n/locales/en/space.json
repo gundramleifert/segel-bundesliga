@@ -658,6 +658,7 @@
     "copied": "Copied",
     "done": "Done",
     "validUntil": "valid until {date}",
+    "columns": {"connection": "Connection", "what": "Area · Applies to · Rights", "until": "Valid until", "state": "State"},
     "active": "active",
     "expired": "expired",
     "revoke": "Revoke",

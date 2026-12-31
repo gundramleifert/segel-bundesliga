@@ -1,7 +1,7 @@
 """Personal access tokens (Story S-11): the key a person gives an AI assistant, so that it
 acts on the MCP endpoint (``app/mcp.py``) with that person's rights.
 
-A token is ``sbl_pat_`` and 32 random bytes; only its SHA-256 is stored, as for an import
+A token is ``pat_`` and 32 random bytes; only its SHA-256 is stored, as for an import
 key — a high-entropy secret needs no slow hash. It is accepted **only by the MCP
 endpoint** (decided 2026-12-23), which looks it up on every call — so revoking (deleting
 the row) and expiry take effect on the next call — and then calls the real route
@@ -32,7 +32,7 @@ from app.services import token_scope
 from app.services.audit import EntityType, audit
 
 #: What every token starts with — a reader (and a secret scanner) recognises one.
-TOKEN_PREFIX = "sbl_pat_"
+TOKEN_PREFIX = "pat_"
 #: The furthest expiry a token may have.
 MAX_DAYS = 366
 #: How long a forwarded session lives: one tool call.

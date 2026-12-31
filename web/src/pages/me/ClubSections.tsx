@@ -263,7 +263,7 @@ export function ClubTeams({ entry }: { entry: MyClubOut }) {
             openTestId={`my-club-team-open-${squad.team_id}`}
             title={squad.title}
             subtitle={squad.event_id != null ? ts("clubSections.standaloneEvent") : undefined}
-            dates={eventDates(squad)}
+            dates={!squad.starts_on && squad.series?.year ? String(squad.series.year) : eventDates(squad)}
             needs={squad.needs}
             needTestId={`my-club-team-need-${squad.team_id}`}
           >

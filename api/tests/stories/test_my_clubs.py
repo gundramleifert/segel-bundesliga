@@ -273,3 +273,59 @@ class TestOrder:
         assert all(s["series"] is None and s["squad_size"] == 0 for s in squads)
         registrations = {t["team_id"] for t in mine["teams"]}
         assert registrations <= {s["team_id"] for s in mine["squads"]}
+
+    async def test_a_series_with_no_event_yet_is_dated_by_nothing_but_its_year(
+        self, client, caplog
+    ):
+        """V-12 (2026-12-31): a registration whose series has no event of the club yet has
+        no dates — not an invented 1 January to 31 December — and counts as still to come
+        only when its year lies ahead; this year's or an earlier one is among what is over,
+        after every dated row still to come."""
+        admin = await _as(client, caplog, "mine-year-admin@example.com", Role.ADMIN)
+        club = await _club("wyc")
+        this_year = date.today().year
+        made = {}
+        for name, year in (("Now", this_year), ("Ahead", this_year + 1)):
+            series = await client.post(
+                "/api/admin/series",
+                headers=admin,
+                json={"name": f"Undated {name} {year}", "year": year},
+            )
+            assert series.status_code == 201, series.text
+            made[name] = series.json()["id"]
+            entered = await client.put(
+                f"/api/admin/series/{made[name]}/clubs", headers=admin, json={"clubs": [club.id]}
+            )
+            assert entered.status_code == 200, entered.text
+        soon = await client.post(
+            "/api/admin/events",
+            headers=admin,
+            json={
+                "title": "Undated soon",
+                "starts_on": (date.today() + timedelta(days=3)).isoformat(),
+            },
+        )
+        await client.put(
+            f"/api/admin/events/{soon.json()['id']}/clubs", headers=admin, json={"clubs": [club.id]}
+        )
+
+        manager = await _as(
+            client, caplog, "mine-year@example.com", Role.TEAM_MANAGER, club_id=club.id
+        )
+        mine = next(
+            e
+            for e in (await client.get(MINE, headers=manager)).json()
+            if e["club"]["id"] == club.id
+        )
+        order = [
+            s.get("series", {}) and s["series"]["id"] if s["series"] else s["event_id"]
+            for s in mine["squads"]
+        ]
+        now, ahead = (
+            next(s for s in mine["squads"] if s["series"] and s["series"]["id"] == made[k])
+            for k in ("Now", "Ahead")
+        )
+        assert now["starts_on"] is None and now["ends_on"] is None
+        assert order.index(soon.json()["id"]) < order.index(made["Now"])
+        assert order.index(made["Ahead"]) < order.index(made["Now"])
+        assert ahead["starts_on"] is None

@@ -883,7 +883,7 @@ Acceptance criteria:
   creation; only its SHA-256 is stored. Nobody else sees or revokes my tokens, and a token
   cannot manage tokens (the token routes are not reachable through it).
 - A token is accepted **only on the MCP endpoint** (`/api/mcp`, streamable HTTP,
-  `Authorization: Bearer sbl_pat_…`), never as a session on the REST API (decided
+  `Authorization: Bearer pat_…`), never as a session on the REST API (decided
   2026-12-23: the browser's session is the only key to the REST API). An unknown, expired
   or revoked token is refused (401) before anything runs; **revoking or expiry takes effect
   on the next call**, since the token is looked up on every call and the person's roles are

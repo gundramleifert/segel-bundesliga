@@ -40,7 +40,7 @@ describeStory("S-11: MCP access — connections listed in Me, a new one on a pag
     await page.getByTestId("my-space-token-create").click();
     await expect(page.getByTestId("my-space-token-made")).toBeVisible();
     const token = await page.getByTestId("my-space-token-secret").inputValue();
-    expect(token).toMatch(/^sbl_pat_/);
+    expect(token).toMatch(/^pat_/);
     await expect(page.getByTestId("my-space-token-setup")).toContainText(
       new RegExp(`claude mcp add --transport http \\S+ \\S+/api/mcp/me --header "Authorization: Bearer ${token}"`),
     );

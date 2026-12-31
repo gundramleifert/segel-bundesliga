@@ -681,12 +681,17 @@ async def my_clubs(
 
     squads_by_club: dict[int, list[tuple[tuple, MySquadOut]]] = {}
     for team_id, club_id, series, squad_size in rows:
-        dates = spans.get(team_id) or (
-            [(date(series.year, 1, 1), date(series.year, 12, 31))] if series.year else []
-        )
+        dates = spans.get(team_id) or []
+        # No event yet: dated by nothing but its year — still to come only when the year
+        # lies ahead, else among what is over, as of its year's end (decided 2026-12-31:
+        # an invented 1 January–31 December put a season without events on top).
+        key = upcoming_first(dates, today)
+        if not dates and series.year:
+            first, last = date(series.year, 1, 1), date(series.year, 12, 31)
+            key = (0, first.toordinal()) if first > today else (1, -last.toordinal())
         squads_by_club.setdefault(club_id, []).append(
             (
-                upcoming_first(dates, today),
+                key,
                 MySquadOut(
                     team_id=team_id,
                     title=series.name,

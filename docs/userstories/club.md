@@ -704,8 +704,10 @@ and the **server** orders both (`GET /api/clubs/mine`, `listing.upcoming_first`)
 still to come first, the soonest at the top; then what is over, the most recent at the
 top; anything without a date last. An event is still to come until its last day has
 passed; a squad by the events it sails — a series registration by the club's events in
-that series (the series' year when it has none yet), a stand-alone event's squad by that
-event. *Squads* comes as one list (`squads`: every series registration and every
+that series, a stand-alone event's squad by that event. A registration whose series has
+no event of the club yet has **no dates, only its year** (shown as the year): still to
+come only when the year lies ahead, else among what is over as of the year's end
+(decided 2026-12-31 — an invented 1 January–31 December put such a season on top). *Squads* comes as one list (`squads`: every series registration and every
 stand-alone event's squad, each with its size), so the browser sorts nothing.
 **A row that needs doing says so** — the section's badge counts what waits, and the row it
 waits on carries the same need (`needs`: `squad_below_min` on a squad, `crew_missing` on

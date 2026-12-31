@@ -128,7 +128,7 @@ class TestAccessTokens:
         )
         assert made.status_code == 201, made.text
         token = made.json()["token"]
-        assert token.startswith("sbl_pat_") and token.startswith(made.json()["prefix"])
+        assert token.startswith("pat_") and token.startswith(made.json()["prefix"])
 
         listed = (await client.get("/api/me/tokens", headers=me)).json()
         assert [(t["name"], t["scope"], t["expired"]) for t in listed] == [

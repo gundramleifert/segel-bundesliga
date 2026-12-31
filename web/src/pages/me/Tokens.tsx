@@ -13,7 +13,7 @@ import type { PersonalToken, PersonalTokenCreated } from "../../api/types";
 import { errorText, useAsync, useInvalidate } from "../../api/useApi";
 import { AddButton } from "../../components/AddButton";
 import { Async } from "../../components/Async";
-import { Badge, Empty, ErrorMessage } from "../../components/Blocks";
+import { Badge, Empty, ErrorMessage, TableFrame } from "../../components/Blocks";
 import { ConfirmButton } from "../../components/ConfirmButton";
 import { ConnectionFields } from "../../components/ConnectionFields";
 import { NEW_CHOICE, areaLabel, choiceToSend, type ConnectionChoice } from "../../lib/connection";
@@ -41,11 +41,24 @@ export function TokensTab() {
     >
       <Async state={tokens} testId="my-space-tokens-list" empty={<Empty testId="my-space-tokens-empty">{t("tokens.empty")}</Empty>}>
         {(rows) => (
-          <ul className="divide-y divide-separator" data-testid="my-space-tokens-rows">
-            {rows.map((row) => (
-              <TokenRow key={row.id} row={row} />
-            ))}
-          </ul>
+          <TableFrame testId="my-space-tokens-frame">
+            <table className="data-table w-full border-collapse text-sm" data-testid="my-space-tokens-rows">
+              <thead>
+                <tr>
+                  <th className="px-3 py-2">{t("tokens.columns.connection")}</th>
+                  <th className="hidden px-3 py-2 sm:table-cell">{t("tokens.columns.what")}</th>
+                  <th className="hidden px-3 py-2 md:table-cell">{t("tokens.columns.until")}</th>
+                  <th className="px-3 py-2">{t("tokens.columns.state")}</th>
+                  <th className="px-3 py-2" aria-hidden />
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((row) => (
+                  <TokenRow key={row.id} row={row} />
+                ))}
+              </tbody>
+            </table>
+          </TableFrame>
         )}
       </Async>
     </Section>
@@ -59,29 +72,37 @@ function TokenRow({ row }: { row: PersonalToken }) {
   const area = row.areas?.length === 1 ? row.areas[0] : null;
   const applies = row.target_name ?? (area && areaTarget(area) ? t(`tokens.allOf.${areaTarget(area)}`) : t(`tokens.reaches.${area ?? "all"}`));
   const areas = row.areas && row.areas.length > 1 ? row.areas.map((a) => t(`tokens.areas.${a}`)).join(", ") : areaLabel(t, area);
+  const what = `${areas} · ${applies} · ${t(`tokens.scopes.${row.scope}`)}`;
+  const until = t("tokens.validUntil", { date: formatDate(row.expires_at) });
   return (
-    <li className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2 text-sm" data-testid={`my-space-token-${row.id}`}>
-      <span className="min-w-0 flex-1">
-        <span className="font-medium">{row.name}</span>{" "}
-        <span className="font-mono text-xs text-muted">{row.signed_in_from_app ? t("tokens.fromApp") : `${row.prefix}…`}</span>
-        <span className="block" data-testid={`my-space-token-${row.id}-what`}>
-          {areas} · {applies} · {t(`tokens.scopes.${row.scope}`)}
-        </span>
-        <span className="block text-xs text-muted">{t("tokens.validUntil", { date: formatDate(row.expires_at) })}</span>
-      </span>
-      <Badge tone={row.expired ? "muted" : "success"} testId={`my-space-token-${row.id}-state`}>
-        {row.expired ? t("tokens.expired") : t("tokens.active")}
-      </Badge>
-      <ConfirmButton
-        size="sm"
-        label={t("tokens.revoke")}
-        confirmLabel={t("tokens.revokeConfirm")}
-        cancelLabel={t("tokens.revokeCancel")}
-        busy={revoke.isPending}
-        onConfirm={() => revoke.mutate({ tokenId: row.id })}
-        testId={`my-space-token-${row.id}-revoke`}
-      />
-    </li>
+    <tr data-testid={`my-space-token-${row.id}`}>
+      <td className="px-3 py-2 align-top">
+        <span className="font-medium">{row.name}</span>
+        <span className="block font-mono text-xs text-muted">{row.signed_in_from_app ? t("tokens.fromApp") : `${row.prefix}…`}</span>
+        <span className="block text-muted sm:hidden">{what}</span>
+        <span className="block text-xs text-muted md:hidden">{until}</span>
+      </td>
+      <td className="hidden px-3 py-2 align-top sm:table-cell" data-testid={`my-space-token-${row.id}-what`}>
+        {what}
+      </td>
+      <td className="hidden px-3 py-2 align-top whitespace-nowrap text-muted md:table-cell">{formatDate(row.expires_at)}</td>
+      <td className="px-3 py-2 align-top">
+        <Badge tone={row.expired ? "muted" : "success"} testId={`my-space-token-${row.id}-state`}>
+          {row.expired ? t("tokens.expired") : t("tokens.active")}
+        </Badge>
+      </td>
+      <td className="px-3 py-2 text-right align-top">
+        <ConfirmButton
+          size="sm"
+          label={t("tokens.revoke")}
+          confirmLabel={t("tokens.revokeConfirm")}
+          cancelLabel={t("tokens.revokeCancel")}
+          busy={revoke.isPending}
+          onConfirm={() => revoke.mutate({ tokenId: row.id })}
+          testId={`my-space-token-${row.id}-revoke`}
+        />
+      </td>
+    </tr>
   );
 }
 

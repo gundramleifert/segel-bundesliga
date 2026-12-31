@@ -658,6 +658,7 @@
     "copied": "Kopiert",
     "done": "Fertig",
     "validUntil": "gültig bis {date}",
+    "columns": {"connection": "Verbindung", "what": "Bereich · Gilt für · Rechte", "until": "Gültig bis", "state": "Status"},
     "active": "aktiv",
     "expired": "abgelaufen",
     "revoke": "Widerrufen",
