@@ -106,7 +106,7 @@ oder einen Beitrag ändert, nennt dessen Namen neben der Nummer – „Kiel 2027
 Veranstaltung 38. Passen beide nicht zusammen, wird nichts geändert, und der Assistent
 erfährt, dass er die richtige Nummer nachschlagen soll. Groß- und Kleinschreibung,
 Umlaute, Satzzeichen und das „e. V.“ eines Vereins zählen nicht; das Kürzel eines Vereins
-oder ein kennzeichnender Teil des Namens („Warnemünde“) genügt.
+oder ein kennzeichnender Teil des Namens („Kiel“) genügt.
 
 ### Was ein Token nie tut {#ai-assistant-never}
 
