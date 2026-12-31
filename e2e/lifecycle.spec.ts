@@ -487,6 +487,9 @@ describeStory("A-11/Z-10: the league office, a section per area", () => {
       "accounts",
       "news",
       "media",
+      "pages",
+      "feeds",
+      "site",
       "feedback",
     ]);
     // The jury tools have an office of their own (#91), not a section here.
@@ -521,10 +524,10 @@ describeStory("A-11/Z-10: the league office, a section per area", () => {
     await expect(page.getByTestId("layout-user-menu-office")).toBeVisible();
   });
 
-  test("the site editor's office holds News and Media, and nothing else", async ({ page }) => {
+  test("the site editor's office holds News, Media, the site's Pages and Feeds, and nothing else", async ({ page }) => {
     await signIn(page, "redaktion@sbl.example.com");
     await page.goto("/office");
-    expect(await listedSections(page, "office")).toEqual(["overview", "news", "media"]);
+    expect(await listedSections(page, "office")).toEqual(["overview", "news", "media", "pages", "feeds"]);
     // A section that is not theirs does not exist: its address opens the overview.
     await page.goto("/office/clubs");
     await expect(page).toHaveURL(/\/office$/);
