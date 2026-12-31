@@ -14,12 +14,12 @@ title: An AI assistant with your rights
 
 An access token lets an AI assistant — Claude, or any other MCP client — work on this site
 as you: it reads what you may read and, if you allow it, changes what you may change. It
-is refused wherever you would be. No *AI access* under *Me*: this site has not switched
+is refused wherever you would be. No *MCP access* under *Me*: this site has not switched
 it on.
 
 ### A new connection {#ai-assistant-token}
 
-[*Me* › *AI access*](place:profile.tokens) lists your connections; *＋ New connection*
+[*Me* › *MCP access*](place:profile.tokens) lists your connections; *＋ New connection*
 opens a page of its own.
 
 1. *Area*: the one the assistant needs (see below), or *All areas*.
@@ -93,7 +93,7 @@ claude.ai and the Claude apps sign in themselves — no token to copy.
 4. The page names the app and the area it asks for. Choose what it applies to, *Read
    only* or *Read and write*, *Valid until* — then *Allow*.
 
-The connection is listed under [*Me* › *AI access*](place:profile.tokens) as "signed in
+The connection is listed under [*Me* › *MCP access*](place:profile.tokens) as "signed in
 from the app"; *Revoke* ends it.
 
 ### A change names what it changes {#ai-assistant-names}
@@ -115,5 +115,5 @@ Changes made with a token show in the audit log as "your address via MCP".
 
 ### Revoke a token {#ai-assistant-revoke}
 
-[*Me* › *AI access*](place:profile.tokens) → *Revoke* → *Revoke for good*. The next
+[*Me* › *MCP access*](place:profile.tokens) → *Revoke* → *Revoke for good*. The next
 call with it is refused; an expired token likewise.

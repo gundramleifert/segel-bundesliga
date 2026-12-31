@@ -326,7 +326,7 @@
         "claims": "Meine Abrechnungen",
         "documents": "Dokumente",
         "bank": "Bankverbindung",
-        "tokens": "KI-Zugang",
+        "tokens": "MCP-Zugang",
         "children": "Meine Kinder",
         "news": "News",
         "media": "Bilder",
@@ -645,7 +645,7 @@
     "hide": "Text ausblenden"
   },
   "tokens": {
-    "title": "KI-Zugang",
+    "title": "MCP-Zugang",
     "scopes": {
       "read": "Nur lesen",
       "read_write": "Lesen und schreiben"
@@ -706,7 +706,7 @@
     "asks": "{client} möchte als Sie handeln",
     "actsAsYou": "Sie liest – und ändert, wenn Sie Schreiben erlauben –, was Sie dürfen, mit Ihren Rechten; wo Sie abgewiesen würden, wird auch sie abgewiesen.",
     "sendsBackTo": "Ihre Antwort geht zurück an {host}.",
-    "revokeLater": "Sie steht unter Ich › KI-Zugang, wo Sie sie jederzeit widerrufen können.",
+    "revokeLater": "Sie steht unter Ich › MCP-Zugang, wo Sie sie jederzeit widerrufen können.",
     "allow": "Erlauben",
     "deny": "Ablehnen"
   }

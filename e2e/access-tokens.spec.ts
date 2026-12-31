@@ -14,7 +14,7 @@ async function person(request: Parameters<typeof bearer>[0], email: string, name
   expect(made.ok(), await made.text()).toBeTruthy();
 }
 
-describeStory("S-11: AI access — connections listed in Me, a new one on a page of its own", () => {
+describeStory("S-11: MCP access — connections listed in Me, a new one on a page of its own", () => {
   test("a token is shown once in the setup, works on its area, and stops when revoked", async ({ page, request }, testInfo) => {
     const email = `pat${Date.now()}${testInfo.project.name}@example.com`;
     await person(request, email, "Ava Token");

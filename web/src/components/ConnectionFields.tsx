@@ -12,7 +12,7 @@ import { SearchSelect, useSearchTerm } from "./SearchSelect";
 import { Select } from "./Select";
 
 /** Story S-11: the fields of a connection (`lib/connection.ts`) — a token made under
- *  *Me › AI access*, and the consent page of an AI app's sign-in (`areaFixed`: the area
+ *  *Me › MCP access*, and the consent page of an AI app's sign-in (`areaFixed`: the area
  *  the app asked for). */
 export function ConnectionFields({
   value,

@@ -23,7 +23,7 @@ import { Select } from "../../components/Select";
 import { formatDate } from "../../lib/format";
 import { PROGRAMS, areaTarget, claudeCodeCommand, jsonConfig, mcpUrl, type Program } from "../../lib/mcp";
 
-/** Story S-11: *Me › AI access* — my connections (tokens and grants from an AI app), each
+/** Story S-11: *Me › MCP access* — my connections (tokens and grants from an AI app), each
  *  with its area, what it applies to, its rights and expiry, revoked with a confirmation;
  *  *＋ New connection* opens a page of its own (`/me/profile/tokens/new`). */
 

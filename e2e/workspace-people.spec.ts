@@ -50,7 +50,7 @@ type Person = {
   contexts: { ref: Ref; relations: string[]; sections: string[] }[];
 };
 
-// `tokens`: Me › AI access (Story S-11), while the `mcp` feature is on — as on every e2e stack.
+// `tokens`: Me › MCP access (Story S-11), while the `mcp` feature is on — as on every e2e stack.
 const ME = ["overview", "account", "clubs", "waivers", "claims", "documents", "bank", "tokens"];
 const ASVW: Ref = "club:asvw";
 // The test series: `serie@` manages it, `presse@` writes about it (`app/seed_users.py`).

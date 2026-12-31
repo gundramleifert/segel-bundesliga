@@ -18,7 +18,7 @@ import { SignIn } from "./Account";
  *  Signed out, the site's own sign-in first (no second way in); then who asks, where the
  *  answer goes, and what it may: the area it asked for, all of it or exactly one object of
  *  it, read or read and write, until when. *Allow* makes the grant — an access token of mine, listed
- *  under *Me › AI access* — and sends me back to the app; *Deny* sends me back empty. */
+ *  under *Me › MCP access* — and sends me back to the app; *Deny* sends me back empty. */
 export function OAuthConsent() {
   const { t } = useTranslation("space");
   const [params] = useSearchParams();

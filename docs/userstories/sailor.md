@@ -871,7 +871,7 @@ lineups, results, news — while I keep control of what it may and when it stops
 (issue #97, decided by the owner 2026-12-23).
 
 Acceptance criteria:
-- **Access tokens** are mine: *Me › AI access* (`/me/profile/tokens`, decided by the owner
+- **Access tokens** are mine: *Me › MCP access* (`/me/profile/tokens`, decided by the owner
   2026-12-30) lists my **connections** — tokens and grants from an AI app alike: name,
   area · applies to · rights, expiry, the token's first characters — each revoked with a
   confirmation; **+ New connection** opens a page of its own (`/me/profile/tokens/new`,

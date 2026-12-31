@@ -326,7 +326,7 @@
         "claims": "My claims",
         "documents": "Documents",
         "bank": "Bank account",
-        "tokens": "AI access",
+        "tokens": "MCP access",
         "children": "My children",
         "news": "News",
         "media": "Pictures",
@@ -645,7 +645,7 @@
     "hide": "Hide the text"
   },
   "tokens": {
-    "title": "AI access",
+    "title": "MCP access",
     "scopes": {
       "read": "Read only",
       "read_write": "Read and write"
@@ -706,7 +706,7 @@
     "asks": "{client} asks to act as you",
     "actsAsYou": "It will read — and, if you allow writing, change — what you may, with your rights; it is refused wherever you would be.",
     "sendsBackTo": "Your answer goes back to {host}.",
-    "revokeLater": "It is listed under Me › AI access, where you can revoke it at any time.",
+    "revokeLater": "It is listed under Me › MCP access, where you can revoke it at any time.",
     "allow": "Allow",
     "deny": "Deny"
   }

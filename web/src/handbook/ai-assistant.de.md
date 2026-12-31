@@ -15,11 +15,11 @@ title: Ein KI-Assistent mit Ihren Rechten
 Mit einem Zugangstoken arbeitet ein KI-Assistent – Claude oder ein anderer MCP-Client – auf
 dieser Website als Sie: Er liest, was Sie lesen dürfen, und ändert, wenn Sie es erlauben,
 was Sie ändern dürfen. Wo Sie abgewiesen würden, wird auch er abgewiesen. Kein
-*KI-Zugang* unter *Ich*: Diese Website hat es nicht eingeschaltet.
+*MCP-Zugang* unter *Ich*: Diese Website hat es nicht eingeschaltet.
 
 ### Eine neue Verbindung {#ai-assistant-token}
 
-[*Ich* › *KI-Zugang*](place:profile.tokens) listet Ihre Verbindungen; *＋ Neue Verbindung*
+[*Ich* › *MCP-Zugang*](place:profile.tokens) listet Ihre Verbindungen; *＋ Neue Verbindung*
 öffnet eine eigene Seite.
 
 1. *Bereich*: der, den der Assistent braucht (siehe unten), oder *Alle Bereiche*.
@@ -96,7 +96,7 @@ claude.ai und die Claude-Apps melden sich selbst an – kein Token zum Kopieren.
 4. Die Seite nennt die App und den Bereich, den sie möchte. Wählen Sie, wofür sie gilt,
    *Nur lesen* oder *Lesen und schreiben*, *Gültig bis* – dann *Erlauben*.
 
-Die Verbindung steht unter [*Ich* › *KI-Zugang*](place:profile.tokens) als „aus der App
+Die Verbindung steht unter [*Ich* › *MCP-Zugang*](place:profile.tokens) als „aus der App
 angemeldet“; *Widerrufen* beendet sie.
 
 ### Eine Änderung nennt, was sie ändert {#ai-assistant-names}
@@ -119,5 +119,5 @@ oder ein kennzeichnender Teil des Namens („Warnemünde“) genügt.
 
 ### Ein Token widerrufen {#ai-assistant-revoke}
 
-[*Ich* › *KI-Zugang*](place:profile.tokens) → *Widerrufen* → *Endgültig widerrufen*. Der
+[*Ich* › *MCP-Zugang*](place:profile.tokens) → *Widerrufen* → *Endgültig widerrufen*. Der
 nächste Aufruf damit wird abgewiesen; ein abgelaufenes Token ebenso.
