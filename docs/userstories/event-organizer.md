@@ -144,6 +144,12 @@ Acceptance criteria:
   event-logo fallback) shows published data only, and answers **404** rather than 403 — a
   draft's existence is itself not public. A published event of an *unpublished* series stays
   hidden, or one matchday would give the draft series away. `/api/admin/…` shows everything.
+- **The league office is told it is a draft** (decided by the owner 2026-12-31). A draft
+  series' table or a draft event's page answers the site's `admin` 404
+  `series-unpublished` / `event-unpublished` — "not published yet" — instead of "does not
+  exist", so an unpublished season is not mistaken for a missing one. Everyone else, a
+  series manager or an event organizer included, still gets `…-not-found`; no link, the
+  office is where it is edited.
 - **Validity is computed, never stored**, and it answers with a **list of reasons**, not a
   flag: the organizer has to be told what is missing. Each reason is a stable code plus the
   numbers involved (`registered`/`configured`, `teams`/`boats`/`flights`/`available`, …),
