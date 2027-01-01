@@ -281,7 +281,7 @@ In `deploy/compose/.env`, at least:
 | `SBL_ADMIN_EMAILS` | `["you@…"]` — the first admin, made on their first sign-in (below, "The first admin") |
 | `SBL_SMTP_HOST`, `_PORT`, `_USER`, `SBL_MAIL_FROM` | your mail server — required: without `SBL_SMTP_HOST` the API does not start |
 | `SBL_ALLOW_REGISTRATION` | `false` until people may register themselves |
-| `WEB_PORT` | the port the TLS proxy (below) talks to, e.g. `8080` |
+| `WEB_PORT` | the port the TLS proxy (below) talks to; default `127.0.0.1:8080`, the host's loopback |
 
 **4. Start it:**
 
@@ -308,10 +308,10 @@ liga.example.org {
 The live results are Server-Sent Events: a proxy that buffers responses (nginx by
 default) needs `proxy_buffering off` for `/api/live`. Caddy passes them through.
 
-**6. Close the ports.** `compose.yaml` publishes `WEB_PORT` and `S3_PORT` on every
-interface. Let only 22, 80 and 443 in through the firewall — the S3 endpoint is signed,
-but nobody outside needs it, and the plain-HTTP port must only be reached through the
-proxy.
+**6. Close the ports.** `compose.yaml` publishes `WEB_PORT` and `S3_PORT` on the host's
+loopback unless `.env` says otherwise (`127.0.0.1:8080`, `127.0.0.1:8333`), so only the
+proxy on the same host reaches them. A proxy on another machine needs `WEB_PORT=8080` — then
+let only 22, 80 and 443 in through the firewall and the plain-HTTP port only from the proxy.
 
 **7. Check it:** the site opens on the domain; sign in with the address in
 `SBL_ADMIN_EMAILS` (the code arrives by mail); `compose.sh logs db-setup` holds a ready

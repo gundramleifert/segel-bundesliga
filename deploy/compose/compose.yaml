@@ -124,8 +124,10 @@ services:
       SBL_FEATURES: ${SBL_FEATURES:-}
     logging:
       driver: journald
+    # The host's loopback unless set: the TLS proxy on the host talks to it
+    # (docs/deploy-server.md § HTTPS in front); REVIEW_2027-01 B.13.
     ports:
-      - "${WEB_PORT:-8080}:80"
+      - "${WEB_PORT:-127.0.0.1:8080}:80"
     depends_on:
       api:
         condition: service_healthy
@@ -161,7 +163,7 @@ services:
     volumes:
       - storage-data:/data
     ports:
-      - "${S3_PORT:-8333}:8333"
+      - "${S3_PORT:-127.0.0.1:8333}:8333"
     healthcheck:
       test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8333/healthz"]
       interval: 10s
