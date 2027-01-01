@@ -26,7 +26,7 @@ jobs:
         options: >-
           --health-cmd "pg_isready -U sbl -d sbl" --health-interval 5s --health-retries 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
       - name: scripts/check.sh
         run: scripts/check.sh
@@ -49,12 +49,12 @@ jobs:
         options: >-
           --health-cmd "pg_isready -U sbl -d sbl" --health-interval 5s --health-retries 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
       - name: Playwright's version
         id: pw
         run: echo "version=$(pnpm exec playwright --version | cut -d' ' -f2)" >> "$GITHUB_OUTPUT"
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         id: browsers
         with:
           path: ~/.cache/ms-playwright
@@ -79,7 +79,7 @@ jobs:
       - name: Server logs
         if: failure()
         run: tail -n 100 /tmp/sbl-dev-stack/*.log
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: failure()
         with:
           name: playwright-results-${{ matrix.shard }}
