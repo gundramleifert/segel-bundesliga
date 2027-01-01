@@ -17,6 +17,7 @@ from app.auth import requires_sign_in
 from app.background import run_once_across_processes
 from app.config import settings
 from app.db import SessionLocal, asyncpg_dsn
+from app.http_cache import PublicCache
 from app.jobs import jobs
 from app.live import Relay, hub
 from app.models.racing import DidNotFinishCode
@@ -127,6 +128,8 @@ app = FastAPI(
     ),
 )
 
+# Inside CORS, so its Vary and the cache headers land on the same answer.
+app.add_middleware(PublicCache)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origins,

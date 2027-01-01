@@ -126,6 +126,10 @@ class Settings(BaseSettings):
     # each API process (issue #100, `app/cache.py`); keyed by the data's version, so a change
     # shows at once; the window bounds only a write in another process. 0 turns it off.
     public_cache_seconds: float = 5.0
+    # How long a browser keeps a guest's public answer that no live change refetches — the
+    # league list, clubs, news (REVIEW_2027-01 L.7, `app/http_cache.py`); twice that it may
+    # still show it while asking again.
+    public_http_cache_seconds: int = 30
     otp_max_attempts: int = 5
 
     # Accounts normally arise through creation or import, not through login.
