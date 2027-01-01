@@ -203,8 +203,13 @@ for ((i = 0; i < WORKERS; i++)); do
   # port; the next run's servers then failed to bind, the readiness check below was
   # answered by the *old* ones, and the suite ran against a database this run had just
   # replaced underneath them (docs/gotchas).
+  # `--no-date-header`: uvicorn writes its `Date` from the travelled clock, weeks behind the
+  # browser's real network clock, and a browser reads an answer's age from that header — so
+  # every cached public answer (`app/http_cache.py`) arrived already stale and the stack
+  # never kept one, where staging keeps it 30 s. Without a `Date` the browser counts from
+  # the moment it received the answer, as on staging (docs/gotchas).
   (cd "$ROOT/api" && SBL_DATABASE_URL="$(url_of "$i")" \
-     exec uv run python -c "$CLOCKED" "$E2E_TODAY" uvicorn app.main:app --port "$api_port" --host 127.0.0.1 \
+     exec uv run python -c "$CLOCKED" "$E2E_TODAY" uvicorn app.main:app --port "$api_port" --host 127.0.0.1 --no-date-header \
      > "$LOGS/api-$i.log" 2>&1) &
   pids+=($!)
 
