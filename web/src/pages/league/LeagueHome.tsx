@@ -36,7 +36,7 @@ function Chapters({ league, season, acts, year }: LeagueYear) {
   const actTitle = useActTitle();
   const actName = useActName();
   usePublishTitle(league.name);
-  const about = useLeagueAbout(league.slug).data;
+  const about = useLeagueAbout(league.slug, year ?? undefined).data;
   const newsList = useNews(league.slug);
   const news = newsList.data ?? [];
   const videos = useVideos(league.slug).data ?? [];
