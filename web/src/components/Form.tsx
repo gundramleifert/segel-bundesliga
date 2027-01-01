@@ -3,12 +3,16 @@ import {
   cloneElement,
   isValidElement,
   useId,
+  useState,
+  type FormHTMLAttributes,
   type ReactElement,
   type ReactNode,
 } from "react";
+import { useTranslation } from "react-i18next";
 
 import { ErrorMessage } from "./Blocks";
 import { slugify } from "../lib/testids";
+import { useLeaveGuard } from "../lib/useLeaveGuard";
 
 /** The form primitives every screen here is built from.
  *
@@ -111,4 +115,30 @@ export function Message({
     );
   }
   return null;
+}
+
+/** An editor's `<form>` that asks before leaving with unsaved changes (REVIEW_2027-01
+ *  F.16): any edit inside it — an `input` event, which every field, select, checkbox and
+ *  the rich-text editor sends — arms `useLeaveGuard`; submitting disarms it, since the work
+ *  is then on its way to the server (a failed save says so on the page). The post editor
+ *  keeps its own, finer guard. */
+export function EditForm({ onInput, onSubmit, children, ...props }: FormHTMLAttributes<HTMLFormElement>) {
+  const { t } = useTranslation();
+  const [dirty, setDirty] = useState(false);
+  useLeaveGuard(dirty, t("form.leaveUnsaved"));
+  return (
+    <form
+      {...props}
+      onInput={(e) => {
+        setDirty(true);
+        onInput?.(e);
+      }}
+      onSubmit={(e) => {
+        setDirty(false);
+        onSubmit?.(e);
+      }}
+    >
+      {children}
+    </form>
+  );
 }

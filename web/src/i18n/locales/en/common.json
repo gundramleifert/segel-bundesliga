@@ -81,6 +81,9 @@
     "needs": "{count, plural, one {# thing needs you} other {# things need you}}",
     "jury": "Jury office"
   },
+  "form": {
+    "leaveUnsaved": "There are changes that are not saved. Leave anyway?"
+  },
   "pager": {
     "range": "{first}–{last} of {total}",
     "previous": "Previous",

@@ -8,7 +8,7 @@ import {
 } from "../api/generated/sbl";
 import { useInvalidate } from "../api/useApi";
 import { SiteClubSelector } from "../components/ClubSelector";
-import { Field, Message } from "../components/Form";
+import { Field, Message, EditForm } from "../components/Form";
 import { INPUT_CLASS, errorText, toggleSet } from "../lib/admin";
 import { AfterCreate, CancelButton, NewEntryPage } from "./AdminNewPage";
 
@@ -42,7 +42,7 @@ export function AdminSeriesNew() {
   return (
     <NewEntryPage title={t("series.newButton")} area="series" testId="admin-series-new">
       {!create.isSuccess && (
-        <form
+        <EditForm
           data-testid="admin-series-create-form"
           className="grid grid-cols-[minmax(0,1fr)] gap-3"
           onSubmit={(e: FormEvent) => {
@@ -123,7 +123,7 @@ export function AdminSeriesNew() {
             </Button>
             <CancelButton section="series" testId="admin-series-cancel-button" />
           </div>
-        </form>
+        </EditForm>
       )}
       <Message
         testId="admin-series-create-message"

@@ -19,7 +19,7 @@ import { AskToJoin } from "../components/AskToJoin";
 import { Crest } from "../components/Crest";
 import { CrestEditor } from "../components/CrestEditor";
 import { EditPen, PenIcon } from "../components/EditPen";
-import { Field } from "../components/Form";
+import { Field, EditForm } from "../components/Form";
 import { Stack } from "../components/Layouts";
 import { SailorName } from "../components/SailorName";
 import { TabbedView } from "../components/Tabs";
@@ -339,7 +339,7 @@ function AboutForm({ club, onDone }: { club: ClubDetail; onDone: (saved: boolean
   });
   const save = useUpdateClubPage({ mutation: { onSuccess: () => onDone(true) } });
   return (
-    <form
+    <EditForm
       className="grid grid-cols-[minmax(0,1fr)] gap-4"
       data-testid="club-about-form"
       onSubmit={(e) => {
@@ -388,7 +388,7 @@ function AboutForm({ club, onDone }: { club: ClubDetail; onDone: (saved: boolean
           {t("about.cancel")}
         </Button>
       </div>
-    </form>
+    </EditForm>
   );
 }
 

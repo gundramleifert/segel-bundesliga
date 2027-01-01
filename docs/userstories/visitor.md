@@ -957,7 +957,7 @@ Acceptance criteria:
   sign in; any other failure reading the account is worded as what it was (F.13).
 
 Tests: `api/tests/stories/test_login_and_roles.py::TestSigningIn`,
-`e2e/account.spec.ts::Z-1: a session that expired is said so on the sign-in page`,
+`e2e/account.spec.ts::Z-1: as a user I sign in with a provider or a one-time code`,
 `api/tests/stories/test_sign_in_limits.py::TestFailuresAtOnce`,
 `api/tests/stories/test_sign_in_limits.py::TestLimits`,
 `api/tests/stories/test_sign_in_limits.py::TestNoMailServer`,
