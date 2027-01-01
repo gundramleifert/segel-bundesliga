@@ -1,4 +1,4 @@
-import { describeStory, expect, test } from "./fixtures";
+import { describeStory, expect, forgetKeptAnswers, test } from "./fixtures";
 import { openSection } from "./layout";
 import { bearer, signIn } from "./session";
 
@@ -331,6 +331,8 @@ describeStory("R-1: a post is read where it was found, and shows its tags", () =
       // Tagged with leagues only, it opens from the home page under the first of them.
       const retagged = await page.request.patch(`/api/admin/posts/${post.id}`, { headers, data: { association: false } });
       expect(retagged.ok(), await retagged.text()).toBeTruthy();
+      // The guest read the home page's news before the retagging.
+      await forgetKeptAnswers(page);
       await page.goto("/");
       await page.getByTestId(`site-news-${slug}`).click();
       await expect(page).toHaveURL(new RegExp(`/1-liga/news/${slug}$`));

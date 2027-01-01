@@ -16,7 +16,9 @@ misled: "the stack's clock is 2026-12-15, staging's is 2027" pointed at `current
 
 **Rule** — A journey step that expects a change on a public list must not reuse a guest
 browser that read the same list before it, within 90 s: the "not yet" check uses a browser
-of its own, or the "now" step a fresh one. The stack now starts uvicorn with
+of its own, or the "now" step a fresh one. A spec that must keep its page calls
+`forgetKeptAnswers(page)` (`e2e/fixtures.ts`) after the change; `page.reload()` is not
+enough — Chromium revalidates only the document, not what the page fetches (R-1, R-3, 2027-01-01). The stack now starts uvicorn with
 `--no-date-header`, so it keeps public answers as staging does — a travelled clock must
 never reach a header the browser interprets.
 

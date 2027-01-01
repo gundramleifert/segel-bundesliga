@@ -1,4 +1,4 @@
-import { describeStory, expect, test } from "./fixtures";
+import { describeStory, expect, forgetKeptAnswers, test } from "./fixtures";
 import { bearer } from "./session";
 
 /** Story R-3: a league's media page shows the library — and Story R-1's paged news.
@@ -41,6 +41,8 @@ describeStory("R-3: the league's media page shows the library", () => {
       { alt, act: season.planned, authorization: headers.Authorization },
     );
 
+    // The page read the library before the uploads, as a guest.
+    await forgetKeptAnswers(page);
     await page.reload();
     const tile = page.getByTestId(`site-media-photo-${ids[1]}`);
     await expect(tile).toBeVisible();
