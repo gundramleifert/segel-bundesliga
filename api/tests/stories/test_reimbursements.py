@@ -1,5 +1,5 @@
 """Reimbursements (Stories VA-12, F-2, F-3, F-4, F-5, F-6): a claim on an event or a club,
-decided and paid by that event's manager or treasurer, or the club's treasurer.
+decided and paid by that event's or club's treasurer — the host club's is the event's.
 
 Every test builds its own host club, its own event and its own people, so no count here
 depends on what another story did to the seed (docs/gotchas).
@@ -464,10 +464,11 @@ class TestFilingAClaim:
 
 
 class TestDecidingAClaim:
-    """Story F-3: the event's manager or treasurer, or the club's treasurer, decides; never
-    their own."""
+    """Story F-3: the treasurer of the event or of the club decides; never their own."""
 
-    async def test_the_event_manager_and_the_host_clubs_treasurer_decide(self, client, caplog):
+    async def test_the_event_treasurer_and_the_host_clubs_treasurer_decide(self, client, caplog):
+        """F-3 (REVIEW_2026-11 1.2): one rule, the model's `treasurer` — the event's own, or
+        the host club's, which is the event's too."""
         w = await world()
         helper = await login(
             client,
@@ -475,11 +476,11 @@ class TestDecidingAClaim:
             f"h-{uuid4().hex[:6]}@example.org",
             Grant(relation=Relation.HELPER, event_id=w.event),
         )
-        manager = await login(
+        event_treasurer = await login(
             client,
             caplog,
-            f"em-{uuid4().hex[:6]}@example.org",
-            Grant(relation=Relation.MANAGER, event_id=w.event),
+            f"et-{uuid4().hex[:6]}@example.org",
+            Grant(relation=Relation.TREASURER, event_id=w.event),
         )
         treasurer = await login(
             client,
@@ -490,7 +491,7 @@ class TestDecidingAClaim:
 
         first = await submitted(client, helper, event=w.event)
         approved = await client.post(
-            f"/api/claims/{first['id']}/approve", headers=manager, json={"items": []}
+            f"/api/claims/{first['id']}/approve", headers=event_treasurer, json={"items": []}
         )
         assert approved.status_code == 200, approved.text
         assert approved.json()["status"] == "approved"
@@ -553,10 +554,11 @@ class TestDecidingAClaim:
         )
         assert rejected.json()["status"] == "rejected"
 
-    async def test_inherited_managers_do_not_hold_the_money(self, client, caplog):
-        """A series' manager and the site's editor are managers of the event by rewrite,
-        the host club's manager is its team manager (2026-10-26), another club's manager is
-        nothing — none of them decides its claims."""
+    async def test_managers_do_not_hold_the_money(self, client, caplog):
+        """The event's own manager sets it up (REVIEW_2026-11 1.2: no second rule beside
+        the model's `treasurer`), a series' manager and the site's editor are managers of
+        the event by rewrite, the host club's manager is its team manager (2026-10-26),
+        another club's manager is nothing — none of them decides its claims."""
         w = await world()
         helper = await login(
             client,
@@ -566,6 +568,7 @@ class TestDecidingAClaim:
         )
         claim = await submitted(client, helper, event=w.event)
         for grant in (
+            Grant(relation=Relation.MANAGER, event_id=w.event),
             Grant(relation=Relation.MANAGER, series_id=w.series),
             Grant(relation=Relation.EDITOR),
             Grant(relation=Relation.MANAGER, club_id=w.club),

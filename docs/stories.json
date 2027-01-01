@@ -735,7 +735,7 @@
   "story": "A-8",
   "path": "main",
   "who": "club admin",
-  "what": "the person holds `manager` on the club and is a member of it — no acceptance step"
+  "what": "someone outside the club is invited to `manager`; they accept under *My clubs* and are then a member holding it (REVIEW_2027-01 B.1)"
  },
  "J-2.8": {
   "journey": "J-2",
@@ -820,7 +820,7 @@
   "story": "Z-4",
   "path": "main",
   "who": "person",
-  "what": "an account exists, its address only claimed; a code is mailed — the same answer for a known address"
+  "what": "a code is mailed, name and date of birth waiting with it — no account until it is redeemed; the same answer for a known address"
  },
  "J-3.3": {
   "journey": "J-3",
@@ -1167,7 +1167,7 @@
   "story": "F-3",
   "path": "own claim",
   "who": "event organizer",
-  "what": "the organizer may decide the helper's claim, but their own is refused (`claim-own-decision`) and not on their list"
+  "what": "the organizer, the event's treasurer too, may decide the helper's claim, but their own is refused (`claim-own-decision`) and not on their list"
  },
  "J-7.12": {
   "journey": "J-7",

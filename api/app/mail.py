@@ -1,8 +1,8 @@
 """Sending the site's emails — login codes and club invitations.
 
 Intentionally behind a narrow interface: in development the code goes to the log, in
-production it goes via SMTP. Anyone trying the application locally should be able to log in
-without setting up a mail server.
+production it goes via SMTP — and production does not start without it. Anyone trying the
+application locally should be able to log in without setting up a mail server.
 """
 
 from __future__ import annotations
@@ -27,6 +27,16 @@ logger = logging.getLogger(__name__)
 class MailError(Exception):
     """The message could not be handed to the mail server — wraps the underlying
     smtplib/network error so callers don't need to know smtplib's exception zoo."""
+
+
+def require_mail_server() -> None:
+    """Outside development (``SBL_DEBUG`` off, as in the Compose stack) the API refuses to
+    start without SBL_SMTP_HOST: there no code may fall back to the log (Story Z-1)."""
+    if not settings.debug and not settings.smtp_host:
+        raise RuntimeError(
+            "SBL_SMTP_HOST is not set: outside development (SBL_DEBUG=false) sign-in codes "
+            "need a mail server. Set SBL_SMTP_HOST, or SBL_DEBUG=true on a development machine."
+        )
 
 
 # Mails go out in **German** unless the caller knows the reader's language (decided
@@ -222,8 +232,12 @@ async def send_all(outgoing: list[Outgoing]) -> None:
     if not outgoing:
         return
     if not settings.smtp_host:
-        # No mail server configured: the secret goes to the log instead. Intended for
-        # development — in production SBL_SMTP_HOST must be set.
+        # No mail server configured: in development the secret goes to the log instead;
+        # anywhere else nothing does — a code in a log is a way into someone's account
+        # (Story Z-1). The API does not start that way (:func:`require_mail_server`).
+        if not settings.debug:
+            logger.error("No SMTP configured: %d mail(s) not sent.", len(outgoing))
+            raise MailError("SBL_SMTP_HOST is not set")
         for out in outgoing:
             logger.warning(
                 "No SMTP configured. The %s for %s is: %s", out.what, out.email, out.secret

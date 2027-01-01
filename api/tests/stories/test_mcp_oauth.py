@@ -14,7 +14,9 @@ import secrets
 from datetime import timedelta
 from urllib.parse import parse_qs, urlparse
 
+from httpx import ASGITransport, AsyncClient
 from sqlalchemy import select, update
+from starlette.responses import Response
 
 from app import mcp
 from app.config import settings
@@ -349,12 +351,20 @@ class TestRefusals:
         assert decided.status_code == 422, decided.text
         assert decided.json()["type"] == "/errors/oauth-area-not-requested"
 
-    async def test_registration_is_rate_limited(self, client, monkeypatch):
-        """S-11: a client address registers a few apps an hour, then is told to slow down."""
+    async def test_registration_is_rate_limited(self, seeded, monkeypatch):
+        """S-11: a client address registers a few apps an hour, then is told to slow down —
+        counted across the API's processes, so a second process refuses it as well."""
         monkeypatch.setattr(settings, "mcp_registrations_per_hour", 1)
-        assert (await register(client)).status_code == 201
-        refused = await register(client)
-        assert refused.status_code == 429 and refused.json()["error"] == "slow_down"
+
+        accepted = Response(status_code=201)  # the registration behind the middleware
+        processes = [mcp._Registrations(accepted), mcp._Registrations(accepted)]
+        answers = []
+        for process in processes:
+            transport = ASGITransport(app=process, client=("198.51.100.23", 4711))
+            async with AsyncClient(transport=transport, base_url="http://testserver") as other:
+                answers.append(await other.post("/register", json={}))
+        assert answers[0].status_code == 201
+        assert answers[1].status_code == 429 and answers[1].json()["error"] == "slow_down"
 
 
 class TestAudit:

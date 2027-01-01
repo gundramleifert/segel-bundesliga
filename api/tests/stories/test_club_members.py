@@ -12,6 +12,7 @@ under a whole-suite run (docs/gotchas: a count against a seed row is green alone
 in the suite).
 """
 
+import asyncio
 from uuid import uuid4
 
 from sqlalchemy import select, text
@@ -20,6 +21,8 @@ from app import authz
 from app.db import SessionLocal
 from app.models import AuditLog, Club, ClubMembership, MembershipStatus, Person
 from app.models.auth import Grant, ObjectRef, ObjectType, Relation, Role, User
+from app.services import grants
+from tests.concurrency import Meeting
 from tests.stories.test_login_and_roles import (
     _admin_headers,
     _headers,
@@ -403,6 +406,7 @@ class TestOrganizers:
 
         # With a second admin named, the first may go.
         await make_user("cm-second@example.org")
+        await _add(client, admin, "cm-second@example.org", club)
         await _write(client, admin, "cm-second@example.org", "admin", f"club:{club}")
         assert (await client.delete("/api/auth/me", headers=admin)).status_code == 204
 
@@ -412,11 +416,11 @@ class TestOrganizers:
         _, admin = await _club_with_admin(client, caplog, "cm-oadmin-list@example.org")
         assert (await client.get("/api/auth/users", headers=admin)).status_code == 403
 
-    async def test_a_named_organizer_becomes_a_member(self, client, caplog):
-        """Story A-8 (decided 2026-12-31): `manager` or `admin` on a club makes the person
-        an active member of it — listed in the roster, in the squad picker's own list
-        without a search, and logged — with no invitation, even while they are a member
-        of another club (V-15: several memberships)."""
+    async def test_a_club_role_for_an_outsider_is_an_invitation(self, client, caplog):
+        """Stories A-8, V-15 (REVIEW_2027-01 B.1): the club's admin naming someone who is
+        not an active member `manager` or `admin` invites them — nothing is granted, no
+        membership is made, until they accept; then they are a member holding the role.
+        An unknown address gets the same answer, so it tells nobody who has an account."""
         club, admin = await _club_with_admin(client, caplog, "cm-oadmin2@example.org")
         other, other_admin = await _club_with_admin(client, caplog, "cm-oadmin2b@example.org")
         await make_user("cm-max@example.org")
@@ -425,24 +429,78 @@ class TestOrganizers:
         ida = await _headers(client, caplog, "cm-ida@example.org")
         await _add(client, other_admin, "cm-ida@example.org", other)
 
-        await _write(client, admin, "cm-max@example.org", "manager", f"club:{club}")
-        await _write(client, admin, "cm-ida@example.org", "admin", f"club:{club}")
+        answers = [
+            await client.post(
+                "/api/auth/tuples",
+                headers=admin,
+                json={"user": user, "relation": relation, "object": f"club:{club}"},
+            )
+            for user, relation in (
+                ("cm-max@example.org", "manager"),
+                ("cm-ida@example.org", "admin"),
+                ("cm-nobody-here@example.org", "manager"),
+            )
+        ]
+        assert [a.status_code for a in answers] == [202, 202, 202], [a.text for a in answers]
+        assert {a.json()["kind"] for a in answers} == {"invited"}
+        assert answers[2].json().keys() == answers[0].json().keys()
+
+        # Invited, not a member, holding nothing.
+        entry = (await _mine(client, maxi)).get(club)
+        assert entry is None or (entry["is_member"], entry["may_manage"]) == (False, False)
+        mine = (await client.get("/api/me/memberships", headers=ida)).json()
+        assert {m["club_id"]: m["status"] for m in mine} == {other: "active", club: "invited"}
+        async with SessionLocal() as session:
+            held = (
+                (await session.execute(select(Grant.relation).where(Grant.club_id == club)))
+                .scalars()
+                .all()
+            )
+            assert sorted(held) == ["admin"]  # the inviting admin's own
+            assert (
+                await session.execute(
+                    select(User).where(User.email == "cm-nobody-here@example.org")
+                )
+            ).scalar_one_or_none() is None
+
+        # Accepted: a member now, with the role the invitation carried.
+        accepted = await client.post(f"/api/me/memberships/{club}/accept", headers=maxi)
+        assert accepted.status_code == 200, accepted.text
+        asked = await client.post("/api/me/memberships", headers=ida, json={"club_id": club})
+        assert asked.status_code == 201, asked.text
 
         entry = (await _mine(client, maxi))[club]
         assert (entry["is_member"], entry["may_manage"]) == (True, True)
-        assert {i for i, e in (await _mine(client, ida)).items() if e["is_member"]} == {
-            club,
-            other,
-        }
         listed = await _roster(client, maxi, club)
         roster = {m["display_name"]: sorted(m["relations"]) for m in listed}
-        assert roster == {"cm-max": ["manager", "member"], "cm-ida": ["admin", "member"]}
-        picker = await client.get(f"/api/admin/people?club_id={club}", headers=maxi)
-        assert picker.status_code == 200, picker.text
-        assert {p["email"] for p in picker.json()["items"]} == {
-            "cm-max@example.org",
-            "cm-ida@example.org",
-        }
+        assert roster["cm-max"] == ["manager", "member"]
+        assert roster["cm-ida"] == ["admin", "member"]
+
+    async def test_a_club_role_for_a_member_holds_at_once(self, client, caplog):
+        """Story A-8: an active member named `manager` holds it at once."""
+        club, admin = await _club_with_admin(client, caplog, "cm-oadmin2c@example.org")
+        await make_user("cm-mo@example.org")
+        await _add(client, admin, "cm-mo@example.org", club)
+
+        await _write(client, admin, "cm-mo@example.org", "manager", f"club:{club}")
+
+        mo = await _headers(client, caplog, "cm-mo@example.org")
+        assert (await _mine(client, mo))[club]["may_manage"] is True
+
+    async def test_the_league_office_names_an_organizer_directly(self, client, caplog):
+        """Story A-8: the site's admin names anyone — the role makes the membership at once,
+        also beside a membership of another club (V-15: several memberships)."""
+        site = await _admin_headers(client, caplog, "cm-site-direct@example.org")
+        club = await _fresh_club()
+        other, other_admin = await _club_with_admin(client, caplog, "cm-oadmin2d@example.org")
+        await make_user("cm-lou@example.org")
+        await _add(client, other_admin, "cm-lou@example.org", other)
+
+        await _write(client, site, "cm-lou@example.org", "admin", f"club:{club}")
+
+        lou = await _headers(client, caplog, "cm-lou@example.org")
+        member_of = {i for i, e in (await _mine(client, lou)).items() if e["is_member"]}
+        assert member_of == {club, other}
         async with SessionLocal() as session:
             joined = (
                 (
@@ -457,7 +515,7 @@ class TestOrganizers:
                 .scalars()
                 .all()
             )
-        assert sorted(joined) == ["cm-oadmin2@example.org"] * 2
+        assert joined == ["cm-site-direct@example.org"]
 
     async def test_ending_the_membership_ends_the_roles(self, client, caplog):
         """Story A-8: whoever leaves the club, or is removed from it, holds no `admin` or
@@ -466,6 +524,8 @@ class TestOrganizers:
         await make_user("cm-leo@example.org")
         await make_user("cm-mia@example.org")
         leo = await _headers(client, caplog, "cm-leo@example.org")
+        await _add(client, admin, "cm-leo@example.org", club)
+        await _add(client, admin, "cm-mia@example.org", club)
         await _write(client, admin, "cm-leo@example.org", "manager", f"club:{club}")
         await _write(client, admin, "cm-mia@example.org", "admin", f"club:{club}")
         await _write(client, admin, "cm-mia@example.org", "manager", f"club:{club}")
@@ -520,6 +580,7 @@ class TestOrganizers:
         club, admin = await _club_with_admin(client, caplog, "cm-oadmin6@example.org")
         admin_row = await _my_tuple(client, admin, "admin", club)
         await make_user("cm-nora@example.org")
+        await _add(client, admin, "cm-nora@example.org", club)
         manager_row = await _write(client, admin, "cm-nora@example.org", "manager", f"club:{club}")
 
         refused = await client.delete(f"/api/auth/tuples/{admin_row['id']}", headers=site)
@@ -530,9 +591,49 @@ class TestOrganizers:
         assert gone.status_code == 204, gone.text
 
         await make_user("cm-ada@example.org")
+        await _add(client, admin, "cm-ada@example.org", club)
         await _write(client, admin, "cm-ada@example.org", "admin", f"club:{club}")
         handed_over = await client.delete(f"/api/auth/tuples/{admin_row['id']}", headers=site)
         assert handed_over.status_code == 204, handed_over.text
+
+    async def test_two_admins_removing_each_other_at_once_leave_one(
+        self, client, caplog, monkeypatch
+    ):
+        """Story A-8: the club's two admins take each other's `admin` at the same moment —
+        one goes, the other is refused with `last-organizer`; the club keeps an admin."""
+        club, a = await _club_with_admin(client, caplog, "cm-once-a@example.org")
+        await make_user("cm-once-b@example.org", Role.CLUB_ADMIN, club_id=club)
+        b = await _headers(client, caplog, "cm-once-b@example.org")
+        a_row = await _my_tuple(client, a, "admin", club)
+        b_row = await _my_tuple(client, b, "admin", club)
+        # Each request waits after counting the admins until the other has counted too —
+        # for at most a second: holding the club, the first is done before the second counts.
+        counted, both = grants.admin_count, Meeting(2)
+
+        async def dawdling(*args, **kwargs):
+            result = await counted(*args, **kwargs)
+            await both.arrive()
+            return result
+
+        monkeypatch.setattr(grants, "admin_count", dawdling)
+
+        answers = await asyncio.gather(
+            client.delete(f"/api/auth/tuples/{b_row['id']}", headers=a),
+            client.delete(f"/api/auth/tuples/{a_row['id']}", headers=b),
+        )
+
+        assert sorted(r.status_code for r in answers) == [204, 409], [r.text for r in answers]
+        async with SessionLocal() as session:
+            admins = (
+                (
+                    await session.execute(
+                        select(Grant).where(Grant.club_id == club, Grant.relation == Relation.ADMIN)
+                    )
+                )
+                .scalars()
+                .all()
+            )
+        assert len(admins) == 1
 
     async def test_a_person_can_organize_two_clubs(self, client, caplog):
         """Story A-8: a second club no longer fails because of the first; removing one
@@ -542,8 +643,18 @@ class TestOrganizers:
         await make_user("cm-otto@example.org")
         otto = await _headers(client, caplog, "cm-otto@example.org")
 
+        await _add(client, first_admin, "cm-otto@example.org", first)
         await _write(client, first_admin, "cm-otto@example.org", "manager", f"club:{first}")
-        row = await _write(client, second_admin, "cm-otto@example.org", "manager", f"club:{second}")
+        # In the first club already: the second club's role waits for Otto's yes (V-15).
+        invited = await client.post(
+            "/api/auth/tuples",
+            headers=second_admin,
+            json={"user": "cm-otto@example.org", "relation": "manager", "object": f"club:{second}"},
+        )
+        assert invited.status_code == 202, invited.text
+        accepted = await client.post(f"/api/me/memberships/{second}/accept", headers=otto)
+        assert accepted.status_code == 200, accepted.text
+        row = await _my_tuple(client, otto, "manager", second)
 
         managed = {i for i, e in (await _mine(client, otto)).items() if e["may_manage"]}
         assert managed == {first, second}

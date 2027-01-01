@@ -125,8 +125,10 @@ mounts it: `compose.yaml` fixes `SBL_DEV_LOGIN=false` and builds the SPA without
 switcher, and no line in `.env` changes that (decided 2026-10-28 — the stack runs
 production and staging). The dev login is for `tilt up` and `scripts/dev-stack.sh`.
 
-Without it, sign in by one-time code: with no SMTP configured the code is written to the
-api log (`docker compose … logs api`). `SBL_ADMIN_EMAILS=["you@example.com"]` makes an
+Without it, sign in by one-time code. The API does not start without `SBL_SMTP_HOST`
+unless `.env` says `SBL_DEBUG=true` — on a machine of your own only: then the code is
+written to the api log (`docker compose … logs api`); or turn on the `mailpit` profile as
+staging does (`docs/deploy-server.md` § Staging's mailbox). `SBL_ADMIN_EMAILS=["you@example.com"]` makes an
 address admin on its first sign-in. Note that the seed prints a ready admin token for
 curl to the `db-setup` log — signed with your `SBL_JWT_SECRET`, valid for its lifetime.
 

@@ -697,14 +697,14 @@
           },
           "decide-claims": {
             "for": [
-              "ORGANIZERS",
+              "admin",
               "treasurer"
             ],
             "feature": "payments",
             "routes": [
               "GET /api/claims/pending"
             ],
-            "note": "The world's claim is the club's, so an event's purse has no approve route to stand on in the check."
+            "note": "The event's purse: its treasurer — the host club's included — and its admin, not its manager (REVIEW_2026-11 1.2). The world's claim is the club's, so an event's purse has no approve route to stand on in the check."
           }
         }
       },

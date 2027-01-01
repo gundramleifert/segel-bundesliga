@@ -11,7 +11,7 @@ from fastapi.responses import JSONResponse
 from fastapi.routing import APIRoute, iter_route_contexts
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from app import mcp
+from app import mail, mcp
 from app.auth import requires_sign_in
 from app.background import run_once_across_processes
 from app.config import settings
@@ -65,6 +65,7 @@ from app.tracking.service import position_publisher
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
+    mail.require_mail_server()
     # Every API process hears every other's changes (issue #100, `app/live.py`): the live
     # relay over Postgres NOTIFY, and what the storage learned of a key it changed.
     relay = Relay(hub, asyncpg_dsn())

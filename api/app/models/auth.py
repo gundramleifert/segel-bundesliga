@@ -22,15 +22,17 @@ This module is the data; the questions are asked through `app/authz.py`, the one
 
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import date, datetime
 from enum import StrEnum
 from typing import TYPE_CHECKING, NamedTuple
 
 from sqlalchemy import (
     Boolean,
     CheckConstraint,
+    Date,
     DateTime,
     ForeignKey,
+    Index,
     String,
     UniqueConstraint,
     and_,
@@ -38,7 +40,7 @@ from sqlalchemy import (
 from sqlalchemy.ext.hybrid import hybrid_property
 from sqlalchemy.orm import Mapped, mapped_column, relationship, selectinload
 
-from app.models.base import Base, TimestampMixin, reading
+from app.models.base import Base, TimestampMixin, reading, utcnow
 
 if TYPE_CHECKING:
     from app.models.competition import Event, Series
@@ -562,6 +564,26 @@ class LoginCode(Base, TimestampMixin):
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
     attempts: Mapped[int] = mapped_column(default=0)
     consumed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), default=None)
+    # A registration's name and date of birth (Story Z-4), kept here until the code is
+    # redeemed — only then is there an account to carry them — and deleted with the code
+    # when it never is (`app/services/retention.py`).
+    first_name: Mapped[str | None] = mapped_column(String(80), default=None)
+    last_name: Mapped[str | None] = mapped_column(String(80), default=None)
+    birth_date: Mapped[date | None] = mapped_column(Date, default=None)
+
+
+class SignInAttempt(Base):
+    """One code or registration asked for, counted against its address and its client
+    (Stories Z-1, Z-4; `app/services/sign_in_limits.py`). ``key`` is a keyed hash of
+    either — never the address itself. Kept a day, the longest window
+    (`app/services/retention.py`)."""
+
+    __tablename__ = "sign_in_attempt"
+    __table_args__ = (Index("ix_sign_in_attempt_key_created_at", "key", "created_at"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    key: Mapped[str] = mapped_column(String(64))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
 
 class PasswordCredential(Base, TimestampMixin):

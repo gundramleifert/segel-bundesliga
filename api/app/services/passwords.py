@@ -28,7 +28,7 @@ from functools import cache
 
 from argon2 import PasswordHasher
 from argon2.exceptions import InvalidHashError, VerificationError
-from sqlalchemy import select
+from sqlalchemy import case, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.auth import Identity, IdentityProvider, PasswordCredential, User
@@ -107,18 +107,51 @@ async def credential_of(session: AsyncSession, user_id: int) -> PasswordCredenti
 
 async def _check(session: AsyncSession, user: User, row: PasswordCredential, password: str) -> bool:
     """Verify against one account's credential, counting a failure and locking on every
-    fifth. While locked, even the right password fails — and still pays for a verify."""
+    fifth. While locked, even the right password fails — and still pays for a verify.
+
+    The attempt is counted in the database **before** the password is checked, and only
+    while the account is not locked; the statement that counts the fifth sets the lock.
+    Requests arriving at once are each counted, and none gets past the lock (Z-9). A right
+    password then clears the count again."""
     now = datetime.now(UTC)
-    locked = (row.locked_until or now) > now
-    if not await _verify(row.hash, password) or locked:
-        if not locked:
-            row.failed_attempts += 1
-            if row.failed_attempts % FAILURES_PER_LOCK == 0:
-                step = min(row.failed_attempts // FAILURES_PER_LOCK, len(LOCK_STEPS)) - 1
-                row.locked_until = now + LOCK_STEPS[step]
-                audit(session, EntityType.USER, user.id, "password_locked", user)
+    attempt = PasswordCredential.failed_attempts + 1
+    lock = case(
+        (attempt % FAILURES_PER_LOCK != 0, PasswordCredential.locked_until),
+        *(
+            (attempt == FAILURES_PER_LOCK * (i + 1), now + step)
+            for i, step in enumerate(LOCK_STEPS[:-1])
+        ),
+        else_=now + LOCK_STEPS[-1],
+    )
+    counted = (
+        await session.execute(
+            update(PasswordCredential)
+            .where(
+                PasswordCredential.id == row.id,
+                or_(
+                    PasswordCredential.locked_until.is_(None),
+                    PasswordCredential.locked_until <= now,
+                ),
+            )
+            .values(failed_attempts=attempt, locked_until=lock)
+            .returning(PasswordCredential.failed_attempts)
+            .execution_options(synchronize_session=False)
+        )
+    ).scalar_one_or_none()
+    await session.commit()
+    right = await _verify(row.hash, password)
+    if counted is None or not right:
+        if counted is not None and counted % FAILURES_PER_LOCK == 0:
+            audit(session, EntityType.USER, user.id, "password_locked", user)
+        await session.refresh(row)
         return False
-    clear_failures(row)
+    await session.execute(
+        update(PasswordCredential)
+        .where(PasswordCredential.id == row.id)
+        .values(failed_attempts=0, locked_until=None)
+        .execution_options(synchronize_session=False)
+    )
+    await session.refresh(row)
     if _hasher.check_needs_rehash(row.hash):
         row.hash = await _hash(password)
     return True

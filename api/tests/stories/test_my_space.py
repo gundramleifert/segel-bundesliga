@@ -251,14 +251,23 @@ class TestMySpace:
         )
         assert _needs(_context(await _mine(client, treasurer), "club", club)) == {"claims": 1}
 
+        event_treasurer = await login(
+            client,
+            caplog,
+            f"z8-evtreasurer-{_tag()}@example.com",
+            Grant(relation=Relation.TREASURER, event_id=event),
+        )
+        assert _needs(_context(await _mine(client, event_treasurer), "event", event)) == {
+            "claims": 1
+        }
+        # The event's manager sets it up; the claim is not theirs to decide (F-3).
         manager = await login(
             client,
             caplog,
             f"z8-evmanager-{_tag()}@example.com",
             Grant(relation=Relation.MANAGER, event_id=event),
         )
-        # The event's own organizer hears about its setup too (Z-10) — here the claim.
-        assert _needs(_context(await _mine(client, manager), "event", event))["claims"] == 1
+        assert "claims" not in _needs(_context(await _mine(client, manager), "event", event))
 
         assert _needs(_context(await _mine(client, helper), "event", event)) == {}
 

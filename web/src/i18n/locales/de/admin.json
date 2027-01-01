@@ -374,6 +374,7 @@
     "statusFilter": "Sportlicher Stand"
   },
   "access": {
+    "invited": "Eingeladen — die Rolle gilt, sobald die Person unter Meine Vereine annimmt.",
     "title": "Personen",
     "hint": "Wer diese Veranstaltung durchführt: Organisation, Wettfahrtleitung und Jury. Die Organisation kann hier Personen hinzufügen und entfernen.",
     "empty": "Für diese Veranstaltung ist noch niemand benannt — die Geschäftsstelle kann trotzdem handeln, bei einer Veranstaltung außerhalb einer Serie auch der Vorstand (Admins) des ausrichtenden Vereins.",

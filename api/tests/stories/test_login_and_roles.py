@@ -725,8 +725,8 @@ class TestOrganizers:
         assert deleted.status_code == 204, deleted.text
 
     async def test_a_clubs_admin_names_anyone_its_manager_nobody(self, client, caplog, ids):
-        """On the club itself its admin writes tuples — an organizer for any account,
-        who then is a member too (Story A-8). The manager decides
+        """On the club itself its admin writes tuples — an organizer for someone outside
+        the club is an invitation (Story A-8, REVIEW_2027-01 B.1). The manager decides
         who sails, not who belongs, so they cannot write here at all."""
         headers = await _admin_headers(client, caplog)
         club = ids.club("byc")
@@ -746,8 +746,8 @@ class TestOrganizers:
         assert _problem_code(refused) == "tuple-forbidden"
 
         written = await client.post("/api/auth/tuples", headers=orga, json=body)
-        assert written.status_code == 201, written.text
-        assert written.json()["relation"] == "manager"
+        assert written.status_code == 202, written.text
+        assert (written.json()["kind"], written.json()["relation"]) == ("invited", "manager")
 
         model = (await client.get("/api/auth/model", headers=headers)).json()
         by_type = {entry["type"]: entry["relations"] for entry in model["types"]}
@@ -755,7 +755,10 @@ class TestOrganizers:
         assert by_type["club"] == ["admin", "manager", "treasurer"]
         me = (await client.get("/api/auth/me", headers=orga)).json()
         assert sorted(me["roles"]) == [Role.CLUB_ADMIN, Role.TEAM_MANAGER]
-        await client.delete(f"/api/auth/tuples/{written.json()['id']}", headers=orga)
+        # The stranger declines; the seeded club is left as it was.
+        stranger = await _headers(client, caplog, "stranger@example.org")
+        declined = await client.delete(f"/api/me/memberships/{club}", headers=stranger)
+        assert declined.status_code == 204, declined.text
 
     async def test_an_event_manager_sets_up_but_its_admin_names_the_people(
         self, client, caplog, ids

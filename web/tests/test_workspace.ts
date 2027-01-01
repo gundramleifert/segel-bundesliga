@@ -86,11 +86,13 @@ describe("Story Z-10: the sections each person of §5 has", () => {
     expect(sectionsFor("club", [Relation.treasurer])).toEqual(["overview", "decide-claims", "payment-runs", "bank-account"]);
   });
 
-  test("the event manager of act 3: set-up, race day and both kinds of claims, no editorial", () => {
+  test("the event manager of act 3: set-up, race day and their own claims, no editorial", () => {
     const groups = sidebar("event", [Relation.manager]);
     expect(groups.map((g) => g.key)).toEqual([null, "setup", "raceday", "money"]);
     expect(sectionsFor("event", [Relation.manager])).not.toContain("news");
-    expect(groups.find((g) => g.key === "money")?.sections).toEqual(["my-claims", "decide-claims"]);
+    // Deciding claims is the treasurer's, not the manager's (REVIEW_2026-11 1.2).
+    expect(groups.find((g) => g.key === "money")?.sections).toEqual(["my-claims"]);
+    expect(sectionsFor("event", [Relation.treasurer])).toContain("decide-claims");
     // Issue #37: the event's tuples are its admin's, results and trackers its race
     // committee's — a manager starts and closes the day, nothing the server refuses.
     expect(groups.find((g) => g.key === "setup")?.sections).toEqual([

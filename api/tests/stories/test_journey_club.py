@@ -110,8 +110,11 @@ class TestANewClubRunsItself:
             headers=club_admin,
             json={"user": manager_email, "relation": "manager", "object": f"club:{club_id}"},
         )
-        assert named.status_code == 201, named.text
+        # Outside the club: an invitation, the role held once accepted (REVIEW_2027-01 B.1).
+        assert named.status_code == 202, named.text
         team_manager = auth_headers(await login_as(client, manager_email, caplog))
+        accepted = await client.post(f"/api/me/memberships/{club_id}/accept", headers=team_manager)
+        assert accepted.status_code == 200, accepted.text
 
         step("J-2.8", "the team manager applies for the series")
         series_id = ids.series("junioren-2026")

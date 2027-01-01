@@ -131,7 +131,7 @@ sequenceDiagram
 | J-3.11 | on record, no account | V-4 | club admin | a person of the club with an address and no account — an active member at once (a new person is in no club) |
 | J-3.12 | on record, no account | V-16 | club admin | an invitation mailed from the person's row — a one-use link for 14 days |
 | J-3.13 | invited by the club | V-16 | person | an account with the address verified by the link, linked to the club's person record; the membership `active` — account first, then the club; signed in |
-| J-3.2 | main | Z-4 | person | an account exists, its address only claimed; a code is mailed — the same answer for a known address |
+| J-3.2 | main | Z-4 | person | a code is mailed, name and date of birth waiting with it — no account until it is redeemed; the same answer for a known address |
 | J-3.3 | main | Z-4 | person | the address is verified; the account has its own person record (#40), no role and no club |
 | J-3.4 | password | Z-9 | person | a password is set; signing in with it gives a token |
 | J-3.5 | main | Z-5 | club admin | an active membership of the person — at once, no acceptance step while they are in no other club |

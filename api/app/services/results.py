@@ -168,6 +168,7 @@ async def record_results(
     conflict — but the state about to be discarded is written to ``AuditLog`` first (WL-2:
     "the overridden status is not lost but logged").
     """
+    await race_state.hold(session, event, race)
     race_state.guard_result_entry(race)
     await race_state.refuse_if_another_is_running(session, event, race)
 

@@ -885,14 +885,27 @@ or email), so that **the operator does not have to manage identities**.
 Acceptance criteria:
 - Google and Microsoft via verification of their ID token; email via a one-time code.
 - The code is valid for ten minutes, can be used only once, and is locked after five failed
-  attempts.
+  attempts. Each attempt is counted in the database before the code is checked, so
+  attempts sent at the same moment are each counted and none gets past the fifth.
 - It is stored only as a hash in the database.
 - All paths lead to the **same** account, linked via the verified email address — a
   password ([Z-9](#z-9--sign-in-with-a-password)) is one more path to it.
 - The response does not reveal whether an account exists for an address.
+- **A few codes per address and per client, then a wait** (REVIEW_2027-01 B.2): by default
+  5 in a quarter of an hour and 20 a day per address, 30 and 200 per client
+  (`SBL_SIGN_IN_PER_*`, 0 switches one off). Beyond them `429 sign-in-limited`, checked
+  before anything is hashed or mailed, and for an address without an account alike.
+  Counted in Postgres, so the limits hold across the API's processes; registrations
+  ([Z-4](sailor.md#z-4--register-yourself)) count the same.
+- **A code reaches the log only in development** (`SBL_DEBUG`, the default on a
+  developer's machine): elsewhere the API does not start without `SBL_SMTP_HOST`, and a
+  mail it cannot send writes no code to the log (REVIEW_2027-01 B.6).
 - Accounts are created by creation, import, or **explicit registration** ([Z-4](sailor.md#z-4--register-yourself)) — not silently when signing in with an unknown address.
 
-Tests: `api/tests/stories/test_login_and_roles.py::TestSigningIn`
+Tests: `api/tests/stories/test_login_and_roles.py::TestSigningIn`,
+`api/tests/stories/test_sign_in_limits.py::TestFailuresAtOnce`,
+`api/tests/stories/test_sign_in_limits.py::TestLimits`,
+`api/tests/stories/test_sign_in_limits.py::TestNoMailServer`
 
 ### Z-9 ● Sign in with a password
 As a **sailor** I want to **sign in with a password I set myself**, so that **I am not
@@ -916,7 +929,8 @@ Acceptance criteria:
   tell either.
 - **After 5 failures the account locks**, for 1, then 5, then 15 minutes. A wrong current
   password when changing it counts too. A successful sign-in by password or by code
-  clears the count.
+  clears the count. Failures sent at the same moment are each counted (in the database,
+  before the password is checked), and none gets past the lock.
 - **Changing** a password requires the current one; **removing** it leaves the one-time
   code as the way in — which is why removing is never refused as "the last way in": the
   code is always one.
@@ -937,7 +951,8 @@ Keycloak or Apple is one setting instead of code; **passkeys** (py_webauthn) as 
 (HIBP range API, never live in tests); per-IP limits if deployment shows the need.
 Manage2Sail sign-in: see `docs/findings.md` §4.
 
-Tests: `api/tests/stories/test_password_login.py`
+Tests: `api/tests/stories/test_password_login.py`,
+`api/tests/stories/test_sign_in_limits.py::TestFailuresAtOnce`
 
 ### B-9 ◐ Find legal notice and privacy policy
 As a **visitor** I want to **reach the legal notice and the privacy policy from every page**,
@@ -967,8 +982,9 @@ Acceptance criteria:
   position data, processing agreements, a takedown route — appear as marked open questions,
   and the privacy page carries a draft banner until it has been reviewed.
 - **Retention periods** (decided 2026-11-07), stated on the privacy page and kept: one-time
-  codes 7 days after they expire and the audit log after 3 years, deleted by
-  `app/services/retention.py` once a day; the request log 14 days, in journald on the host
+  codes 7 days after they expire, a counted request for a code or a registration (a keyed
+  hash of the address and of the client, Stories Z-1, Z-4) after a day, and the audit log
+  after 3 years, deleted by `app/services/retention.py` once a day; the request log 14 days, in journald on the host
   (`deploy/compose/compose.yaml`, `docs/deploy-server.md`); waivers and scans 3 years after
   the season (§ 195 BGB); claims and receipts 10 years (§ 147 AO).
 - **Publishing names rests on legitimate interest** (Art. 6(1)(f), decided 2026-11-07),
@@ -982,7 +998,8 @@ Acceptance criteria:
 Frontend: `web/src/pages/LegalNotice.tsx`, `web/src/pages/Privacy.tsx`,
 `web/src/components/LegalText.tsx`
 
-Tests: `api/tests/stories/test_retention.py::test_old_login_codes_and_audit_rows_are_deleted_recent_ones_kept`
+Tests: `api/tests/stories/test_retention.py::test_old_login_codes_and_audit_rows_are_deleted_recent_ones_kept`,
+`api/tests/stories/test_retention.py::test_counted_sign_in_requests_go_after_a_day`
 
 Open: The legal review by the association's board, and the placeholder values, are still
 missing — see the open questions rendered on the pages themselves. No routine deletes

@@ -51,6 +51,8 @@ class Settings(BaseSettings):
         return url
 
     cors_origins: list[str] = ["http://localhost:5173"]
+    # A developer's machine: on (the default), a mail without SBL_SMTP_HOST is written to
+    # the log; off (the Compose stack), the API does not start without one (`app/mail.py`).
     debug: bool = True
 
     # Where runtime uploads (sailor photos, club crests, ...) are stored on local disk. A
@@ -90,7 +92,8 @@ class Settings(BaseSettings):
     # In-process — per API process, forgotten at a restart.
     mcp_rate_per_second: float = 10
     mcp_burst: int = 60
-    # OAuth client registrations per client address an hour, per API process (Story S-11).
+    # OAuth client registrations per client address an hour (Story S-11), counted in
+    # Postgres across the API's processes; 0 is no limit (the tests).
     mcp_registrations_per_hour: int = 20
 
     # Development aid: issues access tokens without verification (app/routers/dev.py).
@@ -127,6 +130,14 @@ class Settings(BaseSettings):
     # shows at once; the window bounds only a write in another process. 0 turns it off.
     public_cache_seconds: float = 5.0
     otp_max_attempts: int = 5
+    # How many sign-in codes and registrations one address, and one client address, may ask
+    # for in a quarter of an hour and in a day (Stories Z-1, Z-4). Counted in Postgres, so
+    # they hold across the API's processes; 0 switches one off (the tests, the e2e stacks).
+    # A client is the address the API sees — behind proxies, the one they pass on.
+    sign_in_per_address_15min: int = 5
+    sign_in_per_address_day: int = 20
+    sign_in_per_client_15min: int = 30
+    sign_in_per_client_day: int = 200
 
     # Accounts normally arise through creation or import, not through login.
     # This affects the **implicit** creation when logging in with an unknown address

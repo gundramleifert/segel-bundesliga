@@ -68,6 +68,10 @@ export SBL_DEV_LOGIN=true
 # without verification at all, it is not the weak link. Set SBL_JWT_SECRET to override.
 export SBL_JWT_SECRET="${SBL_JWT_SECRET:-dev-stack-throwaway-not-a-secret}"
 export UV_CACHE_DIR="${UV_CACHE_DIR:-${TMPDIR:-/tmp}/uv-cache}"
+# Every browser test signs in from this one machine: the sign-in limits (Stories Z-1, Z-4)
+# are off here, as in the pytest suite.
+export SBL_SIGN_IN_PER_ADDRESS_15MIN=0 SBL_SIGN_IN_PER_ADDRESS_DAY=0
+export SBL_SIGN_IN_PER_CLIENT_15MIN=0 SBL_SIGN_IN_PER_CLIENT_DAY=0
 # Mail goes to compose.dev.yml's Mailpit, as staging's goes to its own: the browser journeys
 # (`e2e/mailbox.ts`) register and sign in the real way, reading the code from Mailpit's API,
 # and run unchanged against staging (scripts/staging-journeys.sh).

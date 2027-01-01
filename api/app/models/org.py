@@ -325,6 +325,10 @@ class ClubMembership(Base, TimestampMixin):
     # The person record was made for the invitation: withdrawing it takes the record too —
     # a club must not leave strangers' addresses behind.
     created_for_invitation: Mapped[bool] = mapped_column(default=False)
+    # The club role an invitation carries (Stories A-8, V-15): the club's admin named
+    # someone outside the club `manager` or `admin`; it is granted when they accept, by
+    # `participation.activate`, not before — the person's consent, not the granter's.
+    invited_role: Mapped[str | None] = mapped_column(String(16), default=None)
 
     person: Mapped[Person] = relationship(back_populates="club_memberships")
 
