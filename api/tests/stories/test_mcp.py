@@ -20,7 +20,7 @@ from app import mcp
 from app.db import SessionLocal
 from app.main import app, mcp_endpoints
 from app.mcp_areas import area_keys, area_operations, area_target
-from app.models import AuditLog, PersonalToken, TokenScope
+from app.models import AuditLog, Club, PersonalToken, TokenScope
 from app.models.auth import Role
 from app.models.base import utcnow
 from app.services import personal_tokens, token_scope
@@ -947,6 +947,38 @@ class TestAppliesTo:
         )
         assert theirs["isError"] and "token-scope-outside" in text(theirs)
         assert "my_clubs" not in await tools(client, token, "club")
+
+    async def test_a_name_outside_the_object_is_not_told(self, client, caplog, endpoint, ids):
+        """S-11 (review B.12): the name check's refusal names the object only where it lies
+        in the token's object — a club token is not told the name of another club's member,
+        though the person behind it may read them."""
+        headers = await admin(client, caplog, f"mcp-scope-{uuid4().hex[:6]}@example.com")
+        mine, other = sorted(ids._clubs.values())[:2]
+        secret = f"Outsider{uuid4().hex[:6]}"
+        made = await client.post(
+            "/api/admin/people",
+            headers=headers,
+            json={
+                "first_name": secret,
+                "last_name": "Elsewhere",
+                "email": f"{secret.lower()}@example.com",
+                "club_id": other,
+            },
+        )
+        assert made.status_code == 201, made.text
+        token = (await narrowed_token(client, headers, "club", mine)).json()["token"]
+        arguments = {"club_id": mine, "club": "x", "person_id": made.json()["id"]}
+        async with SessionLocal() as session:
+            arguments["club"] = (await session.get(Club, mine)).name
+        refused = await call(
+            client,
+            "remove_club_member",
+            {**arguments, "person": "Someone Else"},
+            token=token,
+            area="club",
+        )
+        assert refused["isError"] and "mcp-object-mismatch" in text(refused), text(refused)
+        assert secret not in text(refused)
 
     async def test_every_operation_of_a_narrowed_area_is_placed_or_refused(self):
         """S-11, the ratchet: per area with a kind, the operations that cannot be narrowed
