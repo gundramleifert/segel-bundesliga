@@ -44,4 +44,10 @@ HEALTHCHECK --interval=10s --timeout=3s --start-period=20s --retries=5 \
 # are computed in Python, CPU-bound, so one process queues a matchday's spectators. The
 # processes hear each other's live changes over Postgres NOTIFY (app/live.py), and one of
 # them runs the periodic loops, the holder of an advisory lock (app/background.py).
-CMD ["sh", "-c", "exec uvicorn app.main:app --host 0.0.0.0 --port 8000 --proxy-headers --forwarded-allow-ips '*' --workers \"${SBL_API_WORKERS:-2}\""]
+#
+# X-Forwarded-For is believed only from Docker's private networks, where the web container's
+# Caddy sits (it resolves the visitor's address and sends just that, deploy/compose/Caddyfile);
+# the api's port is published nowhere. Not '*' (REVIEW_2027-01 B.4): the address is what
+# per-visitor limits count. SBL_FORWARDED_ALLOW_IPS for a network outside these ranges.
+ENV SBL_FORWARDED_ALLOW_IPS="172.16.0.0/12,192.168.0.0/16,10.0.0.0/8"
+CMD ["sh", "-c", "exec uvicorn app.main:app --host 0.0.0.0 --port 8000 --proxy-headers --forwarded-allow-ips \"$SBL_FORWARDED_ALLOW_IPS\" --workers \"${SBL_API_WORKERS:-2}\""]
