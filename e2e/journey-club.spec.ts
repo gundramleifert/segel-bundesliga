@@ -188,15 +188,21 @@ describeJourney("J-2: a new club gets going and runs itself", () => {
     });
 
     await step("J-2.10", "a visitor finds the club in the list and opens its page — it shows the series", async () => {
-      await visitor.goto("/clubs");
-      await visitor.getByTestId("clubs-search-input").fill(CLUB.name);
-      await visitor.getByTestId(`club-card-${clubId}`).click();
-      await expect(visitor).toHaveURL(new RegExp(`/clubs/${clubId}$`));
-      await expect(visitor.getByTestId("club-title")).toHaveText(CLUB.name);
+      // Someone who has not looked before: a guest's browser keeps the club list it was
+      // given for 30 s and may show it a minute longer (`app/http_cache.py`, REVIEW_2027-01
+      // L.7), so the visitor of J-2.8, who was told "no match" moments ago, is told so
+      // again. On the stack's clock this went unseen (docs/gotchas).
+      const newcomer = await browserOf(browser, baseURL!, async () => {});
+      await newcomer.goto("/clubs");
+      await newcomer.getByTestId("clubs-search-input").fill(CLUB.name);
+      await newcomer.getByTestId(`club-card-${clubId}`).click();
+      await expect(newcomer).toHaveURL(new RegExp(`/clubs/${clubId}$`));
+      await expect(newcomer.getByTestId("club-title")).toHaveText(CLUB.name);
       // Info names the series it sails in; Competition carries its acts (Story B-11).
-      await expect(visitor.getByTestId("club-glance-series")).toContainText(series.name);
-      await visitor.getByTestId("club-competition-tab").click();
-      await expect(visitor.getByTestId("club-teams-section")).toContainText(series.name);
+      await expect(newcomer.getByTestId("club-glance-series")).toContainText(series.name);
+      await newcomer.getByTestId("club-competition-tab").click();
+      await expect(newcomer.getByTestId("club-teams-section")).toContainText(series.name);
+      await newcomer.context().close();
     });
 
     for (const p of [office, chair, sport]) await p.context().close();

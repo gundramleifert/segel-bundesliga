@@ -223,13 +223,18 @@ describeJourney("J-6: from a sailed race to the report and the press release", (
         await expect(desk.getByTestId("admin-post-publish-button")).toBeVisible();
         await expect(desk.getByTestId("admin-post-view-link")).toHaveCount(0);
         // A draft: its address answers nothing, a visitor following it is told the page is
-        // not there (Story B-27), and the league's news does not list it.
+        // not there (Story B-27), and the league's news does not list it. A passer-by, not
+        // the visitor of J-6.8: a guest's browser keeps the news list it was given for 30 s
+        // and may show it a minute longer (`app/http_cache.py`, REVIEW_2027-01 L.7), so whoever
+        // looks now would still be shown it without the report then (docs/gotchas).
         expect((await request.get(`/api/posts/${post.slug}`)).status()).toBe(404);
-        await visitor.goto(`/${LEAGUE}/news/${post.slug}`);
-        await expect(visitor.getByTestId("site-not-found")).toBeVisible();
-        await visitor.goto(`/${LEAGUE}/news`);
-        await expect(visitor.getByTestId("site-news-loading")).toHaveCount(0);
-        await expect(visitor.getByTestId(`site-news-${post.slug}`)).toHaveCount(0);
+        const passerBy = await browserOf(browser, baseURL!);
+        await passerBy.goto(`/${LEAGUE}/news/${post.slug}`);
+        await expect(passerBy.getByTestId("site-not-found")).toBeVisible();
+        await passerBy.goto(`/${LEAGUE}/news`);
+        await expect(passerBy.getByTestId("site-news-loading")).toHaveCount(0);
+        await expect(passerBy.getByTestId(`site-news-${post.slug}`)).toHaveCount(0);
+        await passerBy.context().close();
         return post;
       });
 
