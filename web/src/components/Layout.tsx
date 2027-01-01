@@ -6,6 +6,7 @@ import { DEV_TOOLS } from "../dev/devTools";
 import { RoleSwitcher } from "../dev/RoleSwitcher";
 import { Breadcrumb } from "./Breadcrumb";
 import { HeaderSlotContext } from "./HeaderSlot";
+import { PageSuspense } from "./LazyPage";
 import { DevSwitch } from "./site/DevSwitch";
 import { BAR_SHADE } from "./site/Cards";
 import { GlassFooter } from "./site/Footer";
@@ -32,7 +33,9 @@ export function SiteShell() {
       >
         {t("skipToContent")}
       </a>
-      <Outlet />
+      <PageSuspense>
+        <Outlet />
+      </PageSuspense>
       {/* Gated on the *build* rather than on whether the backend happens to answer
           `/api/dev`: the switcher and the clearance `Layout` leaves for it must never
           disagree — they once did, and the switcher covered the legal links. A build opts
@@ -111,7 +114,9 @@ export function Layout() {
       >
         <div className="mx-auto w-full max-w-6xl">
           <HeaderSlotContext.Provider value={slot}>
-            <Outlet />
+            <PageSuspense>
+              <Outlet />
+            </PageSuspense>
           </HeaderSlotContext.Provider>
         </div>
       </main>
