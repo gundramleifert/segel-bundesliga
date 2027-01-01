@@ -9,6 +9,7 @@ import { GlassFooter } from "./Footer";
 import { TOP_ROW, TopBar } from "./Frame";
 import { Backdrop } from "./Media";
 import { useActiveChapter } from "./settings";
+import { useInView } from "../../lib/useInView";
 
 export type ChapterSpec = {
   id: string;
@@ -115,18 +116,6 @@ function MoreLink({ id, more }: { id: string; more: { to: string; label: string 
       {more.label} <span aria-hidden>→</span>
     </Link>
   );
-}
-
-/** Whether any of the element is on screen. */
-function useInView(ref: React.RefObject<HTMLElement | null>) {
-  const [inView, setInView] = useState(false);
-  useEffect(() => {
-    if (!ref.current) return;
-    const observer = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting));
-    observer.observe(ref.current);
-    return () => observer.disconnect();
-  }, [ref]);
-  return inView;
 }
 
 /** How long a tapped chapter is held at the top while the chapters above it load. */

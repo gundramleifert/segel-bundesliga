@@ -117,6 +117,25 @@ describeStory("B-1/B-14: as a fan I see the series standings", () => {
     await expect(table.getByTestId("site-standings-legend")).toContainText("Requalification");
   });
 
+  test("another year of the archive keeps the table on screen, dimmed, until it arrives", async ({ page }) => {
+    // REVIEW_2027-01 F.15: the page went blank while the other year loaded.
+    await page.goto(STANDINGS);
+    await expect(firstLiga(page)).toHaveCount(18);
+    let release!: () => void;
+    const held = new Promise<void>((resolve) => (release = resolve));
+    await page.route(/\/api\/leagues\/1-liga\?year=2025$/, async (route) => {
+      await held;
+      await route.continue();
+    });
+    await page.getByTestId("site-standings-archive-2025").click();
+    await expect(page).toHaveURL(/\/1-liga\/2025\/standings$/);
+    await expect(page.getByTestId("site-depth-content")).toHaveAttribute("aria-busy", "true");
+    await expect(firstLiga(page)).toHaveCount(18);
+    release();
+    await expect(page.getByTestId("site-depth-content")).toHaveAttribute("aria-busy", "false");
+    await expect(page.getByTestId("site-standings-archive-2025")).toBeVisible();
+  });
+
   test("a series in no league keeps its own page", async ({ page }) => {
     // The Sailing Champions League of the seed is in no league, so there is no league
     // page to send it to (Story B-16).
@@ -343,6 +362,22 @@ describeStory("B-13: one row of navigation names the leagues", () => {
     await expect(page.getByTestId("site-season-act").first()).toBeVisible();
     await follow(page, "league-junioren-liga");
     await expect(page).toHaveURL(/\/junioren-liga$/);
+  });
+
+  test("a page asks for its own league's year, the footer for the others only when near", async ({ page }) => {
+    // REVIEW_2027-01 L.9: every page used to fetch all four `/api/leagues/{slug}` for the
+    // footer's next acts, whether anyone scrolled down to them or not.
+    const asked = new Set<string>();
+    page.on("request", (r) => {
+      const slug = new URL(r.url()).pathname.match(/^\/api\/leagues\/([^/]+)$/)?.[1];
+      if (slug) asked.add(slug);
+    });
+    await page.goto(STANDINGS);
+    await expect(page.getByTestId("site-standings-table").first()).toBeVisible();
+    await page.waitForLoadState("networkidle");
+    expect([...asked]).toEqual(["1-liga"]);
+    await page.getByTestId("site-footer").scrollIntoViewIfNeeded();
+    await expect.poll(() => asked.has("2-liga")).toBe(true);
   });
 
   test("a new page opens at its top", async ({ page }) => {

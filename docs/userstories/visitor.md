@@ -510,7 +510,8 @@ Acceptance criteria:
   the account menu's in the top row, on every page, so a second copy at the foot only
   repeated it. On a chapter page the
   dots step aside while the footer is on screen. The internal screens keep the light
-  footer.
+  footer. Each league's act in it needs that league's year, so the footer asks for them only
+  once it comes near the screen — a page loads the league it shows, not all four (L.9).
 - **The league's name in the sub-menu is its overview** — there is no entry *Overview*
   beside it (it said the same twice).
 - **A chapter is as tall as its content** and the page scrolls freely: chapters that
@@ -593,7 +594,8 @@ Acceptance criteria:
   relegation and requalification marked on the row's edge and named in a legend, where
   the league's rules say so — the 1. Liga's 15–18 and the 2. Liga's 13–18 *requalify* in
   the DSL-Pokal, nobody goes straight down (corrected 2026-12-22 by the league office: the
-  1. Liga's last four were marked *relegation*, the DSL-Pokal's name in the league's first years); the archive by year at `/:league/:year/standings`), `/:league/season`
+  1. Liga's last four were marked *relegation*, the DSL-Pokal's name in the league's first years); the archive by year at `/:league/:year/standings`, where another year keeps the one on
+  screen, dimmed, until it arrives — the page never goes blank, F.15), `/:league/season`
   (every act, expanding to its venue, host and links into its tabs), `/:league/clubs`,
   `/:league/notice-board`, `/:league/news`, `/:league/media`, `/:league/press`,
   `/:league/about`, and `/about` for the association.

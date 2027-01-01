@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 
@@ -7,6 +8,7 @@ import { useAssociation, useLocalized } from "../../content";
 import { eventDates } from "../../lib/format";
 import { href, type Act } from "../../lib/site";
 import { useActTitle, useCurrentActs } from "./acts";
+import { useInView } from "../../lib/useInView";
 import { Card, CardRow, TextCard } from "./Cards";
 import { SapAttribution } from "../SapAttribution";
 import { useLeagues } from "./Frame";
@@ -20,12 +22,16 @@ export function GlassFooter() {
   const localized = useLocalized();
   const leagues = useLeagues();
   const association = useAssociation().data;
-  const acts = useCurrentActs(leagues);
+  // Each league's next act needs that league's year; asked for only when the footer comes
+  // near the screen, not by every page that has a footer (REVIEW_2027-01 L.9).
+  const ref = useRef<HTMLElement>(null);
+  const near = useInView(ref, { once: true, rootMargin: "600px" });
+  const acts = useCurrentActs(near ? leagues : []);
   const link = "text-muted hover:text-foreground hover:underline";
   return (
     // Darkened but not blurred: a blur here would make the footer a backdrop root, and its
     // cards' own glass could then blur nothing but this shade (docs/gotchas).
-    <footer className="relative bg-background/70 text-sm text-foreground" data-testid="site-footer">
+    <footer ref={ref} className="relative bg-background/70 text-sm text-foreground" data-testid="site-footer">
       <div data-column className="mx-auto max-w-6xl space-y-4 px-4 py-10">
         <CardRow columns={4} testId="site-footer-leagues">
           {leagues.map((league, i) => {

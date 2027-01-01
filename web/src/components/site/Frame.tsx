@@ -302,13 +302,16 @@ type DepthProps = {
   /** The sub-menu, instead of the league's pages — a matchday's tabs; `false` for none,
    *  as the association's article has (Story R-1). */
   subnav?: ReactNode;
+  /** The content is an earlier answer while the next is on its way (another year): it
+   *  stays, dimmed, rather than the page going blank (REVIEW_2027-01 F.15). */
+  busy?: boolean;
 };
 
 /** The frame of a page behind a chapter: the page's own picture fixed behind the whole
  *  page — as behind the chapters, so a page deeper is no break in style — the rows, the
  *  kicker, the title and the content on it, in the chapters' cards (`Cards.tsx`); what
  *  needs close reading sits on a `Panel`. The title is the page's one `h1`. */
-export function DepthPage({ league, title, kicker, photo, children, subnav }: DepthProps) {
+export function DepthPage({ league, title, kicker, photo, children, subnav, busy = false }: DepthProps) {
   // The page's name for the browser's tab (`lib/title.ts`), as a `PageHeader` publishes it.
   usePublishTitle(title);
   return (
@@ -324,7 +327,13 @@ export function DepthPage({ league, title, kicker, photo, children, subnav }: De
         {kicker && <p className="text-xs font-semibold uppercase tracking-widest text-muted" data-testid="site-kicker">{kicker}</p>}
         <h1 className={`mt-2 ${PAGE_TITLE}`}>{title}</h1>
       </header>
-      <main id="content" data-column className="relative mx-auto max-w-6xl px-4 pb-16">
+      <main
+        id="content"
+        data-column
+        aria-busy={busy}
+        data-testid="site-depth-content"
+        className={`relative mx-auto max-w-6xl px-4 pb-16 transition-opacity ${busy ? "opacity-60" : ""}`}
+      >
         {children}
       </main>
       <GlassFooter />
