@@ -13,7 +13,7 @@
  *   (`EventSource` does that, with the `retry:` the server sent). The table stays on
  *   screen; only the badge changes.
  * - `"off"` — repeated failures, or the server refused the stream: the hook falls back to
- *   **polling** every {@link POLL_MILLIS} and tries the stream again after
+ *   **polling** every {@link POLL_MILLIS} (resting while the tab is hidden) and tries the stream again after
  *   {@link RETRY_STREAM_MILLIS}. A proxy that buffers streams degrades the page to this;
  *   it never breaks it.
  *
@@ -36,17 +36,33 @@ export const POLL_MILLIS = 20_000;
 /** How long the hook polls before giving the stream another chance. */
 const RETRY_STREAM_MILLIS = 60_000;
 
-interface LiveOptions {
-  /** Called with the payload of every inline frame — today only `positions` (Story L-1),
-   *  the one payload that travels in the stream instead of behind a refetch. */
-  onPositions?: (payload: unknown) => void;
+/** The part of `document` the poll reads — a parameter, so a test can hand in its own. */
+export interface Visibility {
+  readonly visibilityState: DocumentVisibilityState;
+  addEventListener(type: "visibilitychange", listener: () => void): void;
+  removeEventListener(type: "visibilitychange", listener: () => void): void;
 }
 
-export function useLive(
-  topic: string | null,
-  targets: Target[],
-  options: LiveOptions = {},
-): LiveState {
+/** Calls `refetch` every {@link POLL_MILLIS} while the tab is visible, and rests while it is
+ *  hidden (REVIEW_2027-01 F.9): a tab in the background does not ask the server three times a
+ *  minute for a page nobody looks at. Coming back refetches once, since changes may have
+ *  been missed meanwhile. Returns the stop. */
+export function pollWhileVisible(refetch: () => void, doc: Visibility = document): () => void {
+  const visible = () => doc.visibilityState !== "hidden";
+  const timer = setInterval(() => {
+    if (visible()) refetch();
+  }, POLL_MILLIS);
+  const onChange = () => {
+    if (visible()) refetch();
+  };
+  doc.addEventListener("visibilitychange", onChange);
+  return () => {
+    clearInterval(timer);
+    doc.removeEventListener("visibilitychange", onChange);
+  };
+}
+
+export function useLive(topic: string | null, targets: Target[]): LiveState {
   const invalidate = useInvalidate();
   const [state, setState] = useState<LiveState>(topic ? "reconnecting" : "off");
 
@@ -57,8 +73,6 @@ export function useLive(
   targetsRef.current = targets;
   const invalidateRef = useRef(invalidate);
   invalidateRef.current = invalidate;
-  const optionsRef = useRef(options);
-  optionsRef.current = options;
 
   useEffect(() => {
     if (!topic) {
@@ -69,7 +83,7 @@ export function useLive(
     let source: EventSource | null = null;
     let failures = 0;
     let everOpened = false;
-    let poll: ReturnType<typeof setInterval> | null = null;
+    let poll: (() => void) | null = null;
     let retry: ReturnType<typeof setTimeout> | null = null;
 
     // Spread, not passed as one array: `useInvalidate` is variadic, and an array handed
@@ -77,14 +91,14 @@ export function useLive(
     const refetch = () => invalidateRef.current(...targetsRef.current);
 
     function stopPolling() {
-      if (poll) clearInterval(poll);
+      poll?.();
       if (retry) clearTimeout(retry);
       poll = retry = null;
     }
 
     function startPolling() {
       setState("off");
-      poll = setInterval(refetch, POLL_MILLIS);
+      poll = pollWhileVisible(refetch);
       retry = setTimeout(() => {
         stopPolling();
         failures = 0;
@@ -107,13 +121,6 @@ export function useLive(
         everOpened = true;
       };
       stream.addEventListener("change", refetch);
-      stream.addEventListener("positions", (frame) => {
-        try {
-          optionsRef.current.onPositions?.(JSON.parse((frame as MessageEvent).data));
-        } catch {
-          // A frame that does not parse is dropped; the next one is a second away.
-        }
-      });
       stream.onerror = () => {
         failures += 1;
         // CLOSED means the browser gave up (a non-200 answer, a 404 for a draft); anything
