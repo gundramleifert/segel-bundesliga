@@ -67,7 +67,7 @@ export function Sailor() {
       <section data-testid="sailor-lineups-section">
         <h2 className="mb-3 text-lg font-semibold">{t("lineups")}</h2>
         {data.events?.length ? (
-          <ul className="overflow-hidden rounded-xl border border-separator bg-surface">
+          <ul className="overflow-hidden rounded-lg border border-separator bg-surface">
             {data.events.map((entry) => (
               <li key={entry.event.id} className="border-b border-separator last:border-0">
                 <Link

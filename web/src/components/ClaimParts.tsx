@@ -7,6 +7,7 @@ import { errorText } from "../lib/admin";
 import { openFile } from "../lib/files";
 import { dateRange, formatDate, formatMoney } from "../lib/format";
 import { Badge, type BadgeTone } from "./Blocks";
+import { Panel } from "./Panel";
 
 /** The parts of an expense claim both sides of it show — the claimant on "My space"
  * (Stories F-2, F-5) and the manager or treasurer on "Reimbursements" (F-3, F-6).
@@ -83,10 +84,7 @@ export function ClaimItems({
 }) {
   const { t } = useTranslation("space");
   return (
-    <ul
-      data-testid={`${testId}-items`}
-      className="divide-y divide-separator rounded-lg border border-separator bg-surface px-3 text-sm"
-    >
+    <Panel as="ul" shape="list" testId={`${testId}-items`}>
       {claim.items.map((item) => {
         const receipts = claim.documents.filter((doc) => doc.item_id === item.id);
         return (
@@ -119,7 +117,7 @@ export function ClaimItems({
           </li>
         );
       })}
-    </ul>
+    </Panel>
   );
 }
 

@@ -22,6 +22,7 @@ import { Message } from "../../components/Form";
 import { INPUT_CLASS, errorText } from "../../lib/admin";
 import { downloadFile, openFile } from "../../lib/files";
 import { formatDate, fullName } from "../../lib/format";
+import { Panel } from "../../components/Panel";
 
 /** Story S-1: the liability waiver, one statement per competition, from the sailor's own
  * account.
@@ -299,9 +300,8 @@ function CompetitionRow({
     run("scan", () => openFile(getGetWaiverScanUrl(row.confirmation_id!)));
 
   return (
-    <div
-      className="rounded-lg border border-separator bg-surface p-4"
-      data-testid={`${prefix}-${id}`}
+    <Panel
+      testId={`${prefix}-${id}`}
       data-status={row.status}
     >
       <div className="flex flex-wrap items-start justify-between gap-2">
@@ -457,6 +457,6 @@ function CompetitionRow({
       <div className="mt-3">
         <Message testId={`${prefix}-message-${id}`} error={error} success={success} />
       </div>
-    </div>
+    </Panel>
   );
 }
