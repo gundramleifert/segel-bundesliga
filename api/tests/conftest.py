@@ -12,9 +12,20 @@ import hashlib
 import json
 import os
 import tempfile
+from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
+import time_machine
+
+# The suite's world is the seed's: the real seasons up to 2026, the 1. and 2. Liga 2027 as
+# drafts, the practice season in 2026 (`app/practice.py::YEAR`). "This year" is read from
+# the clock (`app/services/series.py::current_year`), so on 2027-01-01 every test that
+# takes 2026 for the current season went red at once, in CI as at a desk. The clock is
+# set to a day of that world instead — still ticking, so durations and expiries work —
+# and moves on when the seed gets a new season.
+TODAY = datetime(2026, 12, 15, 12, 0, tzinfo=UTC)
+time_machine.travel(TODAY, tick=True).start()
 
 # Must come at the very top, not in a fixture: app.config builds its settings on
 # import, and the engine depends on it. Once any test module imports app.config,
