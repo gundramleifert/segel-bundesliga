@@ -7,6 +7,12 @@
     <link rel="icon" type="image/png" href="/icon-192.png" sizes="192x192" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- An article's or a release's preview for readers that run no JavaScript (Story B-28):
+         for those paths Caddy renders this file as a template (deploy/compose/Caddyfile), and
+         the line below becomes the API's head tags for the page (app/services/share.py) — a
+         title before the one after it, description, Open Graph. Served as it is, anywhere
+         else and by Vite, the line is one comment: no "-" "-" ">" in it closes it early. -->
+    <!--{{print "--" ">"}}{{httpInclude (print "/api/share/head?path=" (urlquery .OriginalReq.URL.Path))}}{{print "<" "!--"}}-->
     <title>Deutsche Segel-Liga</title>
     <!-- The theme, before the stylesheet and the app are there (Story B-19): dark unless
          this browser chose light — otherwise every load showed the other colour first.

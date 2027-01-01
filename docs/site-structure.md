@@ -101,7 +101,7 @@ here), *About* (history, board, member clubs → `/about`).
 | `/:league/clubs` | the clubs of each division | — |
 | `/:league/news`, `/:league/news/:slug` | articles | — |
 | `/:league/media` | photo galleries (and videos, when there are any — none since 2026-11-18) | — |
-| `/:league/press` | press releases, press kit, print photos, accreditation, contact | a release → its text and download |
+| `/:league/press`, `/:league/press/:slug` | press releases, press kit, print photos, accreditation, contact; a release's own address opens it unfolded (L.3) | a release → its text, its address in the bar |
 | `/:league/about` | what the league is, what is at stake, the boat | — |
 | `/about` | the association: history, board, member clubs | — |
 
@@ -137,7 +137,14 @@ C's idea, kept inside E.
   `/`. This is how vodafone.de folds in old brands: kabeldeutschland.de lands on the
   matching topic, not on the home page. Old paths are redirected to the matching new page
   as well.
-- **Today's URLs** (`/series/:id`, `/events/:id`) redirect permanently to the new ones.
+- **Today's URLs** (`/series/:id`, `/events/:id`) redirect permanently to the new ones;
+  an unpublished event stays at `/events/:id` for whom the API shows it (F.11).
+- **A year alone** (`/1-liga/2026`) goes to that year's season; a year the league does not
+  have is *not found*.
+- **An address the site does not know says so** (Story B-27): one *Not found* page,
+  `noindex`, for an unknown path, league, act, year, id or post — never a silent jump home.
+- **What runs no JavaScript** (Story B-28): Caddy fills an article's or a release's head
+  tags in from `/api/share/head`; `/robots.txt` is a file, `/sitemap.xml` the API's.
 - Route words are English (`results`, `notice-board`). The league's slug is data.
 
 ## Design

@@ -5,11 +5,12 @@ import { defineConfig } from "vite";
 // One port per stack. `scripts/dev-stack.sh --workers N` runs N of everything so that a
 // parallel e2e run has no shared database; each web server proxies to its own backend.
 const API = { target: `http://127.0.0.1:${process.env.SBL_API_PORT ?? 8000}`, changeOrigin: true };
-// `/llms.txt` too: the API generates it from its data (Story B-26), and the OAuth metadata
-// of the MCP endpoints (Story S-11) — as Caddy routes them.
+// `/llms.txt` and `/sitemap.xml` too: the API generates them from its data (Stories B-26,
+// B-28), and the OAuth metadata of the MCP endpoints (Story S-11) — as Caddy routes them.
 const API_PROXY = {
   "/api": API,
   "/llms.txt": API,
+  "/sitemap.xml": API,
   "/.well-known/oauth-authorization-server": API,
   "/.well-known/oauth-protected-resource": API,
 };
