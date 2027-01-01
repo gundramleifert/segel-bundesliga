@@ -230,8 +230,8 @@ async def create_club(
         # Without its own abbreviation, the name is used initially — better than a guessed one.
         short_name=(request.short_name or request.name).strip()[:32],
         city=request.city.strip() if request.city else None,
-        website=request.website,
-        logo_url=request.logo_url,
+        website=club_page.clean_website(request.website),
+        logo_url=club_page.clean_logo_url(request.logo_url),
         description=request.description.strip() if request.description else None,
     )
     session.add(club)
@@ -252,6 +252,10 @@ async def update_club(
     changed = {}
     for field, value in request.model_dump(exclude_unset=True).items():
         value = value.strip() if isinstance(value, str) else value
+        if field == "website":
+            value = club_page.clean_website(value)
+        elif field == "logo_url":
+            value = club_page.clean_logo_url(value)
         if getattr(club, field) != value:
             changed[field] = {"old": getattr(club, field), "new": value}
         setattr(club, field, value)

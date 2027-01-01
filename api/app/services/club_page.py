@@ -30,15 +30,29 @@ PAGE_FIELDS = ("city", "website", "description")
 def clean_website(value: str | None) -> str | None:
     """A website is a link a visitor clicks, so only a web address: ``http(s)://…``.
     Empty clears it."""
+    return _web_address(
+        value,
+        "club-website-invalid",
+        "The website must be a web address starting with http:// or https://.",
+    )
+
+
+def clean_logo_url(value: str | None) -> str | None:
+    """An externally hosted emblem is loaded by every visitor's browser, so only a web
+    address: ``http(s)://…`` (review B.8). Empty clears it."""
+    return _web_address(
+        value,
+        "media-url-invalid",
+        "The crest's address must be a public web address (http or https).",
+    )
+
+
+def _web_address(value: str | None, code: str, title: str) -> str | None:
     value = (value or "").strip()
     if not value:
         return None
     if not value.lower().startswith(("http://", "https://")) or len(value) < 10:
-        raise Problem(
-            422,
-            "club-website-invalid",
-            "The website must be a web address starting with http:// or https://.",
-        )
+        raise Problem(422, code, title)
     return value
 
 
