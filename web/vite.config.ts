@@ -2,6 +2,8 @@ import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 
+import { handbookMeta } from "./vite.handbook.ts";
+
 // One port per stack. `scripts/dev-stack.sh --workers N` runs N of everything so that a
 // parallel e2e run has no shared database; each web server proxies to its own backend.
 const API = { target: `http://127.0.0.1:${process.env.SBL_API_PORT ?? 8000}`, changeOrigin: true };
@@ -16,7 +18,7 @@ const API_PROXY = {
 };
 
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  plugins: [react(), tailwindcss(), handbookMeta()],
   // `/api` goes to the backend, so the application never needs an absolute URL and there
   // is no CORS question in development. The same proxy is repeated for `preview`, which
   // does not inherit `server` — and `preview` is what the e2e suite runs against: a built

@@ -19,6 +19,7 @@ import {
   searchPages,
   startPageId,
 } from "../handbook";
+import { pageBody } from "../handbook/bodies";
 import { usePlace } from "../handbook/places";
 import { isForMe, useReaderAudiences } from "../lib/helpAudiences";
 import { signInPath } from "../lib/signIn";
@@ -37,9 +38,9 @@ import { useMediaQuery } from "../lib/useMediaQuery";
  * "nothing is hidden"): pages for an audience they do not have are left out of every
  * list, and opened directly say whom they are for (`lib/helpAudiences.ts`).
  *
- * (The store is still bundled into the public JavaScript by the eager glob, so its text
- * is not secret — it contains nothing that has to be. The gate is about what the public
- * site shows, not about protecting the content.)
+ * (The markdown is still public JavaScript — this page's chunk, loaded with `/help` — so
+ * its text is not secret; it contains nothing that has to be. The gate is about what the
+ * public site shows, not about protecting the content.)
  */
 
 // ------------------------------------------------------------------ The landing page
@@ -332,7 +333,7 @@ function PageView() {
         lang={page.locale}
         className="flex min-w-0 flex-col gap-3 text-foreground"
       >
-        <HelpMarkdown body={page.body} />
+        <HelpMarkdown body={pageBody(page)} />
       </article>
 
       {related.length > 0 && (
