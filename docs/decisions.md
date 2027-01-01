@@ -901,3 +901,114 @@ sailors · guest, the `group` of `/api/dev/users`), the sailors folded until sea
 Test addresses use `example.com`: `.test` and `.example` are reserved domains that email validation
 rejects — including in real login flows.
 
+
+
+### The one-liners as `CLAUDE.md` had them until 2027-01-02
+
+`CLAUDE.md` now keeps a shorter line per decision; this is its longer wording, word
+for word (the tracking line dropped: race control on the water and tracking were
+removed in 2027-01, SAP Sailing does it).
+
+**Competition**
+- The site is several Series (1./2. Liga, Junioren, Pokal), and a service to other clubs:
+  never brand it "Segel-Bundesliga"; an Event need not belong to a Series.
+- Series instead of League + Season; a League links a series' years (`/1-liga/2026/act-3`).
+- A league names its events (`League.event_term`): 1./2. Liga *Spieltag*, Junioren *Act*,
+  Pokal the event's name; a text that knows no league says *Veranstaltung*
+  (`scripts/check-docs.py`, Story B-22). URLs and code keep `act`/`matchday`.
+- `Team` is the enrollment — `event_id` empty: the Series; set: the Event. A club enters
+  up to `teams_per_club` teams per event, registered once per series.
+- The Event defines the configuration (`team_count`, `boat_count`, `flight_count`); no
+  magic constants. Scoring rules belong to the Series (`Series.scoring`).
+- **Points are computed, never stored** (`compute_event`/`compute_series`;
+  `test_rules.py::test_no_point_or_standing_is_stored`). Ties: places sailed, then the
+  last race; a tie nothing breaks is shared; series ties by the better places, then the latest act (RRS A8).
+  Missing an event costs participants + 1.
+- Four states of an event, not one machine (`event_readiness.py`): saving never requires
+  validity, publication is orthogonal to status, validity is computed, **the first race
+  freezes the configuration** — never results. "Has racing started?" has one answer,
+  `event_readiness.racing_started`; status changes only through `event_state.py`
+  (`test_rules.py`); changing who sails before the start clears the draw
+  (`tests/stories/test_the_field.py`).
+- Closing is a declaration (`finish`; `cancel` from `planned`/`live`, never a `final` event;
+  `reopen`); nothing freezes (`tests/stories/test_event_closing.py`).
+- Races one at a time, transitions in `race_state.py`; recall/abandon clear entries.
+- Pairing lists come from the Java tool's catalog (`app/pairing/schedules/`), never
+  computed here; boats and their colours belong to the Event; the PDF is drawn in Python
+  with `Event.print_settings`.
+- Live updates are SSE version tokens, **published after the commit** (`app/live.py`),
+  relayed to every API process over Postgres NOTIFY; the periodic loops run in the one
+  holding an advisory lock (`app/background.py`). A public answer many ask for at once is
+  cached seconds, keyed by the data's version (`app/cache.py`).
+
+**Outside systems**
+- External systems are matched via `ExternalId`, never by name; the first bridge is the
+  club code (at M2S code + name).
+- SAP Sailing: configuration flows to SAP (VA-15, refused once frozen), results flow back
+  only through `app/imports/sap_results.py::apply_results`, which creates nothing; the
+  leaderboard name is fixed at the first send; SAP is credited wherever its results show
+  (`SapAttribution`); its tests run against the local SAP (`deploy/sap-local/`). Staging and the browser walks use a fake
+  (`api/sap_fake/`), believed only as far as `tests/stories/test_sap_fake.py` finds it
+  agreeing with the local SAP. The race
+  committee wins over imports; an event scored on SAP refuses result entry.
+
+**People and permissions**
+- **Permissions are relation tuples; `MODEL` in `app/models/auth.py` is the truth**, asked
+  only through `app/authz.py` and written only through `app/services/grants.py` (ruff
+  TID251). Never gate on a summary role (`User.roles`). An event's tools follow
+  `GET /api/events/{id}/access`.
+- **Who may call what is tested**: every open route has its reason
+  (`tests/architecture/test_access.py`); **every signed-in route has a who-may row**, and
+  everyone outside it is refused (`tests/architecture/test_authorization.py`) — a new
+  route writes down who it serves. **A sidebar section is shown only to whom its routes
+  serve** (each section's routes beside its `for` in `web/src/lib/workspace.json`,
+  `test_a_section_shown_is_a_section_served`, #37).
+- **A series' event is organized by the series, whoever hosts it**; a host club's admin
+  organizes only its own events, outside a series, its `manager` (the team manager) none
+  (review 4.1; `own_club` in `MODEL`). A club's treasurer is one of its members (review
+  4.3); its admin and manager always are — the role makes the membership, ending it ends
+  the role (A-8).
+- A member and a sailor are one `Person`, with an account always, and **one address — the
+  account's** (`tests/stories/test_one_address.py`). An active `ClubMembership` is
+  "member" and "sails for"; only the membership writes the `member` tuple. Who is in a
+  club is its admin's, who sails its manager's. A club keeps one admin.
+- A club works with its people only after accepting the DPA, asked of the acting club
+  (`dpa.ensure_for_person`).
+- The site's `admin` takes effect only once its holder accepted the confidentiality
+  undertaking (`authz.in_effect`, `CONFIDENTIAL`; `tests/stories/test_confidentiality.py`,
+  the unbound admin in `test_authorization.py`).
+- Participation is public, membership is not; a profile page can be switched off, a name
+  in a result never.
+- The waiver is one statement per competition; age picks the path; status is computed.
+- "Mine" has one answer (`GET /api/me/contexts`); my space is sections declared per
+  relation (`web/src/lib/workspace.ts`).
+- **A list is narrowed, sorted and paged in the database**, never in the browser —
+  `fastapi-filter` (`app/filters.py`) + `fastapi-pagination` (`app/pagination.py`); a
+  sorted text column is `reading(n)`, the ICU collation (`test_rules.py`,
+  `web/scripts/check-lists.mjs`).
+
+**Money and files**
+- A claim is on an event or a club; its decider is the model's `treasurer` (`authz.check`), never a manager, never the claimant.
+- **Decided money is frozen and a claim is paid once** (partial unique index; approved
+  total, payment amount and SEPA file stored). Money goes to the bank as a SEPA file.
+  Formats come from libraries (`sepaxml`, `schwifty`, `openpyxl`, `segno`).
+- Every stored file goes through `app/storage.py`; served only through the endpoint that
+  checks who asks. An upload's type is its content (`uploads.sniffed`). Pictures are
+  library entries (`app/services/media.py`); originals never served.
+- Every picture shown is WebP in the size it is shown: crests and photos sized on read
+  (`app/services/sized.py`), nothing stored rewritten (`test_a_picture_is_served_in_its_size`,
+  `web/scripts/check-pictures.mjs`).
+- Rich text is cleaned to an allowlist on every write (`app/services/rich_text.py`).
+- Secrets are sops-encrypted for SSH keys (`scripts/check-sops.py`).
+
+**AI assistants (MCP)**: `/api/mcp` (`app/mcp.py`) — every tool is a real route called
+in-process as the token's person; tools = operations minus `EXCLUDED`, a named list shown
+plus `find_operations`/`describe_operation`/`call_operation`; a token is never a REST
+session; one endpoint per area, the areas only in `workspace.json` `areas`, every endpoint
+from one `mcp.build`; a writing tool on an id of `CHECKED_PARAMS` takes the object's name
+too, checked tolerantly before the route runs (`mcp-object-mismatch`); OAuth 2.1 sign-in from AI apps (`app/services/oauth.py`, the MCP SDK's
+routes) yields the same token row; feature `mcp` (`tests/stories/test_mcp.py`,
+`test_mcp_oauth.py`, `docs/decisions.md` § MCP).
+
+**Guests**: public endpoints use `optional_user`; an invalid token is a guest, not an error.
+Public endpoints show published data only and answer 404 for a draft.

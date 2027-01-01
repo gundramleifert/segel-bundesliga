@@ -1,7 +1,10 @@
 # Plan: permissions, states, finance
 
-Status: **proposal, 2026-10-04**, partly built — nothing below is built yet unless it
-says "exists". Decisions still open are collected at the end.
+Status: **superseded.** Written as a proposal on 2026-10-04 and since built in its own way:
+the truth is `MODEL` (`app/models/auth.py`), the stories (`docs/userstories/treasurer.md`)
+and `CLAUDE.md` § Permissions by area — where this file says otherwise (who decides a claim,
+for one), it is wrong. Kept for the reasons behind the claim/payment split (§2.5) and its
+sources (§6), which code cites.
 
 **Changed on 2026-10-07** (Stories F-2, F-3, F-6, S-5, S-6, VA-12), and where this plan
 says otherwise below, the stories win:

@@ -1,6 +1,8 @@
 # Plan: the signed-in workspace — context switcher and section sidebar
 
-Status: **agreed, not built** (2026-10-25; decisions in §9). Story Z-10, issue #28. Chosen in a TOAD (`low`) over five options — object
+Status: **built** (#30–#35); **superseded by Story Z-10** (`docs/userstories/sailor.md`) and
+`web/src/lib/workspace.json` — where they differ, they win. Kept for the reasons and the
+section tables code cites. Agreed 2026-10-25 (decisions in §9). Story Z-10, issue #28. Chosen in a TOAD (`low`) over five options — object
 first with a context switcher and a section sidebar (E) scored 20, object first with a
 to-do home and jump search (D) 19, today's object-first pages polished (A) 18, a dashboard
 14, task first 12. E is the structure; D's to-do list becomes each context's *Overview*,

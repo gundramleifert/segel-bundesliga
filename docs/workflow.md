@@ -248,3 +248,81 @@ If a story turns out to have recorded the wrong cause — it happens; A-10 blame
 `flex-wrap` header for weeks — **correct the story**, and say what the cause actually was.
 The narrative in a story is read by the next person as fact.
 
+
+
+### Where things are — the full register
+
+| Path | Content |
+|---|---|
+| `api/` | FastAPI backend, SQLAlchemy 2.0 (async), Alembic |
+| `web/` | React frontend (Vite 8 + TypeScript, HeroUI 3, Tailwind 4) |
+| `e2e/` | Playwright tests against the running application |
+| `docs/concepts.md` | **Terms and data model** — Series, Event, Squad, Scoring. Start here. |
+| `docs/userstories/` | What the system should do, with tests included — one file per role, `README.md` is the index |
+| `docs/journeys/` | **Journeys** — stories in the order they happen, across people: diagram, step table, walked by one test; `docs/traceability.md` § Journeys traces each step to story, tests, help and report |
+| `docs/findings.md` | **Research findings** — API formats, League format, open questions |
+| `docs/manage2sail.md` | **Manage2Sail** — the event token, the check-in report, the public entry/result endpoints, what cannot be written |
+| `docs/gotchas/` | **Things that surprised someone** — read this before debugging anything odd |
+| `docs/components.md` | **The frontend's building blocks** — read before writing a page |
+| `docs/site-structure.md` | **The site structure** — leagues, chapter pages, depth pages, URLs and redirects (option E of #14), built in `web/src/pages/league/` |
+| `scripts/` | `dev-stack.sh` (servers for e2e), `check.sh` (everything that must be green), `gen-api-client.sh` (the frontend's API client), `deploy.py` (staging, then production), `feedback.py` (the site's feedback, read from production — the `/feedback` skill) |
+| `docs/deploy-server.md` | **Running the site on a server** — the Compose stack's runbook: machine, first install with sops, HTTPS, updates, Borg backups, alerts; what is still open on the server |
+| `compose.dev.yml` | **Backing services for development** — Postgres, SeaweedFS (S3), Mailpit; the API and web stay on the host, the header says which `SBL_*` to export |
+| `deploy/compose/` | **The whole site in Docker Compose** — Postgres, API, the SPA behind Caddy, SeaweedFS; started with `compose.sh`, secrets sops-encrypted in `secrets.sops.env` (recipients: `.sops.yaml`); `README.md` there |
+| `deploy/sap-local/` | **SAP Sailing Analytics on one machine** — the live scoring SAP hosts for us, run locally to build the integration against; the Google Cloud project with the Maps key; `README.md` there |
+| `docs/PLAN_SEEDING.md` | **What a fresh installation starts with** — the real 2022–2026 results, news, press and pictures, no examples; the site seed and why nothing invented is in it, sources and their rights, phases S-0…S-6, open questions |
+| `docs/PLAN_MEDIA.md` | **Pictures** — the media library and the automatic layout (galleries, shapes, crops), the plan Story R-2 is written from |
+| `docs/PLAN_CLUB_SITE.md` | **A club's own site from the same code** — a second installation with a club profile, news categories, free pages, the WordPress import, feed aggregation; plan, nothing built |
+| `docs/PLAN_CLUB_INSTALLATIONS.md` | **Other clubs on this code** — hosted by the association or run by a club itself: licence, content out of the code, hosts out of the tooling, images on GHCR, first start, updates; the plan |
+| `api/app/imports/` | **Imports** from SAP Sailing (past DSBL matchdays, results) and Manage2Sail (entries, notice-board documents) — `uv run python -m app.imports --help`, Story A-14 |
+| `docs/decisions.md` | **Every domain decision in full** — the reasons and history behind the one-liners in `CLAUDE.md` |
+| `docs/testing.md` | **Tests in full** — e2e stacks, journeys, evidence mode, Allure, traceability; the development details |
+| `docs/workflow.md` | **From issue to merge in full**, and the language rules in full |
+| `reference/` | Shallow clones of external repos for reference, not versioned |
+
+Each reference repo has its own `CLAUDE.md` with details:
+`reference/PairingList` (user's pairing generator), `reference/sailing-analytics`
+(SAP Sailing Analytics API docs), `reference/segel-bundesliga` (previous attempt).
+
+
+### From issue to merge, working here, language — as `CLAUDE.md` had them until 2027-01-02
+
+**Every change is committed on a feature branch** (the user, 2026-12-13) — **the smallest
+fixes may go straight to `main`** (a typo, one label; decided 2026-12-22). A branch reaches
+`main` only on the user's word, as a pull request merged with a merge commit, **never
+squashed**; only `main` is deployed. For an issue:
+`/issue` (branch, PR with `Refs #N` — never `Closes`, merge only on the user's word, hand
+over to the stakeholder; an issue is done when they accept it on staging), above.
+
+- **Before you debug, read `docs/gotchas/INDEX.md`.** When you were confidently wrong or
+  lost more than ~15 minutes, write a note (`scripts/check-docs.py --new "…"`), with the
+  one line that misled you under **Cause** — before you report the work finished.
+- **A rule is a check, not a sentence.** ruff (`TID251`) where an import says it;
+  `api/tests/architecture/test_rules.py` for the rest — one writer per status, one creator
+  per `Team`, no router importing a router, **no router gaining a query**, no stored point
+  or standing, every `Problem` code worded in both languages, `CLAUDE.md`'s permission table
+  against `MODEL`; **every route open without sign-in listed with its reason**
+  (`test_access.py`); **every signed-in route's who-may row, everyone else refused**
+  (`test_authorization.py`). Each keeps its known violations in a list tied to
+  `docs/REVIEW_2026-11.md`, and the list is a **ratchet**: a new violation fails, so does
+  a fixed one still listed. **Never add to a list to get green; fix the code.** A known
+  defect is a `xfail(strict=True)` test (`test_known_defects.py`). A new rule comes with
+  its check, and a check is believed only after it was seen failing on purpose.
+- **Do something twice, make it a function** — `scripts/check.sh`, `dev-stack.sh`,
+  `e2e/layout.ts::expectNoSidewaysScroll`, `web/src/components/` (read
+  `docs/components.md` before writing a page; a component never imports from `pages/`),
+  `web/scripts/check-colours.mjs` (names, never shades), `scripts/check-docs.py`.
+- **Docs in this order**: the story (`docs/userstories/`), then the test (watch it fail),
+  then the code, then the status marker and `Tests:` line; a lasting rule gets one line
+  in `CLAUDE.md` and its reasons in `docs/decisions.md`; a surprise goes in `docs/gotchas/`. If a
+  story recorded the wrong cause, correct it.
+
+**English everywhere** — code, docs, commits, API, UI source; German is a full i18n
+translation (`web/src/i18n/locales/{en,de}/`, ICU MessageFormat, `pnpm check:i18n`).
+The backend words nothing at a call site: errors are RFC 9457 Problems with a code
+(`raise Problem(status, code, title)`, never `HTTPException`), worded by the frontend's
+`errors` namespace; mails are Jinja2 templates per language (German by default); the few
+sentences a route answers are TOML catalogs (`app/i18n.py`). Domain terms: Wettfahrt →
+Race, Spieltag → Matchday (on screen the league's word, `League.event_term`), Wettfahrtleitung → Race committee, Serie → Series, Verein →
+Club, Segler → Sailor, Mannschaft → Team, Kader → Squad, Aufstellung → Lineup, Liga →
+League, Boot → Boat, Ausrichter → Host club, Revier → Venue.
