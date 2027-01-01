@@ -8,6 +8,7 @@ request, the person's consent, the code exchange, the MCP call, refresh, revocat
 
 from __future__ import annotations
 
+import asyncio
 import base64
 import hashlib
 import secrets
@@ -23,6 +24,8 @@ from app.config import settings
 from app.db import SessionLocal
 from app.models import AuditLog, PersonalToken
 from app.models.base import utcnow
+from app.services import oauth
+from tests.concurrency import Meeting
 
 # `endpoint` is test_mcp.py's session fixture (the MCP endpoints running), used by name.
 from tests.stories.test_mcp import call, endpoint, rpc, signed_in, tools  # noqa: F401
@@ -254,6 +257,31 @@ class TestRefusals:
         assert (await exchange(client, client_id, code, verifier)).status_code == 200
         reused = await exchange(client, client_id, code, verifier)
         assert reused.status_code == 400 and reused.json()["error"] == "invalid_grant"
+
+    async def test_a_code_exchanged_twice_at_once_gives_one_grant(
+        self, client, caplog, monkeypatch
+    ):
+        """S-11 (review B.11): two exchanges of one code at the same moment — each waits,
+        with the grant in hand, until the other has it too (for at most a second) — give
+        one pair of tokens; the other is refused."""
+        headers = await signed_in(client, caplog)
+        client_id = (await register(client)).json()["client_id"]
+        verifier, challenge = pkce()
+        _, back = await consent(client, headers, client_id, challenge)
+        code = query(back)["code"]
+
+        rotate, both = oauth.personal_tokens.rotate, Meeting(2)
+
+        async def dawdling(*args, **kwargs):
+            await both.arrive()
+            return await rotate(*args, **kwargs)
+
+        monkeypatch.setattr(oauth.personal_tokens, "rotate", dawdling)
+        answers = await asyncio.gather(
+            *(exchange(client, client_id, code, verifier) for _ in range(2))
+        )
+        assert sorted(a.status_code for a in answers) == [200, 400], [a.text for a in answers]
+        assert [a.json()["error"] for a in answers if a.status_code == 400] == ["invalid_grant"]
 
     async def test_an_expired_code_is_refused(self, client, caplog):
         """S-11: a code lives minutes."""

@@ -32,6 +32,7 @@ from mcp.server.auth.provider import (
     AuthorizeError,
     RefreshToken,
     RegistrationError,
+    TokenError,
     construct_redirect_uri,
 )
 from mcp.shared.auth import OAuthClientInformationFull, OAuthToken
@@ -167,7 +168,9 @@ class SiteAuthorization:
         self, client: OAuthClientInformationFull, authorization_code: AuthorizationCode
     ) -> OAuthToken:
         async with SessionLocal() as session:
-            row = await _row(session, PersonalToken.code_hash == digest(authorization_code.code))
+            row = await _claimed(
+                session, PersonalToken.code_hash == digest(authorization_code.code)
+            )
             access, refresh = await personal_tokens.rotate(session, row)
             return _token(row, access, refresh)
 
@@ -196,7 +199,7 @@ class SiteAuthorization:
         scopes: list[str],
     ) -> OAuthToken:
         async with SessionLocal() as session:
-            row = await _row(session, PersonalToken.refresh_hash == digest(refresh_token.token))
+            row = await _claimed(session, PersonalToken.refresh_hash == digest(refresh_token.token))
             access, refresh = await personal_tokens.rotate(session, row)
             return _token(row, access, refresh)
 
@@ -231,6 +234,19 @@ class SiteAuthorization:
 
 async def _row(session: AsyncSession, where) -> PersonalToken | None:
     return (await session.execute(select(PersonalToken).where(where))).scalar_one_or_none()
+
+
+async def _claimed(session: AsyncSession, where) -> PersonalToken:
+    """The grant a code or refresh token is exchanged on, held until the exchange commits
+    (review B.11): a second exchange of the same secret waits for the row, finds the
+    secret gone (Postgres re-checks the condition after the lock) and is refused — the
+    secret is used once, also when both arrive at the same moment."""
+    row = (
+        await session.execute(select(PersonalToken).where(where).with_for_update())
+    ).scalar_one_or_none()
+    if row is None:
+        raise TokenError("invalid_grant", "the code or refresh token was already used")
+    return row
 
 
 # -------------------------------------------------------------------- the consent step
