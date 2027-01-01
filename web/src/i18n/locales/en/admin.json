@@ -446,6 +446,7 @@
     "imageCaption": "Caption on the page: {credit}",
     "imageNoCredit": "No credit yet — set one in the Media tab and it becomes the caption.",
     "adoptError": "A pasted picture could not be copied into the library and was taken out.",
+    "localPictures": "{count, plural, one {A picture from Word could not be taken along. Insert it on its own.} other {# pictures from Word could not be taken along. Insert them on their own.}}",
     "saveButton": "Save",
     "saveDraftButton": "Save draft",
     "publishButton": "Publish",
