@@ -8,6 +8,7 @@ Open the note whose rule matches what you are about to do, or what just surprise
 - [A browser declares a file's type from its name, not its content](a-browser-declares-a-file-s-type-from-its-name-not-its-content.md)
 - [A card grid's 1fr track is floored at min-content, so the overflow only appears once test data is long enough](a-card-grid-s-1fr-track-is-floored-at-min-content-so-the-overflow-only-appears-o.md)
 - [A feature switched on, or a role granted, shows only after the browser reloads](a-feature-switched-on-or-a-role-granted-shows-only-after-the-browser-reloads.md)
+- [A guest browser keeps a public list 30 s, so a journey's visitor who looked before the change is shown the old list — and the e2e stack hid it behind its travelled clock](a-guest-browser-keeps-a-public-list-30-s-so-a-journey-s-visitor-who-looked-befor.md)
 - [A HeroUI Button takes the focus on press, so an editor's toolbar loses the next keystroke unless it sets preventFocusOnPress](a-heroui-button-takes-the-focus-on-press-so-an-editor-s-toolbar-loses-the-next-k.md)
 - [A league URL with only a year (`/1-liga/2027`) has no page and lands on the home page](a-league-url-with-only-a-year-1-liga-2027-has-no-page-and-lands-on-the-home-page.md)
 - [A mask-image on a scrolling box makes it a backdrop root, so every backdrop-blur inside it blurs nothing](a-mask-image-on-a-scrolling-box-makes-it-a-backdrop-root-so-every-backdrop-blur-.md)
