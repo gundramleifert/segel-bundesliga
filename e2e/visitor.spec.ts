@@ -380,6 +380,23 @@ describeStory("B-13: one row of navigation names the leagues", () => {
     await expect.poll(() => asked.has("2-liga")).toBe(true);
   });
 
+  test("on a narrow phone the menu's name is whole or not shown, never cut to a letter", async ({ page }) => {
+    // REVIEW_2027-01 L.11: beside a guest's language and sign-in, the pill kept one letter.
+    for (const width of [360, 412]) {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto("/1-liga");
+      const label = page.getByTestId("site-menu-label");
+      await expect(label).toHaveText("1. Liga");
+      const cut = await label.evaluate((el) => {
+        const style = getComputedStyle(el);
+        // `sr-only`: a screen reader hears the whole name, the eye sees the icon alone.
+        if (style.position === "absolute" && el.clientWidth <= 1) return false;
+        return el.scrollWidth > el.clientWidth;
+      });
+      expect(cut, `${width} px`).toBe(false);
+    }
+  });
+
   test("a new page opens at its top", async ({ page }) => {
     await page.goto(STANDINGS);
     await expect(page.getByTestId("site-standings-table").first()).toBeVisible();

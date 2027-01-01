@@ -457,7 +457,9 @@ Acceptance criteria:
   (Story B-15).
 - **On a phone the entries are a menu**: one button names where you are (*☰ 1. Liga*) and
   opens the association and the leagues as a list; following a link closes it. Five
-  entries beside the logo and the account button do not fit a phone's width.
+  entries beside the logo and the account button do not fit a phone's width. Where even the
+  name does not fit (below 400 px), the button is the icon alone and the name is for screen
+  readers — never cut to its first letter (L.11).
 - **A new page opens at its top.** The router keeps the window's scroll position, so a
   footer link opened the next page at its footer, past its picture and title. Back and
   forward keep their place; a matchday's tabs scroll on purpose (Story B-15).

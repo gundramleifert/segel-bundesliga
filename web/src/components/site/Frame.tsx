@@ -78,7 +78,12 @@ export function TopBar({
             className="flex w-max max-w-full cursor-pointer list-none items-center gap-1.5 rounded-full bg-foreground px-3 py-1.5 text-[13px] font-semibold text-background [&::-webkit-details-marker]:hidden"
           >
             <span aria-hidden>☰</span>
-            <span className="truncate">{entries.find((e) => e.on)?.label ?? t("nav.menu")}</span>
+            {/* Where the row leaves it too little room — a narrow phone, a guest's sign-in
+                beside it — the icon stands alone and the name is for screen readers only,
+                rather than cut to its first letter (REVIEW_2027-01 L.11). */}
+            <span className="truncate max-[399px]:sr-only" data-testid="site-menu-label">
+              {entries.find((e) => e.on)?.label ?? t("nav.menu")}
+            </span>
           </summary>
           <ul className="absolute left-0 z-50 mt-2 w-56 rounded-xl border border-separator bg-overlay p-1.5 text-muted shadow-xl" aria-label={t("nav.leagues")}>
             {entries.map((e) => (
