@@ -79,7 +79,7 @@ it did not foresee — a person who already belongs to someone else.
   filter of *People*.
 - **Me**: *My clubs* — my memberships, invitations to accept or decline, *Ask to join*
   a club (also from the public club page, signed in).
-- The workspace's club sections (`PLAN_NAVIGATION.md` §3): *People* group = **People**,
+- The workspace's club sections (`web/src/lib/workspace.json`, Story Z-10): *People* group = **People**,
   Minors & guardians, Waivers.
 
 ## 5. Steps (sub-issues, in order)

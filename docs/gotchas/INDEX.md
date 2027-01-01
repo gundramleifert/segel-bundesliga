@@ -10,7 +10,6 @@ Open the note whose rule matches what you are about to do, or what just surprise
 - [A feature switched on, or a role granted, shows only after the browser reloads](a-feature-switched-on-or-a-role-granted-shows-only-after-the-browser-reloads.md)
 - [A guest browser keeps a public list 30 s, so a journey's visitor who looked before the change is shown the old list — and the e2e stack hid it behind its travelled clock](a-guest-browser-keeps-a-public-list-30-s-so-a-journey-s-visitor-who-looked-befor.md)
 - [A HeroUI Button takes the focus on press, so an editor's toolbar loses the next keystroke unless it sets preventFocusOnPress](a-heroui-button-takes-the-focus-on-press-so-an-editor-s-toolbar-loses-the-next-k.md)
-- [A league URL with only a year (`/1-liga/2027`) has no page and lands on the home page](a-league-url-with-only-a-year-1-liga-2027-has-no-page-and-lands-on-the-home-page.md)
 - [A mask-image on a scrolling box makes it a backdrop root, so every backdrop-blur inside it blurs nothing](a-mask-image-on-a-scrolling-box-makes-it-a-backdrop-root-so-every-backdrop-blur-.md)
 - [A mutation fired from a ticking effect repeats until its refetch lands, and each repeat's invalidation cancels that refetch](a-mutation-fired-from-a-ticking-effect-repeats-until-its-refetch-lands-and-each-.md)
 - [A native select takes its text colour from the page but paints its own white field and list, so on a white-text surface it is white on white](a-native-select-takes-its-text-colour-from-the-page-but-paints-its-own-white-fie.md)

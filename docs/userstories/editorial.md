@@ -9,8 +9,7 @@ home and each league's page, and the releases in each league's press centre. It 
 three levels (decided 2026-10-24): the **site's** editor writes about anything; a
 **series'** editor about that series and its events; an **event's** editor about that
 event. Editorial writes and keeps pictures; it **organizes nothing** — no clubs, series,
-events, sailors, waivers or rosters. Until 2026-10-24 there was only the site's editor,
-and it was also manager of every event and kept the master data with the admin.
+events, sailors, waivers or rosters.
 
 ## Writing
 
@@ -28,7 +27,7 @@ Acceptance criteria:
   about no regatta, or about another regatta, is refused (403); another regatta's post
   is not theirs to know of — their list leaves it out and its address answers 404. They
   organize nothing: the series cannot be changed by them, and an event's tools stay
-  closed (`manage` is false). Until 2026-10-24 only the site's `editor` wrote.
+  closed (`manage` is false).
 - **Each editor works where they write** (decided 2026-10-25): a series' or an event's
   editor finds **News & pictures** in that regatta's context in My space — every post and
   picture about it, a series' including its events', drafts too, with *New post* about
@@ -252,7 +251,7 @@ Acceptance criteria:
   editor also its events'), sees only those in the library, and cannot move one to
   another regatta (403); another regatta's picture answers 404. A picture about no
   regatta, fetching a picture from a web address, and import keys stay the **site's**
-  editor's. Until 2026-10-24 only the site's `editor` kept the library.
+  editor's.
 
 Endpoints: `GET|POST|PATCH /api/admin/media`, `GET|PATCH|DELETE /api/admin/media/{id}`,
 `GET /api/admin/media/{id}/original`, `POST /api/admin/media/delete`,

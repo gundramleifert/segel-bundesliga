@@ -31,9 +31,9 @@ Acceptance criteria:
   row opening the event's page with its jury — JU-3…JU-6), *Pool* (JU-1, JU-2) and
   *Season* (the table of JU-3). An event is a page inside *Events*
   (`/me/jury/events/<id>`), not a context of its own — as a club's squad is a page
-  inside its *Squads* (decided 2026-12-23); its former addresses are not kept. Only the jury organizer and the site's admin have it — no chief
+  inside its *Squads* (decided 2026-12-23). Only the jury organizer and the site's admin have it — no chief
   umpire, nothing per event; a jury organizer has nothing of the league office and lands
-  in the jury office. *Office › Jury* (`/office/jury`) is gone, its address too.
+  in the jury office; the league office has no jury section.
 - **Being a judge is a tuple too** — `user:judge:site`, written by the jury organizer
   (`POST /api/jury/judges`, any account the organizer finds, `GET /api/jury/candidates`)
   and deleted by them (`DELETE /api/jury/judges/{user_id}`). Being a judge grants nothing
@@ -49,7 +49,7 @@ Endpoints: `GET/POST /api/jury/judges`, `DELETE /api/jury/judges/{user_id}`,
 
 Tests: `api/tests/stories/test_jury.py::TestThePool`,
 `web/tests/test_workspace.ts`, `web/tests/test_features.ts`,
-`e2e/workspace-people.spec.ts::Z-10: what real people see — the plan's §5, per seeded account`,
+`e2e/workspace-people.spec.ts::Z-10: what real people see, per seeded account`,
 `e2e/jury.spec.ts::JU-1/JU-2/JU-3/JU-4/JU-5/JU-6: the jury organizer staffs an event from the pool of judges`
 
 ### JU-2 ● A judge says which licences they hold
@@ -364,9 +364,8 @@ Acceptance criteria:
 - **The committee's tools appear on the events I run, and only there.** The race-control
   page, the results tab and the live view's course controls are offered by what the server
   answers for *this* event — `GET /api/events/{id}/access` (`record_results`, `control`,
-  `manage`), computed with the permission model — never by a summary role. A race officer
-  appointed for one event used to see the controls on every event (and get a 403 on
-  saving), while one appointed through the event's series or host club never saw them.
+  `manage`), computed with the permission model — never by a summary role, which would
+  show a race officer of one event the controls on every event.
   A guest gets all `false`; the answer is a separate request so the public event detail
   stays the same for everyone and can be cached as such.
 - The tap-to-finish chips leave `RaceResultRow` for a shared `FinishOrderPad` component, so

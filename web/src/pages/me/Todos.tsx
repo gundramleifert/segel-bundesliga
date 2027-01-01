@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 import type { Need } from "../../api/types";
 import { needPath, refKey, type ContextRef } from "../../lib/workspace";
 
-/** Story Z-10 (§4): what waits for me in one context, each line a link to the section
+/** Story Z-10: what waits for me in one context, each line a link to the section
  *  that clears it — never to a page that merely explains. Worded by the page from the
  *  code (`needs.<code>`), ordered as the API sends them: by severity, then by date.
  *  Severity orders and marks; it never shouts — *now* gets the warning dot, the rest a

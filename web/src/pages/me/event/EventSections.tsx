@@ -30,7 +30,7 @@ import { Door } from "../ContextFrame";
 import type { WorkspaceSection } from "../Workspace";
 
 /** Story Z-10 (#32): an event's own administration, as the sections of its context —
- *  *Set up* and *Race day* (`docs/PLAN_NAVIGATION.md` §3).
+ *  *Set up* and *Race day* (`workspace.json`, Story Z-10).
  *
  * **The blocks are the administration's, not copies.** Each section is assembled from the
  * blocks the office's event panel (`/office/events`) is made of (`admin/events/EventPanel.tsx`),

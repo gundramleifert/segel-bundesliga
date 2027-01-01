@@ -66,7 +66,7 @@ check, the check is the rule** — change the code, not the list.
   through `race_state.py`; closing is a declaration (`test_event_closing.py`).
 - Pairing lists come from the Java tool's catalog (`app/pairing/schedules/`), never computed.
 - Live updates are SSE version tokens **published after the commit** (`app/live.py`).
-- Race control on the water and tracking were removed (2027-01); SAP Sailing does it.
+- Race control on the water and tracking are SAP Sailing's; the site builds neither.
 
 **Outside systems**
 - External systems are matched via `ExternalId`, never by name.

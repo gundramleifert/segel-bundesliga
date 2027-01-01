@@ -11,7 +11,7 @@ import { MeFrame } from "./Me";
 import { TodoList, todoTestId } from "./Todos";
 import { useMySpace } from "./shared";
 
-/** Story Z-10 (§4): *Me › Overview*, the landing page after sign-in.
+/** Story Z-10: *Me › Overview*, the landing page after sign-in.
  *
  * In the order decided on 2026-10-25: **Live now** while an event I work on is live —
  * the sections my relations give me there, race control first for the race committee —
@@ -132,7 +132,7 @@ function LiveBlock({ context, sections, publicLive }: { context: MyContext; sect
         {sections.map((s) => (
           <Link
             key={s}
-            // Race control is a full-screen tool of its own (§7), reached from here directly.
+            // Race control is a full-screen tool of its own, reached from here directly.
             to={s === "race-control" ? `/events/${context.id}/race-control` : sectionPath(ref, s)}
             className={link}
             data-testid={`${testId}-${s}`}

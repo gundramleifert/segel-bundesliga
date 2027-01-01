@@ -21,8 +21,7 @@ and `status`. The tool is the `gh` CLI (`gh auth login` once; in the sandbox it 
 Many issues come from stakeholders, and they judge a change by using it, not by reading a
 diff — and the place they can use it is **staging**: https://staging.deutsche-segelliga.de,
 a second Compose stack beside production with a copy of production's data, **without the
-dev login** (`docs/deploy-server.md` § Our server; it replaced the Render instance on
-2026-11-19). A change reaches it as a release candidate `vX.Y.Z-rc.N`. So the
+dev login** (`docs/deploy-server.md` § Our server). A change reaches it as a release candidate `vX.Y.Z-rc.N`. So the
 PR **refers** to the issue and never closes it, and between merge and close the issue
 carries the label **`in-stakeholder-review`**. `main` may hold changes a stakeholder has not
 accepted yet — staging is built from it — but only changes the user has merged.
@@ -275,7 +274,7 @@ The narrative in a story is read by the next person as fact.
 | `docs/PLAN_CLUB_SITE.md` | **A club's own site from the same code** — a second installation with a club profile, news categories, free pages, the WordPress import, feed aggregation; plan, nothing built |
 | `docs/PLAN_CLUB_INSTALLATIONS.md` | **Other clubs on this code** — hosted by the association or run by a club itself: licence, content out of the code, hosts out of the tooling, images on GHCR, first start, updates; the plan |
 | `api/app/imports/` | **Imports** from SAP Sailing (past DSBL matchdays, results) and Manage2Sail (entries, notice-board documents) — `uv run python -m app.imports --help`, Story A-14 |
-| `docs/decisions.md` | **Every domain decision in full** — the reasons and history behind the one-liners in `CLAUDE.md` |
+| `docs/decisions.md` | **Every domain decision in full** — the reasons behind the one-liners in `CLAUDE.md` |
 | `docs/testing.md` | **Tests in full** — e2e stacks, journeys, evidence mode, Allure, traceability; the development details |
 | `docs/workflow.md` | **From issue to merge in full**, and the language rules in full |
 | `reference/` | Shallow clones of external repos for reference, not versioned |
@@ -285,7 +284,7 @@ Each reference repo has its own `CLAUDE.md` with details:
 (SAP Sailing Analytics API docs), `reference/segel-bundesliga` (previous attempt).
 
 
-### From issue to merge, working here, language — as `CLAUDE.md` had them until 2027-01-02
+### From issue to merge, working here, language — one line each
 
 **Every change is committed on a feature branch** (the user, 2026-12-13) — **the smallest
 fixes may go straight to `main`** (a typo, one label; decided 2026-12-22). A branch reaches

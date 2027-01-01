@@ -144,9 +144,8 @@ e2e stacks stay `scripts/dev-stack.sh`'s job.
 reference data (`app.seed`), accounts (`app.seed_users`). Repeatable; `--reset` drops all
 tables and migration state first. Individual steps still work.
 
-**Migrations chain.** Until 2026-11-19 there was one initial migration, regenerated on
-every model change; since deutsche-segelliga.de runs on it, `7133017ca682_initial_schema.py`
-is the **baseline, frozen** — every model change is a new migration on top, written as
+**Migrations chain.** deutsche-segelliga.de runs on the database it was installed with, so
+`7133017ca682_initial_schema.py` is the **baseline, frozen** — every model change is a new migration on top, written as
 `docs/deploy-server.md` § Migrations says. `tests/unit/test_migrations.py` fails when the
 models and the migrations differ (a forgotten migration) and when the baseline's bytes
 change (a regenerated one).
@@ -207,7 +206,7 @@ import, not by signing up (`allow_self_signup`).
 
 
 
-### Development and tests as `CLAUDE.md` had them until 2027-01-02
+### Development and tests, one line each
 
 - **Postgres only**, everywhere (decided 2026-11-11). Tests make their own databases
   (`api/tests/conftest.py`, set at module level).

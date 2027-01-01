@@ -43,7 +43,7 @@ export function legacyTarget(base: string, map: Record<string, string>, params: 
   return `${base}${section ? `/${section}` : ""}${query ? `?${query}` : ""}`;
 }
 
-/** What a context opens on (§4): what waits for me there, each a link to the section that
+/** What a context opens on (Story Z-10): what waits for me there, each a link to the section that
  *  clears it — *Nothing waits for you* when nothing does — then its state: dates, status,
  *  the public page, my relations. */
 function ContextSummary({ context, link, extra }: { context: MyContext; link: string | null; extra?: ReactNode }) {

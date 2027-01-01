@@ -16,11 +16,9 @@ Acceptance criteria:
 - All 18 teams, places 1–18, fewer points rank higher.
 - For each matchday, the position achieved there is visible.
 - A not yet sailed matchday does not count.
-- **The ranking comes first.** The matchdays used to sit above it as a grid of cards, with
-  the series' free-text description above that and a paragraph explaining low-point
-  scoring below — so the ranking, which is the one thing a league table is opened for,
-  started below the fold. The description and the paragraph are gone for good.
-- **Two named blocks: "Results", then "Events".** The matchday cards are back, but below
+- **The ranking comes first** — the one thing a league table is opened for, above the
+  fold; no free-text description above it, no paragraph on low-point scoring.
+- **Two named blocks: "Results", then "Events".** The matchday cards are below
   the table. There they are the step a reader takes *after* the numbers rather than an
   obstacle in front of them, and the page states what each block is — the page's own name
   is the breadcrumb's (Story A-12), so these are `h2`s, not a second title.
@@ -81,9 +79,8 @@ Acceptance criteria:
 - A running matchday shows an interim standing, a planned one shows no results yet.
 - The **points per flight** come from the server (`EventStandingRow.points_by_flight`, keyed
   by flight number, summed from each race's own flight), and the event says how many races
-  a flight has (`EventOut.races_per_flight`). The page used to rebuild flights from race
-  sequence numbers and an assumed flight length — which breaks the day a flight is
-  re-sailed or a race renumbered. Only the projection stays display math in the browser.
+  a flight has (`EventOut.races_per_flight`) — never rebuilt from race sequence numbers,
+  which breaks the day a flight is re-sailed or a race renumbered. Only the projection stays display math in the browser.
 - While a matchday is **live**, a points mode "Extrapolate" ("Hochgerechnet") fills a flight
   already under way that a team has not sailed yet with its expected average and shows the
   projected total — and **sorts the rows by that total**, fewer points first like the
@@ -92,15 +89,13 @@ Acceptance criteria:
   "Exact" keeps the official order. (Decided 2026-10-24: a projection that may not reorder
   the table could not answer the one thing it is switched on for — "where would they stand?")
 
-`EventStandingRow.points_by_race`/`discarded_races` (`api/app/schemas/public.py`) carried the
-per-race breakdown from the start, but the daily standings (now `web/src/pages/league/act/Standings.tsx`) only
-rendered rank/team/net/total until now — the second acceptance criterion was met by the API but
-not actually visible anywhere. The page now adds one column per flight (16, not 48 individual
-races — clearer to read, still sums to the same total) showing that team's points for the
-flight, "–" where not yet sailed, scrollable horizontally like the other result tables. It also
-adds a clearly-marked, italic "≈ projected" total once any race in the matchday has been scored,
-so a team that hasn't sailed yet no longer looks like it's provisionally winning outright with
-`net = 0` — purely a display computation, never stored and never the official `rank`; it
+The daily standings (`web/src/pages/league/act/Standings.tsx`, from
+`EventStandingRow.points_by_race`/`discarded_races` in `api/app/schemas/public.py`) show one
+column per flight (16, not 48 individual races — clearer to read, still sums to the same
+total) with that team's points for the flight, "–" where not yet sailed, scrollable
+horizontally like the other result tables, and a clearly-marked, italic "≈ projected" total
+once any race in the matchday has been scored, so a team that hasn't sailed yet does not look
+like it's provisionally winning outright with `net = 0` — purely a display computation, never stored and never the official `rank`; it
 orders the rows only while the reader has chosen it.
 
 Tests: `api/tests/stories/test_visitor.py::TestMatchdayResult`, `e2e/visitor.spec.ts` (its B-2
@@ -157,8 +152,8 @@ Acceptance criteria:
   ragged line to follow.
 - A club is named by its abbreviation, carries its full name as a tooltip, and links to its
   page — the same treatment the standings tables give it. The abbreviation is what keeps the
-  column narrow enough for six boats to fit side by side, and "which club is BYC (BE)?" was a
-  question this table previously refused to answer.
+  column narrow enough for six boats to fit side by side, and the tooltip answers "which
+  club is BYC (BE)?".
 - **The list is downloadable as a PDF** — the sheet that gets printed, pinned up at the
   clubhouse and handed to crews, who do not read a matchday off a phone at the dock. One page
   carries the whole grid; then one page per club, with that club's races marked — the sheet a
@@ -352,7 +347,7 @@ Acceptance criteria:
 What is built: the event carries `sap_viewer_url` — SAP's leaderboard of the event, every
 team's races in the race colours — while SAP scores it (`app/services/sap_scoring.py`).
 The act's live tab links it (2026-11-06) — or SAP's leaderboard page for an event whose
-results came from SAP — in place of the site's own map, which is gone; an event on neither
+results came from SAP; the site has no map of its own; an event on neither
 says it has no live tracking.
 
 Open: SAP lists our domains in its frame-ancestors setting before the viewer can be
@@ -445,13 +440,11 @@ Acceptance criteria:
   (`League.position`) — *1. Liga · 2. Liga · Junioren · DSL-Pokal* in the seed, the way
   deutsche-segelbundesliga.de names its competitions — and the **account button** at the
   right: *Sign in* for a guest, *My space* when signed in. Topics such as results or
-  press are not in it — each is a chapter of the league's page. (Changed 2026-10-16: the
-  1. and 2. Liga were one entry, *DSBL*, and the association had only the logo.)
+  press are not in it — each is a chapter of the league's page.
 - **The leagues are data** (`GET /api/leagues`), never a list in the code: the row names
   whatever leagues exist. A site with one league shows one.
 - On every official page the row lies on the page's picture, **and it keeps naming the
-  association and every league**, the current one marked — it no longer turns into a
-  league switch. The league's own pages are the sub-menu under it (below); on a matchday
+  association and every league**, the current one marked. The league's own pages are the sub-menu under it (below); on a matchday
   page its tabs are (Story B-15).
 - **At most two rows of navigation, ever.** The second exists only on a matchday page
   (Story B-15).
@@ -462,7 +455,7 @@ Acceptance criteria:
   footer link opened the next page at its footer, past its picture and title. Back and
   forward keep their place; a matchday's tabs scroll on purpose (Story B-15).
 - **Every page has a skip link** to its content, the chapter and depth pages included —
-  they draw their own frame, and the link used to live only in the frame they left.
+  they draw their own frame, and carry the link in it.
 - The fixed dev switches keep clear of the footer, where the legal links are.
 - The account button keeps its menu (Story A-12): language, profile, help, legal pages —
   and *Administration* for whoever can use it.
@@ -470,9 +463,8 @@ Acceptance criteria:
   (not tested in the browser suite, whose build leaves the dev tools out — the setting it
   writes is), bottom left, wherever the role switcher is built in (`DEV_TOOLS`): the
   picture as photo, fade, slide or video, and the glass over it. The choice is remembered
-  in this browser. *Video* is offered only while the site has a video; with none (since
-  2026-11-18) it is not, and a remembered *video* shows the photo. (Until 2026-10-18 it also switched a classic layout, chapters snapping
-  into place, and three depth frames A–C; the layout below was chosen and the rest went.)
+  in this browser. *Video* is offered only while the site has a video; with none it is
+  not, and a remembered *video* shows the photo.
 - **The layout with a sub-menu** (2026-10-18): the public site is built like my space. The
   top row is solid everywhere, and under it a **sub-menu row sticks** — where you are on
   the left (*1. Liga*; on a matchday *1. Liga › Season › Act 2 · Kiel*), the pages beside
@@ -529,10 +521,9 @@ other one is a tap away**.
 Acceptance criteria:
 - `/:league` (`/1-liga`) is one page of chapters over one picture, with dots on
   the right to jump between them: **Standings, Results, News, Media, About, Archive**.
-  Each is a preview that ends in a link to its own page. (Changed 2026-10-16, from *Now,
-  Standings, Season, Clubs, News, Media, Press, About*.)
+  Each is a preview that ends in a link to its own page.
 - **A chapter's title is its name** — *Standings*, *News* — the same word as its dot.
-  The year's table and its matchdays are *Season 2026* (*Saison 2026*, changed 2026-11-02):
+  The year's table and its matchdays are *Season 2026* (*Saison 2026*):
   the chapter is the current year, so its name says which.
   The slogans it replaced ("Where everyone stands.") did not say what the chapter is;
   the association's home follows the same rule. *Results* names its matchday too —
@@ -582,8 +573,8 @@ Acceptance criteria:
     scrolls, jumped chapters instead of scrolling the page;
   - a sliding thumb is followed by its **height**, so drifting off the column sideways no
     longer freezes the slide;
-  - a tap scrolls to the chapter and leaves the address and the history alone (it used to
-    add `#season` to both, so Back walked the chapters);
+  - a tap scrolls to the chapter and leaves the address and the history alone, so Back
+    leaves the page rather than walking the chapters;
   - the marked dot is the chapter crossing the **middle of the screen**. "At least 55%
     visible" could never be true of a chapter taller than about 1.8 screens.
 - **The chapter page scrolls from the keyboard.** It is its own scrolling box (so the
@@ -605,7 +596,7 @@ Acceptance criteria:
 - **Placeholder content that could read as official says it is an example**: the season's
   documents (invented jury decisions on a real matchday were the problem). A document
   carries no download mark until there is a file. A matchday's notice board is the
-  event's own since VA-11 — its announcements and documents — and no longer an example.
+  event's own (VA-11) — its announcements and documents.
 - The association's home `/` is a chapter page too: *Now* (every league's current act),
   *Leagues*, *News*, *For clubs*, *About* — titled with those names, except the first,
   whose title is the page's heading: *Deutsche Segel-Liga e.V.* *Now* and *Leagues* are one
@@ -681,8 +672,8 @@ Acceptance criteria:
 - `/:league/live` goes to the running act's *Live* tab, else the next act's;
   `/:league/results` to the last act sailed.
 - **`/dsbl` and everything under it go to the same page of the 1. Liga** (`/dsbl/standings`
-  → `/1-liga/standings`, `/dsbl/2026/act-2/live` → `/1-liga/2026/act-2/live`): the DSBL
-  was one league until 2026-10-16 (Story B-14), and its addresses were shared.
+  → `/1-liga/standings`, `/dsbl/2026/act-2/live` → `/1-liga/2026/act-2/live`): old links
+  name the 1. and 2. Liga together as `dsbl` (Story B-14).
 - Short paths are redirects, never copies.
 - **`/series` lists every series** (2026-12-01, the owner — it led to the home page): every
   published series of every year, newest year first, each linking to its page (which, for
@@ -748,7 +739,7 @@ Acceptance criteria:
   **participation is public, affiliation is not.** Whoever a club registers for a series or
   enters into an event is publicly named, because they appear on every pairing list, result
   and standings row anyway; simply *belonging* to the club is shown only to the club's own
-  active members (and the site's `admin`; until 2026-10-24 also `editor`), exactly as Story V-10 already enforces on
+  active members (and the site's `admin`), exactly as Story V-10 already enforces on
   `GET /api/clubs/{id}/members`.
   - So a guest sees the squads and, where the roster would be, nothing at all — not a
     locked box and not a sign-in prompt. The tab never advertises what it is withholding.
@@ -1067,7 +1058,7 @@ Acceptance criteria:
 - **Dark is the default.** The choice is remembered in this browser, across reloads and
   pages, and applied before the page is drawn — no flash of the other colour. Nothing is
   stored on the account; a guest can choose too.
-- The official pages switch as well (changed 2026-10-21; at first they stayed dark): in
+- The official pages switch as well: in
   light their picture lies under a **white veil**, the cards are **white frosted glass**
   and the type is dark — the same look as the dark one, mirrored.
 - Switching changes no page: every page names its colours (`docs/components.md`

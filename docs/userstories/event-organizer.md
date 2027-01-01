@@ -30,8 +30,7 @@ Acceptance criteria:
 - **The clubs step offers exactly the clubs that may enter**, asked from the server
   (`GET /api/admin/events/{id}/candidate-clubs`): an act of a series its series' accepted
   registrations, a stand-alone event every club — the rule `PUT …/clubs` enforces
-  (`app/services/participation.py`). The screen used to fetch every series and every club
-  to recompute it.
+  (`app/services/participation.py`); the screen never recomputes it.
 - The configuration consists of **number of teams, number of boats, and number of flights**. From
   it the number of races per flight is calculated — no constants in code. Teams and boats
   are picked as one of the catalog's combinations, the flights then from 1 up to that
@@ -58,15 +57,12 @@ Acceptance criteria:
   series later takes the same right on both series, and is refused while clubs are
   entered (they were registered for the series it leaves); the matchday follows — none
   outside a series, the next free one when none is asked for, never one already taken
-  (409, not a database error). Until 2026-10-24 editorial could create too; it organizes
-  nothing since (Story R-1).
+  (409, not a database error). Editorial creates none; it organizes nothing (Story R-1).
 - **The form offers what this person may pick, asked from the server**
   (`GET /api/admin/events/create-options`): their series, the hosts they may name, and
   whether an event outside a series is theirs to create at all — the "＋" on the events
-  tab is shown only then. The form used to read the admin's lists of every series and
-  club and the pairing catalog behind `admin`, so for every organizer but the site's
-  admin the Create button stayed disabled for good, and the server's permission had no
-  screen.
+  tab is shown only then. The form reads nothing an organizer may not read, so every
+  organizer the server allows to create an event can use it.
 - **How the pairing list prints** is part of the setup too, and the panel offers it next to
   the draw: font size, landscape, per-team pages (`print_settings`). Empty means the sheet
   is printed the way its configuration implies — see [B-3](visitor.md#b-3--view-pairing-list), which
@@ -102,12 +98,9 @@ so that **the date is set before details are finalized**.
 Acceptance criteria:
 - Access is available to **administration and the site's race committee**, and
   to the event's **organizers**: the admin of the host club (an event outside a series, for their own club as host —
-  until 2026-11-12 its manager, the team manager, review 4.1) and the manager of the
-  series it belongs to (Stories VA-6, Z-2). Until 2026-10-17 this
-  story still said "administration, editorial, and race committee" only, long after the
-  organizers had been let in (`events.py::_can_create`; found by Journey J-4). Until
-  2026-10-24 editorial was among them; since then the site's `editor` writes news and
-  keeps pictures and creates no event.
+  never its manager, the team manager, review 4.1) and the manager of the
+  series it belongs to (Stories VA-6, Z-2; `events.py::_can_create`). The site's `editor`
+  writes news and keeps pictures and creates no event.
 - Name, date, league, and season are sufficient. The **host** is selected from created clubs
   (A-1).
 - Without an end date, the matchday is single-day; an end before the start is rejected.
@@ -237,8 +230,7 @@ Acceptance criteria:
 - **Only a send names the leaderboard** (corrected 2026-12-03). The story once let an
   organizer point the event at a leaderboard SAP had set up itself, its competitors
   matched to our teams by club code. But results come back only onto the teams and boats
-  the send linked — `apply_results` matches nothing by name and creates nothing (journey
-  step J-10.2 retired) — so a leaderboard named by hand would bring no result at all. An
+  the send linked — `apply_results` matches nothing by name and creates nothing — so a leaderboard named by hand would bring no result at all. An
   act SAP set up itself is sent from here instead, which makes our teams and draw SAP's.
 - **Who may:** whoever may edit the event (VA-6). Switching back to this site keeps the
   results already taken from SAP; from then on they are entered here.
@@ -473,8 +465,8 @@ Acceptance criteria:
 - Every confirmation is logged: who, when. **Built** — the confirmation row records it.
 
 Access: the event's organizers (its `manager`, its series' manager, outside a
-series the host club's admin) and race committee, plus the site's `admin` (until 2026-10-24 also `editor`, who
-neither confirms waivers nor sees their scans since). No fifth role was added — the
+series the host club's admin) and race committee, plus the site's `admin` — not the site's `editor`, who neither confirms waivers nor sees
+their scans. No fifth role was added — the
 on-site organizer is a `race_officer` or the event's `manager`; the host's team manager
 is neither since review 4.1 (2026-11-12).
 
@@ -510,12 +502,11 @@ Acceptance criteria:
   event's or its series' `manager`, the site's race officer and, outside a series, the host club's admin —
   the same people who set its clubs — and re-draws until the first race.
 - If no entry fits the configuration, the response says which ones are available. **The site
-  never computes a list** (decided 2026-11-07, which dropped Story VA-3 and its compute job):
+  never computes a list** (decided 2026-11-07):
   a missing size is added to the catalog once, offline, with the command below.
 - **The draw is the third step of creating an event** ([VA-6](#va-6--create-event-with-its-configuration)):
-  the seed is prefilled (`1240`, reproducible) and one press draws. It used to fire
-  automatically right after creation, which for a new event without clubs always failed and
-  reported that failure as the first thing the organizer saw; now the step is refused
+  the seed is prefilled (`1240`, reproducible) and one press draws. Never automatically
+  after creation — a new event without clubs cannot be drawn: the step is refused
   visibly, names the readiness reasons, and can be skipped — the manage panel offers the
   same draw later. The event exists either way.
 
@@ -597,11 +588,10 @@ Acceptance criteria:
   withdraw — `published` remains the only thing that decides who can see the event
   (VA-8).
 - Permissions are the same as for starting: `admin`, `race_officer` and the event's
-  organizers (until 2026-10-24 also the site's `editor`, then manager of every event).
-- **The transitions are the only way to change the status.** `PATCH …/{id}` no longer
-  carries `status` (a `status` sent there is ignored): an organizer used to be able to
-  PATCH an event to `live` without a pairing list, or to `final` from `planned`, skipping
-  every rule above and VA-8's readiness check. The rules live in one service,
+  organizers.
+- **The transitions are the only way to change the status.** `PATCH …/{id}` does not
+  carry `status` (a `status` sent there is ignored), so nobody can skip the rules above
+  or VA-8's readiness check. The rules live in one service,
   `app/services/event_state.py`, like the races' in `race_state.py`.
 
 In the interface, the three transitions live in their own block at the bottom of the manage
@@ -677,8 +667,7 @@ Acceptance criteria:
 - Live update through the existing Server-Sent Events stream (Story B-5): a published or
   retracted announcement invalidates the event's public queries, it never carries a
   second copy.
-- The notice board's documents are the event's own (A-14), as links; the example
-  notices and documents the board showed before are gone.
+- The notice board's documents are the event's own (A-14), as links.
 
 Tests: `api/tests/stories/test_announcements.py::TestAnnouncements`,
 `e2e/announcements.spec.ts`

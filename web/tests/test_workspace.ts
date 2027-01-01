@@ -38,7 +38,7 @@ import {
 } from "../src/lib/workspace";
 
 /** Story Z-10: the declaration of the workspace (issue #30), walked against the table of
- *  real people in `docs/PLAN_NAVIGATION.md` §5 — what each of them finds in the switcher
+ *  real people in Story Z-10 (`docs/userstories/sailor.md`) — what each of them finds in the switcher
  *  and in the sidebar of each of their contexts. */
 
 const TODAY = "2026-10-25";
@@ -47,7 +47,7 @@ function context(kind: MyContext["kind"], id: number, name: string, extra: Parti
   return { kind, id, name, relations: [], needs: [], teams: [], ...extra };
 }
 
-describe("Story Z-10: the sections each person of §5 has", () => {
+describe("Story Z-10: the sections each person of Z-10's table has", () => {
   test("an adult sailor of ASVW: the club read, their team, their crew", () => {
     expect(sectionsFor("club", [Relation.member])).toEqual(["overview", "people", "squads", "crews", "my-claims"]);
     expect(sectionsFor("series", [SAILOR])).toEqual(["overview", "team", "events", "standings"]);
