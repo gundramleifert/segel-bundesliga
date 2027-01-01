@@ -7,7 +7,8 @@ describe("<html lang>", () => {
   afterAll(() => vi.unstubAllGlobals());
 
   test("is the interface's language from the first render, and follows a switch", async () => {
-    const { default: i18n } = await import("../src/i18n");
+    const { default: i18n, i18nReady } = await import("../src/i18n");
+    await i18nReady; // as `main.tsx` does before the first render
     expect(doc.documentElement.lang).toBe(i18n.resolvedLanguage);
     await i18n.changeLanguage("de");
     expect(doc.documentElement.lang).toBe("de");

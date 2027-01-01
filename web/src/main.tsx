@@ -5,17 +5,20 @@ import { BrowserRouter } from "react-router-dom";
 
 import App from "./App";
 import { makeQueryClient } from "./api/queryClient";
-import "./i18n";
+import { i18nReady } from "./i18n";
 import "./index.css";
 
 const queryClient = makeQueryClient();
 
-createRoot(document.getElementById("root")!).render(
-  <StrictMode>
-    <QueryClientProvider client={queryClient}>
-      <BrowserRouter>
-        <App />
-      </BrowserRouter>
-    </QueryClientProvider>
-  </StrictMode>,
+// Not before the reader's language is there: a first render without it shows keys.
+void i18nReady.finally(() =>
+  createRoot(document.getElementById("root")!).render(
+    <StrictMode>
+      <QueryClientProvider client={queryClient}>
+        <BrowserRouter>
+          <App />
+        </BrowserRouter>
+      </QueryClientProvider>
+    </StrictMode>,
+  ),
 );
