@@ -132,8 +132,7 @@ function LiveBlock({ context, sections, publicLive }: { context: MyContext; sect
         {sections.map((s) => (
           <Link
             key={s}
-            // Race control is a full-screen tool of its own (§7), reached from here directly.
-            to={s === "race-control" ? `/events/${context.id}/race-control` : sectionPath(ref, s)}
+            to={sectionPath(ref, s)}
             className={link}
             data-testid={`${testId}-${s}`}
           >

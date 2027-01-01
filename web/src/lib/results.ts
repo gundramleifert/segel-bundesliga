@@ -1,14 +1,13 @@
-/** What a race result is made of, shared by the two screens that enter one (Stories WL-2, WL-3).
+/** What a race result is made of (Story WL-2).
  *
- * The results tab in `pages/league/act/Results.tsx` and the race-control page both turn taps and
- * codes into the raw fields the endpoint wants — `code`, `finish_position`,
- * `redress_points` — and both have to agree on what "complete" means, which codes need a
- * position, and what a redress suggestion is. Pure functions, no React: the state that
- * uses them is `useFinishOrder` in `components/FinishOrderPad.tsx`.
+ * The results tab in `pages/league/act/Results.tsx` turns taps and codes into the raw fields
+ * the endpoint wants — `code`, `finish_position`, `redress_points` — and has to know what
+ * "complete" means, which codes need a position, and what a redress suggestion is. Pure
+ * functions, no React: the state that uses them is `useFinishOrder` in
+ * `components/FinishChip.tsx`.
  */
 import {
   DidNotFinishCode,
-  PreparatoryFlag,
   ResultCode,
   type RaceResultInput,
   type StandingRow,
@@ -59,20 +58,6 @@ export const SPECIAL_CODES: readonly ResultCode[] = [
 export const NOT_FINISHED_CODES: ReadonlySet<ResultCode> = new Set<ResultCode>(
   Object.values(DidNotFinishCode),
 );
-
-/** What a boat over the line at the start is scored as, by the preparatory flag that was
- *  flying (RRS 30). Mirrors `PreparatoryFlag.over_early_code` in `api/app/models/racing.py`:
- *  under P and I the boat may return and start correctly, so its OCS is clearable; under Z,
- *  U and the black flag the penalty stands. */
-export const OVER_EARLY_CODE: Record<PreparatoryFlag, ResultCode> = {
-  [PreparatoryFlag.P]: ResultCode.OCS,
-  [PreparatoryFlag.I]: ResultCode.OCS,
-  [PreparatoryFlag.Z]: ResultCode.ZFP,
-  [PreparatoryFlag.U]: ResultCode.UFD,
-  [PreparatoryFlag.BLACK]: ResultCode.BFD,
-};
-
-export const PREPARATORY_FLAGS: readonly PreparatoryFlag[] = Object.values(PreparatoryFlag);
 
 const RESULT_CODES: ReadonlySet<string> = new Set(Object.values(ResultCode));
 

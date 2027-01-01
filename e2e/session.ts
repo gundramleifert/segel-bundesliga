@@ -8,8 +8,8 @@ import { expect } from "./fixtures";
  * Every signed-in spec goes straight to `/api/dev/login` and drops the token where the app
  * looks for it, rather than clicking through the role switcher — that would test the role
  * switcher, a development aid, instead of the story at hand. Needs `SBL_DEV_LOGIN=true` on
- * the backend, which `scripts/dev-stack.sh` sets. Used by the lifecycle, live and
- * race-control specs; it lived in `lifecycle.spec.ts` until the third copy was about to be
+ * the backend, which `scripts/dev-stack.sh` sets. Used by the lifecycle and live
+ * specs, among others; it lived in `lifecycle.spec.ts` until the third copy was about to be
  * written.
  */
 

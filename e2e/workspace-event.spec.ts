@@ -60,23 +60,20 @@ describeStory("Z-10: the event's set-up and race day are sections of its context
     await expect(page.getByTestId(`admin-manage-event-draw-${eventId}`)).toBeVisible();
     await openSection(page, "event", "publication");
     await expect(page.getByTestId(`admin-manage-event-publish-${eventId}`)).toBeVisible();
-    // The day's start and close are theirs; the race control screen is the race
-    // committee's, so no door to it (#37).
+    // The day's start and close are theirs (#37).
     await openSection(page, "event", "race-control");
     await expect(page.getByTestId(`admin-manage-event-closing-${eventId}`)).toBeVisible();
-    await expect(page.getByTestId("me-event-race-control-screen-link")).toHaveCount(0);
     await openSection(page, "event", "check-in");
     await expect(page.getByTestId("workspace-content-event-check-in")).toBeVisible();
   });
 
-  test("the event's race officer finds the door to the race control screen", async ({ page, request }) => {
+  test("the event's race officer closes the day in Race control", async ({ page, request }) => {
+    // The races themselves are run in SAP Sailing; the screen for them here is gone (on ice
+    // since 2026-12-01). What stays is the day's close.
     const eventId = await act3(request);
     await signIn(page, RACE_OFFICER);
     await page.goto(`/me/event/${eventId}/race-control`);
-    await expect(page.getByTestId("me-event-race-control-screen-link")).toHaveAttribute(
-      "href",
-      `/events/${eventId}/race-control`,
-    );
+    await expect(page.getByTestId(`admin-manage-event-closing-${eventId}`)).toBeVisible();
   });
 
   test("the series' manager reaches the same event from inside and sets it up", async ({ page, request }) => {

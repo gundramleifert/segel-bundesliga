@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Tip } from "../../../components/Tip";
 import {
@@ -11,7 +10,7 @@ import {
 } from "../../../api/generated/sbl";
 import { ResultCode, type AdminRace, type BoatOut, type StandingRow } from "../../../api/types";
 import { useAsync, useInvalidate } from "../../../api/useApi";
-import { FinishChip, useFinishOrder } from "../../../components/FinishOrderPad";
+import { FinishChip, useFinishOrder } from "../../../components/FinishChip";
 import {
   NOT_FINISHED_CODES,
   SPECIAL_CODES,
@@ -32,8 +31,7 @@ import { Select } from "../../../components/Select";
 // ---------------------------------------------------------------- Story WL-2: results
 
 // The codes, what "complete" means and the redress suggestion live in `lib/results.ts`, and
-// the tap state in `components/FinishOrderPad.tsx` — shared with the race-control page
-// (Story WL-3), so the two screens cannot drift apart on what a tap means.
+// the tap state in `components/FinishChip.tsx`.
 
 /** Only `admin`/`race_officer` can reach this (gated in `Matchday`) — the race committee's
  *  entry screen: the same pairing grid as the "pairing" tab, but editable and including
@@ -89,15 +87,6 @@ export function ResultsEntry({
           {showAll ? t("resultsAllHint") : t("resultsFocusHint")}
         </p>
         <div className="flex flex-wrap items-center gap-3">
-          {/* Story WL-3: on the water the committee runs races from their own page; this
-              tab is the correction screen. */}
-          <Link
-            to={`/events/${eventId}/race-control`}
-            data-testid="matchday-results-race-control-link"
-            className="text-sm font-medium text-link underline-offset-2 hover:underline"
-          >
-            {t("openRaceControl")}
-          </Link>
           <button
             type="button"
             onClick={() => setShowAll((prev) => !prev)}
@@ -316,8 +305,8 @@ function RaceResultRow({
     },
   });
 
-  // The taps and codes of this race, shared with the race-control page (Story WL-3). This
-  // screen writes through on every change; `rows` stays the single source of truth — the
+  // The taps and codes of this race (`useFinishOrder`). This screen writes through on
+  // every change; `rows` stays the single source of truth — the
   // <Select> and position <input> below just read it back, so tap-assignment and manual
   // entry can never drift apart.
   const order = useFinishOrder(race, standings, {

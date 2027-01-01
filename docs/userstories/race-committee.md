@@ -383,11 +383,13 @@ sequence, the signals, the two-tap abandon, the finish pad kept on the device un
 tab. Still open: `Race.course_id` (there is no `Course` table until L-2), the detected
 finish order as a suggestion (L-2), and the day's signals AP/N over A or H, which map to
 VA-10 and are reached from the manage screen for now.
+**The screen is removed** (2027-01, on ice): the page `/events/:id/race-control`, its start
+sequence and finish pad, and their browser tests are gone from the frontend; the results
+tab keeps `useFinishOrder` and `FinishChip` (`components/FinishChip.tsx`).
 
 Tests: `api/tests/stories/test_race_control.py`,
 `api/tests/stories/test_event_access.py`,
-`api/tests/unit/test_scoring.py::test_non_finishers_score_starters_plus_one`,
-`e2e/race-control.spec.ts::WL-3: as race committee I run one race at a time`
+`api/tests/unit/test_scoring.py::test_non_finishers_score_starters_plus_one`
 
 ## Results
 

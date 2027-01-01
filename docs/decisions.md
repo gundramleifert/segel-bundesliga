@@ -633,7 +633,7 @@ tracker, replay). SAP Sailing does that for the league, and the site connects to
 (VA-15 sends the configuration, WL-5 takes the results back). The code stays where it is
 (`app/tracking/`, `race_state.py`, the race-control screen), so the work can be taken up
 again; its tests are skipped, not deleted — `api/tests/on_ice.py` (`pytestmark = ON_ICE`
-in each module) and `test.skip` in `e2e/race-control.spec.ts` — and come back by removing
+in each module) — and come back by removing
 that line. Not on ice: result entry (WL-2) and penalties (WL-4), which serve events scored
 without SAP; live results for visitors (B-5), fed by SAP's results too; the imports (A-14).
 `docs/PLAN_LIVE_IMPLEMENTATION.md` is the plan to resume from.

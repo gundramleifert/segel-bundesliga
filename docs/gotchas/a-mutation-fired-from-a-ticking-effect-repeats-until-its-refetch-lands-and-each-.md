@@ -20,7 +20,8 @@ a ref (or by a state transition the same render commits), never by "not pending 
 data still says so" — the data lags the request by a refetch. Reset the ref on error so a
 failure can retry.
 
-**Evidence** — `web/src/pages/RaceControl.tsx`, `apDownSent` in `RaceCard`; reproduced in
+**Evidence** — (the race-control screen and its files were removed from the frontend in
+2027-01, on ice since 2026-12-01; still in the history at `937cc4e`) `web/src/pages/RaceControl.tsx`, `apDownSent` in `RaceCard`; reproduced in
 real time with Playwright logging requests: four `POST …/signal` after AP down, no
 `GET …/races` response, the AP badge still shown 18 s later.
 

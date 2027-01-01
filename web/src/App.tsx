@@ -38,7 +38,6 @@ import { SeriesPage } from "./pages/league/SeriesPage";
 const Account = lazyPage(() => import("./pages/Account"), "Account");
 const OAuthConsent = lazyPage(() => import("./pages/OAuthConsent"), "OAuthConsent");
 const UploadPage = lazyPage(() => import("./pages/Upload"), "UploadPage");
-const RaceControl = lazyPage(() => import("./pages/RaceControl"), "RaceControl");
 const HelpLanding = lazyPage(() => import("./pages/Help"), "HelpLanding");
 const HelpPageView = lazyPage(() => import("./pages/Help"), "HelpPageView");
 const MeIndex = lazyPage(() => import("./pages/me/Redirects"), "MeIndex");
@@ -114,7 +113,6 @@ export default function App() {
         <Route path="series/:id" element={<SeriesPage />} />
         <Route path="events" element={<Events />} />
         {/* Story WL-3: the race committee's screen on the water — a page, not a tab. */}
-        <Route path="events/:id/race-control" element={<RaceControl />} />
         {/* Story B-5: the running event, else the next date. */}
         <Route path="live" element={<LiveNow />} />
         <Route path="clubs" element={<Clubs />} />

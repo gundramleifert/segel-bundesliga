@@ -17,7 +17,8 @@ and a test passed alone while failing under the full run's load.
 timer outside React; components only tell it what is armed, idempotently. Re-render a
 countdown when its digit changes (aligned to the signal times), not many times a second.
 
-**Evidence** — `web/src/lib/sequenceSound.ts` (the player), `web/src/lib/useNow.ts::useAlignedNow`;
+**Evidence** — (the race-control screen and its files were removed from the frontend in
+2027-01, on ice since 2026-12-01; still in the history at `937cc4e`) `web/src/lib/sequenceSound.ts` (the player), `web/src/lib/useNow.ts::useAlignedNow`;
 `e2e/race-control.spec.ts`, "the count-in keeps time on a busy phone" — green twice in a
 row after the change, and the spec's run time fell from 2.7 to 1.1 minutes.
 

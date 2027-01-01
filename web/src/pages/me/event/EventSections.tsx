@@ -9,7 +9,7 @@ import { AccessPanel } from "../../../components/AccessPanel";
 import { Async } from "../../../components/Async";
 import { Section } from "../../../components/Form";
 import { Stack } from "../../../components/Layouts";
-import { RACE_COMMITTEE, sectionPath, sectionVisible } from "../../../lib/workspace";
+import { sectionPath } from "../../../lib/workspace";
 import {
   EventClosing,
   EventClubs,
@@ -157,12 +157,9 @@ export function setupSections(t: T, c: MyContext): WorkspaceSection[] {
   ];
 }
 
-/** *Race day* — check-in, race control, results, notice board. */
+/** *Race day* — check-in, the day's start and close (*Race control*), results, notice board. */
 export function raceDaySections(t: T, c: MyContext): WorkspaceSection[] {
   const id = c.id;
-  // The race control screen is the race committee's; an organizer who is not on it starts
-  // and closes the day here and is not led to a screen that refuses them (#37).
-  const runsRaces = sectionVisible({ for: RACE_COMMITTEE }, c.relations);
   return [
     {
       key: "check-in",
@@ -179,20 +176,10 @@ export function raceDaySections(t: T, c: MyContext): WorkspaceSection[] {
           <WithEvent id={id} testId="me-event-race-control">
             {(event) => (
               <>
-                {/* On SAP, its Race Manager app is the race control (VA-14); the day's
-                    start and close stay here — they say when the site asks SAP. */}
-                {event.results_source === ResultsSource.sap ? (
-                  <OnSap testId="me-event-race-control-on-sap" />
-                ) : (
-                  runsRaces && (
-                    <Door
-                      text={t("eventSections.raceControlScreen")}
-                      to={`/events/${id}/race-control`}
-                      label={t("eventSections.raceControlLink")}
-                      testId="me-event-race-control-screen"
-                    />
-                  )
-                )}
+                {/* On SAP, its Race Manager app runs the races (VA-14); the day's start and
+                    close stay here — they say when the site asks SAP. The races on the water
+                    have no screen of their own here (on ice since 2026-12-01). */}
+                {event.results_source === ResultsSource.sap && <OnSap testId="me-event-race-control-on-sap" />}
                 <EventLifecycle event={event} parts={{ start: true }} />
                 <EventClosing event={event} />
               </>

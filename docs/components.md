@@ -33,7 +33,7 @@ Everything shared lives in `web/src/components/`. A component never imports from
 | `AddButton.tsx` | `AddButton` — the "＋" top-right of every admin list, leading to its `/office/<area>/new` page |
 | `AddDialog.tsx` | `AddDialog` — the same "＋", opening a dialog, for an entry with no page of its own (a member, a person named to a role) |
 | `GrantForm.tsx` | `GrantForm` — name one person (by their account's email) to one or more relations on an object, and with `addMember` to a club; inside an `AddDialog` |
-| `FinishOrderPad.tsx` | `useFinishOrder`, `FinishChip`, `FinishOrderPad` — a race's result as taps (Stories WL-2, WL-3) |
+| `FinishChip.tsx` | `useFinishOrder`, `FinishChip` — a race's result as taps (Story WL-2) |
 | `SquadPanel.tsx` | registering a squad (Story V-1), used by `/admin` and the club's page in my space (`/me/club/:id`) |
 | `Select.tsx` | `Select` — **the** dropdown: a native `<select>` that sets its own colours, sized `field` / `inline` / `row` / `touch`; `oxlint` refuses a bare `<select>` |
 | `RoleSelect.tsx` | `RoleSelect` — helm / crew beside a name on the right pane of `SquadPanel` and `LineupPanel`; their shared draft is `useRosterDraft` (`lib/useRosterDraft.ts`) |
@@ -187,24 +187,18 @@ says whether it is current. Show it only while something is actually live; a fin
 with a "Live" badge is a lie, and a planned one has nothing to stream yet. The hook itself
 may stay mounted regardless, so the page hears the start.
 
-### `useFinishOrder`, `FinishChip`, `FinishOrderPad` — a race's result as taps
+### `useFinishOrder`, `FinishChip` — a race's result as taps
 
 ```tsx
 const order = useFinishOrder(race, standings, { onChange: (body) => save.mutate({ … data: body }) });
 <FinishChip boat={boat} teamName={team} row={order.rows[boat.number]} onTap={() => order.tap(boat.number)} />
 ```
 
-Two screens record results — the results tab (WL-2, the correction screen) and the
-race-control page (WL-3, the one used on the water) — and they must not drift apart on
-what a tap means, which position comes next, or what is sent. The state is one hook; the
-chip is one component, compact in a table cell or large on the pad. The pure rules (codes,
-"complete", the redress suggestion) are `lib/results.ts`.
-
-The screens differ in *when* they write, and that is the one option: the results tab passes
-`onChange` and writes through on every change; the race-control page passes a `mirrorKey`
-instead, keeps taps in `localStorage` until "Finish", and so a mis-tap on the last boat does
-not end the race by itself. With flag X up, `tap(boat, overEarlyCode)` marks the boat over
-the line with the code the preparatory flag prescribes instead of giving it a place.
+The results tab (WL-2) records a race's result as taps. The state is one hook — what a tap
+means, which position comes next, what is sent — and it writes through on every change
+(`onChange`); the chip is one component, compact in a table cell. The pure rules (codes,
+"complete", the redress suggestion) are `lib/results.ts`. The race-control screen on the
+water (WL-3), which shared both, is on ice and removed (2027-01).
 
 ### `TabbedView` — tabs, with the selection in the URL
 

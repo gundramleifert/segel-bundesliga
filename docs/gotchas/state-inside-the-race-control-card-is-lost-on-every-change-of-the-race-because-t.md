@@ -18,7 +18,8 @@ outside the card's state: mirrored per race in `localStorage` like the finish or
 `web/src/lib/startSequence.ts`), or on the server. Plain `useState` there is only for what
 may reset on any update.
 
-**Evidence** — `web/src/pages/RaceControl.tsx` (the `key` on `<RaceCard>`);
+**Evidence** — (the race-control screen and its files were removed from the frontend in
+2027-01, on ice since 2026-12-01; still in the history at `937cc4e`) `web/src/pages/RaceControl.tsx` (the `key` on `<RaceCard>`);
 `web/src/lib/startSequence.ts::useStartSequence`; `e2e/race-control.spec.ts`, the 3-2-1-0
 test.
 
