@@ -34,7 +34,12 @@ export default defineConfig({
   fullyParallel: true,
   workers: 4,
   forbidOnly: !!process.env.CI,
+  // CI retries a red test once and **fails the run when the retry passes** (REVIEW_2027-01
+  // T.1): a flake stays red, so it is seen and fixed instead of turning green unnoticed —
+  // while the retry still records the trace (`on-first-retry`) that shows what went wrong.
+  // Not retries 0: then a flake would look exactly like a real failure, without a trace.
   retries: process.env.CI ? 1 : 0,
+  failOnFlakyTests: !!process.env.CI,
   reporter: evidence
     ? [
         ["list"],
