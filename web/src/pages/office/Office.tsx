@@ -14,6 +14,7 @@ import { FeedbackAdmin } from "./Feedback";
 import { TodoList } from "../me/Todos";
 import { useMySpace } from "../me/shared";
 import { WorkspaceFrame, type WorkspaceSection } from "../me/Workspace";
+import { SignInRedirect } from "../../components/SignInRedirect";
 
 /** Story Z-10: the league office — the site's own work, a context of the workspace like a
  *  club or an event (`/office/<section>`, issue #32). Only for someone with a site
@@ -35,7 +36,7 @@ export function OfficePage({ section: fixed }: { section?: string } = {}) {
   const { space } = useMySpace();
 
   if (loading || (account && !space.data && !space.error)) return <Loading testId="office-loading" />;
-  if (!account) return <Navigate to="/account" replace />;
+  if (!account) return <SignInRedirect />;
   const office = space.data?.office;
   // A jury organizer has no work in the league office since #91: they land in the jury
   // office.

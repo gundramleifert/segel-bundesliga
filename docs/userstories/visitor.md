@@ -891,8 +891,16 @@ Acceptance criteria:
   password ([Z-9](#z-9--sign-in-with-a-password)) is one more path to it.
 - The response does not reveal whether an account exists for an address.
 - Accounts are created by creation, import, or **explicit registration** ([Z-4](sailor.md#z-4--register-yourself)) — not silently when signing in with an unknown address.
+- **Signing in returns to the page that asked for it** (REVIEW_2027-01 F.12): a guest
+  following a link from a mail to a page behind sign-in is sent to the sign-in page and,
+  signed in, lands on that page — never somewhere off the site. Without one, signing in
+  leads to *Me*.
+- **Signing out forgets** (F.4): signing out, signing in as someone else or a session that
+  expired leaves nothing the site fetched for the one before — on a shared computer the
+  next person never sees the previous one's clubs, claims or people.
 
-Tests: `api/tests/stories/test_login_and_roles.py::TestSigningIn`
+Tests: `api/tests/stories/test_login_and_roles.py::TestSigningIn`,
+`web/tests/test_sign_in_return.ts`, `web/tests/test_session_cache.ts`
 
 ### Z-9 ● Sign in with a password
 As a **sailor** I want to **sign in with a password I set myself**, so that **I am not
