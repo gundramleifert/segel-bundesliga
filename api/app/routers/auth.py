@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from datetime import date
 
-from fastapi import APIRouter, Depends, Query, status
+from fastapi import APIRouter, Depends, Query, Request, status
 from pydantic import BaseModel, EmailStr, Field, model_validator
 from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -38,7 +38,7 @@ from app.models.auth import (
 from app.pagination import Page, PageInput, PageParams, paginate
 from app.problems import Problem
 from app.schemas.auth import TokenOut
-from app.services import dpa, grants, passwords, people, personal
+from app.services import dpa, grants, passwords, people, personal, sign_in_limits
 from app.services.login import (
     login_with_oidc,
     login_with_password,
@@ -244,6 +244,7 @@ async def providers() -> ProvidersOut:
 )
 async def register_account(
     request: Registration,
+    http: Request,
     session: AsyncSession = Depends(get_session),
     locale: Locale = Depends(resolve_locale),
 ) -> dict[str, str]:
@@ -256,7 +257,9 @@ async def register_account(
     The account initially has neither role nor club. A club's admin then makes it a
     member by writing the ``member`` tuple on the club (Story Z-5).
     """
-    # A refusal is a typed 400 (`LoginError`): registration closed, or no name.
+    # A refusal is a typed 400 (`LoginError`): registration closed, or no name; 429
+    # `sign-in-limited` before anything is hashed or sent (Story Z-4).
+    await sign_in_limits.admit(session, email=request.email, client=_client(http))
     await register(
         session, request.email, request.first_name, request.last_name, request.birth_date
     )
@@ -270,13 +273,16 @@ async def register_account(
 )
 async def email_request(
     request: EmailRequest,
+    http: Request,
     session: AsyncSession = Depends(get_session),
     locale: Locale = Depends(resolve_locale),
 ) -> dict[str, str]:
     """Always responds the same — regardless of whether an account exists for this address.
 
-    Otherwise, this endpoint could be used to enumerate existing accounts.
+    Otherwise, this endpoint could be used to enumerate existing accounts. A few codes per
+    address and per client, then 429 `sign-in-limited` (Story Z-1) — for any address alike.
     """
+    await sign_in_limits.admit(session, email=request.email, client=_client(http))
     await request_email_code(session, request.email)
     return {"detail": t(locale, "auth.email_request.sent", minutes=settings.otp_lifetime_minutes)}
 
@@ -663,6 +669,11 @@ async def delete_tuple(
         await dpa.ensure(session, acting, row.object_id)
     await grants.revoke_row(session, row, actor=acting)
     await session.commit()
+
+
+def _client(http: Request) -> str | None:
+    """The client's address as the API sees it — behind the proxies, the one they pass on."""
+    return http.client.host if http.client else None
 
 
 def _object(text: str) -> tuple[ObjectType, int | None]:

@@ -76,6 +76,11 @@ os.environ["SBL_UPLOADS_DIR"] = str(_TEST_DB_DIR / "uploads")
 # the client (`app/routers/sap.py::sap_client`).
 os.environ["SBL_SAP_POLL_SECONDS"] = "0"
 os.environ["SBL_RETENTION_PURGE_HOURS"] = "0"
+# Every test signs in from the same client, many times over: the sign-in limits are off,
+# and `test_sign_in_limits.py` switches them on.
+for _limit in ("ADDRESS_15MIN", "ADDRESS_DAY", "CLIENT_15MIN", "CLIENT_DAY"):
+    os.environ[f"SBL_SIGN_IN_PER_{_limit}"] = "0"
+os.environ["SBL_MCP_REGISTRATIONS_PER_HOUR"] = "0"
 os.environ["SBL_SAP_BOATS"] = json.dumps(
     {c: f"sap-boat-{c.lower()}" for c in ("BLACK", "GREEN", "DARKBLUE", "RED", "GRAY", "ORANGE")}
 )

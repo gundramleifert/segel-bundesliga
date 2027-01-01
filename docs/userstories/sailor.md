@@ -30,10 +30,14 @@ Acceptance criteria:
   possible to query who has an account here.
 - Registration with an existing address **overwrites nothing** — the date of birth included.
 - Can be disabled via `SBL_ALLOW_REGISTRATION`.
+- A registration is a code asked for: it counts against the address's and the client's
+  limits of [Z-1](visitor.md#z-1--sign-in-with-google-microsoft-or-a-one-time-code)
+  (`429 sign-in-limited`).
 
 Endpoints: `POST /api/auth/register`, then `POST /api/auth/email/verify`
 
-Tests: `api/tests/stories/test_registration.py::TestRegistering`
+Tests: `api/tests/stories/test_registration.py::TestRegistering`,
+`api/tests/stories/test_sign_in_limits.py::TestLimits::test_registering_counts_against_the_address`
 
 ### Z-5 ● Membership is the club admin's to give
 As a **registered person** I want to **be made a member of my club by its admin**, so that
@@ -992,7 +996,7 @@ Acceptance criteria:
   `/.well-known/oauth-protected-resource/api/mcp[/<area>]`, named in the 401's
   `WWW-Authenticate: Bearer resource_metadata=…`), authorization-server metadata (RFC 8414,
   issuer `/api/oauth`), dynamic client registration (RFC 7591; redirect addresses https or
-  loopback, matched exactly; registration rate-limited), the authorization code with
+  loopback, matched exactly; registration rate-limited — per client address an hour, counted in Postgres across the API's processes, `SBL_MCP_REGISTRATIONS_PER_HOUR`), the authorization code with
   **PKCE S256 only**, the `resource` parameter (RFC 8707) naming the endpoint the grant is
   for, refresh tokens that rotate on every use, and revocation. The protocol's checks are
   the MCP SDK's (`mcp.server.auth`), not ours.

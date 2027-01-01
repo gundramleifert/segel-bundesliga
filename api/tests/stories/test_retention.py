@@ -10,7 +10,7 @@ from sqlalchemy import func, select
 
 from app.db import SessionLocal
 from app.models import AuditLog
-from app.models.auth import LoginCode
+from app.models.auth import LoginCode, SignInAttempt
 from app.models.base import utcnow
 from app.services import retention
 
@@ -71,3 +71,26 @@ async def _count_older_than_three_years() -> int:
             .select_from(AuditLog)
             .where(AuditLog.created_at < utcnow() - timedelta(days=3 * 365))
         )
+
+
+async def test_counted_sign_in_requests_go_after_a_day(seeded):
+    """B-9, Z-1: a counted request for a code is kept a day, the longest limit's window."""
+    now = utcnow()
+    async with SessionLocal() as session:
+        session.add_all(
+            [
+                SignInAttempt(key="retention-old", created_at=now - timedelta(days=1, minutes=1)),
+                SignInAttempt(key="retention-new", created_at=now - timedelta(hours=23)),
+            ]
+        )
+        await session.commit()
+        await retention.purge(session)
+        await session.commit()
+        kept = set(
+            (
+                await session.execute(
+                    select(SignInAttempt.key).where(SignInAttempt.key.like("retention-%"))
+                )
+            ).scalars()
+        )
+    assert kept == {"retention-new"}

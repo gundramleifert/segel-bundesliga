@@ -144,6 +144,7 @@
   "login-provider-unreachable": "The provider could not be reached. Please try again later.",
   "login-code-expired": "This code has expired or was already used. Please request a new one.",
   "login-code-attempts-exceeded": "Too many wrong attempts. Please request a new code.",
+  "sign-in-limited": "Too many codes were asked for. Please wait a quarter of an hour and try again.",
   "login-code-wrong": "That code is not correct.",
   "login-account-unknown": "There is no account for this address. Please contact the league office.",
   "login-account-suspended": "This account is suspended.",

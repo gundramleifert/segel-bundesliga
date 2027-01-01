@@ -182,11 +182,12 @@
         "paragraphs": [
           "We delete personal data once the purpose it was collected for no longer applies, unless a statutory duty requires us to keep it longer — commercial and tax records, such as paid expense claims, have to be retained for up to ten years under German law.",
           "You can delete your own account at any time. Its sign-in identities, roles, password, personal documents and bank account go with it, as do claims you never submitted. Your person record stays, unlinked from the account, because results, squads and waivers are part of the sporting record; submitted claims keep the name and IBAN they were paid to, for the books. An account removed by the administration is deactivated rather than erased.",
-          "Only the sign-in codes, the request log and the audit log are deleted automatically today. The periods for waivers and expense claims apply just the same; deleting the data once they have passed is done by the association — there is no automatic routine for it yet. The first of these periods ends in 2029.",
+          "Only the sign-in codes, the counted sign-in requests, the request log and the audit log are deleted automatically today. The periods for waivers and expense claims apply just the same; deleting the data once they have passed is done by the association — there is no automatic routine for it yet. The first of these periods ends in 2029.",
           "Specifically:"
         ],
         "items": [
           "One-time sign-in codes: 7 days after they expire — deleted automatically.",
+          "Requests for a sign-in code or a registration, counted to limit how many can be made (a keyed hash of the email address and of the IP address, never the addresses themselves): 1 day — deleted automatically.",
           "The server's request log (with IP addresses): 14 days — deleted automatically.",
           "The internal audit log: 3 years — deleted automatically.",
           "Waiver confirmations and scans: 3 years after the end of the season they cover — the period in which claims arising from it can be brought (§ 195 BGB).",

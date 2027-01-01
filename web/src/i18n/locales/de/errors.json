@@ -144,6 +144,7 @@
   "login-provider-unreachable": "Der Anbieter ist nicht erreichbar. Bitte versuchen Sie es später erneut.",
   "login-code-expired": "Dieser Code ist abgelaufen oder wurde schon verwendet. Bitte fordern Sie einen neuen an.",
   "login-code-attempts-exceeded": "Zu viele Fehlversuche. Bitte fordern Sie einen neuen Code an.",
+  "sign-in-limited": "Es wurden zu viele Codes angefordert. Bitte warten Sie eine Viertelstunde und versuchen Sie es dann erneut.",
   "login-code-wrong": "Dieser Code ist nicht richtig.",
   "login-account-unknown": "Zu dieser Adresse gibt es kein Konto. Bitte wenden Sie sich an die Geschäftsstelle.",
   "login-account-suspended": "Dieses Konto ist gesperrt.",

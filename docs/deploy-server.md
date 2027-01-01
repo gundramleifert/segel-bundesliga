@@ -134,6 +134,12 @@ SBL_SMTP_STARTTLS=false
 SBL_SMTP_SSL=false
 SBL_ADMIN_EMAILS=[…, "journeys@sbl.example.com"]   # the journeys' league office
 MAILPIT_WEBROOT=/mail/             # its pages under /mail/ (below)
+# The journeys sign in by code many times from one machine: the sign-in limits (Stories
+# Z-1, Z-4) are off on staging, whose mail never leaves Mailpit.
+SBL_SIGN_IN_PER_ADDRESS_15MIN=0
+SBL_SIGN_IN_PER_ADDRESS_DAY=0
+SBL_SIGN_IN_PER_CLIENT_15MIN=0
+SBL_SIGN_IN_PER_CLIENT_DAY=0
 ```
 
 **To read staging's mail: https://staging.deutsche-segelliga.de/mail/** (since

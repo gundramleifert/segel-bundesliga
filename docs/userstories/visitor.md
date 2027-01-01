@@ -891,10 +891,17 @@ Acceptance criteria:
 - All paths lead to the **same** account, linked via the verified email address — a
   password ([Z-9](#z-9--sign-in-with-a-password)) is one more path to it.
 - The response does not reveal whether an account exists for an address.
+- **A few codes per address and per client, then a wait** (REVIEW_2027-01 B.2): by default
+  5 in a quarter of an hour and 20 a day per address, 30 and 200 per client
+  (`SBL_SIGN_IN_PER_*`, 0 switches one off). Beyond them `429 sign-in-limited`, checked
+  before anything is hashed or mailed, and for an address without an account alike.
+  Counted in Postgres, so the limits hold across the API's processes; registrations
+  ([Z-4](sailor.md#z-4--register-yourself)) count the same.
 - Accounts are created by creation, import, or **explicit registration** ([Z-4](sailor.md#z-4--register-yourself)) — not silently when signing in with an unknown address.
 
 Tests: `api/tests/stories/test_login_and_roles.py::TestSigningIn`,
-`api/tests/stories/test_sign_in_limits.py::TestFailuresAtOnce`
+`api/tests/stories/test_sign_in_limits.py::TestFailuresAtOnce`,
+`api/tests/stories/test_sign_in_limits.py::TestLimits`
 
 ### Z-9 ● Sign in with a password
 As a **sailor** I want to **sign in with a password I set myself**, so that **I am not
@@ -971,8 +978,9 @@ Acceptance criteria:
   position data, processing agreements, a takedown route — appear as marked open questions,
   and the privacy page carries a draft banner until it has been reviewed.
 - **Retention periods** (decided 2026-11-07), stated on the privacy page and kept: one-time
-  codes 7 days after they expire and the audit log after 3 years, deleted by
-  `app/services/retention.py` once a day; the request log 14 days, in journald on the host
+  codes 7 days after they expire, a counted request for a code or a registration (a keyed
+  hash of the address and of the client, Stories Z-1, Z-4) after a day, and the audit log
+  after 3 years, deleted by `app/services/retention.py` once a day; the request log 14 days, in journald on the host
   (`deploy/compose/compose.yaml`, `docs/deploy-server.md`); waivers and scans 3 years after
   the season (§ 195 BGB); claims and receipts 10 years (§ 147 AO).
 - **Publishing names rests on legitimate interest** (Art. 6(1)(f), decided 2026-11-07),
@@ -986,7 +994,8 @@ Acceptance criteria:
 Frontend: `web/src/pages/LegalNotice.tsx`, `web/src/pages/Privacy.tsx`,
 `web/src/components/LegalText.tsx`
 
-Tests: `api/tests/stories/test_retention.py::test_old_login_codes_and_audit_rows_are_deleted_recent_ones_kept`
+Tests: `api/tests/stories/test_retention.py::test_old_login_codes_and_audit_rows_are_deleted_recent_ones_kept`,
+`api/tests/stories/test_retention.py::test_counted_sign_in_requests_go_after_a_day`
 
 Open: The legal review by the association's board, and the placeholder values, are still
 missing — see the open questions rendered on the pages themselves. No routine deletes
