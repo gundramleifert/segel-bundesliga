@@ -31,7 +31,7 @@ belong to any Series, and why a club's leadership can create an event their own 
 | `docs/components.md` | **The frontend's building blocks** — read before writing a page |
 | `docs/site-structure.md` | **The site structure** — leagues, chapter pages, depth pages, URLs and redirects (option E of #14), built in `web/src/pages/league/` |
 | `scripts/` | `dev-stack.sh` (servers for e2e), `check.sh` (everything that must be green), `gen-api-client.sh` (the frontend's API client), `deploy.py` (staging, then production), `feedback.py` (the site's feedback, read from production — the `/feedback` skill) |
-| `docs/deploy-server.md` | **Running the site on a server** — the Compose stack's runbook: machine, first install with sops, HTTPS, updates, backups; what still makes it pre-production |
+| `docs/deploy-server.md` | **Running the site on a server** — the Compose stack's runbook: machine, first install with sops, HTTPS, updates, Borg backups, alerts; what is still open on the server |
 | `compose.dev.yml` | **Backing services for development** — Postgres, SeaweedFS (S3), Mailpit; the API and web stay on the host, the header says which `SBL_*` to export |
 | `deploy/compose/` | **The whole site in Docker Compose** — Postgres, API, the SPA behind Caddy, SeaweedFS; started with `compose.sh`, secrets sops-encrypted in `secrets.sops.env` (recipients: `.sops.yaml`); `README.md` there |
 | `deploy/sap-local/` | **SAP Sailing Analytics on one machine** — the live scoring SAP hosts for us, run locally to build the integration against; the Google Cloud project with the Maps key; `README.md` there |
@@ -85,7 +85,8 @@ scripts/check.sh                         # everything that must be green, before
   never in production or on Compose staging. The seeded cast (ASVW's `board@`, `teams@`,
   `treasurer@`; `serie@`, `orga@`, `regatta@`, …) and the practice season tests build
   (`season` fixtures, `app/practice.py`) are in `docs/decisions.md` § Testing different
-  roles. The seed holds nothing invented. Test addresses use `example.com`.
+  roles. The seed's content is real, nothing invented — but a fresh installation still gets the
+  test accounts too (`api-init.sh`, until S-0 of `docs/PLAN_SEEDING.md`). Test addresses use `example.com`.
 - More: `docs/testing.md` (both suites, e2e stacks, journeys, Allure).
 
 ## Domain decisions
