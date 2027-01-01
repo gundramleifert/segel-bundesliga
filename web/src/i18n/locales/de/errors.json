@@ -89,7 +89,7 @@
   "bank-account-missing": "Bitte zuerst unter „Bankverbindung“ das Konto speichern – dorthin wird überwiesen.",
   "expense-document-missing": "Für einige Positionen fehlt noch ein Beleg.",
   "claim-own-decision": "Über die eigene Abrechnung entscheidet und zahlt niemand selbst.",
-  "claim-forbidden": "Über diese Abrechnung entscheidet die Leitung oder der Kassenwart der Veranstaltung bzw. der Kassenwart des Vereins.",
+  "claim-forbidden": "Über diese Abrechnung entscheidet der Kassenwart der Veranstaltung bzw. des Vereins.",
   "claim-not-submitted": "Entschieden wird nur über eine eingereichte Abrechnung.",
   "claim-not-approved": "Gezahlt wird nur eine genehmigte Abrechnung.",
   "claim-already-paid": "Auf diese Abrechnung ist nichts mehr zu zahlen.",

@@ -6,9 +6,9 @@ identifier rule are explained there.
 Race officers, jury, umpires and helpers travel to an event, and **the club hosting it pays
 their costs** (decision of 2026-10-04). A club also pays back what its own members spend
 for it — a trip to a meeting, a new set of sail numbers. So a claim is filed against an
-**event** or a **club**, and the one who settles it is that event's **manager or
-treasurer**, or the club's **treasurer** (decision of 2026-10-07; until 2026-10-26 a
-club's manager settled too). A club's manager is its team manager, who runs squads and
+**event** or a **club**, and the one who settles it is that event's or club's
+**treasurer** (decision of 2026-10-07; until 2026-10-26 a club's manager settled too, and
+until 2027-01-01 an event's own manager — REVIEW_2026-11 1.2). A club's manager is its team manager, who runs squads and
 crews, not the club's purse; a small club without a treasurer names one — its admin, who
 holds every relation on the club, still settles meanwhile. The plan these stories follow is `docs/PLAN_DATA_MODEL.md`.
 
@@ -113,14 +113,16 @@ As the **manager or treasurer of the event or club a claim is filed against** I 
 **check each claim and decide it**, so that **only justified costs are paid**.
 
 Acceptance criteria:
-- **Who decides:** on an event, its `treasurer` (Story F-1, the host club's included) and
-  whoever holds `manager` **directly** on the event; on a club, its treasurer (and its
-  admin, who is one by the model). A club's `manager` — the team manager — decides
+- **Who decides:** the model's `treasurer`, asked once (`authz.check`) — on an event, its
+  treasurer (Story F-1, the host club's included, and its admins); on a club, its
+  treasurer (and its admin, who is one by the model). **No manager decides**: an event's
+  own `manager` sets it up and is named its `treasurer` too where it holds the money
+  (until 2027-01-01 a direct `manager` tuple decided as well, a second rule beside the
+  model, REVIEW_2026-11 1.2). A club's `manager` — the team manager — decides
   neither the club's claims nor those of the events it hosts (decided 2026-10-26; the
   team manager of ASVW saw *Decide claims*, *Payment runs* and *Bank account*). A series' manager and
   the site's race committee are managers of events by the model's rewrite (until
-  2026-10-24 the site's editor was too), but **not**
-  of their money: the check is on the tuple, not on `can(manager)`.
+  2026-10-24 the site's editor was too), but **not** of their money.
 - **Approve, or reject with a message** (decided 2026-10-24). The decider changes no
   amount: a wrong price is rejected, saying why, and the claimant corrects it and
   submits again. Until 2026-10-24 the decider could lower single items and *return* a

@@ -310,13 +310,15 @@ These points were deliberately decided this way; bypassing them costs a lot late
 - **Legs, passings, distance to go and rank are derived, never stored** — the same rule as
   points. The algorithms sit behind Protocols (`api/app/tracking/`) and are chosen in one
   place, `default_pipeline()`, so a change can be decided on recorded data (a `compare.py` for that is planned).
-- **A claim is on an event or on a club; the event's manager or treasurer, or the club's
-  treasurer, settles it**
+- **A claim is on an event or on a club; the event's or the club's treasurer settles it**
   (Stories F-2, F-3, decision of 2026-10-07, `app/services/expenses.py`). On an event the
   host club pays and those holding a relation *directly* on it (or its series) file; on a
-  club the club pays and its members file. Who decides is checked on the **tuple** — the
-  event's own manager, the treasurer by the model (the host club's included) — never
-  `can(manager)`, which would hand every event's purse to the site's editors. A club's
+  club the club pays and its members file. Who decides is **one rule, the model's**:
+  `authz.check(treasurer)` on the event (the host club's treasurer included) or the club.
+  Until 2027-01-01 an event's own `manager` tuple decided too, read beside the model
+  (REVIEW_2026-11 1.2) — two rules for one question; a manager who holds the money is
+  named the event's `treasurer`. Never `can(manager)`, which would hand every event's
+  purse to the site's editors. A club's
   `manager` is its team manager and holds none of the club's money (decided 2026-10-26):
   its claims, account and payment runs are the treasurer's and the admin's. Nobody
   decides their own claim. Holder and IBAN are **copied onto the claim at submission**

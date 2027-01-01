@@ -2,8 +2,8 @@
 
 Race officers, jury, umpires and helpers travel to an event, and **the club hosting it pays
 their costs**; a club also pays back what its members spend for it. So a claim belongs to
-one event **or** one club, and that event's or club's manager or treasurer (Stories F-1,
-F-3) decides and pays it. The plan is ``docs/PLAN_DATA_MODEL.md``.
+one event **or** one club, and that event's or club's treasurer (Stories F-1, F-3) decides
+and pays it. The plan is ``docs/PLAN_DATA_MODEL.md``.
 
 Three rules shape the model:
 
@@ -300,7 +300,7 @@ class ClubBankAccount(Base, TimestampMixin):
 
     Its own table, not columns on ``Club``: a club is read by the public site, and no
     public serializer can carry an IBAN it never sees. Read and written by the club's
-    manager or treasurer only.
+    treasurer (and its admin) only.
     """
 
     __tablename__ = "club_bank_account"
