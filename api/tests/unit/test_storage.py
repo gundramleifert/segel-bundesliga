@@ -12,6 +12,7 @@ import time
 import boto3
 import pytest
 from moto import mock_aws
+from time_machine import escape_hatch
 
 from app.storage import LocalStorage, S3Storage, copy_all, disposition, valid_name
 
@@ -31,7 +32,10 @@ def test_a_written_file_reads_back(store):
     store.put("clubs/3.png", b"crest")
     assert store.get("clubs/3.png") == b"crest"
     assert store.exists("clubs/3.png")
-    assert store.stamp("clubs/3.png") == pytest.approx(time.time(), abs=5)
+    # A disk stamps a file by the real clock; moto, in this process, by the suite's pinned
+    # one (conftest.TODAY).
+    now = escape_hatch.time.time() if isinstance(store, LocalStorage) else time.time()
+    assert store.stamp("clubs/3.png") == pytest.approx(now, abs=5)
 
 
 def test_a_missing_file_is_none_not_an_error(store):
