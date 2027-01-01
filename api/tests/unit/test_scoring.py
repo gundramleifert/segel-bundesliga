@@ -91,6 +91,25 @@ def test_tie_is_broken_by_the_better_series_then_the_last_race():
     assert scores[0].net == scores[1].net == 3.0
 
 
+def test_the_last_race_decides_a_tie_even_when_it_is_discarded():
+    """Review 2.8, RRS A8.2: the last race's score breaks the tie "even if some of them are
+    excluded scores" — a discard drops a race from the points and the places, never from
+    the last-race tie-break. Both net 3 with a first and a second; the last race, discarded
+    by both, was a 4 for team 10 and a 5 for team 11."""
+    config = ScoringConfig(discard_after=(3,))
+    scores = score_event(
+        {
+            10: [finished(1, 1), finished(2, 2), finished(3, 4)],
+            11: [finished(1, 2), finished(2, 1), finished(3, 5)],
+        },
+        config,
+    )
+    assert scores[0].net == scores[1].net == 3.0
+    assert scores[0].discarded_races == scores[1].discarded_races == {3}
+    assert [s.team_id for s in scores] == [10, 11]
+    assert [s.rank for s in scores] == [1, 2]
+
+
 def redress(race_id: int, points: float) -> RaceResult:
     return RaceResult(
         race_id=race_id,
