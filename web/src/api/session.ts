@@ -20,7 +20,9 @@ export function getToken(): string | null {
   return token;
 }
 
+/** Listeners hear only a change: the same token set again is no new person. */
 export function setToken(next: string | null): void {
+  if (next === token) return;
   token = next;
   try {
     if (next) localStorage.setItem(STORAGE_KEY, next);
