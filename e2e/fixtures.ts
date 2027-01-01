@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 
-import { type APIRequestContext, type Browser, type BrowserContext, test as base } from "@playwright/test";
+import { type APIRequestContext, type Browser, type BrowserContext, type Page, test as base } from "@playwright/test";
 import * as allure from "allure-js-commons";
 
 /** The `test` every spec here imports — Playwright's, pointed at this worker's own stack.
@@ -56,6 +56,20 @@ export const E2E_TODAY = process.env.E2E_TODAY ?? "2026-12-15T12:00:00Z";
 const calendarOffset = process.env.E2E_BASE_URL ? 0 : Date.parse(E2E_TODAY) - Date.now();
 export function siteNow(): Date {
   return new Date(Date.now() + calendarOffset);
+}
+
+/** A guest page after a spec changed, through the API, a public list it has already read.
+ *  A guest's browser keeps `/api/clubs`, `/api/posts`, `/api/media`, … for 30 s and may show
+ *  them a minute longer (`api/app/http_cache.py`, REVIEW_2027-01 L.7) — nothing the real
+ *  site gets wrong: whoever changes the list is signed in, and a signed-in request is never
+ *  answered from that cache. Only a spec plays both, editor through `page.request` and guest
+ *  through `page`. This makes the guest one who has not looked yet (a fresh browser does the
+ *  same, as the journeys' visitors do). Reload alone keeps it: Chromium revalidates only
+ *  the document on a reload, not what the page fetches. Both projects are Chromium. */
+export async function forgetKeptAnswers(page: Page): Promise<void> {
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("Network.clearBrowserCache");
+  await cdp.detach();
 }
 
 async function onTheStacksCalendar(context: BrowserContext): Promise<void> {
