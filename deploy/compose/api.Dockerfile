@@ -3,7 +3,7 @@
 # The database is Postgres, the data lives in volumes and S3, and every setting comes from
 # the environment — the image itself carries no state and no configuration.
 
-FROM python:3.12.11-slim-bookworm
+FROM python:3.15.3-slim-bookworm
 
 # libmagic1: an upload's type is its content (app/services/uploads.py).
 # curl: the container's healthcheck.

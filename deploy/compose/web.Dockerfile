@@ -2,7 +2,7 @@
 # proxies /api to the api service, so the browser stays same-origin.
 # Build context: repo root.
 
-FROM node:22.20.0-alpine AS build
+FROM node:26.15.1-alpine AS build
 RUN npm install -g pnpm@12.16.0
 WORKDIR /web
 # The dependencies are a layer of their own, built from the lock alone: a change to the
@@ -21,6 +21,6 @@ ENV VITE_DEV_TOOLS=${VITE_DEV_TOOLS}
 # The bundle is the same; a syntax error still fails here.
 RUN pnpm exec vite build
 
-FROM caddy:2.10.2-alpine
+FROM caddy:2.11.9-alpine
 COPY deploy/compose/Caddyfile /etc/caddy/Caddyfile
 COPY --from=build /web/dist /srv
