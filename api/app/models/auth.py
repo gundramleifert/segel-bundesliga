@@ -22,13 +22,14 @@ This module is the data; the questions are asked through `app/authz.py`, the one
 
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import date, datetime
 from enum import StrEnum
 from typing import TYPE_CHECKING, NamedTuple
 
 from sqlalchemy import (
     Boolean,
     CheckConstraint,
+    Date,
     DateTime,
     ForeignKey,
     Index,
@@ -563,6 +564,12 @@ class LoginCode(Base, TimestampMixin):
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
     attempts: Mapped[int] = mapped_column(default=0)
     consumed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), default=None)
+    # A registration's name and date of birth (Story Z-4), kept here until the code is
+    # redeemed — only then is there an account to carry them — and deleted with the code
+    # when it never is (`app/services/retention.py`).
+    first_name: Mapped[str | None] = mapped_column(String(80), default=None)
+    last_name: Mapped[str | None] = mapped_column(String(80), default=None)
+    birth_date: Mapped[date | None] = mapped_column(Date, default=None)
 
 
 class SignInAttempt(Base):

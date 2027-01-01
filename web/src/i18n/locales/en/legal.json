@@ -236,6 +236,7 @@
         "paragraphs": [
           "An account holds your email address (stored in lower case), your display name, whether that address is verified, and the time of your last sign-in. Every account has exactly one person record; your clubs and roles hang off that, not off the account.",
           "If you sign in with a code by email, we store the address, a hash of the code, its expiry, the number of attempts and whether it has been used. If you set a password, we store its Argon2id hash, when it was last changed, and the number of failed attempts and any lock that followed; setting, changing and removing it are logged without the password. After a successful sign-in, your browser holds an access token valid for twelve hours; it is not stored on our servers.",
+          "If you register, your name and date of birth are kept with the code until you redeem it; only then is your account made. A registration never confirmed is deleted with its code.",
           "Used and expired one-time code entries are deleted automatically 7 days after they expire."
         ]
       },

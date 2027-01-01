@@ -236,6 +236,7 @@
         "paragraphs": [
           "Ein Konto enthält Ihre E-Mail-Adresse (kleingeschrieben gespeichert), Ihren Anzeigenamen, ob die Adresse bestätigt ist, und den Zeitpunkt Ihrer letzten Anmeldung. Zu jedem Konto gehört genau ein Personeneintrag; Ihre Vereine und Rollen hängen an ihm, nicht am Konto.",
           "Melden Sie sich mit einem Code per E-Mail an, speichern wir die Adresse, einen Hash des Codes, seinen Ablauf, die Zahl der Versuche und ob er verwendet wurde. Setzen Sie ein Passwort, speichern wir seinen Argon2id-Hash, wann es zuletzt geändert wurde, die Zahl der Fehlversuche und eine daraus folgende Sperre; Setzen, Ändern und Entfernen werden ohne das Passwort protokolliert. Nach erfolgreicher Anmeldung hält Ihr Browser ein Zugangstoken, das zwölf Stunden gilt; auf unseren Servern wird es nicht gespeichert.",
+          "Wenn Sie sich registrieren, werden Ihr Name und Ihr Geburtsdatum beim Code gespeichert, bis Sie ihn einlösen; erst dann wird Ihr Konto angelegt. Eine nie bestätigte Registrierung wird mit ihrem Code gelöscht.",
           "Verwendete und abgelaufene Einmalcode-Einträge werden 7 Tage nach ihrem Ablauf automatisch gelöscht."
         ]
       },
