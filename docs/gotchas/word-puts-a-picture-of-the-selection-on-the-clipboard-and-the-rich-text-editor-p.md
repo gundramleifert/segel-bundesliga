@@ -11,9 +11,13 @@ over the HTML. A paste test that puts only HTML on the clipboard cannot see it.
 
 **Rule** — Treat a paste as pictures only when it carries no `text/html` (or plain text);
 with HTML present, let the editor parse the HTML. A paste test must put HTML *and* an
-image file on the clipboard, as Word does.
+image file on the clipboard, as Word does. The HTML then carries Word's own pictures as
+`<img src="file:///…">`: leave those out, never send them to be fetched.
 
 **Evidence** — `RichTextEditor.tsx` `handlePaste` (`filesIn(event.clipboardData?.files)`);
-reported by an editor, analysed 2026-12-31. Not fixed yet.
+reported by an editor, analysed 2026-12-31. Fixed 2027-01-01 (REVIEW_2027-01 F.1, F.2):
+`web/src/lib/paste.ts::pastedPictures` takes files only from a paste without text, and
+`pictureSource` drops Word's `file:///…` pictures — the HTML's other half, which no
+server can fetch — with one message; `web/tests/test_paste.ts`.
 
 **Seen** — 2026-12-31.

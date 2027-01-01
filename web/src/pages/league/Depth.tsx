@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, Navigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 
 import { useGetSeriesTable, useListSeriesDocuments } from "../../api/generated/sbl";
-import type { LeagueSeason, Series } from "../../api/types";
+import { PostKind, type LeagueSeason, type Series } from "../../api/types";
 import { useAsync } from "../../api/useApi";
 import { Async } from "../../components/Async";
 import { Crest } from "../../components/Crest";
@@ -11,6 +11,7 @@ import { StandingsTable } from "../../components/StandingsTable";
 import { Card, CardRow, Columns, MediaCard, Panel, TagChips, TextCard, tone } from "../../components/site/Cards";
 import { JsonLd } from "../../components/JsonLd";
 import { Block, DepthPage, Expand, PageLoading } from "../../components/site/Frame";
+import { NotFound } from "../../components/site/NotFound";
 import { ErrorMessage, Loading } from "../../components/Blocks";
 import { YouTubePlayer } from "../../components/site/Media";
 import { Gallery } from "../../components/site/Gallery";
@@ -379,8 +380,8 @@ function Article({ league }: { league: LeagueSeason["league"] | null }) {
   const back = league ? href.news(league.slug) : href.home();
   // A related article opens in this league — or, under the association, in its first tag.
   const link = (n: ArticleSummary) => href.article(league ? league.slug : homeOf(n), n.slug);
-  // An unknown or withdrawn article leads back; a failure says so.
-  if (notFound) return <Navigate to={back} replace />;
+  // An unknown or withdrawn article is not found (Story B-27); a failure says so.
+  if (notFound) return <NotFound />;
   if (loading) return <PageLoading><Loading testId="site-article-loading" /></PageLoading>;
   if (error || !post || !article) return <PageLoading><ErrorMessage text={error ?? ""} testId="site-article-error" /></PageLoading>;
   return (
@@ -460,8 +461,13 @@ export function MediaContent({ league, limit }: { league: string; limit?: number
 
 // ---------------------------------------------------------------- press
 
+/** `/:league/press` and `/:league/press/:slug` — the press centre; a release's own address
+ *  opens it with that release unfolded (REVIEW_2027-01 L.3). */
 export function PressPage() {
   const { t } = useTranslation("site");
+  const { slug } = useParams();
+  const named = useArticle(slug);
+  if (slug && (named.notFound || (named.data && named.data.kind !== PostKind.press))) return <NotFound />;
   return (
     <LeagueGate>
       {({ league }) => (
@@ -469,7 +475,7 @@ export function PressPage() {
           <Columns split="twoToOne">
             <Block title={t("press.releases")}>
               <Card className="px-4">
-                <Releases league={league.slug} />
+                <Releases league={league.slug} named={slug ? (named.data ? articleOf(named.data) : null) : undefined} />
               </Card>
             </Block>
             <div>
@@ -491,29 +497,46 @@ export function PressPage() {
   );
 }
 
-function Releases({ league }: { league: string }) {
+/** The league's releases, newest first. Without a release named in the address the newest
+ *  is open; with one, that one — on top, if it is older than the pages read so far
+ *  (`named`: `undefined` none named, `null` still on its way). */
+function Releases({ league, named }: { league: string; named?: ArticleSummary | null }) {
   const { t } = useTranslation("site");
   const press = usePress(league);
+  const navigate = useNavigate();
+  const open = (release: ArticleSummary) =>
+    navigate(href.release(league, release.slug), { replace: true, state: { keepScroll: true } });
   return (
     <Async state={press} testId="site-press">
-      {(items) => (
-        <>
-          {items.map((p, i) => <Release key={p.slug} release={p} first={i === 0} />)}
-          <MoreButton list={press} label={t("press.older")} testId="site-press-more-button" />
-        </>
-      )}
+      {(items) => {
+        const extra = named && !items.some((p) => p.slug === named.slug) ? [named] : [];
+        return (
+          <>
+            {[...extra, ...items].map((p, i) => (
+              <Release
+                key={p.slug}
+                release={p}
+                open={named === undefined ? i === 0 : p.slug === named?.slug}
+                onOpen={() => open(p)}
+              />
+            ))}
+            <MoreButton list={press} label={t("press.older")} testId="site-press-more-button" />
+          </>
+        );
+      }}
     </Async>
   );
 }
 
 /** One release: its date and title, and its text read once it is opened — the list does
- *  not carry the text (Story R-1). The newest is open from the start. */
-function Release({ release, first }: { release: ArticleSummary; first: boolean }) {
-  const [opened, setOpened] = useState(first);
+ *  not carry the text (Story R-1). Opening it puts its own address in the bar (L.3). */
+function Release({ release, open, onOpen }: { release: ArticleSummary; open: boolean; onOpen: () => void }) {
+  const [opened, setOpened] = useState(open);
   return (
     <Expand
-      open={first}
-      onToggle={(open) => open && setOpened(true)}
+      open={open}
+      onOpen={onOpen}
+      onToggle={(isOpen) => isOpen && setOpened(true)}
       testId={`site-press-release-${release.slug}`}
       summary={
         <span className="flex items-baseline gap-4">

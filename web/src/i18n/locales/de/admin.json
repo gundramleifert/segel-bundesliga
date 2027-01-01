@@ -447,6 +447,7 @@
     "imageCaption": "Bildunterschrift auf der Seite: {credit}",
     "imageNoCredit": "Noch kein Fotonachweis – im Tab Medien eintragen, dann wird er zur Bildunterschrift.",
     "adoptError": "Ein eingefügtes Bild konnte nicht in die Mediathek kopiert werden und wurde entfernt.",
+    "localPictures": "{count, plural, one {Ein Bild aus Word konnte nicht übernommen werden. Bitte einzeln einfügen.} other {# Bilder aus Word konnten nicht übernommen werden. Bitte einzeln einfügen.}}",
     "saveButton": "Speichern",
     "saveDraftButton": "Entwurf speichern",
     "publishButton": "Veröffentlichen",

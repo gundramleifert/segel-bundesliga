@@ -124,6 +124,7 @@ export * from './getLeagueSeasonParams';
 export * from './getOauthRequestParams';
 export * from './getPersonParams';
 export * from './getPersonPhotoParams';
+export * from './getShareHeadParams';
 export * from './guardianOut';
 export * from './guardianPersonOut';
 export * from './handledIn';

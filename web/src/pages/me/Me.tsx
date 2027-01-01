@@ -19,6 +19,7 @@ import { ContextRelation } from "../../api/types";
 import { MediaAdmin } from "../admin/media/MediaAdmin";
 import { PostsAdmin } from "../admin/posts/PostList";
 import { legacyTarget } from "./ContextFrame";
+import { SignInRedirect } from "../../components/SignInRedirect";
 
 /** Stories S-7, Z-10: the *Me* context — my overview (`/me`) and my own sections. */
 
@@ -43,7 +44,7 @@ export function MeFrame({ active, overview, item }: { active?: string; overview?
   const invalidate = useInvalidate();
   const { space } = useMySpace();
   if (loading) return <Loading testId="me-context-loading" />;
-  if (!account) return <Navigate to="/account" replace />;
+  if (!account) return <SignInRedirect />;
   // Which of my sections exist depends on the answer (an editor's *News*): until it is
   // here, a section in the address would look like one I do not have, and the frame would
   // send me away from it.

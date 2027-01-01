@@ -87,7 +87,9 @@ Acceptance criteria:
   ever published, not only the newest fifty.
 - **A list carries no text.** News cards and the press centre's lines show the title, date,
   lead and picture; the text is read from the post's own address — for a release, once it
-  is opened.
+  is opened. **A release has an address of its own** (REVIEW_2027-01 L.3),
+  `/:league/press/:slug` like an article's: it opens the press centre with that release
+  unfolded, and unfolding a release puts its address in the bar, so it can be shared.
 - **A picture comes from the library** (R-2): chosen there, uploaded, or dropped onto the
   post's picture — never from a list of the site's own pictures (dropped 2026-10-20: a
   second way in that was not the library). Its credit is a line of text beside it.
@@ -107,7 +109,13 @@ Acceptance criteria:
 - **A picture goes into the text the way it does in WordPress** (decided 2026-10-19 — the
   toolbar's file chooser alone was found fiddly): dragged from a folder onto the text, or
   pasted with Ctrl+V, it is uploaded and lands where it was dropped or where the cursor
-  is. The post's own picture takes a dropped file the same way.
+  is. The post's own picture takes a dropped file the same way. **A paste that carries
+  text is text** (decided 2027-01-01, REVIEW_2027-01 F.1): Word, Excel and LibreOffice put a
+  picture of the selection beside the text on the clipboard, and the text is what was
+  meant; a paste is pictures only when it carries no text. A picture Word embeds by its
+  place on the writer's computer (`file:///…`) cannot be fetched by anyone: it is left
+  out, and one message says so for the whole paste (F.2); one carried in the paste itself
+  (`data:`) is uploaded like a dropped file.
 - **A link is one shortcut away.** Ctrl+K (⌘K) opens the address row; with text selected
   the text becomes the link, with nothing selected the link is inserted with a text of its
   own (the address if none is given). An address without its `https://` gets it, an email
@@ -154,7 +162,8 @@ Tests: `api/tests/stories/test_posts.py::TestWritePosts`,
 `api/tests/stories/test_posts.py::TestRegattaGallery`,
 `e2e/editorial.spec.ts::R-1: editorial writes news and press releases`,
 `e2e/media-public.spec.ts::R-1: a report ends with its regatta's photos`,
-`api/tests/stories/test_regatta_editorial.py::TestEditorialOfOneRegatta`
+`api/tests/stories/test_regatta_editorial.py::TestEditorialOfOneRegatta`,
+`web/tests/test_paste.ts`
 
 ## Pictures
 

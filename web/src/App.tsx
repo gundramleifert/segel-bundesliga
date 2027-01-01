@@ -2,34 +2,19 @@ import type { ReactElement } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 
 import { Layout, SiteShell } from "./components/Layout";
+import { NotFound } from "./components/site/NotFound";
 import { LegacyRedirect, PrefixRedirect } from "./components/LegacyRedirect";
-import { HelpLanding, HelpPageView } from "./pages/Help";
-import { Account } from "./pages/Account";
 import { Invitation } from "./pages/Invitation";
 import { LegalNotice } from "./pages/LegalNotice";
 import { Privacy } from "./pages/Privacy";
-import { OAuthConsent } from "./pages/OAuthConsent";
 import { Sailor } from "./pages/Sailor";
 import { LiveNow } from "./pages/LiveNow";
-import { RaceControl } from "./pages/RaceControl";
 import { Events } from "./pages/Events";
-import { AdminClubNew } from "./pages/AdminClubNew";
-import { AdminEventNew } from "./pages/AdminEventNew";
-import { AdminSailorNew } from "./pages/AdminSailorNew";
-import { AdminPostPage } from "./pages/admin/posts/PostEdit";
-import { UploadPage } from "./pages/Upload";
-import { AdminSeriesNew } from "./pages/AdminSeriesNew";
 import { Club } from "./pages/Club";
 import { Clubs } from "./pages/Clubs";
-import { ClubPage } from "./pages/me/ClubPage";
-import { AdminRedirect, OfficePage } from "./pages/office/Office";
-import { JuryOfficePage } from "./pages/office/jury/JuryOffice";
 import { OFFICE_SECTIONS } from "./lib/workspace";
-import { EventPage as MyEventPage } from "./pages/me/EventPage";
-import { ProfilePage } from "./pages/me/Me";
-import { SeriesPage as MySeriesPage } from "./pages/me/SeriesPage";
-import { ClubRedirect, MeIndex } from "./pages/me/Redirects";
-import { ActPage, EventPage, LiveRedirect, ResultsRedirect } from "./pages/league/Act";
+import { lazyPage } from "./components/LazyPage";
+import { ActPage, EventPage, LiveRedirect, ResultsRedirect, YearRedirect } from "./pages/league/Act";
 import {
   ArticlePage,
   AssociationArticlePage,
@@ -47,6 +32,30 @@ import { LeagueHome } from "./pages/league/LeagueHome";
 import { SeriesList } from "./pages/league/SeriesList";
 import { SeriesPage } from "./pages/league/SeriesPage";
 
+// What a guest never needs is loaded with its route (REVIEW_2027-01 F.5): signing in, my
+// space, the office, the pages that create things, the handbook, race control (on ice), a
+// photographer's upload, an AI app's consent. The public pages stay in the main chunk.
+const Account = lazyPage(() => import("./pages/Account"), "Account");
+const OAuthConsent = lazyPage(() => import("./pages/OAuthConsent"), "OAuthConsent");
+const UploadPage = lazyPage(() => import("./pages/Upload"), "UploadPage");
+const RaceControl = lazyPage(() => import("./pages/RaceControl"), "RaceControl");
+const HelpLanding = lazyPage(() => import("./pages/Help"), "HelpLanding");
+const HelpPageView = lazyPage(() => import("./pages/Help"), "HelpPageView");
+const MeIndex = lazyPage(() => import("./pages/me/Redirects"), "MeIndex");
+const ClubRedirect = lazyPage(() => import("./pages/me/Redirects"), "ClubRedirect");
+const ProfilePage = lazyPage(() => import("./pages/me/Me"), "ProfilePage");
+const ClubPage = lazyPage(() => import("./pages/me/ClubPage"), "ClubPage");
+const MySeriesPage = lazyPage(() => import("./pages/me/SeriesPage"), "SeriesPage");
+const MyEventPage = lazyPage(() => import("./pages/me/EventPage"), "EventPage");
+const JuryOfficePage = lazyPage(() => import("./pages/office/jury/JuryOffice"), "JuryOfficePage");
+const OfficePage = lazyPage(() => import("./pages/office/Office"), "OfficePage");
+const AdminRedirect = lazyPage(() => import("./pages/office/Office"), "AdminRedirect");
+const AdminClubNew = lazyPage(() => import("./pages/AdminClubNew"), "AdminClubNew");
+const AdminEventNew = lazyPage(() => import("./pages/AdminEventNew"), "AdminEventNew");
+const AdminSailorNew = lazyPage(() => import("./pages/AdminSailorNew"), "AdminSailorNew");
+const AdminSeriesNew = lazyPage(() => import("./pages/AdminSeriesNew"), "AdminSeriesNew");
+const AdminPostPage = lazyPage(() => import("./pages/admin/posts/PostEdit"), "AdminPostPage");
+
 /** Every page of a league, by its path under `/:league` — one list, so the old DSBL
  *  addresses below cannot miss a page the league has. */
 const LEAGUE_ROUTES: [sub: string, page: ReactElement][] = [
@@ -62,8 +71,11 @@ const LEAGUE_ROUTES: [sub: string, page: ReactElement][] = [
   ["news/:slug", <ArticlePage />],
   ["media", <MediaPage />],
   ["press", <PressPage />],
+  ["press/:slug", <PressPage />],
   ["live", <LiveRedirect />],
   ["results", <ResultsRedirect />],
+  // A year alone: its season, or not found (Story B-27).
+  [":year", <YearRedirect />],
   [":year/:act", <ActPage />],
   [":year/:act/:tab", <ActPage />],
 ];
@@ -177,12 +189,14 @@ export default function App() {
             (`/tabelle`, `/termine`, `/spieltage`, `/vereine`, `/segler`, `/konto`,
             `/verwaltung`) and the German legal aliases (`/impressum`, `/datenschutz`) are
             deliberately gone: German is a language this site is *translated into*, never a
-            second set of identifiers. The catch-all below answers anyone who still tries
-            one. */}
+            second set of identifiers. The catch-all below tells anyone who still tries
+            one that it leads nowhere. */}
         <Route path="standings" element={<Navigate to="/" replace />} />
         <Route path="standings/:id" element={<LegacyRedirect to="/series/:id" />} />
-        <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
+      {/* Anything else says it leads nowhere, in the site's frame (Story B-27) — never a
+          silent jump to the home page. */}
+      <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>
   );

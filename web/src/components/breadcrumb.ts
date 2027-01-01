@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 
 /** The current page's own title, published by whichever `PageHeader` is mounted.
  *
@@ -18,6 +18,16 @@ export function setPageTitle(next: string | null): void {
   if (next === title) return;
   title = next;
   for (const listener of listeners) listener();
+}
+
+/** Publishes this page's name while it is mounted — for the breadcrumb (Story A-12) and the
+ *  browser's tab (`lib/title.ts`). In an effect, so it runs after the render that mounted
+ *  the page; the cleanup clears it, so a page without one never shows the previous name. */
+export function usePublishTitle(next: string | null): void {
+  useEffect(() => {
+    setPageTitle(next);
+    return () => setPageTitle(null);
+  }, [next]);
 }
 
 export function usePageTitle(): string | null {

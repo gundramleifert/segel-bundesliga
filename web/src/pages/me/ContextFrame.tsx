@@ -12,6 +12,7 @@ import { RelationChips } from "./Chips";
 import { TodoList } from "./Todos";
 import { useMySpace } from "./shared";
 import { WorkspaceFrame, type WorkspaceSection } from "./Workspace";
+import { SignInRedirect } from "../../components/SignInRedirect";
 
 /** Stories S-7, Z-10: my page in a club, a series or an event — and my own, `/me/profile`.
  *
@@ -107,7 +108,7 @@ export function ContextFrame({
     return <Navigate to={`/me/${kind}/${id}/${renamed}${query ? `?${query}` : ""}`} replace />;
   }
   if (accountLoading) return <Loading testId="me-context-loading" />;
-  if (!account) return <Navigate to="/account" replace />;
+  if (!account) return <SignInRedirect />;
   if (space.error) return <ErrorMessage text={space.error} testId="me-context-error" />;
   if (!space.data || (!listed && reached.isPending && reached.fetchStatus !== "idle")) {
     return <Loading testId="me-context-loading" />;

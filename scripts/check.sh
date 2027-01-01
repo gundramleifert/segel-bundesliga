@@ -150,6 +150,9 @@ web_lane() {
   step "web lists"       bash -c 'cd web && pnpm check:lists'
   step "web lint"        bash -c 'cd web && pnpm lint'
   step "web build"       bash -c 'cd web && pnpm build'
+  # What a guest's first page load downloads: an office module imported into a public page
+  # or an eager glob shows up here (REVIEW_2027-01 F.5).
+  step "web bundle"      bash -c 'cd web && pnpm check:bundle'
   step "spec typecheck"  pnpm typecheck
   step "specs load"      pnpm e2e:list
 }

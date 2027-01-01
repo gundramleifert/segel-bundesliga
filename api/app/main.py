@@ -57,6 +57,7 @@ from app.routers import (
     public,
     sap,
     series,
+    share,
     tokens,
     tracking,
     waivers,
@@ -214,6 +215,7 @@ app.include_router(media.import_router)
 app.include_router(media.public_router)
 app.include_router(feedback.router)
 app.include_router(llms.router)
+app.include_router(share.router)
 
 if settings.dev_login:
     # Development only: login without verification to try out roles.

@@ -148,6 +148,8 @@ EXCLUDED: dict[str, str] = {
     "index": "a service route",
     "health": "a service route",
     "get_llms_txt": "a service route (the site described for crawlers)",
+    "get_share_head": "a service route (a post's link preview, for Caddy)",
+    "get_sitemap": "a service route (the public pages for search engines)",
 }
 
 #: What a guest's assistant sees (Story B-26): exactly what the public pages show, each

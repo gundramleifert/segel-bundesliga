@@ -107,8 +107,8 @@ const LEAGUE_ABOUT: Record<string, LeagueAbout> = {
   },
   "junioren-liga": {
     intro: {
-      en: "The talent school of German club sailing since 2016: sailors from AK16 up to and including AK23 race the league's format — J/70, fleet race — with a real path upwards. The year of birth counts: in 2027, everyone born in 2004 or later. Under the patronage of the Deutsche Segel-Liga e.V.; the Heinz Nixdorf Verein provides the boats.",
-      de: "Die Talentschmiede des deutschen Vereinssegelns seit 2016: Seglerinnen und Segler von AK16 bis einschließlich AK23 segeln im Format der Liga — J/70, Fleet Race — mit einem echten Weg nach oben. Es zählt der Jahrgang: 2027 alle Jahrgänge 2004 und jünger. Unter der Schirmherrschaft der Deutschen Segel-Liga e.V.; die Boote stellt der Heinz Nixdorf Verein.",
+      en: "The talent school of German club sailing since 2016: sailors from AK16 up to and including AK23 race the league's format — J/70, fleet race — with a real path upwards. The year of birth counts: in {year}, everyone born in {born} or later. Under the patronage of the Deutsche Segel-Liga e.V.; the Heinz Nixdorf Verein provides the boats.",
+      de: "Die Talentschmiede des deutschen Vereinssegelns seit 2016: Seglerinnen und Segler von AK16 bis einschließlich AK23 segeln im Format der Liga — J/70, Fleet Race — mit einem echten Weg nach oben. Es zählt der Jahrgang: {year} alle Jahrgänge {born} und jünger. Unter der Schirmherrschaft der Deutschen Segel-Liga e.V.; die Boote stellt der Heinz Nixdorf Verein.",
     },
     facts: [
       { en: "Open to youth teams of every German sailing club.", de: "Offen für Jugendteams aller deutschen Segelvereine." },
@@ -129,12 +129,27 @@ const LEAGUE_ABOUT: Record<string, LeagueAbout> = {
   },
 };
 
-export function useLeagueAbout(league: string) {
-  return ready(LEAGUE_ABOUT[league] ?? null);
+export function useLeagueAbout(league: string, year?: number) {
+  return ready(leagueAbout(league, year));
 }
 
-/** The same, outside a component — for a list of leagues. */
-export const leagueAbout = (league: string) => LEAGUE_ABOUT[league] ?? null;
+/** The oldest age class that sails in the Junioren-Liga (AK23): in a season, everyone born
+ *  in its year minus this or later. */
+export const JUNIOR_AGE_LIMIT = 23;
+
+/** A text's `{year}` and `{born}`, filled for a season — never a fixed year, which is wrong
+ *  the next one (REVIEW_2027-01 F.14). */
+function forYear(text: Localized, year: number): Localized {
+  const fill = (s: string) => s.replaceAll("{year}", String(year)).replaceAll("{born}", String(year - JUNIOR_AGE_LIMIT));
+  return { en: fill(text.en), de: fill(text.de) };
+}
+
+/** The same, outside a component — for a list of leagues. For the season `year` when the
+ *  page shows one, else the current year. */
+export function leagueAbout(league: string, year: number = new Date().getFullYear()): LeagueAbout | null {
+  const about = LEAGUE_ABOUT[league];
+  return about ? { ...about, intro: forYear(about.intro, year) } : null;
+}
 
 /** Where a table marks promotion, relegation and requalification — the league's rules,
  *  per division (`Series.level`). Content for now; it belongs to the series' rules

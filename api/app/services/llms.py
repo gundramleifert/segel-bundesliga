@@ -15,6 +15,7 @@ from sqlalchemy.orm import selectinload
 from app import mcp
 from app.config import settings
 from app.models import Event, League, Post, PostKind, Series
+from app.services import share
 
 #: How many of the newest posts each of the two lists names.
 NEWEST = 15
@@ -101,9 +102,7 @@ async def render(session: AsyncSession) -> str:
             continue
         out.append(f"## {heading}")
         for post in of_kind:
-            league = None if post.association or not post.leagues else post.leagues[0].slug
-            path = f"/{league}/news/{post.slug}" if league else f"/news/{post.slug}"
-            out.append(_line(post.title, site + path, post.teaser))
+            out.append(_line(post.title, site + share.post_path(post), post.teaser))
         out.append("")
 
     out += [

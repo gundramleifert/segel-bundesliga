@@ -2,8 +2,17 @@
  *
  * Namespaces mirror the pages that use them (`site`, `events`, `standings`, `club`, …)
  * plus `common` for anything shared (nav, status labels, boat colours, crew roles).
- * Resources are bundled at build time via static imports — this is a small app with two
- * locales, and a runtime backend would only add complexity for no benefit here.
+ * **Only the reader's language is loaded, and only what the page needs** (REVIEW_2027-01
+ * F.7): each `locales/<lang>/<ns>.json` is a chunk of its own, fetched through the glob
+ * below. `CORE` is loaded before the first render (`main.tsx` waits for `i18nReady`, so no
+ * page ever shows a key); every other namespace — the office's, my space's, the legal
+ * texts — is fetched by the first `useTranslation` that names it, which suspends until it
+ * is there (`PageSuspense`). A namespace reached through `i18n.t` with an `ns:` prefix outside a
+ * component must be in `CORE` (`tests/test_i18n_core.ts`).
+ *
+ * German falls back to nothing: `check-i18n.mjs` holds every language to the English
+ * keys, so a German reader never needs the English files. Any other browser language
+ * reads English.
  *
  * Messages are ICU MessageFormat (`i18next-icu`): `{name}` for a value, and plurals in one
  * key — `{count, plural, one {# event} other {# events}}` — instead of i18next's `{{name}}`
@@ -13,115 +22,59 @@
  * The detected/stored language persists in `localStorage` under `sbl.language`; without a
  * stored preference, the browser's language decides, and English is the fallback.
  */
-import i18n from "i18next";
+import i18n, { type BackendModule } from "i18next";
 import ICU from "i18next-icu";
 import LanguageDetector from "i18next-browser-languagedetector";
 import { initReactI18next } from "react-i18next";
 
-import accountDe from "./locales/de/account.json";
-import adminDe from "./locales/de/admin.json";
-import clubDe from "./locales/de/club.json";
-import clubsDe from "./locales/de/clubs.json";
-import commonDe from "./locales/de/common.json";
-import devDe from "./locales/de/dev.json";
-import errorsDe from "./locales/de/errors.json";
-import eventsDe from "./locales/de/events.json";
-import helpDe from "./locales/de/help.json";
-import legalDe from "./locales/de/legal.json";
-import matchdayDe from "./locales/de/matchday.json";
-import racecontrolDe from "./locales/de/racecontrol.json";
-import sailorDe from "./locales/de/sailor.json";
-import siteDe from "./locales/de/site.json";
-import spaceDe from "./locales/de/space.json";
-import standingsDe from "./locales/de/standings.json";
-import uploadDe from "./locales/de/upload.json";
-import accountEn from "./locales/en/account.json";
-import adminEn from "./locales/en/admin.json";
-import clubEn from "./locales/en/club.json";
-import clubsEn from "./locales/en/clubs.json";
-import commonEn from "./locales/en/common.json";
-import devEn from "./locales/en/dev.json";
-import errorsEn from "./locales/en/errors.json";
-import eventsEn from "./locales/en/events.json";
-import helpEn from "./locales/en/help.json";
-import legalEn from "./locales/en/legal.json";
-import matchdayEn from "./locales/en/matchday.json";
-import racecontrolEn from "./locales/en/racecontrol.json";
-import sailorEn from "./locales/en/sailor.json";
-import siteEn from "./locales/en/site.json";
-import spaceEn from "./locales/en/space.json";
-import standingsEn from "./locales/en/standings.json";
-import uploadEn from "./locales/en/upload.json";
-
 export const SUPPORTED_LANGUAGES = ["en", "de"] as const;
 export type SupportedLanguage = (typeof SUPPORTED_LANGUAGES)[number];
 
-void i18n
+/** Loaded before the first render: what the public pages, the frame and the error texts
+ *  use. The rest comes with the page that asks for it. */
+export const CORE = [
+  "common",
+  "site",
+  "events",
+  "standings",
+  "clubs",
+  "club",
+  "sailor",
+  "matchday",
+  "errors",
+  "help",
+] as const;
+
+const FILES = import.meta.glob<Record<string, unknown>>("./locales/*/*.json", { import: "default" });
+
+/** One namespace of one language, from its own chunk. */
+const chunks: BackendModule = {
+  type: "backend",
+  init() {},
+  read(language, namespace, callback) {
+    const load = FILES[`./locales/${language}/${namespace}.json`];
+    if (!load) {
+      callback(null, {});
+      return;
+    }
+    load().then(
+      (messages) => callback(null, messages),
+      (error: Error) => callback(error, null),
+    );
+  },
+};
+
+/** Settles once the reader's language and `CORE` are loaded — `main.tsx` renders then. */
+export const i18nReady = i18n
+  .use(chunks)
   .use(new ICU())
   .use(LanguageDetector)
   .use(initReactI18next)
   .init({
-    resources: {
-      en: {
-        common: commonEn,
-        site: siteEn,
-        events: eventsEn,
-        standings: standingsEn,
-        clubs: clubsEn,
-        club: clubEn,
-        sailor: sailorEn,
-        matchday: matchdayEn,
-        racecontrol: racecontrolEn,
-        account: accountEn,
-        admin: adminEn,
-        dev: devEn,
-        errors: errorsEn,
-        help: helpEn,
-        legal: legalEn,
-        space: spaceEn,
-        upload: uploadEn,
-      },
-      de: {
-        common: commonDe,
-        site: siteDe,
-        events: eventsDe,
-        standings: standingsDe,
-        clubs: clubsDe,
-        club: clubDe,
-        sailor: sailorDe,
-        matchday: matchdayDe,
-        racecontrol: racecontrolDe,
-        account: accountDe,
-        admin: adminDe,
-        dev: devDe,
-        errors: errorsDe,
-        help: helpDe,
-        legal: legalDe,
-        space: spaceDe,
-        upload: uploadDe,
-      },
-    },
-    fallbackLng: "en",
+    fallbackLng: { de: [], default: ["en"] },
     supportedLngs: SUPPORTED_LANGUAGES,
-    ns: [
-      "common",
-      "site",
-      "events",
-      "standings",
-      "clubs",
-      "club",
-      "sailor",
-      "matchday",
-      "racecontrol",
-      "account",
-      "admin",
-      "dev",
-      "errors",
-      "help",
-      "legal",
-      "space",
-      "upload",
-    ],
+    load: "languageOnly",
+    ns: [...CORE],
     defaultNS: "common",
     interpolation: { escapeValue: false },
     detection: {
@@ -131,14 +84,16 @@ void i18n
     },
   });
 
-// Keep the document's language attribute and tab title in sync with the active locale —
-// otherwise a screen reader or the browser tab would keep announcing the wrong language
-// after someone switches it.
+// Keep the document's language attribute in sync with the active locale — otherwise a
+// screen reader, a translator or a search engine takes a German page for English
+// (REVIEW_2027-01 L.5). The first render waits for `i18nReady`, and the language is known
+// by then. The tab's title is each page's (`lib/title.ts`).
 function syncDocument() {
+  if (typeof document === "undefined") return;
   document.documentElement.lang = i18n.resolvedLanguage ?? i18n.language;
-  document.title = i18n.t("common:siteTitle");
 }
 i18n.on("languageChanged", syncDocument);
-i18n.on("initialized", syncDocument);
+if (i18n.isInitialized) syncDocument();
+else i18n.on("initialized", syncDocument);
 
 export default i18n;
