@@ -4,9 +4,11 @@ what goes with the account when it is deleted.
 
 from __future__ import annotations
 
+from datetime import date
+
 from schwifty import BIC, IBAN
 from schwifty.exceptions import SchwiftyException
-from sqlalchemy import delete, select, update
+from sqlalchemy import delete, func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app import authz
@@ -161,3 +163,15 @@ async def forget(session: AsyncSession, user: User) -> None:
     await session.execute(
         update(Payment).where(Payment.issued_by_user_id == user.id).values(issued_by_user_id=None)
     )
+
+
+async def expired_documents(session: AsyncSession, user: User) -> int:
+    """How many of this person's documents are past their date (Story Z-10)."""
+    return (
+        await session.execute(
+            select(func.count(PersonalDocument.id)).where(
+                PersonalDocument.user_id == user.id,
+                PersonalDocument.valid_until < date.today(),
+            )
+        )
+    ).scalar_one()

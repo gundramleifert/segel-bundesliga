@@ -34,17 +34,13 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app import authz
 from app.models import (
     Club,
-    ClubDpa,
     ClubMembership,
     Event,
     EventCrew,
     Flight,
     Grant,  # noqa: TID251 — REVIEW 4.5
     ImportRun,
-    Payment,
-    PaymentRun,
     Person,
-    PersonalDocument,
     Race,
     RaceEntry,
     Series,
@@ -53,14 +49,20 @@ from app.models import (
     WaiverText,
 )
 from app.models.auth import ObjectType, Relation, User
-from app.models.base import utcnow
 from app.models.competition import EventStatus
-from app.models.finance import PaymentStatus
 from app.models.org import MembershipStatus, TeamStatus
 from app.models.racing import RaceStatus
 from app.problems import Problem
-from app.services import dpa, expenses, jury
-from app.services.event_readiness import event_readiness, series_racing_started
+from app.services import (
+    dpa,
+    expenses,
+    jury,
+    participation,
+    payments,
+    personal,
+    registrations,
+)
+from app.services.event_readiness import event_readiness
 from app.services.waivers import (
     WaiverStatus,
     current_waiver_text,
@@ -481,7 +483,7 @@ async def my_space(session: AsyncSession, user: User) -> MySpace:
     me = Needs("me")
     me.add(NeedCode.CONFIDENTIALITY_MISSING, min(unbound, 1))
     me.add(NeedCode.CLAIM_REJECTED, rejected)
-    me.add(NeedCode.DOCUMENTS_EXPIRED, await _expired_documents(session, user))
+    me.add(NeedCode.DOCUMENTS_EXPIRED, await personal.expired_documents(session, user))
     me.add(NeedCode.WARD_WAIVER, await _ward_waivers(session, user, required))
     # Story JU-4: a jury request not yet answered.
     me.add(NeedCode.JURY_INVITED, await jury.unanswered(session, user.id))
@@ -713,68 +715,6 @@ def _my_clubs(user: User, relations: Relation | tuple, contexts: Contexts) -> li
     ]
 
 
-async def squads_below_min(session: AsyncSession, clubs: list[int]) -> list[tuple[int, int]]:
-    """Story V-1: the series registrations (club id, team id) of a running series whose
-    squad is below its minimum, before the season only — once an act has started, the
-    squad is what was sailed. The *Squads* badge counts them, the table marks them (V-12)."""
-    today = date.today()
-    size = (
-        select(func.count(TeamMembership.id))
-        .where(TeamMembership.team_id == Team.id)
-        .correlate(Team)
-        .scalar_subquery()
-    )
-    short = (
-        await session.execute(
-            select(Team.club_id, Team.id, Team.series_id)
-            .join(Series, Team.series_id == Series.id)
-            .where(
-                Team.club_id.in_(clubs),
-                Team.event_id.is_(None),
-                Team.status == TeamStatus.ACCEPTED,
-                (Series.ends_on.is_(None)) | (Series.ends_on >= today),
-                size < Series.squad_min,
-            )
-        )
-    ).all()
-    return [
-        (club_id, team_id)
-        for club_id, team_id, series_id in short
-        if not await series_racing_started(session, series_id)
-    ]
-
-
-async def entries_without_crew(
-    session: AsyncSession, clubs: list[int]
-) -> list[tuple[int, int, date | None]]:
-    """Story V-2: the upcoming entries (club id, team id, first day) with nobody named.
-    The *Events & crews* badge counts them, the table marks them (V-12).
-
-    The crew is the matchday's `EventCrew`, never the entry's `TeamMembership`: a series
-    matchday's entry holds no members at all (its squad is the series registration's),
-    and a stand-alone event's entry holds the squad — neither says who is named."""
-    crewed = (
-        select(func.count(EventCrew.id))
-        .where(EventCrew.event_id == Team.event_id, EventCrew.team_id == Team.id)
-        .correlate(Team)
-        .scalar_subquery()
-    )
-    rows = (
-        await session.execute(
-            select(Team.club_id, Team.id, Event.starts_on)
-            .join(Event, Team.event_id == Event.id)
-            .where(
-                Team.club_id.in_(clubs),
-                Team.status == TeamStatus.ACCEPTED,
-                Event.status == EventStatus.PLANNED,
-                Event.starts_on >= date.today(),
-                crewed == 0,
-            )
-        )
-    ).all()
-    return [(club_id, team_id, starts_on) for club_id, team_id, starts_on in rows]
-
-
 async def _organizer(
     session: AsyncSession,
     user: User,
@@ -786,9 +726,9 @@ async def _organizer(
     clubs = _my_clubs(user, Relation.MANAGER, contexts)
     if not clubs:
         return
-    for club_id, _ in await squads_below_min(session, clubs):
+    for club_id, _ in await registrations.squads_below_min(session, clubs):
         contexts[("club", club_id)].need(NeedCode.SQUAD_BELOW_MIN)
-    for club_id, _, starts_on in await entries_without_crew(session, clubs):
+    for club_id, _, starts_on in await registrations.entries_without_crew(session, clubs):
         contexts[("club", club_id)].need(NeedCode.CREW_MISSING, due=starts_on)
     today = date.today()
 
@@ -853,17 +793,7 @@ async def _club_people(session: AsyncSession, user: User, contexts: Contexts) ->
 async def _membership_requests(session: AsyncSession, user: User, contexts: Contexts) -> None:
     """Story V-15, for a club's admin: people who asked to join, waiting for an answer."""
     clubs = _my_clubs(user, Relation.ADMIN, contexts)
-    if not clubs:
-        return
-    rows = (
-        await session.execute(
-            select(ClubMembership.club_id).where(
-                ClubMembership.club_id.in_(clubs),
-                ClubMembership.status == MembershipStatus.REQUESTED,
-            )
-        )
-    ).scalars()
-    for club_id in rows:
+    for club_id in await participation.requests_by_club(session, clubs):
         contexts[("club", club_id)].need(NeedCode.MEMBERSHIP_REQUESTED)
 
 
@@ -871,19 +801,7 @@ async def _expired_invitations(session: AsyncSession, user: User, contexts: Cont
     """Story V-16, for a club's admin: an invitation to an account whose link lapsed
     unopened — to resend or withdraw."""
     clubs = _my_clubs(user, Relation.ADMIN, contexts)
-    if not clubs:
-        return
-    rows = (
-        await session.execute(
-            select(ClubMembership.club_id).where(
-                ClubMembership.club_id.in_(clubs),
-                ClubMembership.invitation_token_hash.is_not(None),
-                ClubMembership.invitation_used_at.is_(None),
-                ClubMembership.invitation_expires_at <= utcnow(),
-            )
-        )
-    ).scalars()
-    for club_id in rows:
+    for club_id in await participation.expired_by_club(session, clubs):
         contexts[("club", club_id)].need(NeedCode.INVITATION_EXPIRED)
 
 
@@ -891,37 +809,15 @@ async def _dpa_missing(session: AsyncSession, user: User, contexts: Contexts) ->
     """Story V-17, for a club's admin: the data processing agreement in force is not
     accepted yet, and the club's side waits on it."""
     clubs = _my_clubs(user, Relation.ADMIN, contexts)
-    if not clubs:
-        return
-    accepted = set(
-        (
-            await session.execute(
-                select(ClubDpa.club_id).where(
-                    ClubDpa.club_id.in_(clubs), ClubDpa.version == dpa.DPA_VERSION
-                )
-            )
-        ).scalars()
-    )
-    for club_id in clubs:
-        if club_id not in accepted:
-            contexts[("club", club_id)].need(NeedCode.DPA_MISSING)
+    for club_id in await dpa.not_accepted(session, clubs):
+        contexts[("club", club_id)].need(NeedCode.DPA_MISSING)
 
 
 async def _payment_runs(session: AsyncSession, user: User, contexts: Contexts) -> None:
     """Story Z-10: a payment run with a payment still issued — the file went to the bank,
     the statement has not booked it (F-7) — for the club's treasurer (and admin)."""
     clubs = _my_clubs(user, Relation.TREASURER, contexts)
-    if not clubs:
-        return
-    rows = (
-        await session.execute(
-            select(PaymentRun.payer_club_id, func.count(func.distinct(PaymentRun.id)))
-            .join(Payment, Payment.run_id == PaymentRun.id)
-            .where(PaymentRun.payer_club_id.in_(clubs), Payment.status == PaymentStatus.ISSUED)
-            .group_by(PaymentRun.payer_club_id)
-        )
-    ).all()
-    for club_id, count in rows:
+    for club_id, count in (await payments.open_runs_by_club(session, clubs)).items():
         contexts[("club", club_id)].need(NeedCode.PAYMENT_RUN_OPEN, count)
 
 
@@ -951,7 +847,7 @@ async def _events(
         if organizer:
             context.need(
                 NeedCode.REGISTRATIONS_OPEN,
-                await _applications(session, Team.event_id == event.id),
+                await registrations.undecided(session, Team.event_id == event.id),
                 due=event.starts_on,
             )
         race_week = event.starts_on is not None and event.starts_on <= today + NOW_WITHIN
@@ -997,17 +893,10 @@ async def _series(session: AsyncSession, user: User, contexts: Contexts, loaded:
             context.need(NeedCode.EVENT_UNPUBLISHED, due=series.starts_on)
         context.need(
             NeedCode.REGISTRATIONS_OPEN,
-            await _applications(session, (Team.series_id == series.id) & Team.event_id.is_(None)),
+            await registrations.undecided(
+                session, (Team.series_id == series.id) & Team.event_id.is_(None)
+            ),
         )
-
-
-async def _applications(session: AsyncSession, where) -> int:
-    """Applications still to decide (Stories V-5, A-9)."""
-    return (
-        await session.execute(
-            select(func.count(Team.id)).where(where, Team.status == TeamStatus.REQUESTED)
-        )
-    ).scalar_one()
 
 
 async def _league_office(session: AsyncSession, needs: Needs) -> None:
@@ -1041,17 +930,6 @@ async def _ward_waivers(session: AsyncSession, user: User, required: WaiverText 
             ):
                 count += 1
     return count
-
-
-async def _expired_documents(session: AsyncSession, user: User) -> int:
-    return (
-        await session.execute(
-            select(func.count(PersonalDocument.id)).where(
-                PersonalDocument.user_id == user.id,
-                PersonalDocument.valid_until < date.today(),
-            )
-        )
-    ).scalar_one()
 
 
 def _order(context: Context) -> tuple:

@@ -29,6 +29,7 @@ from app.models import (
     TeamStatus,
 )
 from app.models.auth import User
+from app.models.base import utcnow
 from app.problems import Problem
 from app.services import grants
 
@@ -339,3 +340,39 @@ def check_squad_limits(squad_min: int | None, squad_max: int | None) -> None:
             squad_min=squad_min,
             squad_max=squad_max,
         )
+
+
+async def expired_by_club(session: AsyncSession, club_ids: list[int]) -> list[int]:
+    """The club of every invitation among these clubs that lapsed unopened — one entry per
+    invitation (Story V-16's to-do); ``state_of`` is ``EXPIRED`` for each."""
+    if not club_ids:
+        return []
+    return list(
+        (
+            await session.execute(
+                select(ClubMembership.club_id).where(
+                    ClubMembership.club_id.in_(club_ids),
+                    ClubMembership.invitation_token_hash.is_not(None),
+                    ClubMembership.invitation_used_at.is_(None),
+                    ClubMembership.invitation_expires_at <= utcnow(),
+                )
+            )
+        ).scalars()
+    )
+
+
+async def requests_by_club(session: AsyncSession, club_ids: list[int]) -> list[int]:
+    """The club of every request to join among these clubs still waiting for an answer —
+    one entry per request (Story V-15's to-do)."""
+    if not club_ids:
+        return []
+    return list(
+        (
+            await session.execute(
+                select(ClubMembership.club_id).where(
+                    ClubMembership.club_id.in_(club_ids),
+                    ClubMembership.status == MembershipStatus.REQUESTED,
+                )
+            )
+        ).scalars()
+    )

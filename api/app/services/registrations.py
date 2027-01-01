@@ -19,17 +19,21 @@ from __future__ import annotations
 
 from collections import Counter
 from collections.abc import Iterable
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from typing import NamedTuple
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models import Club, Event, EventStatus, Team, TeamStatus
+from app.models import Club, Event, EventCrew, EventStatus, Series, Team, TeamMembership, TeamStatus
 from app.models.auth import User
 from app.problems import Problem
 from app.services.audit import EntityType, audit
-from app.services.event_readiness import racing_started, require_editable_configuration
+from app.services.event_readiness import (
+    racing_started,
+    require_editable_configuration,
+    series_racing_started,
+)
 from app.services.pairing_service import clear_pairing
 from app.services.participation import (
     adopt_series_registrations,
@@ -234,3 +238,74 @@ async def decide(
         # "from" is a Python keyword, so this payload stays a mapping.
         **{"from": previous, "to": status, "note": note},
     )
+
+
+async def squads_below_min(session: AsyncSession, clubs: list[int]) -> list[tuple[int, int]]:
+    """Story V-1: the series registrations (club id, team id) of a running series whose
+    squad is below its minimum, before the season only — once an act has started, the
+    squad is what was sailed. The *Squads* badge counts them, the table marks them (V-12)."""
+    today = date.today()
+    size = (
+        select(func.count(TeamMembership.id))
+        .where(TeamMembership.team_id == Team.id)
+        .correlate(Team)
+        .scalar_subquery()
+    )
+    short = (
+        await session.execute(
+            select(Team.club_id, Team.id, Team.series_id)
+            .join(Series, Team.series_id == Series.id)
+            .where(
+                Team.club_id.in_(clubs),
+                Team.event_id.is_(None),
+                Team.status == TeamStatus.ACCEPTED,
+                (Series.ends_on.is_(None)) | (Series.ends_on >= today),
+                size < Series.squad_min,
+            )
+        )
+    ).all()
+    return [
+        (club_id, team_id)
+        for club_id, team_id, series_id in short
+        if not await series_racing_started(session, series_id)
+    ]
+
+
+async def entries_without_crew(
+    session: AsyncSession, clubs: list[int]
+) -> list[tuple[int, int, date | None]]:
+    """Story V-2: the upcoming entries (club id, team id, first day) with nobody named.
+    The *Events & crews* badge counts them, the table marks them (V-12).
+
+    The crew is the matchday's `EventCrew`, never the entry's `TeamMembership`: a series
+    matchday's entry holds no members at all (its squad is the series registration's),
+    and a stand-alone event's entry holds the squad — neither says who is named."""
+    crewed = (
+        select(func.count(EventCrew.id))
+        .where(EventCrew.event_id == Team.event_id, EventCrew.team_id == Team.id)
+        .correlate(Team)
+        .scalar_subquery()
+    )
+    rows = (
+        await session.execute(
+            select(Team.club_id, Team.id, Event.starts_on)
+            .join(Event, Team.event_id == Event.id)
+            .where(
+                Team.club_id.in_(clubs),
+                Team.status == TeamStatus.ACCEPTED,
+                Event.status == EventStatus.PLANNED,
+                Event.starts_on >= date.today(),
+                crewed == 0,
+            )
+        )
+    ).all()
+    return [(club_id, team_id, starts_on) for club_id, team_id, starts_on in rows]
+
+
+async def undecided(session: AsyncSession, where) -> int:
+    """Applications still to decide (Stories V-5, A-9)."""
+    return (
+        await session.execute(
+            select(func.count(Team.id)).where(where, Team.status == TeamStatus.REQUESTED)
+        )
+    ).scalar_one()
