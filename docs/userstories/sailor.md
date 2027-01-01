@@ -900,7 +900,7 @@ Acceptance criteria:
   issuing a payment (the SEPA file, the GiroCode, marking a claim or a run paid, taking a
   payment back);
   signing in (a token holder is signed in already); the service routes (`/`, `/health`,
-  `/llms.txt`). The
+  `/llms.txt`, `/sitemap.xml`, `/api/share/head`). The
   check: reachable operations = the OpenAPI operations minus exactly that list.
 - **On connecting, the assistant is told what the area is for** (2026-12-31): each
   endpoint's instructions say its purpose, the tools to start with (each one the area
