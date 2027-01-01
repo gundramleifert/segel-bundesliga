@@ -14,8 +14,10 @@ import { ErrorMessage, LiveBadge, Loading, StatusBadge } from "../../components/
 import { Card, Panel, PillSwitch, TextCard, tone } from "../../components/site/Cards";
 import { JsonLd } from "../../components/JsonLd";
 import { BARS, DepthPage, PageLoading, SubBar } from "../../components/site/Frame";
+import { NotFound } from "../../components/site/NotFound";
 import { eventDates, locationText } from "../../lib/format";
 import { sportsEvent } from "../../lib/jsonLd";
+import { wholeNumber, yearTarget } from "../../lib/routes";
 import { actSlug, currentAct, eventLiveTargets, hasResults, href, lastSailed, stateOf, type Act } from "../../lib/site";
 import { Crew } from "./act/Crew";
 import { NoticeBoard } from "./act/NoticeBoard";
@@ -39,7 +41,8 @@ export function ActPage() {
     <LeagueGate>
       {({ league, acts, year }) => {
         const act = acts.find((a) => a.slug === slug);
-        if (!act || !year) return <Navigate to={href.season(league.slug)} replace />;
+        // An act the year does not have — `/1-liga/2026/clubs` — is not found (Story B-27).
+        if (!act || !year) return <NotFound />;
         return (
           <MatchdayView
             league={league}
@@ -59,11 +62,14 @@ function MatchdayView({
   act,
   tab: tabParam,
   tabHref,
+  unpublished = false,
 }: {
   league: League | null;
   act: Act;
   tab: string | undefined;
   tabHref: (tab: Tab) => string;
+  /** Not published: shown only to whom the API shows it, and marked (F.11). */
+  unpublished?: boolean;
 }) {
   const { t } = useTranslation("site");
   const actTitle = useActTitle();
@@ -135,6 +141,11 @@ function MatchdayView({
             <Dotted parts={[locationText(act.first), act.first.host_club && <HostedBy key="host" club={act.first.host_club} />]} />
           </span>
           <StateBadge state={act.state} />
+          {unpublished && (
+            <span className="shrink-0 rounded-full bg-warning-soft px-2.5 py-0.5 text-xs font-semibold text-warning-soft-foreground" data-testid="site-act-unpublished">
+              {t("act.unpublished")}
+            </span>
+          )}
           <HostCrests act={act} />
         </TextCard>
         {act.events.length > 1 && tab !== "media" && (
@@ -250,11 +261,14 @@ const OLD_VIEWS: Record<string, Tab> = { standings: "results", pairing: "pairing
 /** `/events/:id/:tab?` — an event in a league goes to its act's page (Story B-16); one in
  *  no league, a club's own regatta, keeps this address and the same page (Story B-15). */
 export function EventPage() {
-  const { id = "" } = useParams();
-  const { tab } = useParams();
+  const { id: idSegment, tab } = useParams();
+  const id = wholeNumber(idSegment);
   const [params] = useSearchParams();
   const leagues = useListLeagues();
-  const detail = useAsync(useGetEvent(Number(id)));
+  const query = useGetEvent(id ?? 0, { query: { enabled: id !== null } });
+  const detail = useAsync(query);
+  // `/events/abc` is not asked for, and an event the API does not show is not found (B-27).
+  if (id === null || query.error?.status === 404) return <NotFound />;
   if (detail.loading) return <PageLoading><Loading testId="matchday-loading" /></PageLoading>;
   if (detail.error) return <PageLoading><ErrorMessage text={detail.error} testId="matchday-error" /></PageLoading>;
   if (!detail.data) return null;
@@ -265,16 +279,40 @@ export function EventPage() {
   // Waits for the leagues only while they are on their way: if that request fails, the
   // event's own page is the honest answer, not a spinner that never ends.
   if (leagueId != null && leagues.isPending) return <PageLoading><Loading testId="matchday-loading" /></PageLoading>;
-  const league = leagues.data?.find((l) => l.id === leagueId);
-  if (league && event.series?.year) {
+  const league = leagues.data?.find((l) => l.id === leagueId) ?? null;
+  // The act page is built from the published season: an event shown here unpublished —
+  // to its organizers, as the API decides — stays on this page, marked (F.11).
+  const unpublished = event.published === false || event.series?.published === false;
+  if (league && event.series?.year && !unpublished) {
     const to = href.act(league.slug, event.series.year, actSlug(event), wanted);
     return <Navigate to={`${to}?division=${event.id}`} replace />;
   }
   const act: Act = { slug: `event-${event.id}`, matchday: event.matchday ?? null, events: [event], first: event, state: stateOf([event]) };
-  return <MatchdayView league={null} act={act} tab={wanted} tabHref={(tb) => href.event(event.id, tb)} />;
+  return (
+    <MatchdayView
+      league={unpublished ? league : null}
+      act={act}
+      tab={wanted}
+      tabHref={(tb) => href.event(event.id, tb)}
+      unpublished={unpublished}
+    />
+  );
 }
 
 // ---------------------------------------------------------------- short paths
+
+/** `/:league/:year` — that year's season, if the league has it; else not found (B-27). */
+export function YearRedirect() {
+  const { year } = useParams();
+  return (
+    <LeagueGate>
+      {({ league, season }) => {
+        const to = yearTarget(league.slug, year, season.years);
+        return to ? <Navigate to={to} replace /> : <NotFound />;
+      }}
+    </LeagueGate>
+  );
+}
 
 /** `/:league/live` — the running act's live tab, else the next one's (Story B-16). */
 export function LiveRedirect() {

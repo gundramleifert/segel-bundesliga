@@ -131,14 +131,17 @@ void i18n
     },
   });
 
-// Keep the document's language attribute and tab title in sync with the active locale —
-// otherwise a screen reader or the browser tab would keep announcing the wrong language
-// after someone switches it.
+// Keep the document's language attribute in sync with the active locale — otherwise a
+// screen reader, a translator or a search engine takes a German page for English
+// (REVIEW_2027-01 L.5). With the resources bundled, `init` is done before this line runs,
+// its "initialized" and first "languageChanged" already fired: so the first call is made
+// here. The tab's title is each page's (`lib/title.ts`).
 function syncDocument() {
+  if (typeof document === "undefined") return;
   document.documentElement.lang = i18n.resolvedLanguage ?? i18n.language;
-  document.title = i18n.t("common:siteTitle");
 }
 i18n.on("languageChanged", syncDocument);
-i18n.on("initialized", syncDocument);
+if (i18n.isInitialized) syncDocument();
+else i18n.on("initialized", syncDocument);
 
 export default i18n;

@@ -22,6 +22,7 @@ import { formatDate, locationText } from "../../lib/format";
 import { href, seasonStarted, type Act } from "../../lib/site";
 import { EnteredTeams, SeasonActs } from "./PreSeason";
 import { Dotted, HostedBy, LeagueGate, StateBadge, actDates, useActName, useActTitle, type LeagueYear } from "./shared";
+import { usePublishTitle } from "../../components/breadcrumb";
 
 /** `/:league` — the league's page in chapters, each a preview ending in its own page
  *  (Story B-14). */
@@ -34,6 +35,7 @@ function Chapters({ league, season, acts, year }: LeagueYear) {
   const localized = useLocalized();
   const actTitle = useActTitle();
   const actName = useActName();
+  usePublishTitle(league.name);
   const about = useLeagueAbout(league.slug).data;
   const newsList = useNews(league.slug);
   const news = newsList.data ?? [];

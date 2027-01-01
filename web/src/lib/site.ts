@@ -17,6 +17,8 @@ export const href = {
   article: (league: string | null, slug: string) => (league ? `/${league}/news/${slug}` : `/news/${slug}`),
   media: (league: string) => `/${league}/media`,
   press: (league: string) => `/${league}/press`,
+  /** One press release, unfolded in the press centre (REVIEW_2027-01 L.3). */
+  release: (league: string, slug: string) => `/${league}/press/${slug}`,
   live: (league: string) => `/${league}/live`,
   results: (league: string) => `/${league}/results`,
   act: (league: string, year: number, act: string, tab?: string) =>

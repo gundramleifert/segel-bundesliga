@@ -48,7 +48,8 @@
   },
   "act": {
     "tabs": "Veranstaltung",
-    "division": "Liga"
+    "division": "Liga",
+    "unpublished": "Nicht veröffentlicht"
   },
   "hostedBy": "ausgerichtet von {host}",
   "now": {
@@ -229,5 +230,9 @@
     "enteredOf": "Bisher gemeldet: {count} von {total}",
     "clubs": "Vereine",
     "noClubs": "Noch hat sich kein Verein gemeldet."
+  },
+  "notFound": {
+    "title": "Seite nicht gefunden",
+    "home": "Zur Startseite"
   }
 }

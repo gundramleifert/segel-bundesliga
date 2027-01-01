@@ -87,7 +87,9 @@ Acceptance criteria:
   ever published, not only the newest fifty.
 - **A list carries no text.** News cards and the press centre's lines show the title, date,
   lead and picture; the text is read from the post's own address — for a release, once it
-  is opened.
+  is opened. **A release has an address of its own** (REVIEW_2027-01 L.3),
+  `/:league/press/:slug` like an article's: it opens the press centre with that release
+  unfolded, and unfolding a release puts its address in the bar, so it can be shared.
 - **A picture comes from the library** (R-2): chosen there, uploaded, or dropped onto the
   post's picture — never from a list of the site's own pictures (dropped 2026-10-20: a
   second way in that was not the library). Its credit is a line of text beside it.
