@@ -53,6 +53,14 @@ One machine runs **production and staging** side by side, each a Compose stack o
   one resolved address; uvicorn believes it only from Docker's networks
   (`SBL_FORWARDED_ALLOW_IPS`, `api.Dockerfile`). Check after a release:
   `curl -sI https://deutsche-segelliga.de/ | grep -i -e strict -e content-security`.
+  **Confirm the address on staging** (B.4): from your own machine
+  `curl -s -o /dev/null 'https://staging.deutsche-segelliga.de/api/series?b4=check'`, then
+  on the server `docker logs --since 2m segelliga-staging-api-1 2>&1 | grep b4=check` — the
+  address in front of the request must be your machine's public address, not a `172.…` or
+  `10.…` one. The limits that must hold across the API's processes (sign-in codes,
+  registrations, OAuth client registrations, failed sign-ins) are counted in Postgres; only
+  the MCP message rate (`SBL_MCP_RATE_PER_SECOND`, `SBL_MCP_BURST`) is per process, so a
+  client may reach `SBL_API_WORKERS` times it.
 - **No mail server, no start.** Outside development (`SBL_DEBUG=false`, the stack's
   default) the API refuses to start without `SBL_SMTP_HOST`, and never writes a code to
   its log (Story Z-1, `app/mail.py::require_mail_server`).
