@@ -491,7 +491,7 @@ What the repository cannot do by itself — the owner's list (REVIEW_2027-01, 20
    (§ Backups); a passphrase (`python3 -c "import secrets; print(secrets.token_urlsafe(48))"`)
    as `BORG_PASSPHRASE` in `deploy/compose/prod.sops.env` (`sops deploy/compose/prod.sops.env`
    on a recipient's machine, commit, release) — and into the password manager.
-4. **As root:** — borgbackup 1.2.8 installed and the repository initialised 2027-01-01 (first archive `sbl-initial-…`); **still open: `borg key export --paper` into the password manager.**
+4. **As root:** — borgbackup 1.2.8 installed and the repository initialised 2027-01-01 (first archive `sbl-initial-…`); paper key exported 2027-01-01 (`borg key export --paper` with `BORG_REPO`, `BORG_RSH` and `BORG_PASSCOMMAND="deploy/compose/ops.sh passphrase"` set by hand — sourcing `.env` in a shell breaks `BORG_RSH` at its spaces).
     `apt install borgbackup`; then as `sbl`: `~/sbl/deploy/compose/ops.sh init`
    and `borg key export --paper` into the password manager.
 5. **Timers, as root** (paths assume user `sbl` with its clone at `/home/sbl/sbl`):
@@ -499,7 +499,7 @@ What the repository cannot do by itself — the owner's list (REVIEW_2027-01, 20
    Try each once: `systemctl start sbl-backup` (then `journalctl -u sbl-backup`),
    `systemctl start sbl-backup-check`, and an alert: `DISK_ALERT_PERCENT=1` in `.env` for one
    `systemctl start sbl-disk` (the mail should arrive), then back to 85, and
-   `rm ~/backup/.alerted-disk`. Note the date here: *set up on —*.
+   `rm ~/backup/.alerted-disk`. Note the date here: *set up on 2027-01-01* (first run and check by hand: green; the disk alert not yet tried with a real mail).
 6. **Practise a restore** (§ Backups, Practising it) and note the date and duration here:
    *practised on —, took —*. Once a year, rebuild on a fresh VM from Borg and note the time
    to recovery: *never yet*.
