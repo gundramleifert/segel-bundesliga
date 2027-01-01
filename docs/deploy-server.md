@@ -24,7 +24,7 @@ One machine runs **production and staging** side by side, each a Compose stack o
 | Site | **https://deutsche-segelliga.de** (`www.` redirects) | **https://staging.deutsche-segelliga.de** |
 | Clone | `~/sbl` | `~/sbl-staging` |
 | Secrets | `deploy/compose/prod.sops.env` | `deploy/compose/staging.sops.env` |
-| `.env` | `WEB_PORT=127.0.0.1:8080`, `S3_PORT=127.0.0.1:8333` | `COMPOSE_PROJECT_NAME=segelliga-staging`, `WEB_PORT=127.0.0.1:8081`, `S3_PORT=127.0.0.1:8334`, `SBL_ENVIRONMENT=staging`, **no `SBL_SMTP_HOST`** |
+| `.env` | `WEB_PORT=127.0.0.1:8080`, `S3_PORT=127.0.0.1:8333` | `COMPOSE_PROJECT_NAME=segelliga-staging`, `WEB_PORT=127.0.0.1:8081`, `S3_PORT=127.0.0.1:8334`, `SBL_ENVIRONMENT=staging`, **`SBL_SMTP_HOST=mailpit`** (§ Staging's mailbox) |
 | Data | its own, kept across every update | **a copy of production's**, taken anew on every deploy |
 
 - **Machine:** `segelliga-1` at Hetzner, **`178.104.43.254`** (no alias in `~/.ssh/config`,
@@ -40,10 +40,12 @@ One machine runs **production and staging** side by side, each a Compose stack o
 - **Staging is red.** `SBL_ENVIRONMENT=staging` in its `.env` paints every page's top bar
   red and names it there. The web container's Caddy hands the value to the SPA as
   `/environment.js` when it starts — not built in, since production runs staging's images.
-- **Staging sends no mail.** Its database holds production's real people; without
-  `SBL_SMTP_HOST` a sign-in code goes to its api log only
-  (`compose.sh logs api | grep -i code`). Sign in there with a password, or read the code
-  from the log. No dev login either — `compose.yaml` fixes it off.
+- **Staging sends no mail.** Its database holds production's real people; every mail goes
+  to its own Mailpit (§ Staging's mailbox), where the sign-in codes are read. No dev login
+  either — `compose.yaml` fixes it off.
+- **No mail server, no start.** Outside development (`SBL_DEBUG=false`, the stack's
+  default) the API refuses to start without `SBL_SMTP_HOST`, and never writes a code to
+  its log (Story Z-1, `app/mail.py::require_mail_server`).
 
 ### Deploying — a release candidate on staging, then the release
 
@@ -267,7 +269,7 @@ In `deploy/compose/.env`, at least:
 |---|---|
 | `SBL_CORS_ORIGINS` | `["https://<your domain>"]` |
 | `SBL_ADMIN_EMAILS` | `["you@…"]` — the first admin, made on their first sign-in (below, "The first admin") |
-| `SBL_SMTP_HOST`, `_PORT`, `_USER`, `SBL_MAIL_FROM` | your mail server; without one, sign-in codes only reach the api log |
+| `SBL_SMTP_HOST`, `_PORT`, `_USER`, `SBL_MAIL_FROM` | your mail server — required: without `SBL_SMTP_HOST` the API does not start |
 | `SBL_ALLOW_REGISTRATION` | `false` until people may register themselves |
 | `WEB_PORT` | the port the TLS proxy (below) talks to, e.g. `8080` |
 
@@ -385,7 +387,7 @@ signs in through any method (`app.services.login._resolve_user`), checked on eve
 sign-in, so an address added later takes effect on that person's next login. From there,
 that account grants roles to everyone else (Story Z-2).
 
-**Mail must reach people for that.** Sign-in by one-time code needs `SBL_SMTP_*` (port 587 with STARTTLS; some hosts block 25 and 465); without it, the code only reaches the api log (`compose.sh logs api`). The sender,
+**Mail must reach people for that.** Sign-in by one-time code needs `SBL_SMTP_*` (port 587 with STARTTLS; some hosts block 25 and 465); without `SBL_SMTP_HOST` the API does not start. The sender,
 `SBL_MAIL_FROM`, must be verified with the mail provider, or codes are accepted and then
 silently dropped.
 

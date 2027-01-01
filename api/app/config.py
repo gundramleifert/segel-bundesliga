@@ -51,6 +51,8 @@ class Settings(BaseSettings):
         return url
 
     cors_origins: list[str] = ["http://localhost:5173"]
+    # A developer's machine: on (the default), a mail without SBL_SMTP_HOST is written to
+    # the log; off (the Compose stack), the API does not start without one (`app/mail.py`).
     debug: bool = True
 
     # Where runtime uploads (sailor photos, club crests, ...) are stored on local disk. A

@@ -897,11 +897,15 @@ Acceptance criteria:
   before anything is hashed or mailed, and for an address without an account alike.
   Counted in Postgres, so the limits hold across the API's processes; registrations
   ([Z-4](sailor.md#z-4--register-yourself)) count the same.
+- **A code reaches the log only in development** (`SBL_DEBUG`, the default on a
+  developer's machine): elsewhere the API does not start without `SBL_SMTP_HOST`, and a
+  mail it cannot send writes no code to the log (REVIEW_2027-01 B.6).
 - Accounts are created by creation, import, or **explicit registration** ([Z-4](sailor.md#z-4--register-yourself)) — not silently when signing in with an unknown address.
 
 Tests: `api/tests/stories/test_login_and_roles.py::TestSigningIn`,
 `api/tests/stories/test_sign_in_limits.py::TestFailuresAtOnce`,
-`api/tests/stories/test_sign_in_limits.py::TestLimits`
+`api/tests/stories/test_sign_in_limits.py::TestLimits`,
+`api/tests/stories/test_sign_in_limits.py::TestNoMailServer`
 
 ### Z-9 ● Sign in with a password
 As a **sailor** I want to **sign in with a password I set myself**, so that **I am not

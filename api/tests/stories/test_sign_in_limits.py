@@ -15,9 +15,10 @@ import pytest
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy import func, select
 
+from app import mail
 from app.config import settings
 from app.db import SessionLocal
-from app.main import app
+from app.main import app, lifespan
 from app.models.auth import LoginCode
 from app.services import passwords
 from tests.stories.test_login_and_roles import make_user
@@ -217,3 +218,34 @@ class TestLimits:
                 await session.execute(select(func.count()).where(LoginCode.email == email))
             ).scalar_one()
         assert codes == 3
+
+
+class TestNoMailServer:
+    """Z-1: codes reach the log only in development; an installation outside it without a
+    mail server does not start."""
+
+    async def test_outside_development_no_code_reaches_the_log(self, monkeypatch, caplog):
+        """Z-1: without SBL_SMTP_HOST and outside development, a mail fails — its code is
+        not written to the log."""
+        monkeypatch.setattr(settings, "debug", False)
+        monkeypatch.setattr(settings, "smtp_host", "")
+        with caplog.at_level(logging.DEBUG, logger="app.mail"), pytest.raises(mail.MailError):
+            await mail.send_login_code("nolog@example.com", "424242")
+        assert "424242" not in caplog.text
+
+    async def test_outside_development_the_api_refuses_to_start(self, monkeypatch):
+        """Z-1: the API does not start outside development without a mail server."""
+        monkeypatch.setattr(settings, "debug", False)
+        monkeypatch.setattr(settings, "smtp_host", "")
+        with pytest.raises(RuntimeError, match="SBL_SMTP_HOST"):
+            async with lifespan(app):
+                pass
+
+    async def test_in_development_the_code_goes_to_the_log(self, monkeypatch, caplog):
+        """Z-1: in development (SBL_DEBUG, the default) the code is logged, so the site works
+        without a mail server."""
+        monkeypatch.setattr(settings, "debug", True)
+        monkeypatch.setattr(settings, "smtp_host", "")
+        with caplog.at_level(logging.WARNING, logger="app.mail"):
+            await mail.send_login_code("devlog@example.com", "515151")
+        assert caplog.records[-1].args[-1] == "515151"
