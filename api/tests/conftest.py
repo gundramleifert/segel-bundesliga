@@ -8,6 +8,7 @@ hand-crafted minimal cases where scoring errors would go unnoticed.
 """
 
 import asyncio
+import hashlib
 import json
 import os
 import tempfile
@@ -25,6 +26,12 @@ _SERVER_URL = os.environ.get(
     "SBL_TEST_DATABASE_URL", "postgresql+asyncpg://sbl:sbl@localhost:5432/sbl"
 )
 _WORKER = os.environ.get("PYTEST_XDIST_WORKER", "main")
+# The databases are named for the checkout, so two runs at once — two worktrees, two agents —
+# never drop each other's (REVIEW_2027-01 T.2). `SBL_TEST_RUN` names a run explicitly.
+_RUN = (
+    os.environ.get("SBL_TEST_RUN")
+    or hashlib.sha1(str(Path(__file__).resolve().parents[2]).encode()).hexdigest()[:8]
+)
 
 
 async def _fresh_database(name: str) -> str:
@@ -51,7 +58,7 @@ async def _fresh_database(name: str) -> str:
     return server.set(database=name).render_as_string(hide_password=False)
 
 
-os.environ["SBL_DATABASE_URL"] = asyncio.run(_fresh_database(f"sbl_test_{_WORKER}"))
+os.environ["SBL_DATABASE_URL"] = asyncio.run(_fresh_database(f"sbl_test_{_RUN}_{_WORKER}"))
 os.environ.setdefault("SBL_JWT_SECRET", "testgeheimnis-nur-fuer-die-testsuite")
 # The development routes are part of what the suite checks (test_access.py lists /api/dev):
 # assigned, not left to the shell, so a run in CI — where nobody exports it — checks the same
@@ -78,7 +85,7 @@ os.environ["SBL_SAP_BOATS"] = json.dumps(
 async def empty_database() -> str:
     """A database of no tables, apart from the seeded one — for a test that builds its own
     small world (an import into nothing, a send to SAP). Emptied again for each test."""
-    return await _fresh_database(f"sbl_test_{_WORKER}_empty")
+    return await _fresh_database(f"sbl_test_{_RUN}_{_WORKER}_empty")
 
 
 @pytest.fixture(scope="session")
