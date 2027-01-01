@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 
-import { type APIRequestContext, test as base } from "@playwright/test";
+import { type APIRequestContext, type Browser, type BrowserContext, test as base } from "@playwright/test";
 import * as allure from "allure-js-commons";
 
 /** The `test` every spec here imports — Playwright's, pointed at this worker's own stack.
@@ -41,9 +41,43 @@ async function practiceSeason(request: APIRequestContext, level: 1 | 2): Promise
  *  not one race started (Story B-14). */
 export type PreSeason = { league: string; label: string; series: number; acts: number[]; clubs: number[] };
 
+/** The moment the stack's world is at: the seed's calendar, as the pytest suite's
+ *  (`api/tests/conftest.py::TODAY`). `scripts/dev-stack.sh` starts the seed and the API with
+ *  their clock set to it; every browser of the suite gets the same date here, still
+ *  ticking and with real timers (`clock.setSystemTime`, not `install`). The browser reads
+ *  "this year" too — the series a club may apply for (`ClubApplications`) — and on
+ *  2027-01-01 the wall clock left the seed's year and the suite went red.
+ *  A walk of another site (`E2E_BASE_URL`, staging) keeps the real clock: its data is real.
+ *  `api/tests/unit/test_suite_clock.py` holds this, the stack's and the suite's together. */
+export const E2E_TODAY = process.env.E2E_TODAY ?? "2026-12-15T12:00:00Z";
+
+/** "Now" on the site under test, for a spec that sends dates or years to it: the stack's
+ *  calendar ticking on from `E2E_TODAY`, or the real clock for a walk of another site. */
+const calendarOffset = process.env.E2E_BASE_URL ? 0 : Date.parse(E2E_TODAY) - Date.now();
+export function siteNow(): Date {
+  return new Date(Date.now() + calendarOffset);
+}
+
+async function onTheStacksCalendar(context: BrowserContext): Promise<void> {
+  if (!process.env.E2E_BASE_URL) await context.clock.setSystemTime(new Date(E2E_TODAY));
+}
+
+/** The journeys open browsers of their own (`browser.newContext`); those get the date too. */
+const calendared = new WeakSet<Browser>();
+function calendarEveryContext(browser: Browser): void {
+  if (calendared.has(browser)) return;
+  calendared.add(browser);
+  const newContext = browser.newContext.bind(browser);
+  browser.newContext = async (...args) => {
+    const context = await newContext(...args);
+    await onTheStacksCalendar(context);
+    return context;
+  };
+}
+
 export const test = base.extend<
   { allureNoStory: void; season: Season; season2: Season; preSeason: PreSeason },
-  { stackBaseURL: string }
+  { stackBaseURL: string; calendar: void }
 >({
   /** The 1. Liga's clubs' practice season. */
   season: async ({ request }, use) => {
@@ -86,6 +120,17 @@ export const test = base.extend<
   ],
   baseURL: async ({ stackBaseURL }, use) => {
     await use(stackBaseURL);
+  },
+  calendar: [
+    async ({ browser }, use) => {
+      calendarEveryContext(browser);
+      await use();
+    },
+    { scope: "worker", auto: true },
+  ],
+  context: async ({ context }, use) => {
+    await onTheStacksCalendar(context);
+    await use(context);
   },
 });
 

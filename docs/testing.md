@@ -27,6 +27,11 @@ story ID in the docstring. New features are added to stories first, then tested.
   against a **built** bundle rather than the dev server: the suite is dominated by page
   loads, and a build costs two seconds.
   Two projects: `chromium` and `mobile` (Pixel 7) — the site is read mostly on mobile.
+  **The stack runs on the seed's calendar**, like the pytest suite: `dev-stack.sh` starts
+  the seed and the API with the clock at `E2E_TODAY` (2026-12-15, time-machine, ticking),
+  `e2e/fixtures.ts` sets every browser's clock to it and gives specs `siteNow()` for the
+  dates they send; a walk of staging (`E2E_BASE_URL`) keeps the real clock.
+  `api/tests/unit/test_suite_clock.py` holds the three pins together.
   `e2e/lifecycle.spec.ts` signs in through `/api/dev/login`, so the backend needs
   `SBL_DEV_LOGIN=true`; it also **writes** (clubs, series, events), so point it at a
   throwaway database rather than one whose contents matter.

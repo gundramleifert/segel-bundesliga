@@ -113,6 +113,27 @@ fi
 # Quicker than staging's 20 s, so a walk waits less for SAP's results.
 export SBL_SAP_POLL_SECONDS="${SBL_SAP_POLL_SECONDS:-5}"
 
+# The stack's calendar is the seed's, as the pytest suite's is (api/tests/conftest.py::TODAY):
+# the real seasons up to 2026, the 1. and 2. Liga 2027 as drafts, the practice season in
+# 2026 (`app/practice.py::YEAR`). "This year" is read from the clock — by the API
+# (`app/services/series.py::current_year`) and by the browser (`new Date()`, e.g. the
+# series a club may apply for) — so on 2027-01-01 the browser suite went red with the wall
+# clock. The seed and the API run with the clock set to this moment, still ticking
+# (time-machine); the browser's clock is set to the same one by `e2e/fixtures.ts`
+# (`E2E_TODAY`). `tests/unit/test_suite_clock.py` holds the three together.
+export E2E_TODAY="${E2E_TODAY:-2026-12-15T12:00:00Z}"
+# `uv run python -c "$CLOCKED" "$E2E_TODAY" <module> <args…>`: `python -m <module> <args…>`
+# with the clock at $E2E_TODAY — a string, not a function, so `exec` still applies below.
+CLOCKED='
+import runpy, sys
+from datetime import datetime
+import time_machine
+time_machine.travel(datetime.fromisoformat(sys.argv[1]), tick=True).start()
+module = sys.argv[2]
+sys.argv = [module, *sys.argv[3:]]
+runpy.run_module(module, run_name="__main__", alter_sys=True)
+'
+
 SERVER="${SBL_E2E_SERVER_URL:-postgresql+asyncpg://sbl:sbl@localhost:5432/sbl}"
 url_of() { echo "${SERVER%/*}/sbl_e2e_$1"; }
 
@@ -144,7 +165,7 @@ if [[ "$RESEED" == 1 ]]; then
   db_admin fresh sbl_e2e_0 > "$LOGS/seed.log" 2>&1 \
     || { echo "no Postgres at $SERVER? (docker compose -f compose.dev.yml up -d db) — see $LOGS/seed.log"; exit 1; }
   (cd "$ROOT/api" && SBL_DATABASE_URL="$(url_of 0)" \
-     uv run python -m app.seed_test_setup > "$LOGS/seed.log" 2>&1) \
+     uv run python -c "$CLOCKED" "$E2E_TODAY" app.seed_test_setup > "$LOGS/seed.log" 2>&1) \
     || { echo "seeding failed — see $LOGS/seed.log"; exit 1; }
   # Seeded once and copied, rather than seeded N times: the seed takes about ten seconds
   # and produces the same rows every time. A template must have no open connection, and
@@ -183,7 +204,7 @@ for ((i = 0; i < WORKERS; i++)); do
   # answered by the *old* ones, and the suite ran against a database this run had just
   # replaced underneath them (docs/gotchas).
   (cd "$ROOT/api" && SBL_DATABASE_URL="$(url_of "$i")" \
-     exec uv run uvicorn app.main:app --port "$api_port" --host 127.0.0.1 \
+     exec uv run python -c "$CLOCKED" "$E2E_TODAY" uvicorn app.main:app --port "$api_port" --host 127.0.0.1 \
      > "$LOGS/api-$i.log" 2>&1) &
   pids+=($!)
 

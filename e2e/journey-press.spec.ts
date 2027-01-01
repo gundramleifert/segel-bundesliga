@@ -1,6 +1,6 @@
 import type { APIRequestContext, APIResponse, Browser, Page } from "@playwright/test";
 
-import { describeJourney, expect, step, test } from "./fixtures";
+import { describeJourney, expect, siteNow, step, test } from "./fixtures";
 import { officeSession } from "./staging-helpers";
 import { asBearer, browserWith, newClub, newPerson } from "./staging-people";
 
@@ -70,7 +70,7 @@ async function setUp(request: APIRequestContext, stamp: string) {
   const league = leagues.find((l) => l.slug === LEAGUE)!;
   const clubs = [];
   for (let n = 0; n < TEAMS; n++) clubs.push(await newClub(request, office, `Press Club ${n} ${tag}`, `P${n}${tag}`));
-  const today = new Date().toISOString().slice(0, 10);
+  const today = siteNow().toISOString().slice(0, 10);
   const series = (await ok(
     await request.post("/api/admin/series", {
       headers: office,
@@ -222,11 +222,12 @@ describeJourney("J-6: from a sailed race to the report and the press release", (
         await expect(desk).toHaveURL(/\/office\/news\/\d+$/);
         await expect(desk.getByTestId("admin-post-publish-button")).toBeVisible();
         await expect(desk.getByTestId("admin-post-view-link")).toHaveCount(0);
-        // A draft: its address answers nothing, and a visitor following it lands on the
-        // league's news, where it is not listed.
+        // A draft: its address answers nothing, a visitor following it is told the page is
+        // not there (Story B-27), and the league's news does not list it.
         expect((await request.get(`/api/posts/${post.slug}`)).status()).toBe(404);
         await visitor.goto(`/${LEAGUE}/news/${post.slug}`);
-        await expect(visitor).toHaveURL(new RegExp(`/${LEAGUE}/news$`));
+        await expect(visitor.getByTestId("site-not-found")).toBeVisible();
+        await visitor.goto(`/${LEAGUE}/news`);
         await expect(visitor.getByTestId("site-news-loading")).toHaveCount(0);
         await expect(visitor.getByTestId(`site-news-${post.slug}`)).toHaveCount(0);
         return post;

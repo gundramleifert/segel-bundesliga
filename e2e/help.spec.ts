@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
-import { describeStory, expect, test } from "./fixtures";
+import { describeStory, expect, siteNow, test } from "./fixtures";
 import { chooseLanguage, expectNoSidewaysScroll, openUserMenu } from "./layout";
 import { bearer, bornIn, managedClub, seededSailors, signIn } from "./session";
 
@@ -49,7 +49,8 @@ describeStory("B-18: as a guest I am asked to sign in for the help", () => {
     test(`${path} shows a sign-in prompt and no page content`, async ({ page }) => {
       await page.goto(path);
       await expect(page.getByTestId("help-sign-in")).toBeVisible();
-      await expect(page.getByTestId("help-sign-in-link")).toHaveAttribute("href", "/account");
+      // Signing in returns to the page that asked for it (Story Z-1, REVIEW_2027-01 F.12).
+      await expect(page.getByTestId("help-sign-in-link")).toHaveAttribute("href", `/account?next=${encodeURIComponent(path)}`);
       await expect(page.locator('[data-testid^="help-audience-"]')).toHaveCount(0);
       await expect(page.getByTestId("help-search")).toHaveCount(0);
       await expect(page.locator('[data-testid^="help-article-"]')).toHaveCount(0);
@@ -251,7 +252,7 @@ describeStory("B-18: a click path in the help opens that place, for the reader w
   /** One ASVW sailor with an account and no organizing relation — a plain member. */
   async function plainSailor(request: Parameters<typeof seededSailors>[0]): Promise<string> {
     const sailors = await seededSailors(request, "asvw.example.com");
-    return sailors.find((s) => s.email && bornIn(s) < new Date().getFullYear() - 19)!.email!;
+    return sailors.find((s) => s.email && bornIn(s) < siteNow().getFullYear() - 19)!.email!;
   }
 
   test("a sailor reading the waiver page opens the Waivers section of their profile", async ({ page, request }) => {

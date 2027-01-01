@@ -1,6 +1,6 @@
 import type { Browser, Page } from "@playwright/test";
 
-import { describeJourney, expect, step, test } from "./fixtures";
+import { describeJourney, expect, siteNow, step, test } from "./fixtures";
 import { openSection, openSwitcher } from "./layout";
 import { freshAddress, signInByMail } from "./mailbox";
 import { officeSession, useToken } from "./staging-helpers";
@@ -41,7 +41,7 @@ describeJourney("J-2: a new club gets going and runs itself", () => {
     const CLUB = { name: `Segelclub Neustart ${stamp}`, short: `SCN${stamp}`, city: "Plön" };
     const adminEmail = freshAddress("journey-chair");
     const managerEmail = freshAddress("journey-sport");
-    const year = new Date().getFullYear();
+    const year = siteNow().getFullYear();
 
     // The starting point: a published series of this year, and both people registered.
     const league = await officeSession(request);
