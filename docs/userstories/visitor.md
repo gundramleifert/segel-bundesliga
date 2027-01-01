@@ -885,14 +885,16 @@ or email), so that **the operator does not have to manage identities**.
 Acceptance criteria:
 - Google and Microsoft via verification of their ID token; email via a one-time code.
 - The code is valid for ten minutes, can be used only once, and is locked after five failed
-  attempts.
+  attempts. Each attempt is counted in the database before the code is checked, so
+  attempts sent at the same moment are each counted and none gets past the fifth.
 - It is stored only as a hash in the database.
 - All paths lead to the **same** account, linked via the verified email address — a
   password ([Z-9](#z-9--sign-in-with-a-password)) is one more path to it.
 - The response does not reveal whether an account exists for an address.
 - Accounts are created by creation, import, or **explicit registration** ([Z-4](sailor.md#z-4--register-yourself)) — not silently when signing in with an unknown address.
 
-Tests: `api/tests/stories/test_login_and_roles.py::TestSigningIn`
+Tests: `api/tests/stories/test_login_and_roles.py::TestSigningIn`,
+`api/tests/stories/test_sign_in_limits.py::TestFailuresAtOnce`
 
 ### Z-9 ● Sign in with a password
 As a **sailor** I want to **sign in with a password I set myself**, so that **I am not
@@ -916,7 +918,8 @@ Acceptance criteria:
   tell either.
 - **After 5 failures the account locks**, for 1, then 5, then 15 minutes. A wrong current
   password when changing it counts too. A successful sign-in by password or by code
-  clears the count.
+  clears the count. Failures sent at the same moment are each counted (in the database,
+  before the password is checked), and none gets past the lock.
 - **Changing** a password requires the current one; **removing** it leaves the one-time
   code as the way in — which is why removing is never refused as "the last way in": the
   code is always one.
@@ -937,7 +940,8 @@ Keycloak or Apple is one setting instead of code; **passkeys** (py_webauthn) as 
 (HIBP range API, never live in tests); per-IP limits if deployment shows the need.
 Manage2Sail sign-in: see `docs/findings.md` §4.
 
-Tests: `api/tests/stories/test_password_login.py`
+Tests: `api/tests/stories/test_password_login.py`,
+`api/tests/stories/test_sign_in_limits.py::TestFailuresAtOnce`
 
 ### B-9 ◐ Find legal notice and privacy policy
 As a **visitor** I want to **reach the legal notice and the privacy policy from every page**,

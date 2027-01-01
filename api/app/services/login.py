@@ -26,7 +26,7 @@ from datetime import UTC, date, datetime, timedelta
 from functools import cache
 
 import jwt
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app import authz
@@ -197,17 +197,42 @@ async def verify_email_code(session: AsyncSession, email: str, code: str) -> Use
 
     if entry is None:
         raise LoginError("login-code-expired", "This code has expired or was already used.")
-    if entry.attempts >= settings.otp_max_attempts:
+    # The attempt is counted in the database before the code is checked, and only while
+    # attempts are left: requests arriving at once are each counted, none past the limit.
+    counted = (
+        await session.execute(
+            update(LoginCode)
+            .where(
+                LoginCode.id == entry.id,
+                LoginCode.consumed_at.is_(None),
+                LoginCode.attempts < settings.otp_max_attempts,
+            )
+            .values(attempts=LoginCode.attempts + 1)
+            .returning(LoginCode.id)
+            .execution_options(synchronize_session=False)
+        )
+    ).scalar_one_or_none()
+    await session.commit()
+    if counted is None:
         raise LoginError(
             "login-code-attempts-exceeded", "Too many failed attempts. Please request a new code."
         )
 
     if not await passwords.verify_secret(entry.code_hash, code.strip()):
-        entry.attempts += 1
-        await session.commit()
         raise LoginError("login-code-wrong", "That code isn't correct.")
 
-    entry.consumed_at = now
+    # Used once: of two right answers at once, one redeems it.
+    consumed = (
+        await session.execute(
+            update(LoginCode)
+            .where(LoginCode.id == entry.id, LoginCode.consumed_at.is_(None))
+            .values(consumed_at=now)
+            .returning(LoginCode.id)
+            .execution_options(synchronize_session=False)
+        )
+    ).scalar_one_or_none()
+    if consumed is None:
+        raise LoginError("login-code-expired", "This code has expired or was already used.")
     user = await _resolve_user(
         session,
         email=email,
