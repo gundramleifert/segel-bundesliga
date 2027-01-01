@@ -60,8 +60,9 @@ sequenceDiagram
 
 ### Branch "own claim" — the event's organizer claims as well
 
-After J-7.8; the organizer decides the helper's claim like the treasurer, but not their
-own. The main path goes on at J-7.12.
+After J-7.8; the organizer — named the event's `treasurer` beside its `manager`, since
+deciding claims is the treasurer's (F-3) — decides the helper's claim like the club's
+treasurer, but not their own. The main path goes on at J-7.12.
 
 ```mermaid
 sequenceDiagram
@@ -112,7 +113,7 @@ sequenceDiagram
 | J-7.8 | main | F-6 | treasurer | the claim is on the treasurer's list, to decide, and its receipt opens for them |
 | J-7.9 | rejected | F-3 | treasurer | `rejected` with the message; the helper's my space shows `claim_rejected` on the event |
 | J-7.10 | rejected | F-2 | helper | the changed item makes the claim a draft; submitted again, it waits on the treasurer again |
-| J-7.11 | own claim | F-3 | event organizer | the organizer may decide the helper's claim, but their own is refused (`claim-own-decision`) and not on their list |
+| J-7.11 | own claim | F-3 | event organizer | the organizer, the event's treasurer too, may decide the helper's claim, but their own is refused (`claim-own-decision`) and not on their list |
 | J-7.12 | main | F-3 | treasurer | `approved` at the claimed amount; the claim is frozen and on the list to pay |
 | J-7.13 | GiroCode | F-8 | treasurer | the code carries the claim's copied account, the open amount and the line `C-<id> …`; never for the claimant |
 | J-7.14 | GiroCode | F-4 | treasurer | one settled payment: the claim is `paid`, off the list, and has no code any more (`claim-not-payable`) |

@@ -26,7 +26,7 @@ from datetime import UTC, date, datetime, timedelta
 from functools import cache
 
 import jwt
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app import authz
@@ -157,13 +157,28 @@ async def request_email_code(session: AsyncSession, email: str) -> None:
     user = (await session.execute(select(User).where(User.email == email))).scalar_one_or_none()
     if user is None or not user.is_active:
         return
+    await _send_code(session, email)
 
+
+async def _send_code(
+    session: AsyncSession,
+    email: str,
+    *,
+    first_name: str | None = None,
+    last_name: str | None = None,
+    birth_date: date | None = None,
+) -> None:
+    """A new code for ``email``, stored as a hash — with a registration's name and date of
+    birth when it carries one (Story Z-4) — and mailed."""
     code = "".join(secrets.choice("0123456789") for _ in range(settings.otp_length))
     session.add(
         LoginCode(
             email=email,
             code_hash=await passwords.hash_secret(code),
             expires_at=datetime.now(UTC) + timedelta(minutes=settings.otp_lifetime_minutes),
+            first_name=first_name,
+            last_name=last_name,
+            birth_date=birth_date,
         )
     )
     await session.commit()
@@ -197,24 +212,56 @@ async def verify_email_code(session: AsyncSession, email: str, code: str) -> Use
 
     if entry is None:
         raise LoginError("login-code-expired", "This code has expired or was already used.")
-    if entry.attempts >= settings.otp_max_attempts:
+    # The attempt is counted in the database before the code is checked, and only while
+    # attempts are left: requests arriving at once are each counted, none past the limit.
+    counted = (
+        await session.execute(
+            update(LoginCode)
+            .where(
+                LoginCode.id == entry.id,
+                LoginCode.consumed_at.is_(None),
+                LoginCode.attempts < settings.otp_max_attempts,
+            )
+            .values(attempts=LoginCode.attempts + 1)
+            .returning(LoginCode.id)
+            .execution_options(synchronize_session=False)
+        )
+    ).scalar_one_or_none()
+    await session.commit()
+    if counted is None:
         raise LoginError(
             "login-code-attempts-exceeded", "Too many failed attempts. Please request a new code."
         )
 
     if not await passwords.verify_secret(entry.code_hash, code.strip()):
-        entry.attempts += 1
-        await session.commit()
         raise LoginError("login-code-wrong", "That code isn't correct.")
 
-    entry.consumed_at = now
+    # Used once: of two right answers at once, one redeems it.
+    consumed = (
+        await session.execute(
+            update(LoginCode)
+            .where(LoginCode.id == entry.id, LoginCode.consumed_at.is_(None))
+            .values(consumed_at=now)
+            .returning(LoginCode.id)
+            .execution_options(synchronize_session=False)
+        )
+    ).scalar_one_or_none()
+    if consumed is None:
+        raise LoginError("login-code-expired", "This code has expired or was already used.")
+    registered = entry.first_name is not None and entry.last_name is not None
+    known = (await session.execute(select(User.id).where(User.email == email))).first()
     user = await _resolve_user(
         session,
         email=email,
         provider=IdentityProvider.EMAIL,
         subject=email,
         display_name=email,
+        enrolled=registered,
     )
+    if registered and known is None:
+        # The registration's account, made now that the address is proven (Story Z-4);
+        # an address that had one meanwhile keeps what it has.
+        await _take_registration(session, user, entry)
     # Proving the address lifts a password lock — that is the reset path (Story Z-9).
     credential = await passwords.credential_of(session, user.id)
     if credential is not None:
@@ -320,22 +367,21 @@ async def _grant_whitelisted_admin(session: AsyncSession, user: User) -> None:
 async def register(
     session: AsyncSession, email: str, first_name: str, last_name: str, birth_date: date
 ) -> None:
-    """Creates an account and sends the confirmation code — Story Z-4.
+    """Sends the confirmation code of a registration — Story Z-4.
 
     Reports **nothing** about whether the address already had an account: otherwise this
     endpoint could be used to enumerate accounts. Either way, the flow looks the same to
     whoever's signing up — a code arrives, they enter it.
 
-    The new account starts out **unconfirmed**, with neither role nor club. It can do
-    exactly one thing: ask to join a club (Story Z-5). Only a redeemed code sets
-    ``email_verified``.
+    The account is made when the code is redeemed (:func:`verify_email_code`), with the
+    name and date of birth given here, and with neither role nor club: it can ask to join
+    a club (Story Z-5).
     """
     if not settings.allow_registration:
         raise LoginError("registration-disabled", "Self-registration is disabled.", status=400)
 
     email = email.strip().lower()
     first, last = first_name.strip(), last_name.strip()
-    name = f"{first} {last}".strip()
     if not first or not last:
         raise LoginError("registration-name-required", "Please provide a name.", status=400)
     # A date of birth (Story Z-4): tomorrow or more than 120 years back is a typo.
@@ -347,17 +393,20 @@ async def register(
 
     user = (await session.execute(select(User).where(User.email == email))).scalar_one_or_none()
     if user is None:
-        user = User(email=email, display_name=name, email_verified=False)
-        session.add(user)
-        await session.flush()
-        # Every account has its person (#52); an address a club entered has its account
-        # already, made with the person, and does not come here.
-        person = await people.person_for(session, user)
-        # Only on an account made here: a known address keeps what it has (Z-4). The
-        # names as given, not split again from the display name.
-        person.first_name, person.last_name = first, last
-        person.birth_date = birth_date
-        await session.commit()
-
-    # Even for a known address: the flow must be indistinguishable from the outside.
+        # No account yet: the name and the date of birth wait with the code, and the
+        # account is made only when it is redeemed — an address merely typed in makes
+        # nothing. Never redeemed, they go with the code (`retention.py`).
+        await _send_code(session, email, first_name=first, last_name=last, birth_date=birth_date)
+        return
+    # A known address keeps what it has (Z-4) and gets an ordinary code — the flow must be
+    # indistinguishable from the outside.
     await request_email_code(session, email)
+
+
+async def _take_registration(session: AsyncSession, user: User, entry: LoginCode) -> None:
+    """The names as given, not split again from the display name, and the date of birth —
+    on the account just made and its person (#40)."""
+    person = await people.person_for(session, user)
+    person.first_name, person.last_name = entry.first_name or "", entry.last_name or ""
+    person.birth_date = entry.birth_date
+    user.display_name = person.full_name

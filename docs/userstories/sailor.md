@@ -23,17 +23,26 @@ Acceptance criteria:
   (`registration-birth-date-invalid`). It goes on the account's own person record (#40).
   Accounts made before stay as they are — nobody already registered is asked for it.
 - The address is initially just **claimed**; only when the one-time code is redeemed is it
-  verified (`email_verified`). Anyone could type in someone else's address.
+  verified (`email_verified`). Anyone could type in someone else's address — so **nothing
+  is made before** (REVIEW_2027-01 B.5, 2027-01-01): the name and the date of birth wait
+  with the code, and the account and its person are made when the code is redeemed. A
+  registration never confirmed goes with its code, 7 days after it expired (B-9).
 - The new account has **neither role nor club**. A club's admin can then make it a member
   ([Z-5](#z-5--membership-is-the-club-admins-to-give)).
 - The response is **identical** for known and unknown addresses — otherwise, it would be
   possible to query who has an account here.
-- Registration with an existing address **overwrites nothing** — the date of birth included.
+- Registration with an existing address **overwrites nothing** — the date of birth included,
+  also when a club entered the address between the registration and the code.
 - Can be disabled via `SBL_ALLOW_REGISTRATION`.
+- A registration is a code asked for: it counts against the address's and the client's
+  limits of [Z-1](visitor.md#z-1--sign-in-with-google-microsoft-or-a-one-time-code)
+  (`429 sign-in-limited`).
 
 Endpoints: `POST /api/auth/register`, then `POST /api/auth/email/verify`
 
-Tests: `api/tests/stories/test_registration.py::TestRegistering`
+Tests: `api/tests/stories/test_registration.py::TestRegistering`,
+`api/tests/stories/test_registration.py::TestRegistering::test_nothing_is_kept_before_the_address_is_confirmed`,
+`api/tests/stories/test_sign_in_limits.py::TestLimits::test_registering_counts_against_the_address`
 
 ### Z-5 ● Membership is the club admin's to give
 As a **registered person** I want to **be made a member of my club by its admin**, so that
@@ -900,7 +909,7 @@ Acceptance criteria:
   issuing a payment (the SEPA file, the GiroCode, marking a claim or a run paid, taking a
   payment back);
   signing in (a token holder is signed in already); the service routes (`/`, `/health`,
-  `/llms.txt`). The
+  `/llms.txt`, `/sitemap.xml`, `/api/share/head`). The
   check: reachable operations = the OpenAPI operations minus exactly that list.
 - **On connecting, the assistant is told what the area is for** (2026-12-31): each
   endpoint's instructions say its purpose, the tools to start with (each one the area
@@ -992,7 +1001,7 @@ Acceptance criteria:
   `/.well-known/oauth-protected-resource/api/mcp[/<area>]`, named in the 401's
   `WWW-Authenticate: Bearer resource_metadata=…`), authorization-server metadata (RFC 8414,
   issuer `/api/oauth`), dynamic client registration (RFC 7591; redirect addresses https or
-  loopback, matched exactly; registration rate-limited), the authorization code with
+  loopback, matched exactly; registration rate-limited — per client address an hour, counted in Postgres across the API's processes, `SBL_MCP_REGISTRATIONS_PER_HOUR`), the authorization code with
   **PKCE S256 only**, the `resource` parameter (RFC 8707) naming the endpoint the grant is
   for, refresh tokens that rotate on every use, and revocation. The protocol's checks are
   the MCP SDK's (`mcp.server.auth`), not ours.

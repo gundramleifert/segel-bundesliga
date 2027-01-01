@@ -10,6 +10,7 @@ import { useTranslation } from "react-i18next";
 import { fetchMedia, getMediaByName, updateMedia } from "../api/generated/sbl";
 import { useInvalidate } from "../api/useApi";
 import { INPUT_CLASS, errorText } from "../lib/admin";
+import { dataUriFile, pastedPictures, pictureSource } from "../lib/paste";
 import { filesIn, usePhotoUpload } from "../lib/usePhotoUpload";
 import { ErrorMessage } from "./Blocks";
 import { MediaPicker } from "./MediaPicker";
@@ -86,8 +87,10 @@ export default function RichTextEditor({
         void handlers.current?.insertPhotos(files, at);
         return true;
       },
+      // Pictures only when the paste carries no text: Word and Excel add a picture of the
+      // selection beside it (REVIEW_2027-01 F.1, `lib/paste.ts`).
       handlePaste: (view, event) => {
-        const files = filesIn(event.clipboardData?.files);
+        const files = pastedPictures(event.clipboardData);
         if (files.length === 0) return false;
         void handlers.current?.insertPhotos(files, view.state.selection.from);
         return true;
@@ -139,15 +142,34 @@ export default function RichTextEditor({
       // copied into the library and the address swapped (Story R-1: never hot-linked);
       // one that cannot be fetched is taken out again, with the reason. Found again by
       // its address when the copy is back, so writing on meanwhile moves nothing.
+      // Word's own pictures point at the writer's disk (`file:`): nobody can fetch them, so
+      // they are taken out with one message for the paste; a picture carried in the paste
+      // (`data:`) is uploaded from here (F.2).
       adoptOutside: () => {
         const outside = new Set<string>();
+        const local = new Set<string>();
         editor.state.doc.descendants((node) => {
           const src = String(node.attrs.src ?? "");
-          if (node.type.name === "image" && !ownPicture(src) && !adopting.current.has(src)) outside.add(src);
+          if (node.type.name !== "image" || adopting.current.has(src)) return;
+          const kind = pictureSource(src);
+          if (kind === "local") local.add(src);
+          else if (kind !== "own") outside.add(src);
         });
+        if (local.size) {
+          for (const src of local) replaceImages(editor, src, null);
+          setAdoptError(t("posts.localPictures", { count: local.size }));
+        }
         for (const src of outside) {
           adopting.current.add(src);
-          setAdoptError(null);
+          if (!local.size) setAdoptError(null);
+          const inline = pictureSource(src) === "inline" ? dataUriFile(src) : null;
+          if (inline) {
+            void photo
+              .upload(inline)
+              .then((item) => replaceImages(editor, src, item && { src: item.url, alt: item.alt }))
+              .finally(() => adopting.current.delete(src));
+            continue;
+          }
           fetchMedia({ url: src })
             .then((item) => replaceImages(editor, src, { src: item.url, alt: item.alt }))
             .catch((error: unknown) => {
@@ -198,10 +220,6 @@ export default function RichTextEditor({
     </div>
   );
 }
-
-/** The site's own pictures: the library's, and the files under `/media/` — the same rule
- *  as the server's `rich_text.own_picture`. */
-const ownPicture = (src: string) => /^\/(api\/media|media)\/[\w.-]+$/.test(src);
 
 /** The library name in a picture's address, if it is the library's. */
 const libraryName = (src: string) => /^\/api\/media\/([0-9a-f]{32})/.exec(src)?.[1] ?? null;

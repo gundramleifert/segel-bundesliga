@@ -17,6 +17,7 @@ import { WorkspaceFrame, type WorkspaceSection } from "../../me/Workspace";
 import { atKey, juryEventPath, staffingOf } from "../../../lib/jury";
 import { JuryEventPage } from "./EventJury";
 import { Candidates, JudgeTable } from "./JudgeTable";
+import { SignInRedirect } from "../../../components/SignInRedirect";
 
 /** Stories JU-1…JU-6, issue #91: **the jury office** — the jury organizer's context of the
  *  workspace, beside the league office: `/me/jury` its *Overview* (what waits),
@@ -60,7 +61,7 @@ export function JuryOfficePage() {
   const office = useJuryOffice();
   const listed = useListJuryEvents({ limit: WHOLE_LIST }, { query: { enabled: office.has } });
   if (office.waiting) return <Loading testId="jury-loading" />;
-  if (!office.account) return <Navigate to="/account" replace />;
+  if (!office.account) return <SignInRedirect />;
   if (!office.has) return <NotFound />;
 
   // One event's page inside *Events* (`/me/jury/events/<id>`); anything else under a

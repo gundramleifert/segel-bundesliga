@@ -56,8 +56,8 @@ class TestASailorJoinsTheirClub:
             )
         assert registered.status_code == 202, registered.text
         code = caplog.records[-1].args[-1]
-        claimed = await account(email)
-        assert claimed is not None and claimed.email_verified is False
+        # Nothing is made before the address is proven (Z-4, REVIEW_2027-01 B.5).
+        assert await account(email) is None
         assert await latest_code(email) is not None
 
         step("J-3.3", "the person redeems the code; verified, no role, no club")

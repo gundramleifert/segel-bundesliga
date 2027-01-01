@@ -432,21 +432,26 @@ Acceptance criteria:
   this — the role alone is granted to them (*＋ Grant access*).
 - **The club's admin names more organizers for their own club.** *＋ Person* in the
   club's *People* section (Story Z-10, #45) writes `admin`, `manager` or `treasurer` on
-  this club for any account, by email. The **treasurer** is named only among the club's
-  members (`tuple-not-a-member`, review 4.3), because they read every claimant's IBAN.
-- **A club's admin and manager are always its active members** (decided 2026-12-31):
-  writing `admin` or `manager` on a club makes the person an active member of it too, if
-  they are not yet — through the membership, which writes the `member` tuple (#52); the
-  role is the consent, no invitation is sent, and an invitation or request already open
-  becomes the membership. A person may be an active member of several clubs (V-15), so a
-  second club's role takes nothing away. An organizer who sails is then in the squad
-  picker like every member, not only when searched for. Ending the membership — leaving,
-  or the club's admin removing them — takes the person's `admin` and `manager` on that
-  club with it; the club's last admin can do neither (`last-organizer`, below). A
+  this club — **among its active members** (`tuple-not-a-member`, review 4.3,
+  REVIEW_2027-01 B.1): the treasurer reads every claimant's IBAN, and a member's data is
+  open to the club's officers.
+- **A club's admin and manager are always its active members** (decided 2026-12-31).
+  **Named by the club's admin for someone outside the club, the role is an invitation**
+  (decided 2027-01-01, REVIEW_2027-01 B.1): `POST /api/auth/tuples` answers `202` with
+  `kind: "invited"` — the same for an address no account has, so it tells nobody who has
+  an account — and the person finds the invitation under *Me › My clubs* (V-15). Accepting
+  makes them an active member holding the role, granted by the inviting admin while they
+  still are one; until then nothing is granted. A person who had asked to join is accepted
+  at once and holds the role. **The league office names anyone directly**: the role makes
+  the membership, through the membership, which writes the `member` tuple (#52), and an
+  open invitation or request becomes it. A person may be an active member of several
+  clubs (V-15), so a second club's role takes nothing away. Ending the membership —
+  leaving, or the club's admin removing them — takes the person's `admin` and `manager`
+  on that club with it; the club's last admin can do neither (`last-organizer`, below). A
   migration (`0014_organizers_are_members`) made every organizer on record before this a
-  member, with an audit row each. **A person may organize
-  multiple clubs** — a second club no longer fails because they already organize a
-  different one; it fails only if they already hold *this* relation on *this* one.
+  member, with an audit row each. **A person may organize multiple clubs** — a second
+  club no longer fails because they already organize a different one; it fails only if
+  they already hold *this* relation on *this* one.
 - Revoking for one club is allowed too — but **at least one organizer (admin or manager)
   must remain** for that specific club; the last one can't step down until someone else
   has taken over. Revoking one club never touches a person's organizer status at any other
@@ -457,6 +462,9 @@ Acceptance criteria:
   change. Removing the club's last `admin` is refused with the same `last-organizer`
   code until someone else holds `admin` on it; a manager may still go while an admin
   remains, because the admin is a manager too.
+- **Nor are two requests at once** (2027-01-01): the club's row is held while organizers
+  are counted and taken, so two admins taking each other's `admin` at the same moment
+  leave one — the second is refused with `last-organizer`.
 - **The whole account going is no way past it** (2026-10-24): deleting one's own
   account, or the league office deactivating it, is refused with `last-organizer` while
   it holds a club's last `admin` or last organizer relation.

@@ -53,6 +53,9 @@ One machine runs **production and staging** side by side, each a Compose stack o
   one resolved address; uvicorn believes it only from Docker's networks
   (`SBL_FORWARDED_ALLOW_IPS`, `api.Dockerfile`). Check after a release:
   `curl -sI https://deutsche-segelliga.de/ | grep -i -e strict -e content-security`.
+- **No mail server, no start.** Outside development (`SBL_DEBUG=false`, the stack's
+  default) the API refuses to start without `SBL_SMTP_HOST`, and never writes a code to
+  its log (Story Z-1, `app/mail.py::require_mail_server`).
 
 ### Deploying — a release candidate on staging, then the release
 
@@ -143,6 +146,12 @@ SBL_SMTP_STARTTLS=false
 SBL_SMTP_SSL=false
 SBL_ADMIN_EMAILS=[…, "journeys@sbl.example.com"]   # the journeys' league office
 MAILPIT_WEBROOT=/mail/             # its pages under /mail/ (below)
+# The journeys sign in by code many times from one machine: the sign-in limits (Stories
+# Z-1, Z-4) are off on staging, whose mail never leaves Mailpit.
+SBL_SIGN_IN_PER_ADDRESS_15MIN=0
+SBL_SIGN_IN_PER_ADDRESS_DAY=0
+SBL_SIGN_IN_PER_CLIENT_15MIN=0
+SBL_SIGN_IN_PER_CLIENT_DAY=0
 ```
 
 **To read staging's mail: https://staging.deutsche-segelliga.de/mail/** (since
@@ -270,7 +279,7 @@ In `deploy/compose/.env`, at least:
 |---|---|
 | `SBL_CORS_ORIGINS` | `["https://<your domain>"]` |
 | `SBL_ADMIN_EMAILS` | `["you@…"]` — the first admin, made on their first sign-in (below, "The first admin") |
-| `SBL_SMTP_HOST`, `_PORT`, `_USER`, `SBL_MAIL_FROM` | your mail server; without one, sign-in codes only reach the api log |
+| `SBL_SMTP_HOST`, `_PORT`, `_USER`, `SBL_MAIL_FROM` | your mail server — required: without `SBL_SMTP_HOST` the API does not start |
 | `SBL_ALLOW_REGISTRATION` | `false` until people may register themselves |
 | `WEB_PORT` | the port the TLS proxy (below) talks to, e.g. `8080` |
 
@@ -514,7 +523,7 @@ signs in through any method (`app.services.login._resolve_user`), checked on eve
 sign-in, so an address added later takes effect on that person's next login. From there,
 that account grants roles to everyone else (Story Z-2).
 
-**Mail must reach people for that.** Sign-in by one-time code needs `SBL_SMTP_*` (port 587 with STARTTLS; some hosts block 25 and 465); without it, the code only reaches the api log (`compose.sh logs api`). The sender,
+**Mail must reach people for that.** Sign-in by one-time code needs `SBL_SMTP_*` (port 587 with STARTTLS; some hosts block 25 and 465); without `SBL_SMTP_HOST` the API does not start. The sender,
 `SBL_MAIL_FROM`, must be verified with the mail provider, or codes are accepted and then
 silently dropped.
 

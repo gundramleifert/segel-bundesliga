@@ -7,10 +7,11 @@ pay it. Each transition writes one ``AuditLog`` row. The plan is
 
 * **A claim is on an event or on a club.** On an event the host club pays, and those who
   worked the event file; on a club the club pays, and its members file.
-* **The manager or the treasurer decides and pays** — the event's own manager (the tuple,
-  not the rewrite: a series' manager or the site's editor is not the event's purse) and
-  the treasurer of the event or the club. A club's manager is its team manager and holds
-  none of its money (2026-10-26). Never the claimant.
+* **The treasurer decides and pays** — of the event or of the club, one rule asked of the
+  model (`authz.check`): the host club's treasurer is the treasurer of every event it
+  hosts, and an admin is a treasurer by the model. No manager holds the money — not the
+  event's own, who sets it up (REVIEW_2026-11 1.2), nor a club's, its team manager
+  (2026-10-26). Never the claimant.
 """
 
 from __future__ import annotations
@@ -120,15 +121,11 @@ def own_claim() -> Problem:
 
 
 def may_decide(user: User, claim: ExpenseClaim) -> bool:
-    """Who holds the money of what the claim is on (Story F-3). On an event: its treasurer
-    by the model (the host club's included) and its own manager by the tuple. On a club:
-    its treasurer. Never asks whether the person is the claimant —
-    :func:`require_decider` does."""
+    """Who holds the money of what the claim is on (Story F-3): the ``treasurer`` of the
+    event (the host club's included, by the model) or of the club. Never asks whether the
+    person is the claimant — :func:`require_decider` does."""
     if claim.event is not None:
-        event = claim.event
-        return authz.check(user, Relation.TREASURER, on=event) or authz.read(
-            user, Relation.MANAGER, ObjectRef(ObjectType.EVENT, event.id)
-        )
+        return authz.check(user, Relation.TREASURER, on=claim.event)
     assert claim.club_id is not None
     return may_pay_for(user, claim.club_id)
 
@@ -168,7 +165,7 @@ def require_decider(user: User, claim: ExpenseClaim) -> None:
         raise Problem(
             403,
             "claim-forbidden",
-            "Only the event's manager or treasurer, or the club's treasurer, decides this claim.",
+            "Only the treasurer of the event or of the club decides this claim.",
         )
 
 
@@ -311,10 +308,10 @@ async def pending(session: AsyncSession, user: User) -> list[ExpenseClaim]:
 def _decider_scope(user: User) -> ColumnElement[bool] | None:
     """The claims :func:`may_decide` can say yes to for someone who is not the site's
     admin, as a condition — ``None`` when there are none. Read off the model: an event's
-    treasurer or manager is its own tuple, its admin's (the event's, its series', its host
-    club's) or its host club's treasurer's; a club's are its treasurer's or admin's."""
+    treasurer is its own tuple, its admin's (the event's, its series', its host club's) or
+    its host club's treasurer's; a club's are its treasurer's or admin's."""
     clubs = authz.list_objects(user, Relation.TREASURER, ObjectType.CLUB)
-    events = authz.list_objects(user, (Relation.MANAGER, Relation.TREASURER), ObjectType.EVENT)
+    events = authz.list_objects(user, Relation.TREASURER, ObjectType.EVENT)
     series = authz.list_objects(user, Relation.ADMIN, ObjectType.SERIES)
     if not (clubs or events or series):
         return None

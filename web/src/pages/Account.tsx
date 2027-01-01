@@ -1,6 +1,6 @@
 import { Button, Card } from "@heroui/react";
 import { useEffect, useState, type FormEvent } from "react";
-import { Navigate } from "react-router-dom";
+import { Navigate, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
   emailRequest,
@@ -14,8 +14,10 @@ import type { Account as AccountData } from "../api/types";
 import { getToken, onTokenChange, setToken } from "../api/session";
 import { ErrorMessage, Loading, PageHeader } from "../components/Blocks";
 import { INPUT_CLASS, errorText } from "../lib/admin";
+import { returnTo } from "../lib/signIn";
 
 export function Account() {
+  const { search } = useLocation();
   const { t } = useTranslation("account");
   const [account, setAccount] = useState<AccountData | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -66,9 +68,10 @@ export function Account() {
     );
   }
 
-  // Signed in, the account lives in my space (Story S-7); this address stays the
-  // sign-in page, and a bookmark of it still lands somewhere sensible.
-  return <Navigate to="/me/profile" replace />;
+  // Signed in: back to the page that sent here (Story Z-1, F.12), else the account in my
+  // space (Story S-7) — this address stays the sign-in page, and a bookmark of it still
+  // lands somewhere sensible.
+  return <Navigate to={returnTo(search) ?? "/me/profile"} replace />;
 }
 
 /** Sign in with a one-time code sent by email — or create an account the same way, when

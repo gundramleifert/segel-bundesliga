@@ -60,6 +60,7 @@ import json
 import re
 from collections.abc import Awaitable, Callable, Sequence
 from dataclasses import dataclass
+from datetime import timedelta
 from http import HTTPStatus
 from typing import Annotated, Any
 
@@ -70,10 +71,7 @@ from fastmcp.server.auth import AccessToken, require_scopes
 from fastmcp.server.context import Context
 from fastmcp.server.dependencies import get_access_token, get_http_request
 from fastmcp.server.middleware import Middleware, MiddlewareContext
-from fastmcp.server.middleware.rate_limiting import (
-    RateLimitingMiddleware,
-    TokenBucketRateLimiter,
-)
+from fastmcp.server.middleware.rate_limiting import RateLimitingMiddleware
 from fastmcp.server.providers.openapi import MCPType, OpenAPIProvider, RouteMap
 from fastmcp.server.transforms.search import (
     BM25SearchTransform,
@@ -100,7 +98,7 @@ from app.db import SessionLocal
 from app.mcp_areas import area_operations, area_target
 from app.models import TokenScope
 from app.problems import CONTENT_TYPE, Problem
-from app.services import oauth, object_names, personal_tokens, token_scope
+from app.services import oauth, object_names, personal_tokens, sign_in_limits, token_scope
 from app.services.object_names import Known
 from app.services.personal_tokens import READING_METHODS, Holder
 
@@ -150,6 +148,8 @@ EXCLUDED: dict[str, str] = {
     "index": "a service route",
     "health": "a service route",
     "get_llms_txt": "a service route (the site described for crawlers)",
+    "get_share_head": "a service route (a post's link preview, for Caddy)",
+    "get_sitemap": "a service route (the public pages for search engines)",
 }
 
 #: What a guest's assistant sees (Story B-26): exactly what the public pages show, each
@@ -778,23 +778,24 @@ def path_of(area: str | None) -> str:
 
 class _Registrations:
     """ASGI middleware before OAuth's client registration: a few per client address an
-    hour (``SBL_MCP_REGISTRATIONS_PER_HOUR``), counted per API process."""
+    hour (``SBL_MCP_REGISTRATIONS_PER_HOUR``, 0 no limit), counted in Postgres, so the
+    limit holds across the API's processes (`app/services/sign_in_limits.py`)."""
 
     def __init__(self, app):
         self.app = app
-        self.buckets: dict[str, TokenBucketRateLimiter] = {}
 
     async def __call__(self, scope, receive, send):
         if scope["type"] == "http" and scope["method"] == "POST":
-            allowed = settings.mcp_registrations_per_hour
-            client = scope.get("client") or ("unknown", 0)
-            key = f"{client[0]}:{allowed}"
-            if len(self.buckets) > 10_000:
-                self.buckets.clear()
-            bucket = self.buckets.setdefault(
-                key, TokenBucketRateLimiter(capacity=allowed, refill_rate=allowed / 3600)
-            )
-            if not await bucket.consume():
+            client = (scope.get("client") or ("unknown", 0))[0]
+            async with SessionLocal() as session:
+                admitted = await sign_in_limits.take(
+                    session,
+                    "oauth-registration",
+                    client,
+                    settings.mcp_registrations_per_hour,
+                    timedelta(hours=1),
+                )
+            if not admitted:
                 refusal = JSONResponse(
                     {"error": "slow_down", "error_description": "Too many registrations."},
                     status_code=429,

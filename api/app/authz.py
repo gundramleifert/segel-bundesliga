@@ -26,7 +26,10 @@ What the in-process backend needs from its callers: the person's tuples are load
 the ``User`` (one query), and an event is passed as the ``Event`` itself, because its two
 containers (``series``, ``host_club``) are foreign keys on the row — on an FGA server they
 would be tuples of their own — and a person as the ``Person``, which brings the clubs they
-are in (``ClubMembership``). Summary roles (``User.roles``) are for the navigation and
+are in (``ClubMembership``). :func:`check` refuses a ref where a rule of the relation
+reaches such a container (:data:`NEEDS_LOADED`, review 4.4) instead of answering without
+it. :func:`list_objects` never follows a container; the edges it leaves out are listed in
+``tests/unit/test_authz.py::NOT_LISTED``. Summary roles (``User.roles``) are for the navigation and
 never answer a permission question.
 
 A club's ``member`` is a written tuple like every other (#52: every person has an
@@ -101,6 +104,27 @@ def _edges(on: On) -> Edges:
     return edges
 
 
+def _reaches_a_container(object_type: ObjectType, relation: Relation) -> bool:
+    terms = SCHEMA[object_type].get(relation, ())
+    return any(
+        edge not in (None, "site")
+        or (edge is None and term != "direct" and _reaches_a_container(object_type, Relation(term)))
+        for term, edge in terms
+    )
+
+
+#: The relations whose rules reach a container other than the site — on an event its
+#: series and host club, on a sailor their clubs. Those containers are columns and rows of
+#: the loaded object, so :func:`check` refuses a mere ref for these rather than silently
+#: answering without them (review 4.4).
+NEEDS_LOADED = frozenset(
+    (object_type, relation)
+    for object_type, relations in SCHEMA.items()
+    for relation in relations
+    if _reaches_a_container(object_type, relation)
+)
+
+
 def read(user: User, relation: Relation | str, on: On = SITE) -> bool:
     """Is exactly this tuple written — this relation, on this object, no rewrite? An admin
     does not *hold* ``manager`` on a club, they may merely act as one (:func:`check`)."""
@@ -117,6 +141,13 @@ def check(user: User, *relations: Relation | str, on: On = SITE) -> bool:
     rules (an admin is a manager, a series' manager manages its events, the site's admin
     is admin of everything)?"""
     target, edges = ref(on), _edges(on)
+    if isinstance(on, (ObjectRef, str)) and any(
+        (target.type, Relation(r)) in NEEDS_LOADED for r in relations
+    ):
+        raise TypeError(
+            f"check on {target} needs the loaded {target.type.value}: a ref brings none of "
+            "the containers its rules reach (review 4.4)"
+        )
     if any(_check(user, Relation(r), target, edges) for r in relations):
         return True
     if not user.bound_to_confidentiality and any(

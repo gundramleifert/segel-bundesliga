@@ -182,11 +182,12 @@
         "paragraphs": [
           "Wir löschen personenbezogene Daten, sobald der Zweck ihrer Erhebung entfällt, sofern keine gesetzliche Pflicht eine längere Aufbewahrung verlangt — handels- und steuerrechtliche Unterlagen wie ausgezahlte Abrechnungen sind nach deutschem Recht bis zu zehn Jahre aufzubewahren.",
           "Sie können Ihr Konto jederzeit selbst löschen. Anmeldewege, Rollen, Passwort, persönliche Dokumente und Bankverbindung gehen mit, ebenso nie eingereichte Abrechnungen. Ihr Personeneintrag bleibt, vom Konto gelöst, weil Ergebnisse, Kader und Haftungserklärungen zum sportlichen Protokoll gehören; eingereichte Abrechnungen behalten für die Buchhaltung Namen und IBAN, auf die gezahlt wurde. Ein von der Verwaltung entferntes Konto wird deaktiviert, nicht gelöscht.",
-          "Automatisch gelöscht werden heute nur die Einmalcodes, das Anfrageprotokoll und das Änderungsprotokoll. Die Fristen für Haftungserklärungen und Abrechnungen gelten ebenso; die Löschung nach ihrem Ablauf nimmt der Verband vor — eine automatische Routine dafür gibt es noch nicht. Die erste dieser Fristen läuft 2029 ab.",
+          "Automatisch gelöscht werden heute nur die Einmalcodes, die gezählten Anmeldeanfragen, das Anfrageprotokoll und das Änderungsprotokoll. Die Fristen für Haftungserklärungen und Abrechnungen gelten ebenso; die Löschung nach ihrem Ablauf nimmt der Verband vor — eine automatische Routine dafür gibt es noch nicht. Die erste dieser Fristen läuft 2029 ab.",
           "Konkret gelten diese Fristen:"
         ],
         "items": [
           "Einmalcodes für die Anmeldung: 7 Tage nach ihrem Ablauf — automatisch gelöscht.",
+          "Anforderungen eines Anmeldecodes oder einer Registrierung, gezählt, um ihre Zahl zu begrenzen (ein mit geheimem Schlüssel gebildeter Hashwert der E-Mail-Adresse und der IP-Adresse, nie die Adressen selbst): 1 Tag — automatisch gelöscht.",
           "Anfrageprotokoll des Servers (mit IP-Adresse): 14 Tage — automatisch gelöscht.",
           "Internes Änderungsprotokoll: 3 Jahre — automatisch gelöscht.",
           "Bestätigungen und Scans von Haftungserklärungen: 3 Jahre nach Ende der Saison, für die sie gelten — so lange können Ansprüche daraus geltend gemacht werden (§ 195 BGB).",
@@ -235,6 +236,7 @@
         "paragraphs": [
           "Ein Konto enthält Ihre E-Mail-Adresse (kleingeschrieben gespeichert), Ihren Anzeigenamen, ob die Adresse bestätigt ist, und den Zeitpunkt Ihrer letzten Anmeldung. Zu jedem Konto gehört genau ein Personeneintrag; Ihre Vereine und Rollen hängen an ihm, nicht am Konto.",
           "Melden Sie sich mit einem Code per E-Mail an, speichern wir die Adresse, einen Hash des Codes, seinen Ablauf, die Zahl der Versuche und ob er verwendet wurde. Setzen Sie ein Passwort, speichern wir seinen Argon2id-Hash, wann es zuletzt geändert wurde, die Zahl der Fehlversuche und eine daraus folgende Sperre; Setzen, Ändern und Entfernen werden ohne das Passwort protokolliert. Nach erfolgreicher Anmeldung hält Ihr Browser ein Zugangstoken, das zwölf Stunden gilt; auf unseren Servern wird es nicht gespeichert.",
+          "Wenn Sie sich registrieren, werden Ihr Name und Ihr Geburtsdatum beim Code gespeichert, bis Sie ihn einlösen; erst dann wird Ihr Konto angelegt. Eine nie bestätigte Registrierung wird mit ihrem Code gelöscht.",
           "Verwendete und abgelaufene Einmalcode-Einträge werden 7 Tage nach ihrem Ablauf automatisch gelöscht."
         ]
       },

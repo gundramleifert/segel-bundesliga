@@ -782,9 +782,11 @@ describeStory("B-14: a league's page in chapters", () => {
     await expect(page.locator('[data-dot="news"]')).toHaveCount(0);
   });
 
-  test("a path that names no league goes home", async ({ page }) => {
+  test("a path that names no league says it is not found", async ({ page }) => {
+    // Never a silent jump to the home page (Story B-27).
     await page.goto("/no-such-league");
-    await expect(page).toHaveURL(/\/$/);
+    await expect(page.getByTestId("site-not-found")).toBeVisible();
+    await expect(page).toHaveURL(/\/no-such-league$/);
   });
 });
 

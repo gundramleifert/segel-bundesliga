@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import type { APIRequestContext, Page } from "@playwright/test";
 
 import { clipBox, type Clip, drawMarks, hideDevSwitcher, LOCALES, type Mark, maskIbans, saveWebp, SCREENSHOTS } from "./capture";
-import { expect, type Season, test } from "./fixtures";
+import { expect, type Season, siteNow, test } from "./fixtures";
 import { bearer, bornIn, managedClub, seededSailors, signIn } from "./session";
 
 /** The handbook's screenshots (`web/src/handbook/*.md`, `![…](shot:<id>)`), captured from
@@ -442,7 +442,7 @@ async function lookUp(request: APIRequestContext, season: Season): Promise<Ids> 
   await organize(request, season.planned);
   // An adult of the club with an account, the same one on every run.
   const adults = (await seededSailors(request, "asvw.example.com"))
-    .filter((s) => bornIn(s) && bornIn(s) <= new Date().getFullYear() - 18)
+    .filter((s) => bornIn(s) && bornIn(s) <= siteNow().getFullYear() - 18)
     .map((s) => s.email!)
     .sort();
   expect(adults.length, "the seed gives ASVW adult sailors").toBeGreaterThan(0);

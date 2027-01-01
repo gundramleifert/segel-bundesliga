@@ -17,6 +17,8 @@ from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
+from app import authz
+from app.authz import ObjectRef
 from app.models import (
     Club,
     ClubMembership,
@@ -28,9 +30,11 @@ from app.models import (
     Team,
     TeamStatus,
 )
-from app.models.auth import User
+from app.models.auth import ObjectType, Relation, User
+from app.models.base import utcnow
 from app.problems import Problem
 from app.services import grants
+from app.services.audit import EntityType, audit
 
 
 class ParticipationError(Problem):
@@ -130,6 +134,57 @@ async def activate(session: AsyncSession, person: Person, club_id: int) -> None:
     else:
         row.status = MembershipStatus.ACTIVE
     await grants.set_member(session, person.user_id, club_id, member=True)
+    if row is not None and row.invited_role is not None:
+        role, inviter_id = Relation(row.invited_role), row.invited_by_id
+        row.invited_role = None
+        await _grant_invited_role(session, person, club_id, role, inviter_id)
+
+
+async def _grant_invited_role(
+    session: AsyncSession, person: Person, club_id: int, role: Relation, inviter_id: int | None
+) -> None:
+    """The role an accepted invitation carried (Stories A-8, V-15), granted by whoever
+    invited — only while they may still name it: an inviter no longer the club's admin
+    hands on nothing."""
+    inviter = await session.get(User, inviter_id) if inviter_id is not None else None
+    club = await session.get(Club, club_id)
+    if inviter is None or not grants.may_administer(inviter, ObjectType.CLUB, club):
+        return
+    target = await session.get(User, person.user_id)
+    assert target is not None
+    if authz.read(target, role, ObjectRef(ObjectType.CLUB, club_id)):
+        return
+    await grants.grant(session, target, role, ObjectType.CLUB, club_id, actor=inviter)
+
+
+async def invite_to_organize(
+    session: AsyncSession, user: User, club_id: int, role: Relation, *, actor: User
+) -> bool:
+    """The club's admin names someone who is not an active member of the club its
+    ``manager`` or ``admin`` (Stories A-8, V-15): that is an invitation, the role granted
+    when they accept (:func:`activate`). ``True`` while it waits; ``False`` when the person
+    had asked to join — accepted now, a member, the role theirs to be granted at once.
+    Their consent, never the granter's alone."""
+    from app.services import people  # people imports this module
+
+    person = await people.person_for(session, user)
+    row = membership_of(person, club_id)
+    if row is not None and row.status == MembershipStatus.REQUESTED:
+        await activate(session, person, club_id)
+        audit(session, EntityType.PERSON, person.id, "accept", actor, club_id=club_id)
+        return False
+    if row is None:
+        row = ClubMembership(club_id=club_id, status=MembershipStatus.INVITED)
+        person.club_memberships.append(row)
+    # A second role named meanwhile: the admin's includes the manager's.
+    if row.invited_role != Relation.ADMIN:
+        row.invited_role = role
+    row.invited_by_id = actor.id
+    audit(
+        session, EntityType.PERSON, person.id, "invite", actor,
+        club_id=club_id, role=str(role),
+    )  # fmt: skip
+    return True
 
 
 async def end(
@@ -339,3 +394,39 @@ def check_squad_limits(squad_min: int | None, squad_max: int | None) -> None:
             squad_min=squad_min,
             squad_max=squad_max,
         )
+
+
+async def expired_by_club(session: AsyncSession, club_ids: list[int]) -> list[int]:
+    """The club of every invitation among these clubs that lapsed unopened — one entry per
+    invitation (Story V-16's to-do); ``state_of`` is ``EXPIRED`` for each."""
+    if not club_ids:
+        return []
+    return list(
+        (
+            await session.execute(
+                select(ClubMembership.club_id).where(
+                    ClubMembership.club_id.in_(club_ids),
+                    ClubMembership.invitation_token_hash.is_not(None),
+                    ClubMembership.invitation_used_at.is_(None),
+                    ClubMembership.invitation_expires_at <= utcnow(),
+                )
+            )
+        ).scalars()
+    )
+
+
+async def requests_by_club(session: AsyncSession, club_ids: list[int]) -> list[int]:
+    """The club of every request to join among these clubs still waiting for an answer —
+    one entry per request (Story V-15's to-do)."""
+    if not club_ids:
+        return []
+    return list(
+        (
+            await session.execute(
+                select(ClubMembership.club_id).where(
+                    ClubMembership.club_id.in_(club_ids),
+                    ClubMembership.status == MembershipStatus.REQUESTED,
+                )
+            )
+        ).scalars()
+    )

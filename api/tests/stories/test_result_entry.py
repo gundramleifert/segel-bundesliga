@@ -13,11 +13,15 @@ race so the tests don't interfere with each other. The *finished* matchday
 stored points, and a correction there must recompute them.
 """
 
+import asyncio
+
 from sqlalchemy import select
 
 from app.db import SessionLocal
 from app.models import AuditLog, Boat, Event, Flight, Race, RaceEntry, RaceStatus, ResultCode
 from app.models.auth import Role
+from app.services import race_state
+from tests.concurrency import Meeting
 from tests.standings import points, table
 from tests.stories.test_login_and_roles import login_as, make_user
 from tests.stories.test_registration import auth_headers
@@ -274,6 +278,42 @@ class TestEnteringResults:
             discarded = logged.payload["discarded_entries"]
             # The first submission's finish order — exactly what the second one replaced.
             assert discarded[str(boats[0])]["finish_position"] == 1
+
+    async def test_two_submissions_at_once_are_written_one_after_the_other(
+        self, client, caplog, monkeypatch
+    ):
+        """WL-2: two officers submit on the same version at the same moment — both apply,
+        one after the other: the second sees the first and logs what it replaced, and the
+        race's version counts both."""
+        event_id, race_id, boats = await _unfinished_race(offset=12)
+        headers = await _race_officer(client, caplog, "wl-ro-at-once@example.com")
+        async with SessionLocal() as session:
+            seen = (await session.get(Race, race_id)).version
+        # Each submission waits, with the race in hand, until the other has it too — for at
+        # most a second: holding the race, the first is done before the second reads it.
+        checked, both = race_state.refuse_if_another_is_running, Meeting(2)
+
+        async def dawdling(*args, **kwargs):
+            await both.arrive()
+            return await checked(*args, **kwargs)
+
+        monkeypatch.setattr(race_state, "refuse_if_another_is_running", dawdling)
+
+        answers = await asyncio.gather(
+            *(
+                client.put(
+                    f"/api/admin/events/{event_id}/races/{race_id}/result",
+                    headers=headers,
+                    json={**_finished_payload(order), "version": seen},
+                )
+                for order in (boats, list(reversed(boats)))
+            )
+        )
+
+        assert [a.status_code for a in answers] == [200, 200], [a.text for a in answers]
+        assert sorted(a.json()["overwrote_existing"] for a in answers) == [False, True]
+        async with SessionLocal() as session:
+            assert (await session.get(Race, race_id)).version == seen + 2
 
 
 class TestABoatWithNoResultYet:

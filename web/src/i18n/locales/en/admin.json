@@ -374,6 +374,7 @@
     "statusFilter": "Where it stands"
   },
   "access": {
+    "invited": "Invited — the role holds once the person accepts under My clubs.",
     "title": "People",
     "hint": "Who runs this event: its managers, its race committee and its jury. Managers may add and remove people here.",
     "empty": "Nobody is named for this event yet — the league office can still act, and for an event outside a series the host club's admins.",
@@ -446,6 +447,7 @@
     "imageCaption": "Caption on the page: {credit}",
     "imageNoCredit": "No credit yet — set one in the Media tab and it becomes the caption.",
     "adoptError": "A pasted picture could not be copied into the library and was taken out.",
+    "localPictures": "{count, plural, one {A picture from Word could not be taken along. Insert it on its own.} other {# pictures from Word could not be taken along. Insert them on their own.}}",
     "saveButton": "Save",
     "saveDraftButton": "Save draft",
     "publishButton": "Publish",

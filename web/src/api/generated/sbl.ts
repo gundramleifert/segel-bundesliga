@@ -105,6 +105,7 @@ import type {
   GetOauthRequestParams,
   GetPersonParams,
   GetPersonPhotoParams,
+  GetShareHeadParams,
   GuardianOut,
   HandledIn,
   Health200,
@@ -249,6 +250,7 @@ import type {
   TestUserOut,
   TokenOut,
   TrackerOut,
+  TupleInvitation,
   TupleOut,
   TupleWrite,
   UnpayBody,
@@ -3084,7 +3086,8 @@ export const getEmailRequestUrl = () => {
 /**
  * Always responds the same — regardless of whether an account exists for this address.
  *
- * Otherwise, this endpoint could be used to enumerate existing accounts.
+ * Otherwise, this endpoint could be used to enumerate existing accounts. A few codes per
+ * address and per client, then 429 `sign-in-limited` (Story Z-1) — for any address alike.
  * @summary Request a one-time code
  */
 export const emailRequest = async (emailRequestBody: EmailRequest, options?: RequestInit): Promise<EmailRequest202> => {
@@ -4462,9 +4465,13 @@ export const getWriteTupleUrl = () => {
  * tuple; an object's admin writes tuples on that object — a series' admin or the host
  * club's admin names the race officers and the jury of an event without administration.
  * An event's own `manager` sets it up and names nobody.
+ *
+ * On a club, anyone but the site's admin names roles among its active members only: a
+ * `manager` or `admin` for someone outside it is an invitation (202, Stories A-8, V-15),
+ * granted when they accept — the same answer for an address no account has.
  * @summary Write one tuple (FGA write)
  */
-export const writeTuple = async (tupleWrite: TupleWrite, options?: RequestInit): Promise<TupleOut> => {
+export const writeTuple = async (tupleWrite: TupleWrite, options?: RequestInit): Promise<TupleOut | TupleInvitation> => {
 
     const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
     if (!h) return {};
@@ -4480,7 +4487,7 @@ export const writeTuple = async (tupleWrite: TupleWrite, options?: RequestInit):
     }
     return headers;
   };
-return http<TupleOut>(getWriteTupleUrl(),
+return http<TupleOut | TupleInvitation>(getWriteTupleUrl(),
   {
     ...options,
     method: 'POST',
@@ -10318,8 +10325,9 @@ export const getRemoveClubMemberUrl = (clubId: number,
 /**
  * Story Z-5: a member leaves — their own account ends their own membership — or the
  * club's admin removes one; the same for an invitation or a request (V-15): withdrawn
- * or declined by either side, the row is gone. The roles their account holds on the
- * club are tuples and stay; whoever removes a member removes those one by one.
+ * or declined by either side, the row is gone. With an active membership go the
+ * person's `admin` and `manager` on the club (Story A-8: they are always members) —
+ * refused for the club's last admin; a treasurer's tuple stays.
  * @summary End a membership
  */
 export const removeClubMember = async (clubId: number,
@@ -22700,6 +22708,218 @@ export function useGetLlmsTxt<TData = Awaited<ReturnType<typeof getLlmsTxt>>, TE
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getGetLlmsTxtQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetShareHeadUrl = (params: GetShareHeadParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/share/head?${stringifiedParams}` : `/api/share/head`
+}
+
+/**
+ * A published post's title, description and Open Graph tags; empty — never an error —
+ * for anything else, since Caddy includes the answer into ``index.html`` as it is.
+ * @summary The head tags of a post's page, for link previews
+ */
+export const getShareHead = async (params: GetShareHeadParams, options?: RequestInit): Promise<string> => {
+
+  return http<string>(getGetShareHeadUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetShareHeadQueryKey = (params?: GetShareHeadParams,) => {
+    return [
+    `/api/share/head`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetShareHeadQueryOptions = <TData = Awaited<ReturnType<typeof getShareHead>>, TError = ErrorType<ProblemDetails>>(params: GetShareHeadParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getShareHead>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetShareHeadQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getShareHead>>> = ({ signal }) => getShareHead(params, { signal });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getShareHead>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetShareHeadQueryResult = NonNullable<Awaited<ReturnType<typeof getShareHead>>>
+export type GetShareHeadQueryError = ErrorType<ProblemDetails>
+
+
+export function useGetShareHead<TData = Awaited<ReturnType<typeof getShareHead>>, TError = ErrorType<ProblemDetails>>(
+ params: GetShareHeadParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getShareHead>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getShareHead>>,
+          TError,
+          Awaited<ReturnType<typeof getShareHead>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetShareHead<TData = Awaited<ReturnType<typeof getShareHead>>, TError = ErrorType<ProblemDetails>>(
+ params: GetShareHeadParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getShareHead>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getShareHead>>,
+          TError,
+          Awaited<ReturnType<typeof getShareHead>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetShareHead<TData = Awaited<ReturnType<typeof getShareHead>>, TError = ErrorType<ProblemDetails>>(
+ params: GetShareHeadParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getShareHead>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary The head tags of a post's page, for link previews
+ */
+
+export function useGetShareHead<TData = Awaited<ReturnType<typeof getShareHead>>, TError = ErrorType<ProblemDetails>>(
+ params: GetShareHeadParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getShareHead>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetShareHeadQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetSitemapUrl = () => {
+
+
+
+
+  return `/sitemap.xml`
+}
+
+/**
+ * Published data only.
+ * @summary The public pages, for search engines (sitemaps.org)
+ */
+export const getSitemap = async ( options?: RequestInit): Promise<unknown> => {
+
+  return http<unknown>(getGetSitemapUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetSitemapQueryKey = () => {
+    return [
+    `/sitemap.xml`
+    ] as const;
+    }
+
+
+export const getGetSitemapQueryOptions = <TData = Awaited<ReturnType<typeof getSitemap>>, TError = ErrorType<ProblemDetails>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSitemap>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetSitemapQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getSitemap>>> = ({ signal }) => getSitemap({ signal });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getSitemap>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetSitemapQueryResult = NonNullable<Awaited<ReturnType<typeof getSitemap>>>
+export type GetSitemapQueryError = ErrorType<ProblemDetails>
+
+
+export function useGetSitemap<TData = Awaited<ReturnType<typeof getSitemap>>, TError = ErrorType<ProblemDetails>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSitemap>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getSitemap>>,
+          TError,
+          Awaited<ReturnType<typeof getSitemap>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetSitemap<TData = Awaited<ReturnType<typeof getSitemap>>, TError = ErrorType<ProblemDetails>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSitemap>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getSitemap>>,
+          TError,
+          Awaited<ReturnType<typeof getSitemap>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetSitemap<TData = Awaited<ReturnType<typeof getSitemap>>, TError = ErrorType<ProblemDetails>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSitemap>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary The public pages, for search engines (sitemaps.org)
+ */
+
+export function useGetSitemap<TData = Awaited<ReturnType<typeof getSitemap>>, TError = ErrorType<ProblemDetails>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSitemap>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetSitemapQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

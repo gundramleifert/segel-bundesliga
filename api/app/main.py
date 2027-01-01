@@ -9,15 +9,18 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from fastapi.routing import APIRoute, iter_route_contexts
+from pydantic import TypeAdapter
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from app import mcp
+from app import mail, mcp
 from app.auth import requires_sign_in
 from app.background import run_once_across_processes
 from app.config import settings
 from app.db import SessionLocal, asyncpg_dsn
+from app.http_cache import PublicCache
 from app.jobs import jobs
 from app.live import Relay, hub
+from app.models.racing import DidNotFinishCode
 from app.problems import (
     CONTENT_TYPE,
     Operation,
@@ -54,6 +57,7 @@ from app.routers import (
     public,
     sap,
     series,
+    share,
     tokens,
     tracking,
     waivers,
@@ -65,6 +69,7 @@ from app.tracking.service import position_publisher
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
+    mail.require_mail_server()
     # Every API process hears every other's changes (issue #100, `app/live.py`): the live
     # relay over Postgres NOTIFY, and what the storage learned of a key it changed.
     relay = Relay(hub, asyncpg_dsn())
@@ -125,6 +130,8 @@ app = FastAPI(
     ),
 )
 
+# Inside CORS, so its Vary and the cache headers land on the same answer.
+app.add_middleware(PublicCache)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origins,
@@ -208,6 +215,7 @@ app.include_router(media.import_router)
 app.include_router(media.public_router)
 app.include_router(feedback.router)
 app.include_router(llms.router)
+app.include_router(share.router)
 
 if settings.dev_login:
     # Development only: login without verification to try out roles.
@@ -236,6 +244,10 @@ def _openapi_with_problems() -> dict:
                 for method in route.methods or ()
             ),
         )
+        # A closed set no route carries, for the client to read rather than copy.
+        schema["components"]["schemas"]["DidNotFinishCode"] = TypeAdapter(
+            DidNotFinishCode
+        ).json_schema()
         schema["x-problems-declared"] = True
     return schema
 

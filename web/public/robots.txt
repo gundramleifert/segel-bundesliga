@@ -1,0 +1,13 @@
+# The public site is open to crawlers; the private areas are not (Story B-28).
+User-agent: *
+Disallow: /api/
+Disallow: /me
+Disallow: /office
+Disallow: /admin
+Disallow: /account
+Disallow: /invitation/
+Disallow: /upload
+Disallow: /oauth/
+Disallow: /help
+
+Sitemap: https://deutsche-segelliga.de/sitemap.xml

@@ -178,7 +178,7 @@ check is the rule** — change the code, not the list.
   `web/scripts/check-lists.mjs`).
 
 **Money and files**
-- A claim is on an event or a club; deciders are checked on the tuple, never the claimant.
+- A claim is on an event or a club; its decider is the model's `treasurer` (`authz.check`), never a manager, never the claimant.
 - **Decided money is frozen and a claim is paid once** (partial unique index; approved
   total, payment amount and SEPA file stored). Money goes to the bank as a SEPA file.
   Formats come from libraries (`sepaxml`, `schwifty`, `openpyxl`, `segno`).
@@ -226,7 +226,7 @@ Public endpoints show published data only and answer 404 for a draft.
 | Write news and press releases, keep pictures | `editor` of the site (all); of a series or an event (that regatta's) |
 | **Create** Event | additionally the `manager` of the series (its acts, naming any host) or the `admin` of the host club (outside a series only) |
 | File an expense claim | `race_officer`/`jury`/`manager`/`helper` held directly on the event (or the first three on its series); `member` of the club |
-| Decide and pay a claim | the event's direct `manager`, `treasurer` of event or club (and their admins); never the claimant |
+| Decide and pay a claim | `treasurer` of the event or the club, by the model (and their admins; the host club's treasurer is its events'); never the claimant |
 | See a person's documents | the person; `manager` of an event they work at directly or of a club they are a member of |
 | Bank account | its owner only |
 | Access tokens for an AI assistant (S-11) | their owner only, never through a token |

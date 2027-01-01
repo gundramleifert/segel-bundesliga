@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 
-import { describeJourney, expect, step, test } from "./fixtures";
+import { describeJourney, expect, siteNow, step, test } from "./fixtures";
 import { openSection, openSwitcher } from "./layout";
 import { freshAddress, tokenByMail } from "./mailbox";
 import { officeSession } from "./staging-helpers";
@@ -42,7 +42,7 @@ type Setting = {
 };
 
 function isoInDays(days: number): string {
-  return new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10);
+  return new Date(siteNow().getTime() + days * 86_400_000).toISOString().slice(0, 10);
 }
 
 describeJourney("J-5: a club's crew is cleared for a matchday — adult crew", () => {

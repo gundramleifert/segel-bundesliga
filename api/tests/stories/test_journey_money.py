@@ -279,6 +279,8 @@ class TestFromAClaimToTheBank:
         organizer_email = f"orga-{uuid4().hex[:6]}@example.org"
         await person(organizer_email)
         await _write(client, cast.club_admin, organizer_email, "manager", f"event:{w.own_event}")
+        # Deciding claims is the treasurer's (F-3): the organizer holding the purse is named so.
+        await _write(client, cast.club_admin, organizer_email, "treasurer", f"event:{w.own_event}")
         organizer = await _headers(client, caplog, organizer_email)
         # The organizer decides others' claims on the event...
         assert (claim_id, "decide") in {

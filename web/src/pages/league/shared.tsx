@@ -1,6 +1,6 @@
 import { Fragment, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { Navigate, useParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
 
 import { useGetLeagueSeason } from "../../api/generated/sbl";
 import type { EventSummary, League, LeagueSeason } from "../../api/types";
@@ -8,21 +8,27 @@ import { useAsync } from "../../api/useApi";
 import { ErrorMessage, Loading } from "../../components/Blocks";
 import { ClubLink } from "../../components/ClubLink";
 import { PageLoading } from "../../components/site/Frame";
-import { actsOf, href, type Act, type ActState } from "../../lib/site";
+import { NotFound } from "../../components/site/NotFound";
+import { actsOf, type Act, type ActState } from "../../lib/site";
 import { eventDates } from "../../lib/format";
+import { yearOf } from "../../lib/routes";
 
 export type LeagueYear = { league: League; season: LeagueSeason; acts: Act[]; year: number | null };
 
 /** The league the URL names, and the year it names or else its current one (Story B-14).
- *  Renders the page only once the data is there; an unknown league goes home. */
+ *  Renders the page only once the data is there; an unknown league, or a year segment that
+ *  is no year, is *not found* (Story B-27). */
 export function LeagueGate({ children }: { children: (data: LeagueYear) => ReactNode }) {
   const { league = "", year } = useParams();
-  const query = useGetLeagueSeason(league, year ? { year: Number(year) } : undefined);
+  const wanted = yearOf(year);
+  const badYear = year !== undefined && wanted === null;
+  const query = useGetLeagueSeason(league, wanted ? { year: wanted } : undefined, { query: { enabled: !badYear } });
   const season = useAsync(query);
+  if (badYear) return <NotFound />;
   if (season.loading) return <PageLoading><Loading testId="league-loading" /></PageLoading>;
-  // A path that names no league goes home: `/whatever` lands here, because a league's
-  // path is a single free segment. Any other failure says so.
-  if (query.error?.status === 404) return <Navigate to={href.home()} replace />;
+  // A path that names no league: `/whatever` lands here, because a league's path is a
+  // single free segment. Any other failure says so.
+  if (query.error?.status === 404) return <NotFound />;
   if (season.error) return <PageLoading><ErrorMessage text={season.error} testId="league-error" /></PageLoading>;
   if (!season.data) return null;
   const data = season.data;

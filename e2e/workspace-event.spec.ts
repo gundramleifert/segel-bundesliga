@@ -42,10 +42,11 @@ describeStory("Z-10: the event's set-up and race day are sections of its context
     await page.getByTestId(`workspace-switcher-event-${eventId}`).click();
     await expect(page.getByTestId("workspace-content-event-overview")).toBeVisible();
 
-    // Before the start: Set up first, then Race day, then the money — each once.
+    // Before the start: Set up first, then Race day, then their own claims — each once.
     const sections = await listedSections(page, "event");
     expect(sections.slice(0, 1 + SET_UP.length + RACE_DAY.length)).toEqual(["overview", ...SET_UP, ...RACE_DAY]);
-    expect(sections).toContain("decide-claims");
+    // Deciding claims is the treasurer's alone, not the manager's (REVIEW_2026-11 1.2).
+    expect(sections).not.toContain("decide-claims");
     // Built only what has a screen: no trackers yet; editorial is not theirs.
     expect(sections).not.toContain("trackers");
     expect(sections).not.toContain("news");

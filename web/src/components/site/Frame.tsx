@@ -8,6 +8,7 @@ import type { League } from "../../api/types";
 import { useAccount } from "../../api/useApi";
 import type { Photo } from "../../content";
 import { href } from "../../lib/site";
+import { usePublishTitle } from "../breadcrumb";
 import { ThemeSwitch } from "../ThemeSwitch";
 import { UserMenu } from "../UserMenu";
 import { BAR_SHADE, PAGE_TITLE, SHADE_DOWN, tone } from "./Cards";
@@ -308,6 +309,8 @@ type DepthProps = {
  *  kicker, the title and the content on it, in the chapters' cards (`Cards.tsx`); what
  *  needs close reading sits on a `Panel`. The title is the page's one `h1`. */
 export function DepthPage({ league, title, kicker, photo, children, subnav }: DepthProps) {
+  // The page's name for the browser's tab (`lib/title.ts`), as a `PageHeader` publishes it.
+  usePublishTitle(title);
   return (
     <div className="min-h-dvh bg-background text-foreground" data-testid="site-depth-page">
       <div aria-hidden className="fixed inset-0" data-testid="site-depth-picture">
@@ -362,6 +365,7 @@ export function Expand({
   children,
   open = false,
   onToggle,
+  onOpen,
   testId,
 }: {
   summary: ReactNode;
@@ -369,6 +373,8 @@ export function Expand({
   open?: boolean;
   /** Told whether it is now open — for content loaded only once someone opens it. */
   onToggle?: (open: boolean) => void;
+  /** Told when someone opens it — a click or a key, never the `open` it was drawn with. */
+  onOpen?: () => void;
   testId?: string;
 }) {
   return (
@@ -378,7 +384,9 @@ export function Expand({
       className={`group border-b last:border-0 ${tone.line}`}
       data-testid={testId}
     >
-      <summary className={`flex cursor-pointer list-none items-center gap-3 py-3 [&::-webkit-details-marker]:hidden ${tone.text}`}>
+      <summary
+        onClick={onOpen && ((e) => !(e.currentTarget.parentElement as HTMLDetailsElement).open && onOpen())}
+        className={`flex cursor-pointer list-none items-center gap-3 py-3 [&::-webkit-details-marker]:hidden ${tone.text}`}>
         <span className="min-w-0 flex-1">{summary}</span>
         <span aria-hidden className={`transition group-open:rotate-90 ${tone.faint}`}>›</span>
       </summary>

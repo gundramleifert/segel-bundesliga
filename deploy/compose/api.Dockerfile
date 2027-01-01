@@ -15,12 +15,19 @@ RUN apt-get update \
 COPY --from=ghcr.io/astral-sh/uv:0.11.11 /uv /uvx /bin/
 
 WORKDIR /app
+# UV_PYTHON_DOWNLOADS=0: the image's Python, never one uv fetches.
 ENV UV_LINK_MODE=copy \
-    UV_COMPILE_BYTECODE=1
+    UV_COMPILE_BYTECODE=1 \
+    UV_PYTHON_DOWNLOADS=0
 
+# The dependencies are a layer of their own, built from the lock alone: a change to the
+# code reuses it, only a change to pyproject.toml or uv.lock rebuilds it. The cache mount
+# keeps downloaded wheels across builds, so a lock change fetches only what changed.
+# `--no-install-project`, and no second `uv sync` after the code: pyproject.toml has no
+# [build-system], so uv treats the API as a virtual project and never installs it — the
+# code runs from /app (WORKDIR) as it is copied below.
 COPY api/pyproject.toml api/uv.lock ./
-# The cache mount keeps downloaded wheels across builds, so a lock change fetches only what changed.
-RUN --mount=type=cache,target=/root/.cache/uv uv sync --frozen --no-dev
+RUN --mount=type=cache,target=/root/.cache/uv uv sync --frozen --no-dev --no-install-project
 
 COPY api/alembic.ini ./
 COPY api/alembic ./alembic

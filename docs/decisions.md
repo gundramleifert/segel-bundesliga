@@ -184,9 +184,12 @@ These points were deliberately decided this way; bypassing them costs a lot late
   row — never the tuple API (`MEMBERSHIP` in `app/models/auth.py`). Whether someone is
   invited or asked stays on the row, outside the model. Membership implies no role,
   but **a club's `admin` and `manager` are always its active members** (decided
-  2026-12-31, "Weg 1"): `grants.grant` makes them one through `participation.activate`
-  — the role is the consent — and `participation.end` takes both roles with the
-  membership, refused for the club's last admin. Until then an organizer need not be a
+  2026-12-31, "Weg 1"): named by the league office, `grants.grant` makes them one through
+  `participation.activate`; named by the club's admin, the role goes to an active member
+  only, and for anyone else it is an invitation (`ClubMembership.invited_role`) granted
+  when they accept (decided 2027-01-01, REVIEW_2027-01 B.1 — until then "the role is the
+  consent", which was the granter's consent, not the person's). `participation.end` takes
+  both roles with the membership, refused for the club's last admin. Until then an organizer need not be a
   member, and an admin or team manager who sails was missing from the club's squad
   picker until searched for by name. Kept in the data, not the model: the model would
   have to make `admin` imply `member`, and every "member" question (squads, waivers,
@@ -310,13 +313,15 @@ These points were deliberately decided this way; bypassing them costs a lot late
 - **Legs, passings, distance to go and rank are derived, never stored** — the same rule as
   points. The algorithms sit behind Protocols (`api/app/tracking/`) and are chosen in one
   place, `default_pipeline()`, so a change can be decided on recorded data (a `compare.py` for that is planned).
-- **A claim is on an event or on a club; the event's manager or treasurer, or the club's
-  treasurer, settles it**
+- **A claim is on an event or on a club; the event's or the club's treasurer settles it**
   (Stories F-2, F-3, decision of 2026-10-07, `app/services/expenses.py`). On an event the
   host club pays and those holding a relation *directly* on it (or its series) file; on a
-  club the club pays and its members file. Who decides is checked on the **tuple** — the
-  event's own manager, the treasurer by the model (the host club's included) — never
-  `can(manager)`, which would hand every event's purse to the site's editors. A club's
+  club the club pays and its members file. Who decides is **one rule, the model's**:
+  `authz.check(treasurer)` on the event (the host club's treasurer included) or the club.
+  Until 2027-01-01 an event's own `manager` tuple decided too, read beside the model
+  (REVIEW_2026-11 1.2) — two rules for one question; a manager who holds the money is
+  named the event's `treasurer`. Never `can(manager)`, which would hand every event's
+  purse to the site's editors. A club's
   `manager` is its team manager and holds none of the club's money (decided 2026-10-26):
   its claims, account and payment runs are the treasurer's and the admin's. Nobody
   decides their own claim. Holder and IBAN are **copied onto the claim at submission**

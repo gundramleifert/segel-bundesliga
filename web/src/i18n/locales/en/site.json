@@ -48,7 +48,8 @@
   },
   "act": {
     "tabs": "Event",
-    "division": "Division"
+    "division": "Division",
+    "unpublished": "Not published"
   },
   "hostedBy": "hosted by {host}",
   "now": {
@@ -229,5 +230,9 @@
     "enteredOf": "Entered so far: {count} of {total}",
     "clubs": "Clubs",
     "noClubs": "No club has entered yet."
+  },
+  "notFound": {
+    "title": "Page not found",
+    "home": "To the home page"
   }
 }

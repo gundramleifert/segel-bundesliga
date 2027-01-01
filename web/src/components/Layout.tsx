@@ -6,11 +6,13 @@ import { DEV_TOOLS } from "../dev/devTools";
 import { RoleSwitcher } from "../dev/RoleSwitcher";
 import { Breadcrumb } from "./Breadcrumb";
 import { HeaderSlotContext } from "./HeaderSlot";
+import { PageSuspense } from "./LazyPage";
 import { DevSwitch } from "./site/DevSwitch";
 import { BAR_SHADE } from "./site/Cards";
 import { GlassFooter } from "./site/Footer";
 import { TopBar } from "./site/Frame";
 import { useTheme } from "./site/settings";
+import { useDocumentTitle } from "../lib/title";
 
 /** Around every page: the development tools, wherever they are built in (`DEV_TOOLS`) —
  *  the role switcher bottom right, the DEV switch for the open variants bottom left
@@ -19,6 +21,7 @@ export function SiteShell() {
   const { t } = useTranslation();
   useScrollToTop();
   useDocumentTheme();
+  useDocumentTitle();
   return (
     <>
       {/* Once, for every page: the chapter pages and the depth pages draw their own frame,
@@ -30,7 +33,9 @@ export function SiteShell() {
       >
         {t("skipToContent")}
       </a>
-      <Outlet />
+      <PageSuspense>
+        <Outlet />
+      </PageSuspense>
       {/* Gated on the *build* rather than on whether the backend happens to answer
           `/api/dev`: the switcher and the clearance `Layout` leaves for it must never
           disagree — they once did, and the switcher covered the legal links. A build opts
@@ -109,7 +114,9 @@ export function Layout() {
       >
         <div className="mx-auto w-full max-w-6xl">
           <HeaderSlotContext.Provider value={slot}>
-            <Outlet />
+            <PageSuspense>
+              <Outlet />
+            </PageSuspense>
           </HeaderSlotContext.Provider>
         </div>
       </main>

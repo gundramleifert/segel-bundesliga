@@ -321,6 +321,8 @@ DOCUMENTED_EXCLUSIONS = {
     "index",
     "health",
     "get_llms_txt",
+    "get_share_head",
+    "get_sitemap",
 }
 
 

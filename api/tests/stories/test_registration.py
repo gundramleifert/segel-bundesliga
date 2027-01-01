@@ -75,6 +75,11 @@ class TestRegistering:
                 },
             )
         assert response.status_code == 202, response.text
+        code = caplog.records[-1].args[-1]
+        verified = await client.post(
+            "/api/auth/email/verify", json={"email": "svea@example.com", "code": code}
+        )
+        assert verified.status_code == 200, verified.text
         user = await account("svea@example.com")
         assert user.display_name == "Svea Segler ABC"
         async with SessionLocal() as session:
@@ -171,6 +176,104 @@ class TestRegistering:
                 await session.execute(select(Person.birth_date).where(Person.user_id == bestand.id))
             ).scalar_one()
         assert kept is None, "registering again overwrites no date of birth"
-        neu = await account("noch.nicht.da@example.com")
-        assert neu is not None
-        assert neu.email_verified is False
+        # A new address is only claimed: no account until the code is redeemed (B.5).
+        assert await account("noch.nicht.da@example.com") is None
+
+    async def test_nothing_is_kept_before_the_address_is_confirmed(self, client, caplog):
+        """Z-4: until the code is redeemed there is no account and no person — the name
+        and the date of birth wait with the code, and go with it when it is deleted
+        (B-9). Redeemed, they are the new account's."""
+        from datetime import date, timedelta
+
+        from app.models import Person
+        from app.models.auth import LoginCode
+        from app.services import retention
+
+        email = "wartet@example.com"
+        with caplog.at_level(logging.WARNING, logger="app.mail"):
+            response = await client.post(
+                "/api/auth/register",
+                json={
+                    "email": email,
+                    "first_name": "Wim",
+                    "last_name": "Wartet",
+                    "birth_date": BORN,
+                },
+            )
+        assert response.status_code == 202, response.text
+        assert await account(email) is None
+        async with SessionLocal() as session:
+            people = (
+                (await session.execute(select(Person).where(Person.last_name == "Wartet")))
+                .scalars()
+                .all()
+            )
+        assert people == []
+
+        code = caplog.records[-1].args[-1]
+        verified = await client.post("/api/auth/email/verify", json={"email": email, "code": code})
+        assert verified.status_code == 200, verified.text
+        user = await account(email)
+        async with SessionLocal() as session:
+            person = (
+                await session.execute(select(Person).where(Person.user_id == user.id))
+            ).scalar_one()
+        assert (user.display_name, person.first_name, person.last_name, person.birth_date) == (
+            "Wim Wartet",
+            "Wim",
+            "Wartet",
+            date(1990, 5, 17),
+        )
+
+        # One never confirmed: its code, name and date of birth go 7 days after it expired.
+        lapsed = "nie.bestaetigt@example.com"
+        await client.post(
+            "/api/auth/register",
+            json={"email": lapsed, "first_name": "Nie", "last_name": "Da", "birth_date": BORN},
+        )
+        async with SessionLocal() as session:
+            for row in (
+                await session.execute(select(LoginCode).where(LoginCode.email == lapsed))
+            ).scalars():
+                row.expires_at -= timedelta(days=8)
+            await session.commit()
+            await retention.purge(session)
+            await session.commit()
+            left = (
+                (await session.execute(select(LoginCode).where(LoginCode.email == lapsed)))
+                .scalars()
+                .all()
+            )
+        assert left == []
+        assert await account(lapsed) is None
+
+    async def test_a_club_that_enters_the_address_meanwhile_keeps_its_record(self, client, caplog):
+        """Z-4: registering overwrites nothing — also when the club entered the person
+        between the registration and the code: the club's name and date stay."""
+        from app.models import Person
+        from app.services import people
+
+        email = "dazwischen@example.com"
+        with caplog.at_level(logging.WARNING, logger="app.mail"):
+            await client.post(
+                "/api/auth/register",
+                json={
+                    "email": email,
+                    "first_name": "Falsch",
+                    "last_name": "Name",
+                    "birth_date": BORN,
+                },
+            )
+        code = caplog.records[-1].args[-1]
+        async with SessionLocal() as session:
+            await people.new_person(session, first_name="Richtig", last_name="Name", email=email)
+            await session.commit()
+
+        verified = await client.post("/api/auth/email/verify", json={"email": email, "code": code})
+        assert verified.status_code == 200, verified.text
+        user = await account(email)
+        async with SessionLocal() as session:
+            person = (
+                await session.execute(select(Person).where(Person.user_id == user.id))
+            ).scalar_one()
+        assert (person.first_name, person.birth_date) == ("Richtig", None)

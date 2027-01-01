@@ -105,7 +105,7 @@ async def grant(
     column = GRANT_COLUMN.get(object_type)
     ids = {column: object_id} if column else {}
 
-    _require_member_for_treasurer(target, relation, object_type, object_id, actor)
+    _require_member(target, relation, object_type, object_id, actor)
     if authz.read(target, relation, ObjectRef(object_type, object_id)):
         raise Problem(
             409,
@@ -134,17 +134,21 @@ async def grant(
 
 
 #: The relations on a club whose holder is always one of its active members (Story A-8,
-#: decided 2026-12-31): granting one makes the membership, ending that takes them.
+#: decided 2026-12-31): granted by the league office it makes the membership, by the club's
+#: admin only to a member or through an accepted invitation (REVIEW_2027-01 B.1); ending
+#: the membership takes them.
 ORGANIZING = (Relation.ADMIN, Relation.MANAGER)
 
 
 async def _make_member(
     session: AsyncSession, target: User, club_id: int, actor: User | None
 ) -> None:
-    """A club's admin and manager are its active members (Story A-8): the role is the
-    consent, so an open invitation or request becomes the membership and a person in
-    another club joins this one too (several memberships, V-15). Through the membership,
-    which writes the ``member`` tuple — never the tuple itself."""
+    """A club's admin and manager are its active members (Story A-8). Named by the league
+    office (or the system), the role makes the membership — an open invitation or request
+    becomes it, and a person in another club joins this one too (several memberships,
+    V-15); anyone else names only active members (:func:`_require_member`), so for them
+    this finds the membership there. Through the membership, which writes the ``member``
+    tuple — never the tuple itself."""
     # participation and people import this module; at call time both are loaded.
     from app.services import participation, people
 
@@ -176,28 +180,35 @@ async def end_organizing(
         await revoke(session, target, row, actor=actor)
 
 
-def _require_member_for_treasurer(
+def _require_member(
     target: User,
     relation: Relation,
     object_type: ObjectType,
     object_id: int | None,
     actor: User | None,
 ) -> None:
-    """A club's admin names its treasurer among its own members — never any account on
-    the site found by its address: the treasurer reads every claimant's IBAN (review 4.3).
-    Its admin and manager become members as they are named (Story A-8); the league office
-    (and the system, ``actor=None``) names anyone."""
-    if object_type is not ObjectType.CLUB or relation is not Relation.TREASURER:
+    """A club's admin names its treasurer, manager and admin among its own active members —
+    never any account on the site found by its address: the treasurer reads every
+    claimant's IBAN (review 4.3), and a manager or admin is a member, which opens the
+    person's data to the club (Story A-8, REVIEW_2027-01 B.1). Someone outside the club is
+    invited to a manager's or admin's role instead (`participation.invite_to_organize`).
+    The league office (and the system, ``actor=None``) names anyone, and the role makes
+    the membership."""
+    if object_type is not ObjectType.CLUB or relation not in (Relation.TREASURER, *ORGANIZING):
         return
     if actor is None or actor.can(Relation.ADMIN):
         return
     if not authz.read(target, Relation.MEMBER, ObjectRef(ObjectType.CLUB, object_id)):
-        raise Problem(
-            409,
-            "tuple-not-a-member",
-            "A club's treasurer is named among its members.",
-            detail="Add the person to the club first.",
-        )
+        raise not_a_member()
+
+
+def not_a_member() -> Problem:
+    return Problem(
+        409,
+        "tuple-not-a-member",
+        "A club's roles are named among its members.",
+        detail="Add the person to the club first.",
+    )
 
 
 async def set_member(session: AsyncSession, user_id: int, club_id: int, *, member: bool) -> None:
@@ -215,6 +226,14 @@ async def set_member(session: AsyncSession, user_id: int, club_id: int, *, membe
         user.grants = [g for g in user.grants if g is not held]
 
 
+async def _hold_club(session: AsyncSession, club_id: int) -> None:
+    """Takes the club's row until the transaction ends: of two requests taking organizers
+    from the same club at once, the second counts after the first is done, so "a club
+    keeps one admin" holds (REVIEW_2027-01 B.7). ``FOR NO KEY UPDATE``, so rows pointing
+    at the club are not held up."""
+    await session.execute(select(Club.id).where(Club.id == club_id).with_for_update(key_share=True))
+
+
 async def require_not_last_organizer(session: AsyncSession, user: User) -> None:
     """Story A-8 for an account that goes as a whole — deleted or deactivated — rather than
     one tuple at a time through :func:`revoke`: refused while some club would be left
@@ -226,6 +245,7 @@ async def require_not_last_organizer(session: AsyncSession, user: User) -> None:
         ):
             continue
         assert row.club_id is not None
+        await _hold_club(session, row.club_id)
         if (
             row.relation == Relation.ADMIN
             and await admin_count(session, row.club_id, excluding_user_id=user.id) < 1
@@ -266,6 +286,7 @@ async def revoke(session: AsyncSession, target: User, row: Grant, *, actor: User
         )
     if row.relation in (Relation.MANAGER, Relation.ADMIN) and row.object_type is ObjectType.CLUB:
         assert row.club_id is not None
+        await _hold_club(session, row.club_id)
         # Someone who is both admin and manager of the club stays an organizer after one
         # of the two goes, so only the last organizer *relation* of the last person counts.
         remains_organizer = any(

@@ -1,6 +1,6 @@
 import type { Browser, Page } from "@playwright/test";
 
-import { describeJourney, expect, step, test } from "./fixtures";
+import { describeJourney, expect, siteNow, step, test } from "./fixtures";
 import { openSection, openSwitcher } from "./layout";
 import { freshAddress, signInByMail } from "./mailbox";
 import { officeSession, useToken } from "./staging-helpers";
@@ -41,7 +41,7 @@ describeJourney("J-2: a new club gets going and runs itself", () => {
     const CLUB = { name: `Segelclub Neustart ${stamp}`, short: `SCN${stamp}`, city: "Plön" };
     const adminEmail = freshAddress("journey-chair");
     const managerEmail = freshAddress("journey-sport");
-    const year = new Date().getFullYear();
+    const year = siteNow().getFullYear();
 
     // The starting point: a published series of this year, and both people registered.
     const league = await officeSession(request);
@@ -146,20 +146,25 @@ describeJourney("J-2: a new club gets going and runs itself", () => {
       await chair.getByTestId(`my-club-access-${clubId}-mode-email`).check();
       await chair.getByTestId(`my-club-access-${clubId}-email`).fill(managerEmail);
       await chair.getByTestId(`my-club-access-${clubId}-relation-manager`).check();
-      // A club's manager is always its member (A-8): the role makes the membership.
+      // A club's manager is always its member (A-8): for someone outside the club the role
+      // is an invitation, held once accepted (REVIEW_2027-01 B.1).
       const member = chair.getByTestId(`my-club-access-${clubId}-relation-member`);
       await expect(member).toBeChecked();
       await expect(member).toBeDisabled();
       await chair.getByTestId(`my-club-access-${clubId}-add`).click();
-      // The dialog closes once the tuple is written — searching before that races the write.
-      await expect(chair.getByTestId(`my-club-access-${clubId}-form`)).toHaveCount(0);
+      await expect(chair.getByTestId(`my-club-access-${clubId}-invited`)).toBeVisible();
+      // The team manager accepts in My clubs: a member now, holding the role.
+      await sport.goto("/me/profile/clubs");
+      await sport.getByTestId(`me-club-accept-${clubId}`).click();
+      await expect(sport.getByTestId(`me-club-leave-${clubId}`)).toBeVisible();
+      await chair.goto(`/me/club/${clubId}/people`);
       await chair.getByTestId("my-club-people-search-input").fill(managerEmail);
       await expect(chair.locator('[data-testid^="my-club-member-relation-"][data-testid$="-manager"]')).toHaveCount(1);
       await expect(chair.locator('[data-testid^="my-club-member-relation-"][data-testid$="-member"]')).toHaveCount(1);
     });
 
     await step("J-2.8", "the team manager applies for the series — waiting, still not public", async () => {
-      // No acceptance step: the club is in the team manager's switcher at once.
+      // Accepted in J-2.7: the club is in the team manager's switcher.
       await sport.goto("/me");
       await openSwitcher(sport);
       await expect(sport.getByTestId(`workspace-switcher-club-${clubId}-relations-manager`)).toBeVisible();
