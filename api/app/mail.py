@@ -12,7 +12,7 @@ import logging
 import smtplib
 import ssl
 from email.message import EmailMessage
-from email.utils import formataddr
+from email.utils import formataddr, formatdate, make_msgid
 from pathlib import Path
 from typing import NamedTuple
 
@@ -222,14 +222,7 @@ async def send_all(outgoing: list[Outgoing]) -> None:
             )
         return
 
-    messages = []
-    for out in outgoing:
-        message = EmailMessage()
-        message["Subject"] = out.mail.subject
-        message["From"] = formataddr((settings.mail_from_name, settings.mail_from))
-        message["To"] = out.email
-        message.set_content(out.mail.body)
-        messages.append(message)
+    messages = [_message(out) for out in outgoing]
 
     # Silent on success and on failure alike before this: there was no way to tell, short
     # of reading someone's inbox, whether SBL_SMTP_* actually works. Log both outcomes —
@@ -253,6 +246,20 @@ async def send_all(outgoing: list[Outgoing]) -> None:
             )
     if failed := [f for f in failures if f is not None]:
         raise MailError(str(failed[0])) from failed[0]
+
+
+def _message(out: Outgoing) -> EmailMessage:
+    """The message as handed to the server. ``Date`` and ``Message-ID`` are set here:
+    smtplib adds neither, and mail without them scores as spam at the large mailbox
+    providers (REVIEW_2027-01 O.5). The ID's domain is the sender's."""
+    message = EmailMessage()
+    message["Subject"] = out.mail.subject
+    message["From"] = formataddr((settings.mail_from_name, settings.mail_from))
+    message["To"] = out.email
+    message["Date"] = formatdate(localtime=True)
+    message["Message-ID"] = make_msgid(domain=settings.mail_from.rpartition("@")[2] or None)
+    message.set_content(out.mail.body)
+    return message
 
 
 def _connect() -> smtplib.SMTP:
