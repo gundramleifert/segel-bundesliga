@@ -122,7 +122,7 @@ never SAP's hosted server, never an imitation — and are skipped when it is not
 
 ```bash
 cd api
-export UV_CACHE_DIR="$TMPDIR/uv-cache"   # ~/.cache is locked
+export UV_CACHE_DIR="${TMPDIR:-/tmp}/uv-cache"   # ~/.cache is locked; TMPDIR may be unset
 uv sync
 uv run python -m app.seed_test_setup     # Schema + reference data + accounts in one step
 uv run uvicorn app.main:app --reload
