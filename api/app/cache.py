@@ -9,9 +9,10 @@ Three properties, each tested in ``tests/unit/test_short_cache.py``:
 
 * **Keyed by the data's version**, so a change is never served stale. :func:`data_version`
   moves when this process commits a write (a SQLAlchemy ``after_commit`` that saw a flush
-  or a DML statement) and when the live hub hears a change — its own or, with several
-  processes, another one's over Postgres ``NOTIFY`` (``app/live.py``). A cached answer
-  outlives neither.
+  or a DML statement) — bookkeeping no public answer reads excepted (:data:`UNSEEN`: a
+  sign-in, an audit row, a token used; review B.10) — and when the live hub hears a
+  change — its own or, with several processes, another one's over Postgres ``NOTIFY``
+  (``app/live.py``). A cached answer outlives neither.
 * **Briefly** — ``SBL_PUBLIC_CACHE_SECONDS`` (a few seconds; 0 turns it off). The window
   only matters for what the version cannot see: a write in *another* API process that
   publishes nothing live (an admin renaming a club), or a crest file replaced on storage.
@@ -32,20 +33,54 @@ import asyncio
 import time
 from collections.abc import Awaitable, Callable, Hashable
 
-from sqlalchemy import event
+from sqlalchemy import event, inspect
 from sqlalchemy.orm import ORMExecuteState, Session
 
 #: Commits of this process that wrote something.
 _write_count = 0
 
+#: Writes no public answer reads, so they leave the version alone (review B.10): table →
+#: the columns ignored, ``None`` for the whole table. A sign-in writes a code, an attempt,
+#: an audit row and the account's ``last_login_at``; a token's use writes the token.
+UNSEEN: dict[str, frozenset[str] | None] = {
+    "audit_log": None,
+    "login_code": None,
+    "sign_in_attempt": None,
+    "password_credential": None,
+    "identity": None,
+    "personal_token": None,
+    "oauth_client": None,
+    "feedback": None,
+    "import_key": None,
+    "app_user": frozenset({"last_login_at"}),
+}
+
+
+def _seen(instance: object, new_or_gone: bool) -> bool:
+    table = getattr(instance, "__tablename__", None)
+    if table not in UNSEEN:
+        return True
+    ignored = UNSEEN[table]
+    if ignored is None:
+        return False
+    if new_or_gone:
+        return True
+    changed = {a.key for a in inspect(instance).attrs if a.history.has_changes()}
+    return bool(changed - ignored)
+
 
 def _note_write(session: Session, *_: object) -> None:
-    session.info["sbl_wrote"] = True
+    if any(_seen(o, True) for o in (*session.new, *session.deleted)) or any(
+        _seen(o, False) for o in session.dirty
+    ):
+        session.info["sbl_wrote"] = True
 
 
 def _note_dml(state: ORMExecuteState) -> None:
     if state.is_insert or state.is_update or state.is_delete:
-        _note_write(state.session)
+        table = getattr(state.statement, "table", None)
+        if getattr(table, "name", None) not in UNSEEN or UNSEEN[table.name] is not None:
+            state.session.info["sbl_wrote"] = True
 
 
 def _after_commit(session: Session) -> None:
