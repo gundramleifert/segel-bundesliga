@@ -95,7 +95,8 @@
     "sortedAscending": "Sorted ascending",
     "sortedDescending": "Sorted descending",
     "filter": "Filter",
-    "filterAll": "All"
+    "filterAll": "All",
+    "scrollHint": "Scroll sideways for more"
   },
   "dropzone": {
     "prompt": "Drop a file here, or tap to choose one",

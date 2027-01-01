@@ -36,6 +36,10 @@ Acceptance criteria:
 - The scoring rule is not explained on the page. A "did not sail" cell says so in its own
   tooltip, which is where the question is actually asked; a permanent paragraph restating
   it was read once and skipped thereafter.
+- **A table wider than the screen says so and keeps its first columns**: it scrolls in its
+  own box, the edge with more behind it shaded, a line under it saying it scrolls; rank and
+  club (a race's number and flight in the pairing list and results) stay in place while the
+  rest scrolls under them (`TableFrame`, REVIEW_2027-01 L.12).
 
 Tests: `api/tests/stories/test_visitor.py::TestSeriesTable`,
 `e2e/visitor.spec.ts::B-1/B-14: as a fan I see the series standings`

@@ -117,6 +117,22 @@ describeStory("B-1/B-14: as a fan I see the series standings", () => {
     await expect(table.getByTestId("site-standings-legend")).toContainText("Requalification");
   });
 
+  test("a table wider than a phone says it scrolls, and keeps rank and club in place", async ({ page }) => {
+    // REVIEW_2027-01 L.12: the table scrolled without a hint and took the clubs with it.
+    await page.setViewportSize({ width: 390, height: 800 });
+    await page.goto(STANDINGS);
+    await expect(firstLiga(page)).toHaveCount(18);
+    const frame = page.getByTestId("site-standings-dsbl-1-2026").getByTestId("site-standings-table-frame");
+    await expect(frame).toHaveAttribute("data-overflowing", "true");
+    await expect(frame.getByTestId("site-standings-table-frame-scroll-hint")).toBeVisible();
+
+    const club = firstLiga(page).first().locator("td").nth(1);
+    const before = (await club.boundingBox())!;
+    await frame.getByTestId("site-standings-table-frame-scroller").evaluate((el) => (el.scrollLeft = el.scrollWidth));
+    await expect.poll(async () => Math.abs((await club.boundingBox())!.x - before.x)).toBeLessThan(3);
+    await expect(club).toBeInViewport();
+  });
+
   test("another year of the archive keeps the table on screen, dimmed, until it arrives", async ({ page }) => {
     // REVIEW_2027-01 F.15: the page went blank while the other year loaded.
     await page.goto(STANDINGS);

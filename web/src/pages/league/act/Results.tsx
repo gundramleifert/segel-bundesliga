@@ -108,7 +108,7 @@ export function ResultsEntry({
           </button>
         </div>
       </div>
-      <TableFrame testId="matchday-results-table-frame">
+      <TableFrame testId="matchday-results-table-frame" sticky={2}>
         <table data-testid="matchday-results-table" className="data-table w-full min-w-[64rem] border-collapse text-sm">
           <caption className="sr-only">{t("resultsCaption")}</caption>
           <thead>
