@@ -80,6 +80,7 @@ export * from './crewRole';
 export * from './defaultCourseIn';
 export * from './defaultCourseInFinishPinSide';
 export * from './devLogin';
+export * from './didNotFinishCode';
 export * from './documentKind';
 export * from './downloadClubClaimsXlsxParams';
 export * from './downloadPairingPdfParams';

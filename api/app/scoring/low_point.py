@@ -9,23 +9,10 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any, NamedTuple
 
-from app.models.racing import ResultCode
+from app.models.racing import DidNotFinishCode, ResultCode
 
-# Codes treated as "not scored": points = starters + 1 (RRS A9/A10).
-DID_NOT_FINISH_CODES = frozenset(
-    {
-        ResultCode.DNS,
-        ResultCode.DNF,
-        ResultCode.OCS,
-        ResultCode.DSQ,
-        ResultCode.DNE,
-        ResultCode.RET,
-        # RRS A5.2: a U-flag or black-flag disqualification scores like OCS. Both stay
-        # discardable unless the sailing instructions say otherwise (A5.3).
-        ResultCode.UFD,
-        ResultCode.BFD,
-    }
-)
+# Codes treated as "not scored": points = starters + 1 (RRS A9/A10) — `DidNotFinishCode`.
+DID_NOT_FINISH_CODES = frozenset(ResultCode(code) for code in DidNotFinishCode)
 
 # Non-discardable (RRS A2.1): a DNE remains even when discards apply.
 NON_DISCARDABLE_CODES = frozenset({ResultCode.DNE})

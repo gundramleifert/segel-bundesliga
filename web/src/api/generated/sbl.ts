@@ -10318,8 +10318,9 @@ export const getRemoveClubMemberUrl = (clubId: number,
 /**
  * Story Z-5: a member leaves — their own account ends their own membership — or the
  * club's admin removes one; the same for an invitation or a request (V-15): withdrawn
- * or declined by either side, the row is gone. The roles their account holds on the
- * club are tuples and stay; whoever removes a member removes those one by one.
+ * or declined by either side, the row is gone. With an active membership go the
+ * person's `admin` and `manager` on the club (Story A-8: they are always members) —
+ * refused for the club's last admin; a treasurer's tuple stays.
  * @summary End a membership
  */
 export const removeClubMember = async (clubId: number,

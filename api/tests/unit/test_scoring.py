@@ -199,3 +199,15 @@ def test_a_penalty_alone_is_a_score():
     """Story WL-4: a team penalised before its first race already has a row."""
     scores = score_event({10: []}, None, {10: 2.0})
     assert (scores[0].total, scores[0].net) == (2.0, 2.0)
+
+
+def test_the_client_learns_the_did_not_finish_codes_from_the_api():
+    """Review 2.9: the codes scored as starters + 1 are a closed set the OpenAPI document
+    names (`DidNotFinishCode`), so the generated client carries them and
+    `web/src/lib/results.ts` copies nothing by hand."""
+    from app.main import app
+    from app.scoring.low_point import DID_NOT_FINISH_CODES
+
+    schema = app.openapi()["components"]["schemas"]["DidNotFinishCode"]
+    assert schema["type"] == "string"
+    assert set(schema["enum"]) == {str(code) for code in DID_NOT_FINISH_CODES}
