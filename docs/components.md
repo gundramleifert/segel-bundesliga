@@ -50,7 +50,6 @@ Everything shared lives in `web/src/components/`. A component never imports from
 | `EditPen.tsx` | `EditPen` — the pen in the corner of the card it edits, shown on hover or focus (always on a touch screen), rendered only for whoever may edit (Story V-11); `PenIcon`, the pen itself, which `CrestEditor` draws too. Never a separate *Edit* button beside the thing |
 | `ApplicationDecisions.tsx` | `ApplicationDecisions` — the clubs' applications to one series or one event still to decide, each *Accept* or *Reject* with an optional reason (Stories A-9, V-5, V-6); the series' *Clubs & registrations* and the event's *Clubs* |
 | `ClaimParts.tsx` | `ClaimStatusBadge`, `ClaimSummary`, `ClaimItems`, `ClaimReceipts` — one expense claim as both the claimant and the decider see it, in my space (`/me/…`) (Stories F-2 to F-6) |
-| `HelpLink.tsx` | `HelpLink` — the "?" beside a heading that opens the help on that one thing, by handbook anchor (Story B-18) |
 | `Layout.tsx`, `Breadcrumb.tsx` | the frame around every page (Story A-12) |
 
 ## The pieces
@@ -146,20 +145,6 @@ the top of the window on the breadcrumb before that.
 
 In an iterator, the `key` belongs on the `Tip`, not on the child — it is the outer element
 now.
-
-### `HelpLink` — the "?" that opens the help on this
-
-```tsx
-<h2>{t("roles.title")} <HelpLink anchor="roles-matrix" /></h2>
-```
-
-A small "?" with a tooltip, linking to `/help/<page>#<anchor>`. It takes a handbook
-**anchor**, never a path: which page owns an anchor is `web/src/handbook/index.ts`'s
-business, and anchors are what the help promises to keep (the structure lock in
-`scripts/check-docs.py`), while pages may be split or renamed around them. An anchor no
-page has renders nothing, so a link is never a "?" that lands on an empty page. The
-testid is `help-link-<anchor>`. For "help for the whole screen" use `helpFor(pathname)`
-from the same module, as the account menu does — never write a `/help/…` path by hand.
 
 ### `Badge` — a small label in a tone
 

@@ -9,7 +9,7 @@
  *
  * The store holds every page **without its markdown**: the `?meta` import is answered at
  * build time by `vite.handbook.ts` (frontmatter and headings, parsed by `parse.ts`), so
- * the user menu's "help for this page" and `HelpLink` cost a few kilobytes on every page.
+ * the user menu's "help for this page" costs a few kilobytes on every page.
  * The markdown — some 270 kB — is `bodies.ts`, imported only by the help's page, which is
  * loaded with its route (REVIEW_2027-01 F.6). Both globs are literal and eager: a lazy glob
  * fetches each page over HTTP in development, and works in one mode only.
