@@ -323,6 +323,8 @@ DOCUMENTED_EXCLUSIONS = {
     "get_llms_txt",
     "get_share_head",
     "get_sitemap",
+    "get_security_txt",
+    "get_manifest",
 }
 
 

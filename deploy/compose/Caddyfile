@@ -126,6 +126,15 @@
 		reverse_proxy api:8000
 	}
 
+	# The security contact (RFC 9116; 404 without SBL_SECURITY_CONTACT) and the web app
+	# manifest, from the API's configuration — never the SPA's HTML (REVIEW_2027-01 L.4).
+	handle /.well-known/security.txt {
+		reverse_proxy api:8000
+	}
+	handle /manifest.webmanifest {
+		reverse_proxy api:8000
+	}
+
 	# Every other path is a route of the SPA.
 	handle {
 		encode zstd gzip

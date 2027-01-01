@@ -59,6 +59,8 @@ OPEN: dict[str, str] = {
     "GET /llms.txt": "public — the site described for AI assistants (B-26), published only",
     "GET /api/share/head": "public — a published post's preview tags (B-28), empty otherwise",
     "GET /sitemap.xml": "public — the public pages for search engines (B-28), published only",
+    "GET /.well-known/security.txt": "public — the configured security contact (RFC 9116)",
+    "GET /manifest.webmanifest": "public — the site's name and icons, from the configuration",
     # Signing in — nobody is signed in yet.
     "GET /api/auth/providers": "sign-in",
     "POST /api/auth/register": "sign-in (SBL_ALLOW_REGISTRATION)",
