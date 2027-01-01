@@ -11,11 +11,10 @@ compose.dev.yml Postgres on 5432, so a second run starting drops the first run's
 under it. I first read the failures as flakes, then "fixed" it with an `SBL_TEST_RUN=rel_`
 prefix — **`SBL_TEST_RUN` does nothing**: no code in the repository reads it.
 
-**Rule** — One `pytest`/`check.sh` per Postgres server at a time. Before starting one,
-check no other session or agent is running the suite; when agents work in parallel, let
-only one run the backend suite, or give each its own server via `SBL_TEST_DATABASE_URL`.
-Failures that vanish when the file runs alone are this before they are anything else.
-(A real fix: a per-run prefix in `_fresh_database`'s name — then this note can go.)
+**Rule** — Fixed 2027-01-01 (`ebfdddc`): the databases are now `sbl_test_<checkout>_<worker>`,
+the checkout a hash of the repository path, and `SBL_TEST_RUN` names a run explicitly. Two
+worktrees may test at once; two runs in the *same* checkout still share databases. Failures
+that vanish when the file runs alone are this before they are anything else.
 
 **Evidence** — `api/tests/conftest.py` `_fresh_database` and
 `os.environ["SBL_DATABASE_URL"] = … f"sbl_test_{_WORKER}"`; `grep -rn SBL_TEST_RUN` finds
