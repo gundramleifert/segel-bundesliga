@@ -837,8 +837,7 @@ lapsed one is the admin's to-do `invitation_expired`.
 **without verification**. A role switcher then appears in the UI (bottom right). Deliberately a
 separate setting, not tied to `debug` — in a reachable environment this would be a security hole,
 and the server warns on startup while it is on. **Never on in production or on the Compose
-staging**: `compose.yaml` fixes it off; it is for `tilt up` and `scripts/dev-stack.sh` —
-and, until the Compose staging replaces it, the interim Render instance (`api/render.env`).
+staging**: `compose.yaml` fixes it off; it is for `tilt up` and `scripts/dev-stack.sh`.
 
 `app.seed_users` creates a **small cast on one club, one series, one event** — 44 accounts. **The 2026 season is real** (decided 2026-10-27,
 `docs/PLAN_SEEDING.md`): the 1. and 2. Liga's 11 acts as sailed — clubs, pairing lists,

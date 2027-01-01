@@ -499,22 +499,6 @@ async def seed() -> None:
     )
 
 
-async def publish_preview() -> None:
-    """The Render preview (branch `vorschau`, `api/Dockerfile`): the 1. Liga 2027
-    published, whose clubs and draws are known. Public, yet the site stays on 2026: the
-    current year is the newest one not in the future."""
-    async with SessionLocal() as session:
-        series = (
-            await session.execute(select(Series).where(Series.slug == f"dsbl-1-{YEAR + 1}"))
-        ).scalar_one()
-        series.published = True
-        for event in (
-            await session.execute(select(Event).where(Event.series_id == series.id))
-        ).scalars():
-            event.published = True
-        await session.commit()
-
-
 # The league's rule (deutsche-segelliga.de/wettbewerbe, `web/src/content/index.ts`): the 1.
 # Liga's last four go down, the 2. Liga's first four come up.
 STAY_UP = 14
