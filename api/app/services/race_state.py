@@ -127,6 +127,18 @@ async def _clear_entries(session: AsyncSession, race: Race) -> int:
     return len(entries)
 
 
+async def hold(session: AsyncSession, event: Event, race: Race) -> None:
+    """Takes the event's row until the transaction ends, then reads ``race`` afresh: of two
+    requests changing the event's races at once, the second waits for the first and sees
+    what it wrote — "one race at a time" and a race's version hold (REVIEW_2027-01 B.7,
+    REVIEW_2026-11 2.7). ``FOR NO KEY UPDATE``, so rows pointing at the event are not held
+    up."""
+    await session.execute(
+        select(Event.id).where(Event.id == event.id).with_for_update(key_share=True)
+    )
+    await session.refresh(race)
+
+
 async def start_race(
     session: AsyncSession,
     event: Event,
@@ -137,6 +149,7 @@ async def start_race(
 ) -> Race:
     """The gun: ``scheduled`` → ``running``. Idempotent for a race already running."""
     require_live(event)
+    await hold(session, event, race)
     if race.status == RaceStatus.RUNNING:
         return race
     if race.status == RaceStatus.FINISHED:

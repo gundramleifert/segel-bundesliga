@@ -457,6 +457,9 @@ Acceptance criteria:
   change. Removing the club's last `admin` is refused with the same `last-organizer`
   code until someone else holds `admin` on it; a manager may still go while an admin
   remains, because the admin is a manager too.
+- **Nor are two requests at once** (2027-01-01): the club's row is held while organizers
+  are counted and taken, so two admins taking each other's `admin` at the same moment
+  leave one — the second is refused with `last-organizer`.
 - **The whole account going is no way past it** (2026-10-24): deleting one's own
   account, or the league office deactivating it, is refused with `last-organizer` while
   it holds a club's last `admin` or last organizer relation.

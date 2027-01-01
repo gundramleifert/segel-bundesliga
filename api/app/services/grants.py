@@ -215,6 +215,14 @@ async def set_member(session: AsyncSession, user_id: int, club_id: int, *, membe
         user.grants = [g for g in user.grants if g is not held]
 
 
+async def _hold_club(session: AsyncSession, club_id: int) -> None:
+    """Takes the club's row until the transaction ends: of two requests taking organizers
+    from the same club at once, the second counts after the first is done, so "a club
+    keeps one admin" holds (REVIEW_2027-01 B.7). ``FOR NO KEY UPDATE``, so rows pointing
+    at the club are not held up."""
+    await session.execute(select(Club.id).where(Club.id == club_id).with_for_update(key_share=True))
+
+
 async def require_not_last_organizer(session: AsyncSession, user: User) -> None:
     """Story A-8 for an account that goes as a whole — deleted or deactivated — rather than
     one tuple at a time through :func:`revoke`: refused while some club would be left
@@ -226,6 +234,7 @@ async def require_not_last_organizer(session: AsyncSession, user: User) -> None:
         ):
             continue
         assert row.club_id is not None
+        await _hold_club(session, row.club_id)
         if (
             row.relation == Relation.ADMIN
             and await admin_count(session, row.club_id, excluding_user_id=user.id) < 1
@@ -266,6 +275,7 @@ async def revoke(session: AsyncSession, target: User, row: Grant, *, actor: User
         )
     if row.relation in (Relation.MANAGER, Relation.ADMIN) and row.object_type is ObjectType.CLUB:
         assert row.club_id is not None
+        await _hold_club(session, row.club_id)
         # Someone who is both admin and manager of the club stays an organizer after one
         # of the two goes, so only the last organizer *relation* of the last person counts.
         remains_organizer = any(

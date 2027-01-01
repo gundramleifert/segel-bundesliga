@@ -12,6 +12,7 @@ under a whole-suite run (docs/gotchas: a count against a seed row is green alone
 in the suite).
 """
 
+import asyncio
 from uuid import uuid4
 
 from sqlalchemy import select, text
@@ -20,6 +21,8 @@ from app import authz
 from app.db import SessionLocal
 from app.models import AuditLog, Club, ClubMembership, MembershipStatus, Person
 from app.models.auth import Grant, ObjectRef, ObjectType, Relation, Role, User
+from app.services import grants
+from tests.concurrency import Meeting
 from tests.stories.test_login_and_roles import (
     _admin_headers,
     _headers,
@@ -533,6 +536,45 @@ class TestOrganizers:
         await _write(client, admin, "cm-ada@example.org", "admin", f"club:{club}")
         handed_over = await client.delete(f"/api/auth/tuples/{admin_row['id']}", headers=site)
         assert handed_over.status_code == 204, handed_over.text
+
+    async def test_two_admins_removing_each_other_at_once_leave_one(
+        self, client, caplog, monkeypatch
+    ):
+        """Story A-8: the club's two admins take each other's `admin` at the same moment —
+        one goes, the other is refused with `last-organizer`; the club keeps an admin."""
+        club, a = await _club_with_admin(client, caplog, "cm-once-a@example.org")
+        await make_user("cm-once-b@example.org", Role.CLUB_ADMIN, club_id=club)
+        b = await _headers(client, caplog, "cm-once-b@example.org")
+        a_row = await _my_tuple(client, a, "admin", club)
+        b_row = await _my_tuple(client, b, "admin", club)
+        # Each request waits after counting the admins until the other has counted too —
+        # for at most a second: holding the club, the first is done before the second counts.
+        counted, both = grants.admin_count, Meeting(2)
+
+        async def dawdling(*args, **kwargs):
+            result = await counted(*args, **kwargs)
+            await both.arrive()
+            return result
+
+        monkeypatch.setattr(grants, "admin_count", dawdling)
+
+        answers = await asyncio.gather(
+            client.delete(f"/api/auth/tuples/{b_row['id']}", headers=a),
+            client.delete(f"/api/auth/tuples/{a_row['id']}", headers=b),
+        )
+
+        assert sorted(r.status_code for r in answers) == [204, 409], [r.text for r in answers]
+        async with SessionLocal() as session:
+            admins = (
+                (
+                    await session.execute(
+                        select(Grant).where(Grant.club_id == club, Grant.relation == Relation.ADMIN)
+                    )
+                )
+                .scalars()
+                .all()
+            )
+        assert len(admins) == 1
 
     async def test_a_person_can_organize_two_clubs(self, client, caplog):
         """Story A-8: a second club no longer fails because of the first; removing one
