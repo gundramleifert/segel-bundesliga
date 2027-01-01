@@ -139,11 +139,12 @@ const PEOPLE: Person[] = [
       {
         ref: WARNEMUENDE,
         relations: ["manager"],
-        // Set up, Race day, Money (both) — no Editorial; not the event's People (its
-        // admin's) nor Results (the race committee's, #37).
+        // Set up, Race day, their own claims — no Editorial; not the event's People (its
+        // admin's) nor Results (the race committee's, #37); deciding claims is the
+        // treasurer's alone (REVIEW_2026-11 1.2).
         sections: [
           "overview", "general", "clubs", "boats", "pairing", "scoring", "publication",
-          "check-in", "race-control", "notice-board", "my-claims", "decide-claims",
+          "check-in", "race-control", "notice-board", "my-claims",
         ],
       },
     ],
