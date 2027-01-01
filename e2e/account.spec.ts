@@ -48,3 +48,14 @@ describeStory("Z-9: as a sailor I sign in with a password I set myself", () => {
     await expect(page.getByTestId("account-info-card")).toContainText(email);
   });
 });
+
+describeStory("Z-1: as a user I sign in with a provider or a one-time code", () => {
+  test("a session that expired is said so on the sign-in page", async ({ page }) => {
+    // A token the server no longer accepts: the account page's request is refused with a
+    // 401, the token is dropped, and the sign-in card says why (F.13).
+    await page.addInitScript(() => localStorage.setItem("sbl.token", "expired-token"));
+    await page.goto("/account");
+    await expect(page.getByTestId("account-signin-card")).toBeVisible();
+    await expect(page.getByTestId("account-session-error")).toBeVisible();
+  });
+});

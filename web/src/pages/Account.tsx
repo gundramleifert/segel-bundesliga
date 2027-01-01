@@ -5,13 +5,12 @@ import { useTranslation } from "react-i18next";
 import {
   emailRequest,
   emailVerify,
-  me,
   passwordLogin,
-  providers,
   registerAccount,
+  useProviders,
 } from "../api/generated/sbl";
-import type { Account as AccountData } from "../api/types";
-import { getToken, onTokenChange, setToken } from "../api/session";
+import { getToken, setToken } from "../api/session";
+import { useAccount, useToken } from "../api/useApi";
 import { ErrorMessage, Loading, PageHeader } from "../components/Blocks";
 import { INPUT_CLASS, errorText } from "../lib/admin";
 import { returnTo } from "../lib/signIn";
@@ -19,30 +18,13 @@ import { returnTo } from "../lib/signIn";
 export function Account() {
   const { search } = useLocation();
   const { t } = useTranslation("account");
-  const [account, setAccount] = useState<AccountData | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    const load = () => {
-      if (!getToken()) {
-        setAccount(null);
-        setError(null);
-        setLoading(false);
-        return;
-      }
-      setLoading(true);
-      me()
-        .then((data) => {
-          setAccount(data);
-          setError(null);
-        })
-        .catch(() => setError(t("sessionExpired")))
-        .finally(() => setLoading(false));
-    };
-    load();
-    return onTokenChange(load);
-  }, [t]);
+  const { account, loading, error: loadError } = useAccount();
+  // This page redirects anyone signed in, so a token held when it opened and gone since
+  // was refused by the server (the 401 drops it): the session expired. Anything else the
+  // request met is worded as what it was (F.13).
+  const token = useToken();
+  const [openedWithToken] = useState(() => Boolean(getToken()));
+  const error = openedWithToken && !token ? t("sessionExpired") : loadError ? errorText(loadError) : null;
 
   if (loading) return <Loading testId="account-loading" />;
 
@@ -86,8 +68,11 @@ export function Account() {
 export function SignIn() {
   const { t } = useTranslation("account");
   const [mode, setMode] = useState<"password" | "signin" | "register">("signin");
-  const [registrationOffered, setRegistrationOffered] = useState(false);
-  const [passwordOffered, setPasswordOffered] = useState(false);
+  // A registration tab is a nice-to-have — sign-in must keep working even if this (or the
+  // network) fails, so no error state here, just leave the tabs hidden.
+  const offered = useProviders({ query: { retry: false } }).data;
+  const registrationOffered = offered?.allow_registration ?? false;
+  const passwordOffered = offered?.password.available ?? false;
   const [password, setPassword] = useState("");
   const [email, setEmail] = useState("");
   const [firstName, setFirstName] = useState("");
@@ -101,18 +86,10 @@ export function SignIn() {
   const [notice, setNotice] = useState<string | null>(null);
 
   useEffect(() => {
-    // A registration tab is a nice-to-have — sign-in must keep working even if this
-    // (or the network) fails, so no error state here, just leave the tab hidden.
-    providers()
-      .then((p) => {
-        setRegistrationOffered(p.allow_registration);
-        setPasswordOffered(p.password.available);
-        // Story Z-9: where passwords are open, they are the first tab — the code stays
-        // one click away, and is also what "forgot password" leads to.
-        if (p.password.available) setMode((current) => (current === "signin" ? "password" : current));
-      })
-      .catch(() => {});
-  }, []);
+    // Story Z-9: where passwords are open, they are the first tab — the code stays one
+    // click away, and is also what "forgot password" leads to.
+    if (passwordOffered) setMode((current) => (current === "signin" ? "password" : current));
+  }, [passwordOffered]);
 
   async function requestCode() {
     if (mode === "register") {

@@ -951,8 +951,11 @@ Acceptance criteria:
 - **Signing out forgets** (F.4): signing out, signing in as someone else or a session that
   expired leaves nothing the site fetched for the one before — on a shared computer the
   next person never sees the previous one's clubs, claims or people.
+- **An expired session is said so**: the sign-in page names it, rather than only asking to
+  sign in; any other failure reading the account is worded as what it was (F.13).
 
 Tests: `api/tests/stories/test_login_and_roles.py::TestSigningIn`,
+`e2e/account.spec.ts::Z-1: a session that expired is said so on the sign-in page`,
 `api/tests/stories/test_sign_in_limits.py::TestFailuresAtOnce`,
 `api/tests/stories/test_sign_in_limits.py::TestLimits`,
 `api/tests/stories/test_sign_in_limits.py::TestNoMailServer`,
