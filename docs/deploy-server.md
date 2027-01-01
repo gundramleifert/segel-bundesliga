@@ -441,13 +441,6 @@ Known and accepted for now (REVIEW_2027-01 O.9, O.10):
 
 - Every mail carries `Date` and a `Message-ID` in the sender's domain (`app/mail.py`,
   REVIEW_2027-01 O.5).
-- **SPF is missing** (checked 2027-01-01): `deutsche-segelliga.de` has no SPF record,
-  while DMARC is `p=reject` and the MX is Strato's (`smtpin.rzone.de`). Strato's own domain
-  publishes `v=spf1 include:_spf.strato.com …`, and `_spf.strato.com` lists Strato's
-  sending addresses — so the record is most likely `v=spf1 include:_spf.strato.com -all`
-  (`~all` to start with, if anything else sends as this domain). **Not confirmed against
-  Strato's customer documentation** — take the value from Strato's DNS settings or help
-  pages, not from here.
 - **No bulk mail yet** (REVIEW_2027-01 O.6, to be planned before any newsletter): no
   `List-Unsubscribe`/`List-Unsubscribe-Post` (RFC 8058, required by the large mailbox
   providers for bulk senders), no recorded opt-in or unsubscribe, no persistent queue or
@@ -455,20 +448,42 @@ Known and accepted for now (REVIEW_2027-01 O.9, O.10):
   handling, and sign-in codes would share one Strato mailbox and its sending limits with a
   newsletter — a newsletter needs its own sender or service.
 
+### The domain's DNS — set all of it again if the domain ever changes
+
+Kept at Strato (Domainverwaltung → DNS). Checked 2027-01-01 with a test mail to GMX:
+`spf=pass`, `dkim=pass` (both Strato keys), `dmarc=pass`. A new or moved domain needs every line:
+
+| Record | Setting at Strato | Resulting value | Why |
+|---|---|---|---|
+| A / AAAA | the server's addresses | segelliga-1 | the site |
+| MX | Strato's default | `5 smtpin.rzone.de.` | mail *to* the domain |
+| SPF (TXT) | "STRATO SPF-Regel" → **Standard STRATO Mailserver** — not the "laut MX" options, the MX is Strato's *receiving* server | `v=spf1 redirect=_spf.strato.com` | the site sends through `smtp.strato.de` |
+| DMARC (`_dmarc` TXT) | "STRATO DMARC" → **STRATO Standard DMARC-Regel** | `v=DMARC1;p=reject;` | a mail failing SPF and DKIM is refused |
+| DKIM | Strato signs on its own (selectors `strato-dkim-0002`, `-0003`) | — | signature of the domain |
+| `k2._domainkey`, `k3._domainkey` (CNAME) | Mailchimp's domain authentication | `dkim2.mcsv.net.`, `dkim3.mcsv.net.` | Mailchimp sends as news@… — keep while Mailchimp is used, remove after |
+
+After a change: `python -m app.mail --send ADDRESS` from the api container and read the
+`Authentication-Results` header at the receiver — all three must say `pass`. The site's
+sender is the settings `mail_from` / `smtp_*` (§ First installation).
+
 ## Open on the server
 
 What the repository cannot do by itself — the owner's list (REVIEW_2027-01, 2027-01-01):
 
-1. **Book a Borg target** — e.g. a Hetzner Storage Box (Borg over SSH, port 23; a
+1. ~~**Book a Borg target**~~ — done 2027-01-01: Storage Box BX11 `sbl-backup` in fsn1 (`u769761`), booked via the Hetzner API.
+   **Book a Borg target** — e.g. a Hetzner Storage Box (Borg over SSH, port 23; a
    sub-account for this repository), in another location than segelliga-1.
-2. **A key for it:** as `sbl`, `ssh-keygen -t ed25519 -f ~/.ssh/borg_ed25519 -N "" -C sbl-borg`,
+2. ~~**A key for it**~~ — done 2027-01-01 (`/home/sbl/.ssh/borg_ed25519`, host key accepted).
+   **A key for it:** as `sbl`, `ssh-keygen -t ed25519 -f ~/.ssh/borg_ed25519 -N "" -C sbl-borg`,
    the public half into the Storage Box (its `authorized_keys`), then connect once
    (`ssh -p 23 -i ~/.ssh/borg_ed25519 u…@u….your-storagebox.de`) to accept its host key.
-3. **Settings:** `BORG_REPO`, `BORG_RSH`, `ALERT_EMAIL` in `~/sbl/deploy/compose/.env`
+3. ~~**Settings**~~ — done 2027-01-01 (`.env`; the passphrase made on the server, in `prod.sops.env` since `3dc7b89`).
+   **Settings:** `BORG_REPO`, `BORG_RSH`, `ALERT_EMAIL` in `~/sbl/deploy/compose/.env`
    (§ Backups); a passphrase (`python3 -c "import secrets; print(secrets.token_urlsafe(48))"`)
    as `BORG_PASSPHRASE` in `deploy/compose/prod.sops.env` (`sops deploy/compose/prod.sops.env`
    on a recipient's machine, commit, release) — and into the password manager.
-4. **As root:** `apt install borgbackup`; then as `sbl`: `~/sbl/deploy/compose/ops.sh init`
+4. **As root:** — borgbackup 1.2.8 installed and the repository initialised 2027-01-01 (first archive `sbl-initial-…`); **still open: `borg key export --paper` into the password manager.**
+    `apt install borgbackup`; then as `sbl`: `~/sbl/deploy/compose/ops.sh init`
    and `borg key export --paper` into the password manager.
 5. **Timers, as root** (paths assume user `sbl` with its clone at `/home/sbl/sbl`):
    `cp /home/sbl/sbl/deploy/compose/systemd/sbl-* /etc/systemd/system/ && systemctl daemon-reload && systemctl enable --now sbl-backup.timer sbl-backup-check.timer sbl-disk.timer`.
@@ -479,7 +494,7 @@ What the repository cannot do by itself — the owner's list (REVIEW_2027-01, 20
 6. **Practise a restore** (§ Backups, Practising it) and note the date and duration here:
    *practised on —, took —*. Once a year, rebuild on a fresh VM from Borg and note the time
    to recovery: *never yet*.
-7. **SPF** record at Strato (§ Mail delivery).
+7. ~~**SPF** record at Strato~~ — set 2027-01-01 (§ The domain's DNS).
 8. **Check:** `unattended-upgrades` is on; `/etc/docker/daemon.json` has no log settings that
    contradict `compose.yaml`; production still holds the seed's test accounts?
    (`select count(*) from users where email like '%example.com'`, REVIEW_2027-01 D.3).
