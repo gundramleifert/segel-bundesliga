@@ -3,10 +3,39 @@
 {
 	admin off
 	auto_https off
+	# The visitor's address through the proxy chain (REVIEW_2027-01 B.4): the host's Caddy
+	# (docs/deploy-server.md § Our server) reaches this one from Docker's bridge, a private
+	# address, and says who asked in X-Forwarded-For. Trusted from private addresses only —
+	# WEB_PORT is bound to the host's loopback on our server, so nobody else reaches it.
+	servers {
+		trusted_proxies static private_ranges
+		trusted_proxies_strict
+		client_ip_headers X-Forwarded-For
+	}
 }
 
 :80 {
 	root * /srv
+
+	# --- Security headers (REVIEW_2027-01 L.1), on every answer, pages and /api alike.
+	# HSTS without includeSubDomains: not every name under the domain is known to be HTTPS.
+	# Framing is refused outright (X-Frame-Options, and frame-ancestors enforced — a
+	# Report-Only policy cannot carry it). The full policy is Report-Only first: the
+	# browser's console names what it would block; enforce it once nothing shows up.
+	# script-src: the bundle, /environment.js, and the theme script of web/index.html by
+	# its hash — tests/unit/test_caddyfile.py fails when the script and the hash part.
+	# img-src https: — a club's logo_url may point at an outside picture.
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		X-Frame-Options "DENY"
+		Permissions-Policy "camera=(), microphone=(), geolocation=(self), payment=()"
+		Content-Security-Policy "frame-ancestors 'none'"
+		Content-Security-Policy-Report-Only "default-src 'self'; script-src 'self' 'sha256-aIo6Xd7SE8O5Unn2DKN/Z4LqjAXD7r8Rg8gC5O0lVRM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self'; frame-src https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; frame-ancestors 'none'"
+		-Server
+	}
+	# --- end of the security headers
 
 	# Pictures, waiver scans and receipts are uploaded through /api.
 	request_body /api/* {
@@ -14,9 +43,31 @@
 	}
 
 	handle /api/* {
+		# JSON compressed (REVIEW_2027-01 L.7); the live stream (text/event-stream) is left
+		# out, so nothing buffers an event.
+		encode {
+			zstd
+			gzip
+			match {
+				header Content-Type application/json*
+				header Content-Type application/problem+json*
+				header Content-Type text/plain*
+				header Content-Type text/csv*
+			}
+		}
+		# A crest's URL names its version (`?v=`, app/crests.py): a new crest is a new URL,
+		# so an answered one never changes (REVIEW_2027-01 L.8). Deferred, over the API's.
+		@versioned_crest {
+			path /api/clubs/*/logo
+			query v=*
+		}
+		header @versioned_crest >Cache-Control "public, max-age=31536000, immutable"
 		# Live updates are Server-Sent Events (app/live.py): pass every event on at once.
+		# X-Forwarded-For is the one address the global `servers` block resolved, so the
+		# api (uvicorn --forwarded-allow-ips, api.Dockerfile) takes it as it is.
 		reverse_proxy api:8000 {
 			flush_interval -1
+			header_up X-Forwarded-For {client_ip}
 		}
 	}
 

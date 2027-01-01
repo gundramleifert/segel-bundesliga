@@ -1,0 +1,11 @@
+# systemctl enable --now sbl-disk.timer — docs/deploy-server.md § Backups.
+[Unit]
+Description=Deutsche Segel-Liga: disk and backup watch
+
+[Timer]
+OnCalendar=hourly
+RandomizedDelaySec=10m
+Persistent=true
+
+[Install]
+WantedBy=timers.target

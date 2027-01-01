@@ -1,0 +1,17 @@
+{#- REVIEW_2027-01 O.4: the server itself reports a full disk or a failed backup (deploy/compose/ops.sh). -#}
+{% extends "de/_base.txt" %}
+{% block subject %}Server: {{ {"disk": "Platte fast voll", "backup": "Backup fehlgeschlagen", "stale": "kein aktuelles Backup"}.get(problem, problem) }}{% endblock %}
+{% block reason %}Ihre Adresse als Empfänger der Server-Meldungen eingetragen ist (ALERT_EMAIL){% endblock %}
+{% block body %}
+{% if problem == "disk" %}
+Die Platte des Servers ist fast voll. Ist sie voll, stehen Datenbank und Dateispeicher.
+{% elif problem == "backup" %}
+Das nächtliche Backup ist fehlgeschlagen.
+{% else %}
+Seit über einem Tag ist kein Backup gelungen — läuft der Timer noch?
+{% endif %}
+
+{{ detail }}
+
+Was zu tun ist: docs/deploy-server.md, Abschnitt "Backups" und "Watching it".
+{% endblock %}

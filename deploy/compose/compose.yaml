@@ -8,6 +8,15 @@
 # in its .env, which wins over this line and gives it containers, volumes and images of its own.
 name: segelliga
 
+# Docker's own log files, capped (REVIEW_2027-01 O.7): without a size limit json-file grows
+# until the disk is full. api and web log to journald instead (their `logging:`), which
+# keeps 14 days (docs/deploy-server.md § Watching it).
+x-logging: &capped-log
+  driver: json-file
+  options:
+    max-size: 10m
+    max-file: "3"
+
 # The API's settings: .env as it is (every SBL_* of api/app/config.py may go there, the
 # tracking constants included), plus what the stack decides itself and the secrets, which
 # compose.sh hands over as environment from secrets.sops.env rather than as a file.
@@ -20,6 +29,7 @@ x-api: &api
     labels: &revision
       org.opencontainers.image.revision: ${SBL_COMMIT:-unknown}
   image: ${COMPOSE_PROJECT_NAME:-segelliga}-api:local
+  logging: *capped-log
   env_file:
     - path: .env
       required: false
@@ -58,6 +68,7 @@ services:
   db:
     image: postgres:17.6-alpine
     restart: unless-stopped
+    logging: *capped-log
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-sbl}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in deploy/compose/secrets.sops.env (or .env)}
@@ -127,6 +138,7 @@ services:
   # Object storage with an S3 gateway: where the uploads go unless an outside provider does.
   storage:
     image: chrislusf/seaweedfs:3.97
+    logging: *capped-log
     # In the profile `seaweedfs`, which .env.example turns on (COMPOSE_PROFILES): leave it
     # out there to use an outside S3 provider instead.
     profiles: [seaweedfs]
@@ -166,6 +178,7 @@ services:
   # from the internet.
   mailpit:
     image: axllent/mailpit:v1.28.4
+    logging: *capped-log
     profiles: [mailpit]
     restart: unless-stopped
     environment:
@@ -189,6 +202,7 @@ services:
   sap-fake:
     image: ${COMPOSE_PROJECT_NAME:-segelliga}-api:local
     profiles: [sapfake]
+    logging: *capped-log
     restart: unless-stopped
     command: ["uvicorn", "sap_fake:app", "--host", "0.0.0.0", "--port", "8890", "--root-path", "/sap"]
     healthcheck:

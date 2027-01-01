@@ -4,6 +4,7 @@
 #   deploy/compose/deploy.sh staging v1.2.0-rc.1  # built, then run on a fresh copy of production
 #   deploy/compose/deploy.sh prod v1.2.0          # staging's very images, nothing built anew
 #   deploy/compose/deploy.sh status               # what each runs, and what staging passed
+#   deploy/compose/deploy.sh backup DIR           # production's database and uploads into DIR (ops.sh)
 #
 # Normally started by scripts/deploy.py from your machine, which runs the copy of this file
 # from the commit being deployed — never the one in a clone it is about to check out.
@@ -146,11 +147,14 @@ show_status() {
       "$(revision "$name" 2>/dev/null || echo '?')"
   done
   if [[ -f $PASSED ]]; then echo "staging passed: $(cat "$PASSED")"; else echo "staging passed: nothing"; fi
+  # Written by the nightly backup (ops.sh) once Borg has it — docs/deploy-server.md § Backups.
+  echo "last backup: $(cat "$BACKUPS/last-success" 2>/dev/null || echo 'none in Borg yet')"
 }
 
 case "${1:-} ${2:-}" in
   "status ") show_status ;;
   "staging "?*) deploy_staging "$2" ;;
   "prod "?*) deploy_prod "$2" ;;
-  *) die "usage: deploy.sh staging vX.Y.Z-rc.N | prod vX.Y.Z | status" ;;
+  "backup "?*) backup "$2" ;;
+  *) die "usage: deploy.sh staging vX.Y.Z-rc.N | prod vX.Y.Z | status | backup DIR" ;;
 esac

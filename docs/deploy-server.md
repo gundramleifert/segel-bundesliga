@@ -2,15 +2,16 @@
 
 The site on one machine of our own, with Docker Compose: Postgres, the API, the SPA
 behind Caddy, and SeaweedFS for the uploads. This page is the runbook: what the machine
-needs, the first installation, updates, backups and what to watch.
+needs, the first installation, updates, backups, alerts and what to watch. **What the owner
+still has to do on the server is listed in § Open on the server.**
 `deploy/compose/README.md` is the reference for the stack itself (services, settings,
 secrets, storage).
 
 ## Read this first — the seed still holds test accounts
 
-**The first start also seeds the test system.** `db-setup` runs `app.seed_test_setup` on
-an empty database: the real 2026 season (results, news, pictures) — and also the 44 test
-accounts (`@….example.com`). A seed without them is the next step of
+**The first start also seeds the test system.** `db-setup` runs `app.seed_test_setup --if-empty`
+(`deploy/compose/api-init.sh`) on an empty database: the real seasons (results, news,
+pictures) — and also the test accounts of `app/seed_users.py` (`@….example.com`). A seed without them is the next step of
 `docs/PLAN_SEEDING.md` (S-0), and it ends there. **Updates keep the data** (since 2026-11-19): the
 migrations chain on the baseline the server was installed with — § Migrations.
 
@@ -24,7 +25,7 @@ One machine runs **production and staging** side by side, each a Compose stack o
 | Site | **https://deutsche-segelliga.de** (`www.` redirects) | **https://staging.deutsche-segelliga.de** |
 | Clone | `~/sbl` | `~/sbl-staging` |
 | Secrets | `deploy/compose/prod.sops.env` | `deploy/compose/staging.sops.env` |
-| `.env` | `WEB_PORT=127.0.0.1:8080`, `S3_PORT=127.0.0.1:8333` | `COMPOSE_PROJECT_NAME=segelliga-staging`, `WEB_PORT=127.0.0.1:8081`, `S3_PORT=127.0.0.1:8334`, `SBL_ENVIRONMENT=staging`, **no `SBL_SMTP_HOST`** |
+| `.env` | `WEB_PORT=127.0.0.1:8080`, `S3_PORT=127.0.0.1:8333` | `COMPOSE_PROJECT_NAME=segelliga-staging`, `WEB_PORT=127.0.0.1:8081`, `S3_PORT=127.0.0.1:8334`, `SBL_ENVIRONMENT=staging`, `SBL_SMTP_HOST=mailpit` (§ Staging's mailbox) |
 | Data | its own, kept across every update | **a copy of production's**, taken anew on every deploy |
 
 - **Machine:** `segelliga-1` at Hetzner, **`178.104.43.254`** (no alias in `~/.ssh/config`,
@@ -40,10 +41,18 @@ One machine runs **production and staging** side by side, each a Compose stack o
 - **Staging is red.** `SBL_ENVIRONMENT=staging` in its `.env` paints every page's top bar
   red and names it there. The web container's Caddy hands the value to the SPA as
   `/environment.js` when it starts — not built in, since production runs staging's images.
-- **Staging sends no mail.** Its database holds production's real people; without
-  `SBL_SMTP_HOST` a sign-in code goes to its api log only
-  (`compose.sh logs api | grep -i code`). Sign in there with a password, or read the code
-  from the log. No dev login either — `compose.yaml` fixes it off.
+- **Staging mails nobody.** Its database holds production's real people, so every mail it
+  sends lands in its own Mailpit (§ Staging's mailbox), read at
+  https://staging.deutsche-segelliga.de/mail/. No dev login either — `compose.yaml` fixes it
+  off.
+- **Headers and the visitor's address** (REVIEW_2027-01 L.1, B.4): the web container's
+  Caddy (`deploy/compose/Caddyfile`) sends HSTS, `nosniff`, a referrer policy, framing
+  refused, and a Content-Security-Policy as **Report-Only** — enforce it (rename the header)
+  once a browser's console on the live site shows no reports. It trusts `X-Forwarded-For`
+  from private addresses only (the host's Caddy over Docker's bridge) and hands the api the
+  one resolved address; uvicorn believes it only from Docker's networks
+  (`SBL_FORWARDED_ALLOW_IPS`, `api.Dockerfile`). Check after a release:
+  `curl -sI https://deutsche-segelliga.de/ | grep -i -e strict -e content-security`.
 
 ### Deploying — a release candidate on staging, then the release
 
@@ -84,7 +93,7 @@ rc **on the server** — the images carry their commit as the label
 checkout whose `e2e/` differs) and, green, records the rc in `~/staging-journeys-passed`
 (since 2026-12-03; at staging rather than at prod since 2026-12-22, so they are walked once).
 
-`prod` reads `~/staging-passed`, asks, walks the journeys only if that rc's are not
+`prod` reads `~/staging-passed`, walks the journeys only if that rc's are not
 recorded (an rc staged earlier, or a walk that was red or cut short); then it tags the release on that commit and
 runs `deploy.sh prod`: it refuses unless the journeys passed for that rc, the release is
 that commit and staging still runs it at that revision, from images built from it; then it backs production up into
@@ -198,10 +207,10 @@ change ships with a new migration in the same commit:
 
 | | |
 |---|---|
-| CPU, RAM | 2 cores, **2 GB** RAM (1 GB is the minimum). Idle the stack uses ~300 MB; a pairing-list draw or print starts a Java process, and a picture upload is resized in memory. |
-| Disk | 10 GB to start: the images (~2 GB), Postgres, the uploads in SeaweedFS. |
-| Software | Docker Engine with the Compose plugin (v2.20 or newer — `required: false` in `depends_on`), git, [sops](https://github.com/getsops/sops) 3.7 or newer. |
-| Network | Outbound HTTPS for the build (Maven, pnpm, PyPI, GitHub) and the first seed (35 pictures from SmugMug); outbound SMTP (port 587) for mail. |
+| CPU, RAM | 2 cores, **4 GB** RAM for production and staging side by side (one stack alone runs in 2 GB). Idle a stack uses ~300 MB, each of the `SBL_API_WORKERS` api processes ~150–250 MB; a picture upload is resized in memory, and staging's build (~5 minutes of uv and pnpm) runs on the same machine. |
+| Disk | 10 GB to start: the images (~2 GB), Postgres, the uploads in SeaweedFS, the local copies in `~/backup` (the nightly one and the newest three deploy backups, § Backups). |
+| Software | Docker Engine with the Compose plugin (v2.20 or newer — `required: false` in `depends_on`), git, [sops](https://github.com/getsops/sops) 3.7 or newer, [Borg](https://www.borgbackup.org/) 1.2 or newer (`apt install borgbackup`). |
+| Network | Outbound HTTPS for the build (pnpm, PyPI, GitHub) and the first seed (35 pictures from SmugMug); outbound SMTP (port 587) for mail; outbound SSH to the Borg repository (port 23 for a Hetzner Storage Box). |
 
 ## First installation
 
@@ -271,7 +280,7 @@ In `deploy/compose/.env`, at least:
 SECRETS=deploy/compose/prod.sops.env deploy/compose/compose.sh up --build -d --wait
 ```
 
-The first build takes a few minutes (the pairing tool, the SPA); `db-setup` then migrates
+The first build takes a few minutes (the API's Python packages, the SPA); `db-setup` then migrates
 and seeds. `compose.sh ps` shows every service healthy and `db-setup` exited 0. Put
 `export SECRETS=$PWD/deploy/compose/prod.sops.env` in the user's shell profile so no
 later command forgets it — without it `compose.sh` uses `secrets.sops.env`, the
@@ -313,43 +322,88 @@ database. Take a backup first (§ Backups); our own server deploys only through 
 
 ## Backups
 
-Two things hold data, and both are copied while the stack runs:
+Two things hold data — the database and the uploads — and both are copied while the stack
+runs. Three kinds of copy (REVIEW_2027-01 O.1–O.3):
 
-```bash
-C=deploy/compose/compose.sh
-day=$(date +%F); mkdir -p ~/backup/$day
+| | When | Where | Kept |
+|---|---|---|---|
+| **Nightly, to Borg** | 03:30, `sbl-backup.timer` → `deploy/compose/ops.sh backup` | an encrypted Borg repository **off the machine** (`BORG_REPO`) | 7 daily, 4 weekly, 12 monthly (`borg prune`) |
+| The nightly's local copy | the same run | `~/backup/nightly/` | replaced each night |
+| Before each release | `deploy.sh prod` | `~/backup/<date-time>/` | the newest three — the nightly run removes older ones |
 
-# the database — one compressed custom-format file
-$C exec -T db sh -c 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc' > ~/backup/$day/db.dump
+`ops.sh backup` takes the copy `deploy.sh backup DIR` takes (one function for both):
+`pg_dump -Fc` into `db.dump` and every upload under its key into `uploads/`
+(`app.storage_copy export`), plus production's `.env` as `prod.env`; then `borg create`,
+`borg prune`, `borg compact`, and writes the time to `~/backup/last-success`
+(`deploy.sh status` and `scripts/deploy.py status` show it). Borg deduplicates, so the
+uploads cost their size once, not every night. **Weekly** (Sunday 05:00,
+`sbl-backup-check.timer`) `ops.sh check` runs `borg check` and reads the newest archive's
+dump back through `pg_restore --list` — a dump that does not restore is found within a week,
+not on the day it is needed. A failed backup or check is mailed (§ Watching it).
 
-# every upload, under its key — the same folder layout as a local uploads directory
-$C run --rm --no-deps --user "$(id -u):$(id -g)" -v ~/backup/$day/uploads:/copy \
-  api python -m app.storage_copy export /copy
+Settings in production's `deploy/compose/.env` (not secret):
+
+```dotenv
+BORG_REPO=ssh://u123456@u123456.your-storagebox.de:23/./sbl   # placeholder
+BORG_RSH=ssh -i /home/sbl/.ssh/borg_ed25519 -o BatchMode=yes  # absolute: Borg expands no ~
+ALERT_EMAIL=ops@example.com                                   # placeholder, § Watching it
+DISK_ALERT_PERCENT=85
 ```
+
+and the passphrase in `deploy/compose/prod.sops.env` as `BORG_PASSPHRASE=…` — Borg asks
+`ops.sh passphrase` for it (`BORG_PASSCOMMAND`), so it is never written to disk decrypted.
+The repository is `repokey-blake2`: the key lives in the repository, encrypted with the
+passphrase. **Keep the passphrase and `borg key export` in the password manager too** —
+without them the off-site copy is unreadable, and both are lost with the server otherwise.
+
+**Nextcloud alongside.** The same Storage Box can hold a second Borg repository for the
+Nextcloud backup (its own path, e.g. `./nextcloud`, its own passphrase); a Storage Box
+sub-account per repository keeps one machine's key from reading the other's.
 
 The secrets need no backup — they are in git, encrypted — and neither does the **server's
 private key**: it is replaceable. A new server makes its own key; put its public half in
 `.sops.yaml` in place of the old one and re-key from a laptop that is a recipient
 (`sops updatekeys -y deploy/compose/prod.sops.env`), so the dead machine's key is out of
 the game too. What does need a backup is **your own private key** (`~/.ssh/id_ed25519`,
-in a password manager): without a person's recipient key nobody can re-key. Keep the
-backups off the machine (another server, a NAS, an S3 bucket of
-another provider); a nightly cron line around the two commands is enough.
+in a password manager): without a person's recipient key nobody can re-key.
 
-**Restoring** — the API stopped, so nothing holds the tables open:
+By hand, the same copy into any directory: `deploy/compose/deploy.sh backup ~/backup/<name>`.
+
+**Restoring** — from Borg on a machine that runs the stack (the same server, or a new one
+after § First installation), the API stopped, so nothing holds the tables open:
 
 ```bash
+C=deploy/compose/compose.sh
+deploy/compose/ops.sh list                              # the archives
+deploy/compose/ops.sh extract ~/restore [sbl-…]         # the newest unless named → ~/restore/nightly
 $C stop api
-$C exec -T db sh -c 'pg_restore --clean --if-exists -U "$POSTGRES_USER" -d "$POSTGRES_DB"' < ~/backup/<day>/db.dump
-$C run --rm --no-deps -v ~/backup/<day>/uploads:/copy:ro api python -m app.storage_copy import /copy
+$C exec -T db sh -c 'pg_restore --clean --if-exists -U "$POSTGRES_USER" -d "$POSTGRES_DB"' < ~/restore/nightly/db.dump
+$C run --rm --no-deps -v ~/restore/nightly/uploads:/copy:ro api python -m app.storage_copy import /copy
 $C up -d --wait
 ```
 
-Restore both from the same night: the database names the files, the files are what it
-names.
+From a local copy, the same last four lines with `~/backup/nightly` or
+`~/backup/<date-time>` in place of `~/restore/nightly`. Restore both from the same archive:
+the database names the files, the files are what it names.
+
+**Practising it** without touching production: the same commands against staging
+(`SECRETS=deploy/compose/staging.sops.env`, from `~/sbl-staging`), then open
+https://staging.deutsche-segelliga.de and find the latest news and a crest. The next
+staging deploy puts production's copy back anyway. Note the date and how long it took
+under § Open on the server.
 
 ## Watching it
 
+- **Alerts by mail** (REVIEW_2027-01 O.4; decided 2027-01-01: disk and backup only, by
+  mail). `sbl-disk.timer` runs `ops.sh disk` every hour: a mail to `ALERT_EMAIL` when `/`,
+  `$HOME` or `/var/lib/docker` is at `DISK_ALERT_PERCENT` (85) or more, and when no backup
+  has reached Borg for 26 hours (the nightly timer stopped, or kept failing) — each once a
+  day. `ops.sh backup` and `check` mail their failure with the last 40 lines of their log
+  (`~/backup/backup.log`, `check.log`). The mail goes through the api image's SMTP settings
+  (`python -m app.mail --alert`, template `server_alert`), started with `compose run`, so it
+  is sent with the api down too; without `ALERT_EMAIL` the alert is in the journal only.
+  Not watched: the site being up (no outside uptime check), the certificate, SAP polls, mail
+  failures — `journalctl -u sbl-backup -u sbl-disk` and the logs below.
 - **Health:** `compose.sh ps` — every service has a healthcheck; `restart:
   unless-stopped` brings a crashed one back, and the stack comes back after a reboot as
   long as Docker starts at boot.
@@ -361,8 +415,74 @@ names.
       sudo mkdir -p /etc/systemd/journald.conf.d
       printf '[Journal]\nMaxRetentionSec=14day\n' | sudo tee /etc/systemd/journald.conf.d/retention.conf
       sudo systemctl restart systemd-journald
-- **Resources:** `docker stats`. No service has a memory limit; on a 2 GB machine that
-  is fine, on a shared one set `mem_limit` in `compose.yaml`.
+
+  Every other container (db, db-setup, storage, mailpit, sap-fake) logs to Docker's
+  `json-file`, capped at 3 × 10 MB each in `compose.yaml` (REVIEW_2027-01 O.7).
+- **Resources:** `docker stats`. No service has a memory limit; production and staging
+  share the 4 GB — **no staging deploy on a matchday** (its build competes with production).
+- **Updates:** Dependabot proposes the week's updates every Monday, one pull request per
+  ecosystem (`.github/dependabot.yml`; REVIEW_2027-01 O.8) — merged like any change, in
+  production only through staging. The host's own packages: `unattended-upgrades` for
+  security updates (to check on the server, § Open on the server).
+
+## One machine, no failover
+
+Known and accepted for now (REVIEW_2027-01 O.9, O.10):
+
+- **Staging runs on the production host.** Its build (~5 minutes of uv and pnpm) and its
+  copy of production (`pg_dump` and every upload) take CPU and memory production needs. The
+  plan is images built in CI (`docs/PLAN_CLUB_INSTALLATIONS.md`); until then no staging on a
+  matchday.
+- **No failover.** If segelliga-1 is gone, the way back is a new Hetzner VM, § First
+  installation, and § Backups' restore from Borg; the DNS records point at the new IP (keep
+  their TTL low). **The time this takes has never been measured** — § Open on the server.
+
+## Mail delivery
+
+- Every mail carries `Date` and a `Message-ID` in the sender's domain (`app/mail.py`,
+  REVIEW_2027-01 O.5).
+- **SPF is missing** (checked 2027-01-01): `deutsche-segelliga.de` has no SPF record,
+  while DMARC is `p=reject` and the MX is Strato's (`smtpin.rzone.de`). Strato's own domain
+  publishes `v=spf1 include:_spf.strato.com …`, and `_spf.strato.com` lists Strato's
+  sending addresses — so the record is most likely `v=spf1 include:_spf.strato.com -all`
+  (`~all` to start with, if anything else sends as this domain). **Not confirmed against
+  Strato's customer documentation** — take the value from Strato's DNS settings or help
+  pages, not from here.
+- **No bulk mail yet** (REVIEW_2027-01 O.6, to be planned before any newsletter): no
+  `List-Unsubscribe`/`List-Unsubscribe-Post` (RFC 8058, required by the large mailbox
+  providers for bulk senders), no recorded opt-in or unsubscribe, no persistent queue or
+  throttling (mail is sent inside the request; `app/jobs.py` lives per process), no bounce
+  handling, and sign-in codes would share one Strato mailbox and its sending limits with a
+  newsletter — a newsletter needs its own sender or service.
+
+## Open on the server
+
+What the repository cannot do by itself — the owner's list (REVIEW_2027-01, 2027-01-01):
+
+1. **Book a Borg target** — e.g. a Hetzner Storage Box (Borg over SSH, port 23; a
+   sub-account for this repository), in another location than segelliga-1.
+2. **A key for it:** as `sbl`, `ssh-keygen -t ed25519 -f ~/.ssh/borg_ed25519 -N "" -C sbl-borg`,
+   the public half into the Storage Box (its `authorized_keys`), then connect once
+   (`ssh -p 23 -i ~/.ssh/borg_ed25519 u…@u….your-storagebox.de`) to accept its host key.
+3. **Settings:** `BORG_REPO`, `BORG_RSH`, `ALERT_EMAIL` in `~/sbl/deploy/compose/.env`
+   (§ Backups); a passphrase (`python3 -c "import secrets; print(secrets.token_urlsafe(48))"`)
+   as `BORG_PASSPHRASE` in `deploy/compose/prod.sops.env` (`sops deploy/compose/prod.sops.env`
+   on a recipient's machine, commit, release) — and into the password manager.
+4. **As root:** `apt install borgbackup`; then as `sbl`: `~/sbl/deploy/compose/ops.sh init`
+   and `borg key export --paper` into the password manager.
+5. **Timers, as root** (paths assume user `sbl` with its clone at `/home/sbl/sbl`):
+   `cp /home/sbl/sbl/deploy/compose/systemd/sbl-* /etc/systemd/system/ && systemctl daemon-reload && systemctl enable --now sbl-backup.timer sbl-backup-check.timer sbl-disk.timer`.
+   Try each once: `systemctl start sbl-backup` (then `journalctl -u sbl-backup`),
+   `systemctl start sbl-backup-check`, and an alert: `DISK_ALERT_PERCENT=1` in `.env` for one
+   `systemctl start sbl-disk` (the mail should arrive), then back to 85, and
+   `rm ~/backup/.alerted-disk`. Note the date here: *set up on —*.
+6. **Practise a restore** (§ Backups, Practising it) and note the date and duration here:
+   *practised on —, took —*. Once a year, rebuild on a fresh VM from Borg and note the time
+   to recovery: *never yet*.
+7. **SPF** record at Strato (§ Mail delivery).
+8. **Check:** `unattended-upgrades` is on; `/etc/docker/daemon.json` has no log settings that
+   contradict `compose.yaml`; production still holds the seed's test accounts?
+   (`select count(*) from users where email like '%example.com'`, REVIEW_2027-01 D.3).
 
 ## Moving the uploads to another S3
 

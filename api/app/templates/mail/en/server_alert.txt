@@ -1,0 +1,17 @@
+{#- REVIEW_2027-01 O.4: the server itself reports a full disk or a failed backup (deploy/compose/ops.sh). -#}
+{% extends "en/_base.txt" %}
+{% block subject %}Server: {{ {"disk": "disk almost full", "backup": "backup failed", "stale": "no recent backup"}.get(problem, problem) }}{% endblock %}
+{% block reason %}your address is set to receive the server's alerts (ALERT_EMAIL){% endblock %}
+{% block body %}
+{% if problem == "disk" %}
+The server's disk is almost full. Once it is full, the database and the file store stop.
+{% elif problem == "backup" %}
+The nightly backup failed.
+{% else %}
+No backup has succeeded for more than a day — is the timer still running?
+{% endif %}
+
+{{ detail }}
+
+What to do: docs/deploy-server.md, sections "Backups" and "Watching it".
+{% endblock %}

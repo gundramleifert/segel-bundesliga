@@ -14,6 +14,9 @@ HTTPS, updates, backups — is `docs/deploy-server.md`.
 | `web` | built from `web.Dockerfile` | The Vite build served by Caddy, which proxies `/api` to `api` |
 | `storage` | `chrislusf/seaweedfs:3.97` | `weed server -s3`, the uploads' bucket (volume `storage-data`); only in the profile `seaweedfs` — leave it out for an outside S3 provider |
 
+Beside the stack, for a server: `deploy.sh` (releases, staging first), `ops.sh` and
+`systemd/` (nightly Borg backups, the disk and backup alerts) — `docs/deploy-server.md`.
+
 **Why Caddy serves the SPA, not the API.** The API has no static-file route; Caddy serves
 the built SPA and proxies `/api`, and the browser stays on one origin, so there
 is no CORS to configure. Server-Sent Events (live results) pass through unbuffered.
@@ -30,7 +33,7 @@ decrypted from `secrets.sops.env` — every compose command works through it
 (`compose.sh logs -f api`, `compose.sh down`). See "Secrets" below.
 
 The build context is the repo root (`.dockerignore` keeps local state out). The first build
-takes a few minutes: Maven builds the pairing tool, pnpm builds the SPA. The first start
+takes a few minutes: uv installs the API's packages, pnpm builds the SPA. The first start
 seeds the database, including 35 press pictures downloaded from SmugMug.
 
 | URL | |

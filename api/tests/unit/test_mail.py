@@ -1,12 +1,14 @@
 """Every mail the site sends is a template per language, ends with the same footer, and
 is German by default (`app/mail.py`)."""
 
+from email.utils import parsedate_to_datetime
+
 import pytest
 from jinja2 import meta
 
 from app.config import settings
 from app.i18n import DEFAULT_LOCALE, LOCALES
-from app.mail import TEMPLATES, _env, render_mail
+from app.mail import TEMPLATES, Outgoing, _env, _message, render_mail
 
 MAILS = sorted(p.stem for p in (TEMPLATES / DEFAULT_LOCALE).glob("*.txt"))
 
@@ -46,3 +48,22 @@ def test_every_mail_exists_in_every_language_with_the_same_variables(locale):
 def test_a_missing_value_raises_rather_than_leaving_a_hole():
     with pytest.raises(Exception, match="link"):
         render_mail("invitation", club="ASVW", inviter="A", first_name="B", days=14)
+
+
+def test_a_message_carries_its_date_and_an_id_in_the_senders_domain(monkeypatch):
+    """REVIEW_2027-01 O.5: smtplib adds neither header, and mail without them is spam-scored."""
+    monkeypatch.setattr(settings, "mail_from", "website@liga.example.com")
+    mail = render_mail("login_code", code="123456", minutes=10)
+    out = Outgoing("a@example.com", mail, "login code", "123456")
+    first, second = _message(out), _message(out)
+    assert parsedate_to_datetime(first["Date"]).tzinfo is not None
+    assert first["Message-ID"].endswith("@liga.example.com>")
+    assert first["Message-ID"] != second["Message-ID"]
+
+
+@pytest.mark.parametrize("problem", ["disk", "backup", "stale"])
+def test_the_server_alert_names_its_problem_and_carries_the_detail(problem):
+    """REVIEW_2027-01 O.4: deploy/compose/ops.sh mails a full disk or a failed backup."""
+    mail = render_mail("server_alert", problem=problem, detail="/dev/sda1 91%")
+    assert mail.subject != f"Server: {problem}"  # worded, not the code
+    assert "/dev/sda1 91%" in mail.body

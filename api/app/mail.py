@@ -12,7 +12,7 @@ import logging
 import smtplib
 import ssl
 from email.message import EmailMessage
-from email.utils import formataddr
+from email.utils import formataddr, formatdate, make_msgid
 from pathlib import Path
 from typing import NamedTuple
 
@@ -187,6 +187,14 @@ async def send_feedback(
     await _deliver(email, mail, what="feedback", secret=link)
 
 
+async def send_server_alert(email: str, *, problem: str, detail: str) -> None:
+    """REVIEW_2027-01 O.4: the server reports a full disk (``disk``), a failed backup
+    (``backup``) or none for over a day (``stale``) — sent by ``deploy/compose/ops.sh``
+    through ``python -m app.mail --alert``. ``detail`` is the machine's own output."""
+    mail = render_mail("server_alert", MAIL_LOCALE, problem=problem, detail=detail)
+    await _deliver(email, mail, what="server alert", secret=problem)
+
+
 class Outgoing(NamedTuple):
     """One rendered mail and its addressee — what :func:`send_all` sends. ``what`` names
     it in the log; ``secret`` (the code, the link) is logged instead without a server."""
@@ -222,14 +230,7 @@ async def send_all(outgoing: list[Outgoing]) -> None:
             )
         return
 
-    messages = []
-    for out in outgoing:
-        message = EmailMessage()
-        message["Subject"] = out.mail.subject
-        message["From"] = formataddr((settings.mail_from_name, settings.mail_from))
-        message["To"] = out.email
-        message.set_content(out.mail.body)
-        messages.append(message)
+    messages = [_message(out) for out in outgoing]
 
     # Silent on success and on failure alike before this: there was no way to tell, short
     # of reading someone's inbox, whether SBL_SMTP_* actually works. Log both outcomes —
@@ -253,6 +254,20 @@ async def send_all(outgoing: list[Outgoing]) -> None:
             )
     if failed := [f for f in failures if f is not None]:
         raise MailError(str(failed[0])) from failed[0]
+
+
+def _message(out: Outgoing) -> EmailMessage:
+    """The message as handed to the server. ``Date`` and ``Message-ID`` are set here:
+    smtplib adds neither, and mail without them scores as spam at the large mailbox
+    providers (REVIEW_2027-01 O.5). The ID's domain is the sender's."""
+    message = EmailMessage()
+    message["Subject"] = out.mail.subject
+    message["From"] = formataddr((settings.mail_from_name, settings.mail_from))
+    message["To"] = out.email
+    message["Date"] = formatdate(localtime=True)
+    message["Message-ID"] = make_msgid(domain=settings.mail_from.rpartition("@")[2] or None)
+    message.set_content(out.mail.body)
+    return message
 
 
 def _connect() -> smtplib.SMTP:
@@ -297,17 +312,26 @@ def _send(messages: list[EmailMessage]) -> list[Exception | None]:
 
 def main() -> None:
     """Test the mail settings: connect, encrypt and sign in, then stop — or, with
-    `--send`, also send a login mail with the code 000000.
+    `--send`, also send a login mail with the code 000000. `--alert` sends the server's
+    alert instead (deploy/compose/ops.sh), its detail read from standard input.
 
         python -m app.mail                       # connection test, sends nothing
         python -m app.mail --send you@example.com
+        echo "91 % used" | python -m app.mail --alert ops@example.com --problem disk
         deploy/compose/compose.sh exec api python -m app.mail
     """
     import argparse
+    import sys
 
     parser = argparse.ArgumentParser(description=main.__doc__)
     parser.add_argument("--send", metavar="ADDRESS", help="also send a test login mail there")
+    parser.add_argument("--alert", metavar="ADDRESS", help="send the server's alert there")
+    parser.add_argument("--problem", choices=["disk", "backup", "stale"], default="backup")
     args = parser.parse_args()
+    if args.alert:
+        detail = sys.stdin.read().strip()
+        asyncio.run(send_server_alert(args.alert, problem=args.problem, detail=detail))
+        return
     if not settings.smtp_host:
         raise SystemExit("SBL_SMTP_HOST is not set: login codes go to the log.")
     where = f"{settings.smtp_host}:{settings.smtp_port} as {settings.smtp_user or '(no login)'}"
