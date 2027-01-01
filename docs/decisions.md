@@ -184,9 +184,12 @@ These points were deliberately decided this way; bypassing them costs a lot late
   row — never the tuple API (`MEMBERSHIP` in `app/models/auth.py`). Whether someone is
   invited or asked stays on the row, outside the model. Membership implies no role,
   but **a club's `admin` and `manager` are always its active members** (decided
-  2026-12-31, "Weg 1"): `grants.grant` makes them one through `participation.activate`
-  — the role is the consent — and `participation.end` takes both roles with the
-  membership, refused for the club's last admin. Until then an organizer need not be a
+  2026-12-31, "Weg 1"): named by the league office, `grants.grant` makes them one through
+  `participation.activate`; named by the club's admin, the role goes to an active member
+  only, and for anyone else it is an invitation (`ClubMembership.invited_role`) granted
+  when they accept (decided 2027-01-01, REVIEW_2027-01 B.1 — until then "the role is the
+  consent", which was the granter's consent, not the person's). `participation.end` takes
+  both roles with the membership, refused for the club's last admin. Until then an organizer need not be a
   member, and an admin or team manager who sails was missing from the club's squad
   picker until searched for by name. Kept in the data, not the model: the model would
   have to make `admin` imply `member`, and every "member" question (squads, waivers,

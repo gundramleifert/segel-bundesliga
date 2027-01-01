@@ -1167,7 +1167,7 @@
   "story": "F-3",
   "path": "own claim",
   "who": "event organizer",
-  "what": "the organizer may decide the helper's claim, but their own is refused (`claim-own-decision`) and not on their list"
+  "what": "the organizer, the event's treasurer too, may decide the helper's claim, but their own is refused (`claim-own-decision`) and not on their list"
  },
  "J-7.12": {
   "journey": "J-7",

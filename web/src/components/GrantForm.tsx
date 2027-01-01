@@ -15,7 +15,7 @@ import { offeredRelations } from "../lib/features";
  *  The relations offered are the ones the model lets a tuple name on the object's type,
  *  read from the server rather than copied here; a club's *member* is not among them — it
  *  is a membership, not a tuple (#40) — and comes first through `addMember` when given,
- *  unless *Admin* or *Manager* is ticked: those make the membership themselves. Each ticked relation is its own tuple, written one
+ *  unless *Admin* or *Manager* is ticked: for someone outside the club those are an invitation, the role held once accepted. Each ticked relation is its own tuple, written one
  *  after the other — never a list replacing a person's rows (CLAUDE.md, Permissions). Lives
  *  in an `AddDialog`: `onWritten` refreshes what shows the tuples after each one, `onDone`
  *  closes the dialog once all are written. */
@@ -43,31 +43,39 @@ export function GrantForm({
   const relations: Relation[] = addMember ? [Relation.member, ...written] : written;
   const [email, setEmail] = useState("");
   const [ticked, setTicked] = useState<Relation[]>(addMember ? [Relation.member] : []);
-  // A club's admin and manager are always its members (Story A-8): the role makes the
-  // membership on the server, without an invitation — *Member* is implied, not asked.
+  // A club's admin and manager are always its members (Story A-8): for someone outside the
+  // club the role is an invitation they accept (202), so *Member* is implied, not asked.
   const impliesMember = Boolean(addMember) && ticked.some((r) => r === Relation.admin || r === Relation.manager);
   const isTicked = (r: Relation) => ticked.includes(r) || (r === Relation.member && impliesMember);
   const chosen = relations.filter((r) => ticked.includes(r) && !(r === Relation.member && impliesMember));
   const toggle = (r: Relation) => setTicked((now) => (now.includes(r) ? now.filter((x) => x !== r) : [...now, r]));
   const write = useWriteTuple();
   const [memberError, setMemberError] = useState<unknown>(null);
+  const [invited, setInvited] = useState(false);
   const submit = async () => {
     if (!email || !chosen.length) return;
     setMemberError(null);
+    setInvited(false);
+    let invitation = false;
     // The membership first, then one tuple after the other; a refusal stops there and
     // stays on screen. What was written before it is kept, and the list behind the
     // dialog already shows it.
     for (const relation of chosen) {
       try {
         if (relation === Relation.member && addMember) await addMember(email);
-        else await write.mutateAsync({ data: { user: email, relation, object } });
+        else {
+          const written = await write.mutateAsync({ data: { user: email, relation, object } });
+          if ("kind" in written && written.kind === "invited") invitation = true;
+        }
         onWritten();
       } catch (error) {
         if (relation === Relation.member) setMemberError(error);
         return;
       }
     }
-    onDone();
+    // Invited rather than named: say so, and leave the dialog open to read it.
+    if (invitation) setInvited(true);
+    else onDone();
   };
   const error = memberError ?? write.error;
 
@@ -109,6 +117,11 @@ export function GrantForm({
         ))}
       </fieldset>
       {error ? <ErrorMessage text={errorText(error)} testId={`${testId}-add-error`} /> : null}
+      {invited ? (
+        <p className="text-sm text-muted" data-testid={`${testId}-invited`}>
+          {t("access.invited")}
+        </p>
+      ) : null}
       <div className="flex justify-end">
         <Button type="submit" size="sm" isDisabled={!email || !chosen.length || write.isPending} data-testid={`${testId}-add`}>
           {t("access.addButton")}

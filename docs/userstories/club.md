@@ -298,10 +298,12 @@ Acceptance criteria:
   club's `manager from club` edge, not in a squad, and does not see the roster.
 - A person in another club **whose account cannot sign in** cannot be invited (nobody could
   accept); the league office adds them, as before.
-- **A role is consent too** (decided 2026-12-31, A-8): naming someone the club's `admin`
-  or `manager` makes them an active member at once, whatever other club they are in —
-  an open invitation or request becomes the membership. Several active memberships are
-  allowed; a squad still takes a person for one club per series.
+- **A role for someone outside the club is an invitation** (decided 2027-01-01, A-8,
+  REVIEW_2027-01 B.1; until then the role was taken as consent): the club's admin naming
+  someone who is not an active member its `admin` or `manager` invites them, and the
+  role holds once they accept; an open request is accepted at once. The league office
+  names anyone directly, and the role makes the membership. Several active memberships
+  are allowed; a squad still takes a person for one club per series.
 - Every change of a membership — invite, ask, accept, decline, leave, remove — is in the
   audit log.
 - *Me › My clubs* lists my memberships with their status, the invitations to answer and
@@ -317,6 +319,7 @@ Tests: `api/tests/stories/test_join_with_consent.py::TestTheClubInvites`,
 `api/tests/stories/test_join_with_consent.py::TestThePersonAsks`,
 `api/tests/stories/test_join_with_consent.py::TestEveryChangeIsLogged`,
 `api/tests/stories/test_club_members.py::TestMembers::test_someone_in_another_club_is_invited_or_added_by_the_league_office`,
+`api/tests/stories/test_club_members.py::TestOrganizers::test_a_club_role_for_an_outsider_is_an_invitation`,
 `e2e/join-consent.spec.ts`
 
 ### V-16 ● Invite someone to an account

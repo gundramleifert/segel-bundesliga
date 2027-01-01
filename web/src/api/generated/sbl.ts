@@ -249,6 +249,7 @@ import type {
   TestUserOut,
   TokenOut,
   TrackerOut,
+  TupleInvitation,
   TupleOut,
   TupleWrite,
   UnpayBody,
@@ -3084,7 +3085,8 @@ export const getEmailRequestUrl = () => {
 /**
  * Always responds the same — regardless of whether an account exists for this address.
  *
- * Otherwise, this endpoint could be used to enumerate existing accounts.
+ * Otherwise, this endpoint could be used to enumerate existing accounts. A few codes per
+ * address and per client, then 429 `sign-in-limited` (Story Z-1) — for any address alike.
  * @summary Request a one-time code
  */
 export const emailRequest = async (emailRequestBody: EmailRequest, options?: RequestInit): Promise<EmailRequest202> => {
@@ -4462,9 +4464,13 @@ export const getWriteTupleUrl = () => {
  * tuple; an object's admin writes tuples on that object — a series' admin or the host
  * club's admin names the race officers and the jury of an event without administration.
  * An event's own `manager` sets it up and names nobody.
+ *
+ * On a club, anyone but the site's admin names roles among its active members only: a
+ * `manager` or `admin` for someone outside it is an invitation (202, Stories A-8, V-15),
+ * granted when they accept — the same answer for an address no account has.
  * @summary Write one tuple (FGA write)
  */
-export const writeTuple = async (tupleWrite: TupleWrite, options?: RequestInit): Promise<TupleOut> => {
+export const writeTuple = async (tupleWrite: TupleWrite, options?: RequestInit): Promise<TupleOut | TupleInvitation> => {
 
     const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
     if (!h) return {};
@@ -4480,7 +4486,7 @@ export const writeTuple = async (tupleWrite: TupleWrite, options?: RequestInit):
     }
     return headers;
   };
-return http<TupleOut>(getWriteTupleUrl(),
+return http<TupleOut | TupleInvitation>(getWriteTupleUrl(),
   {
     ...options,
     method: 'POST',
@@ -10318,8 +10324,9 @@ export const getRemoveClubMemberUrl = (clubId: number,
 /**
  * Story Z-5: a member leaves — their own account ends their own membership — or the
  * club's admin removes one; the same for an invitation or a request (V-15): withdrawn
- * or declined by either side, the row is gone. The roles their account holds on the
- * club are tuples and stay; whoever removes a member removes those one by one.
+ * or declined by either side, the row is gone. With an active membership go the
+ * person's `admin` and `manager` on the club (Story A-8: they are always members) —
+ * refused for the club's last admin; a treasurer's tuple stays.
  * @summary End a membership
  */
 export const removeClubMember = async (clubId: number,

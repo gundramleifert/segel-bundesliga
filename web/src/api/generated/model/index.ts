@@ -362,6 +362,7 @@ export * from './tokenOut';
 export * from './tokenScope';
 export * from './tokenTargetOut';
 export * from './trackerOut';
+export * from './tupleInvitation';
 export * from './tupleOut';
 export * from './tupleWrite';
 export * from './unavailableEvent';

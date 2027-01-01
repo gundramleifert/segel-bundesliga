@@ -7,12 +7,14 @@ password (Story Z-9). All end with a session token that carries roles.
 from __future__ import annotations
 
 from datetime import date
+from typing import Literal
 
-from fastapi import APIRouter, Depends, Query, Request, status
+from fastapi import APIRouter, Depends, Query, Request, Response, status
 from pydantic import BaseModel, EmailStr, Field, model_validator
 from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app import authz
 from app.auth import (
     create_access_token,
     current_user,
@@ -38,7 +40,15 @@ from app.models.auth import (
 from app.pagination import Page, PageInput, PageParams, paginate
 from app.problems import Problem
 from app.schemas.auth import TokenOut
-from app.services import dpa, grants, passwords, people, personal, sign_in_limits
+from app.services import (
+    dpa,
+    grants,
+    participation,
+    passwords,
+    people,
+    personal,
+    sign_in_limits,
+)
 from app.services.login import (
     login_with_oidc,
     login_with_password,
@@ -614,32 +624,63 @@ async def read_tuples(
     return [TupleOut.of(row, row.user) for row in rows]
 
 
+class TupleInvitation(BaseModel):
+    """A club role named for someone outside the club (Stories A-8, V-15): an invitation,
+    the role granted when they accept. Answered alike whether an account has the address."""
+
+    kind: Literal["invited"] = "invited"
+    user: str = Field(description="The address the role was named for")
+    relation: Relation
+    object: str
+
+
 @router.post(
     "/tuples",
-    response_model=TupleOut,
+    response_model=TupleOut | TupleInvitation,
     status_code=status.HTTP_201_CREATED,
+    responses={202: {"model": TupleInvitation, "description": "Invited to the club role"}},
     summary="Write one tuple (FGA write)",
 )
 async def write_tuple(
     request: TupleWrite,
+    response: Response,
     session: AsyncSession = Depends(get_session),
     acting: User = Depends(current_user),
-) -> TupleOut:
+) -> TupleOut | TupleInvitation:
     """Story Z-2. The rules — the schema, the object must exist, no duplicate — live in
     `app/services/grants.py`, shared with the club screen. The site's admin writes any
     tuple; an object's admin writes tuples on that object — a series' admin or the host
     club's admin names the race officers and the jury of an event without administration.
-    An event's own `manager` sets it up and names nobody."""
+    An event's own `manager` sets it up and names nobody.
+
+    On a club, anyone but the site's admin names roles among its active members only: a
+    `manager` or `admin` for someone outside it is an invitation (202, Stories A-8, V-15),
+    granted when they accept — the same answer for an address no account has."""
     object_type, object_id = _object(request.object)
+    grants.check_schema(request.relation, object_type)
     obj = await grants.resolve(session, object_type, object_id)
     _may_administer(acting, object_type, obj)
+    target = (
+        await session.execute(select(User).where(User.email == request.user.lower()))
+    ).scalar_one_or_none()
     if object_type == ObjectType.CLUB and object_id is not None:
         # Naming the club's organizers is the club's side too (Story V-17, 2026-12-01);
         # the league office naming the first admin passes.
         await dpa.ensure(session, acting, object_id)
-    target = (
-        await session.execute(select(User).where(User.email == request.user.lower()))
-    ).scalar_one_or_none()
+        outside = target is None or not authz.read(
+            target, Relation.MEMBER, ObjectRef(ObjectType.CLUB, object_id)
+        )
+        if outside and not acting.can(Relation.ADMIN):
+            if request.relation not in grants.ORGANIZING:
+                raise grants.not_a_member()
+            if target is None or await participation.invite_to_organize(
+                session, target, object_id, request.relation, actor=acting
+            ):
+                await session.commit()
+                response.status_code = status.HTTP_202_ACCEPTED
+                return TupleInvitation(
+                    user=request.user.lower(), relation=request.relation, object=request.object
+                )
     if target is None:
         raise Problem(404, "account-unknown", "No account with this address. Create it first.")
     row = await grants.grant(
