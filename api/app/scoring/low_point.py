@@ -9,23 +9,10 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any, NamedTuple
 
-from app.models.racing import ResultCode
+from app.models.racing import DidNotFinishCode, ResultCode
 
-# Codes treated as "not scored": points = starters + 1 (RRS A9/A10).
-DID_NOT_FINISH_CODES = frozenset(
-    {
-        ResultCode.DNS,
-        ResultCode.DNF,
-        ResultCode.OCS,
-        ResultCode.DSQ,
-        ResultCode.DNE,
-        ResultCode.RET,
-        # RRS A5.2: a U-flag or black-flag disqualification scores like OCS. Both stay
-        # discardable unless the sailing instructions say otherwise (A5.3).
-        ResultCode.UFD,
-        ResultCode.BFD,
-    }
-)
+# Codes treated as "not scored": points = starters + 1 (RRS A9/A10) — `DidNotFinishCode`.
+DID_NOT_FINISH_CODES = frozenset(ResultCode(code) for code in DidNotFinishCode)
 
 # Non-discardable (RRS A2.1): a DNE remains even when discards apply.
 NON_DISCARDABLE_CODES = frozenset({ResultCode.DNE})
@@ -115,7 +102,7 @@ class TiebreakKey(NamedTuple):
     net: float
     #: How many firsts, seconds, thirds … — negated, so more of a better place sorts first.
     places: tuple[int, ...]
-    #: Points in the last race sailed (A8.2).
+    #: Points in the last race sailed (A8.2) — a discarded one included.
     last_points: float
 
 
@@ -130,6 +117,9 @@ def _tiebreak_key(score: TeamScore, results: list[RaceResult]) -> TiebreakKey:
     redress 3.0 would otherwise have counted as a third place (decided 2026-10-27).
     Counted per place rather than as a sorted list, so a team that sailed fewer races does
     not win a tie by having fewer.
+
+    A discard drops a race from the places (A8.1), but not from the last race: A8.2 uses
+    those scores "even if some of them are excluded scores" (review 2.8).
     """
     counted = [r for r in results if r.race_id not in score.discarded_races and r.scored]
     counts: dict[int, int] = {}
@@ -138,7 +128,7 @@ def _tiebreak_key(score: TeamScore, results: list[RaceResult]) -> TiebreakKey:
             counts[r.finish_position] = counts.get(r.finish_position, 0) + 1
     deepest = max([*counts, *(r.starters for r in results)], default=0)
     places = tuple(-counts.get(place, 0) for place in range(1, deepest + 1))
-    last = max(counted, key=lambda r: r.sequence, default=None)
+    last = max((r for r in results if r.scored), key=lambda r: r.sequence, default=None)
     last_points = score.points_by_race[last.race_id] if last else 0.0
     return TiebreakKey(score.net, places, last_points)
 

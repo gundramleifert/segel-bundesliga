@@ -138,6 +138,8 @@ export { RaceStatus } from "./generated/model/raceStatus";
 export { RaceSignal } from "./generated/model/raceSignal";
 export { PreparatoryFlag } from "./generated/model/preparatoryFlag";
 export { ResultCode } from "./generated/model/resultCode";
+/** The codes scored as starters + 1 — a subset of `ResultCode` (review 2.9). */
+export { DidNotFinishCode } from "./generated/model/didNotFinishCode";
 export { MarkRole } from "./generated/model/markRole";
 export { CrewRole } from "./generated/model/crewRole";
 export { WaiverStatus } from "./generated/model/waiverStatus";

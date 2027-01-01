@@ -31,6 +31,22 @@ class ResultCode(StrEnum):
     BFD = "BFD"  # black-flag disqualification (RRS 30.4)
 
 
+class DidNotFinishCode(StrEnum):
+    """The result codes scored as starters + 1 (RRS A5.2, A9/A10) — a subset of
+    `ResultCode`, named in the OpenAPI document so the client reads it (review 2.9). UFD
+    and BFD score like OCS and stay discardable unless the sailing instructions say
+    otherwise (A5.3)."""
+
+    DNS = ResultCode.DNS.value
+    DNF = ResultCode.DNF.value
+    OCS = ResultCode.OCS.value
+    DSQ = ResultCode.DSQ.value
+    DNE = ResultCode.DNE.value
+    RET = ResultCode.RET.value
+    UFD = ResultCode.UFD.value
+    BFD = ResultCode.BFD.value
+
+
 # Order as in the pairing lists: boat 1 is black, boat 6 is orange.
 BOAT_COLORS = ("BLACK", "GREEN", "DARKBLUE", "RED", "GRAY", "ORANGE")
 

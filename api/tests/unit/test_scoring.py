@@ -91,6 +91,25 @@ def test_tie_is_broken_by_the_better_series_then_the_last_race():
     assert scores[0].net == scores[1].net == 3.0
 
 
+def test_the_last_race_decides_a_tie_even_when_it_is_discarded():
+    """Review 2.8, RRS A8.2: the last race's score breaks the tie "even if some of them are
+    excluded scores" — a discard drops a race from the points and the places, never from
+    the last-race tie-break. Both net 3 with a first and a second; the last race, discarded
+    by both, was a 4 for team 10 and a 5 for team 11."""
+    config = ScoringConfig(discard_after=(3,))
+    scores = score_event(
+        {
+            10: [finished(1, 1), finished(2, 2), finished(3, 4)],
+            11: [finished(1, 2), finished(2, 1), finished(3, 5)],
+        },
+        config,
+    )
+    assert scores[0].net == scores[1].net == 3.0
+    assert scores[0].discarded_races == scores[1].discarded_races == {3}
+    assert [s.team_id for s in scores] == [10, 11]
+    assert [s.rank for s in scores] == [1, 2]
+
+
 def redress(race_id: int, points: float) -> RaceResult:
     return RaceResult(
         race_id=race_id,
@@ -180,3 +199,15 @@ def test_a_penalty_alone_is_a_score():
     """Story WL-4: a team penalised before its first race already has a row."""
     scores = score_event({10: []}, None, {10: 2.0})
     assert (scores[0].total, scores[0].net) == (2.0, 2.0)
+
+
+def test_the_client_learns_the_did_not_finish_codes_from_the_api():
+    """Review 2.9: the codes scored as starters + 1 are a closed set the OpenAPI document
+    names (`DidNotFinishCode`), so the generated client carries them and
+    `web/src/lib/results.ts` copies nothing by hand."""
+    from app.main import app
+    from app.scoring.low_point import DID_NOT_FINISH_CODES
+
+    schema = app.openapi()["components"]["schemas"]["DidNotFinishCode"]
+    assert schema["type"] == "string"
+    assert set(schema["enum"]) == {str(code) for code in DID_NOT_FINISH_CODES}

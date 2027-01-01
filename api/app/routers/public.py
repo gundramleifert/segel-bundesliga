@@ -105,11 +105,11 @@ from app.services import (
     club_page,
     compute_event,
     compute_series,
-    contexts,
     current_year,
     event_entries,
     lookup,
     published_series_of_every_year,
+    registrations,
     sized,
 )
 from app.services.announcements import issuers_for
@@ -624,8 +624,8 @@ async def my_clubs(
     # Story V-12: the row that waits carries what the section's badge counts for it — the
     # same functions, for the clubs whose organizer the badge is for.
     managed = sorted(manages & club_ids)
-    short_squads = {team for _, team in await contexts.squads_below_min(session, managed)}
-    uncrewed = {team for _, team, _ in await contexts.entries_without_crew(session, managed)}
+    short_squads = {team for _, team in await registrations.squads_below_min(session, managed)}
+    uncrewed = {team for _, team, _ in await registrations.entries_without_crew(session, managed)}
 
     # Story V-12: upcoming first, the soonest on top, then the most recent — a stable sort,
     # so the query's order breaks ties.

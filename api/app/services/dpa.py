@@ -31,6 +31,23 @@ async def current(session: AsyncSession, club_id: int) -> ClubDpa | None:
     )
 
 
+async def not_accepted(session: AsyncSession, club_ids: list[int]) -> list[int]:
+    """Those of these clubs that have not accepted the version in force, in the order
+    given (Story V-17's to-do)."""
+    if not club_ids:
+        return []
+    accepted = set(
+        (
+            await session.execute(
+                select(ClubDpa.club_id).where(
+                    ClubDpa.club_id.in_(club_ids), ClubDpa.version == DPA_VERSION
+                )
+            )
+        ).scalars()
+    )
+    return [club_id for club_id in club_ids if club_id not in accepted]
+
+
 async def ensure(session: AsyncSession, user: User, club_id: int) -> None:
     """Refuses the club's side with ``dpa-required`` until the club accepted."""
     if authz.check(user, Relation.ADMIN):

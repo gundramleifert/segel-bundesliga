@@ -7,6 +7,7 @@
  * uses them is `useFinishOrder` in `components/FinishOrderPad.tsx`.
  */
 import {
+  DidNotFinishCode,
   PreparatoryFlag,
   ResultCode,
   type RaceResultInput,
@@ -52,19 +53,12 @@ export const SPECIAL_CODES: readonly ResultCode[] = [
   ResultCode.SCP,
 ];
 
-/** `DID_NOT_FINISH_CODES` in `api/app/scoring/low_point.py`: all scored identically —
- *  starters + 1 points, worse than finishing last. Frontend copy of that fact for the
- *  tooltip text; the backend file is the source of truth and isn't touched here. */
-export const NOT_FINISHED_CODES: ReadonlySet<ResultCode> = new Set<ResultCode>([
-  ResultCode.DNS,
-  ResultCode.DNF,
-  ResultCode.OCS,
-  ResultCode.UFD,
-  ResultCode.BFD,
-  ResultCode.DSQ,
-  ResultCode.DNE,
-  ResultCode.RET,
-]);
+/** The codes scored identically — starters + 1 points, worse than finishing last — as the
+ *  API names them (`DidNotFinishCode`, `DID_NOT_FINISH_CODES` in
+ *  `api/app/scoring/low_point.py`); for the tooltip text. */
+export const NOT_FINISHED_CODES: ReadonlySet<ResultCode> = new Set<ResultCode>(
+  Object.values(DidNotFinishCode),
+);
 
 /** What a boat over the line at the start is scored as, by the preparatory flag that was
  *  flying (RRS 30). Mirrors `PreparatoryFlag.over_early_code` in `api/app/models/racing.py`:

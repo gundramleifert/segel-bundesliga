@@ -22,7 +22,7 @@ from openpyxl.utils import get_column_letter
 from schwifty import IBAN
 from schwifty.exceptions import SchwiftyException
 from sepaxml import SepaTransfer
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -94,6 +94,20 @@ async def open_runs(session: AsyncSession, user: User) -> list[PaymentRun]:
         stmt = stmt.where(PaymentRun.payer_club_id.in_(clubs))
     runs = (await session.execute(stmt)).scalars().all()
     return [run for run in runs if run.open and may_pay_for(user, run.payer_club_id)]
+
+
+async def open_runs_by_club(session: AsyncSession, club_ids: list[int]) -> dict[int, int]:
+    """How many runs of each of these clubs hold a payment still issued — the file went to
+    the bank, the statement has not booked it (F-7): a run that is ``open``."""
+    if not club_ids:
+        return {}
+    rows = await session.execute(
+        select(PaymentRun.payer_club_id, func.count(func.distinct(PaymentRun.id)))
+        .join(Payment, Payment.run_id == PaymentRun.id)
+        .where(PaymentRun.payer_club_id.in_(club_ids), Payment.status == PaymentStatus.ISSUED)
+        .group_by(PaymentRun.payer_club_id)
+    )
+    return {club_id: count for club_id, count in rows.all()}
 
 
 async def claims_of(session: AsyncSession, claim_ids: set[int]) -> dict[int, ExpenseClaim]:
