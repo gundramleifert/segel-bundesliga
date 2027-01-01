@@ -1,0 +1,41 @@
+# Update proposals (REVIEW_2027-01 O.8): once a week, one pull request per ecosystem with
+# everything in it, so a week's updates are one CI run and one review — merged like any
+# other change, reaching production only through staging (docs/deploy-server.md).
+version: 2
+
+updates:
+  - package-ecosystem: github-actions
+    # The workflows, and the composite action they share.
+    directories: ["/", "/.github/actions/setup"]
+    schedule: { interval: weekly, day: monday }
+    groups:
+      actions: { patterns: ["*"] }
+
+  - package-ecosystem: uv
+    directory: /api
+    schedule: { interval: weekly, day: monday }
+    groups:
+      python: { patterns: ["*"] }
+
+  - package-ecosystem: npm # pnpm's lockfiles; the e2e suite at the root, the SPA in web/
+    directories: ["/", "/web"]
+    schedule: { interval: weekly, day: monday }
+    groups:
+      javascript: { patterns: ["*"] }
+
+  - package-ecosystem: docker # deploy/compose/api.Dockerfile, web.Dockerfile
+    directory: /deploy/compose
+    schedule: { interval: weekly, day: monday }
+    groups:
+      images: { patterns: ["*"] }
+
+  - package-ecosystem: docker-compose # the images of both compose files
+    directories: ["/", "/deploy/compose"]
+    schedule: { interval: weekly, day: monday }
+    groups:
+      compose-images: { patterns: ["*"] }
+    ignore:
+      # A new Postgres major cannot read the old one's data directory: that is a
+      # dump-and-restore by hand, never a merged proposal.
+      - dependency-name: postgres
+        update-types: ["version-update:semver-major"]
