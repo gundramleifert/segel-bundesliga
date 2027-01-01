@@ -1,0 +1,11 @@
+# systemctl enable --now sbl-backup-check.timer — docs/deploy-server.md § Backups.
+[Unit]
+Description=Deutsche Segel-Liga: weekly check of the Borg repository
+
+[Timer]
+OnCalendar=Sun *-*-* 05:00
+RandomizedDelaySec=10m
+Persistent=true
+
+[Install]
+WantedBy=timers.target

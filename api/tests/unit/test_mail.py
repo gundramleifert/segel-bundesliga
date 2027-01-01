@@ -59,3 +59,11 @@ def test_a_message_carries_its_date_and_an_id_in_the_senders_domain(monkeypatch)
     assert parsedate_to_datetime(first["Date"]).tzinfo is not None
     assert first["Message-ID"].endswith("@liga.example.com>")
     assert first["Message-ID"] != second["Message-ID"]
+
+
+@pytest.mark.parametrize("problem", ["disk", "backup", "stale"])
+def test_the_server_alert_names_its_problem_and_carries_the_detail(problem):
+    """REVIEW_2027-01 O.4: deploy/compose/ops.sh mails a full disk or a failed backup."""
+    mail = render_mail("server_alert", problem=problem, detail="/dev/sda1 91%")
+    assert mail.subject != f"Server: {problem}"  # worded, not the code
+    assert "/dev/sda1 91%" in mail.body

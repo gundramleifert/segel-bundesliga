@@ -1,0 +1,11 @@
+# systemctl enable --now sbl-backup.timer — docs/deploy-server.md § Backups.
+[Unit]
+Description=Deutsche Segel-Liga: nightly backup to Borg
+
+[Timer]
+OnCalendar=*-*-* 03:30
+RandomizedDelaySec=10m
+Persistent=true
+
+[Install]
+WantedBy=timers.target
