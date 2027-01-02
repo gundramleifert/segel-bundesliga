@@ -27,7 +27,7 @@ def test_finish_position_is_the_score():
         ResultCode.DNF,
         ResultCode.OCS,
         ResultCode.DSQ,
-        # Story WL-3: a U-flag or black-flag start penalty scores like OCS (RRS A5.2).
+        # Story WL-2: a U-flag or black-flag start penalty scores like OCS (RRS A5.2).
         ResultCode.UFD,
         ResultCode.BFD,
     ],

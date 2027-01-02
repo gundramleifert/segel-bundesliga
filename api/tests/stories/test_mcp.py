@@ -420,7 +420,7 @@ class TestAreas:
         """S-11: a section's route lands in its area (``sections``), a prefix brings what is
         under it (``paths``), and nothing strays into an area that does not name it."""
         areas = area_operations(app.openapi(), mcp.reachable(app.openapi()))
-        assert {"put_race_result", "get_admin_races", "start_race"} <= areas["race"]
+        assert {"put_race_result", "get_admin_races"} <= areas["race"]
         assert {"create_post", "fetch_media", "list_posts"} <= areas["editorial"]
         assert {"set_squad", "list_club_people", "set_crew"} <= areas["club"]
         assert {"my_waivers", "get_my_jury", "list_my_claims"} <= areas["me"]
@@ -822,7 +822,7 @@ REFUSED_WHEN_NARROWED: dict[str, set[str]] = {
         "list_series", "list_series_documents", "publish_series", "read_tuples", "set_clubs",
         "unpublish_series", "update_series", "upload_series_waiver_scan",
     },
-    "race": {"post_fixes"},
+    "race": set(),
     "jury": {
         "add_judge", "invite_judges", "list_judges", "list_jury_candidates",
         "list_jury_events", "message_judges", "remove_judge",

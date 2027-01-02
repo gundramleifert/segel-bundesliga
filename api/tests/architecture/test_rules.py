@@ -143,7 +143,6 @@ KNOWN_ROUTER_IMPORTS = {
     "app/routers/payments.py -> app.routers.personal": "REVIEW 7.4",
     "app/routers/posts.py -> app.routers.media": "REVIEW 7.4",
     "app/routers/public.py -> app.routers.people": "REVIEW 7.4",
-    "app/routers/tracking.py -> app.routers.public": "REVIEW 7.4",
 }
 
 
@@ -184,7 +183,6 @@ KNOWN_ROUTER_QUERIES = {
     "app/routers/posts.py": 2,
     "app/routers/public.py": 39,
     "app/routers/series.py": 7,
-    "app/routers/tracking.py": 1,
     "app/routers/waivers.py": 8,
 }
 

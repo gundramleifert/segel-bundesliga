@@ -1,6 +1,6 @@
 # User Stories
 
-Here we collect what the system should be able to do — from the perspective of those who use it. Each story gets an identifier (`B-1`, `WL-3`, …); tests carry the same identifier in their docstring. This makes it possible to look in both directions: What is already covered by this story? And which story does this test belong to?
+Here we collect what the system should be able to do — from the perspective of those who use it. Each story gets an identifier (`B-1`, `WL-2`, …); tests carry the same identifier in their docstring. This makes it possible to look in both directions: What is already covered by this story? And which story does this test belong to?
 
 **One file per person, from the one who sets the site up to the one who only reads it.**
 Inside a file the stories stand in the order of the work — master data before the season,
@@ -18,7 +18,6 @@ per phase.
 | [treasurer.md](treasurer.md) | Treasurer: the expense claims of an event, paid by its host club |
 | [editorial.md](editorial.md) | Editorial: news and press releases, the picture library |
 | [journeys.md](journeys.md) | Journeys: the index of `docs/journeys/`, the actors and the format — several stories in the order they really happen, walked by one test |
-| [live.md](live.md) | Live and tracking — spectator, race committee and the phone on the boat share these; the plan is `docs/PLAN_LIVE_IMPLEMENTATION.md` |
 
 **Identifiers are permanent, files are not.** The letter records where a story was
 first told (`B` Visitor/Fan · `WL` Race Committee · `VA` Event Organizer · `V` Club

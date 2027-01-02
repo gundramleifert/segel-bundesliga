@@ -1038,7 +1038,7 @@ async def get_event_access(
     session: AsyncSession = Depends(get_session),
     user: User | None = Depends(optional_user),
 ) -> EventAccess:
-    """Story WL-3: the race committee's tools appear on the events a person runs.
+    """Story WL-2: the race committee's tools appear on the events a person runs.
 
     A request of its own rather than a field on the event detail: the detail is the same
     for everyone and cached as such, this answer depends on who asks. Same visibility as

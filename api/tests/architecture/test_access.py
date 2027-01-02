@@ -47,7 +47,6 @@ OPEN: dict[str, str] = {
     "GET /api/events/{event_id}/announcements": "public",
     "GET /api/events/{event_id}/pairing": "public",
     "GET /api/events/{event_id}/pairing.pdf": "public",
-    "GET /api/events/{event_id}/live": "public — boats on the water",
     "GET /api/admin/events/{event_id}/crew/{team_id}": (
         "a published event's lineup; a draft's only for its organizers and the club"
     ),
@@ -71,7 +70,6 @@ OPEN: dict[str, str] = {
     "GET /api/invitations/{token}": "the invitation's token is the credential",
     "POST /api/invitations/{token}/redeem": "the invitation's token is the credential",
     # Machines with credentials of their own.
-    "POST /api/track/fixes": "a tracker's token is the credential (L-1)",
     "GET /api/import/key": "an import key is the credential (R-2)",
     "POST /api/import/media": "an import key is the credential (R-2)",
     # Development only: the router exists only with SBL_DEV_LOGIN (never in production).
@@ -80,7 +78,6 @@ OPEN: dict[str, str] = {
     "GET /api/dev/smtp-config": "dev login only",
     "POST /api/dev/test-email": "dev login only",
     "GET /api/dev/network-probe": "dev login only",
-    "POST /api/dev/emulate": "dev login only",
     "POST /api/dev/season": "dev login only",
     "POST /api/dev/pre-season": "dev login only",
 }

@@ -2,9 +2,9 @@ from __future__ import annotations
 
 from datetime import datetime
 from enum import StrEnum
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
-from sqlalchemy import JSON, DateTime, ForeignKey, String, UniqueConstraint
+from sqlalchemy import DateTime, ForeignKey, String, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.models.base import Base, TimestampMixin
@@ -58,45 +58,6 @@ class RaceStatus(StrEnum):
     ABANDONED = "abandoned"
 
 
-class RaceSignal(StrEnum):
-    """A flag the committee keeps displayed for a while (Story WL-3).
-
-    Only these three are *state*: a postponement, an individual recall and a shortened
-    course stay hoisted and mean something to the boats and the spectators. The gun, the
-    general recall (First Substitute) and the abandonment (N) are transitions, not signals
-    that linger — they change ``RaceStatus`` instead.
-    """
-
-    AP = "AP"  # postponed — only while scheduled
-    X = "X"  # individual recall — only while running
-    S = "S"  # shortened course — only while running
-
-
-class PreparatoryFlag(StrEnum):
-    """The preparatory signal of the start (RRS 26, 30): decides what an OCS tap means.
-
-    Under P and I a boat over the line may return and start correctly, so the code is a
-    clearable ``OCS``; under Z, U and the black flag the penalty stands (``ZFP``, ``UFD``,
-    ``BFD``).
-    """
-
-    P = "P"
-    I = "I"  # noqa: E741 — the flag is called I
-    Z = "Z"
-    U = "U"
-    BLACK = "BLACK"
-
-    @property
-    def over_early_code(self) -> ResultCode:
-        return {
-            PreparatoryFlag.P: ResultCode.OCS,
-            PreparatoryFlag.I: ResultCode.OCS,
-            PreparatoryFlag.Z: ResultCode.ZFP,
-            PreparatoryFlag.U: ResultCode.UFD,
-            PreparatoryFlag.BLACK: ResultCode.BFD,
-        }[self]
-
-
 class Boat(Base, TimestampMixin):
     """One of the six identical league boats of a matchday.
 
@@ -144,28 +105,9 @@ class Race(Base, TimestampMixin):
     # sheets.
     sequence: Mapped[int] = mapped_column(index=True)
     status: Mapped[str] = mapped_column(String(16), default=RaceStatus.SCHEDULED)
-    # Set by the race committee's screen (Story WL-3, ``services/race_state.py``), never
-    # by result entry alone: a result recorded from the correction tab finishes a race
-    # that was never "running" here, and that is fine — ``finished_at`` is then the
-    # moment the result landed.
+    # As an import found it; ``finished_at`` is when the last result landed.
     started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), default=None)
     finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), default=None)
-    # The signal currently displayed for this race (``RaceSignal``), None when nothing is
-    # up. A flag on the mast is state; its hoist is an ``AuditLog`` row.
-    signal: Mapped[str | None] = mapped_column(String(8), default=None)
-    # The preparatory flag of the start (``PreparatoryFlag``); decides which code a boat
-    # over the line at the start gets.
-    preparatory: Mapped[str] = mapped_column(String(8), default=PreparatoryFlag.P)
-    # The start sequence as the race committee's screen holds it (``StartSequence``,
-    # Stories WL-3, B-5): stored so the live page can show flags and countdown, never read
-    # back to drive anything — the committee's phone runs the sequence. A JSON value like
-    # ``Event.print_settings``: a handful of fields nobody queries. The start clears it.
-    start_sequence: Mapped[dict[str, Any] | None] = mapped_column(JSON, default=None)
-    # The course this race was started on (Story L-2): stamped at the start with the
-    # event's active course, so a re-lay between races changes nothing about a race that
-    # is over. NULL until a course is laid — a race can be sailed without tracking.
-    course_id: Mapped[int | None] = mapped_column(ForeignKey("course.id"), default=None)
-
     # Optimistic lock for the race committee's offline sync.
     version: Mapped[int] = mapped_column(default=0)
 

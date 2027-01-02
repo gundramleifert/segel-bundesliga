@@ -44,8 +44,7 @@ Two money flows, and they are not symmetrical:
    adding the card fee to the price. The club sets its prices knowing the fee. The site
    shows the club its fees in the books (§5) and never adds a "+ fee" line for the payer.
 7. **One provider, behind a small Protocol** (`app/payments/provider.py`), with a
-   `FakeProvider` for tests and the e2e stack. This mirrors `app/tracking/`: the choice is
-   made in one place. We do not build two real adapters up front.
+   `FakeProvider` for tests and the e2e stack: the choice is made in one place. We do not build two real adapters up front.
 
 ### Stripe or Mollie (decision D1, before phase 2)
 

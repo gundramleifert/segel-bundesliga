@@ -114,7 +114,7 @@ MEMBERS = frozenset({MEMBER, CLAIMANT})
 #: The event's organizers by the model: its own manager, its series', the league's race
 #: committee, the site's admin (CLAUDE.md, review 4.1).
 EVENT_ORGS = frozenset({EVENT_MANAGER, SERIES_MANAGER, SITE_RACE_OFFICER, SITE_ADMIN})
-#: Who runs the races: the event's race officers and the league's (WL-2, WL-3).
+#: Who enters results: the event's race officers and the league's (WL-2).
 RACE_COMMITTEE = frozenset({RACE_OFFICER, SITE_RACE_OFFICER, SITE_ADMIN})
 #: The series' own: its manager and the site's admin.
 SERIES_ORGS = frozenset({SERIES_MANAGER, SITE_ADMIN})
@@ -336,15 +336,8 @@ POLICY: dict[str, Row] = {
     "POST /api/admin/events/{event_id}/pairing/import": Row(
         EVENT_ORGS, json={"schedule_config": "x", "pairing_list": "x"}
     ),
-    # Race day: the race committee's (WL-2, WL-3). Organizing is not racing.
+    # Race day: the race committee's (WL-2). Organizing is not racing.
     "GET /api/admin/events/{event_id}/races": Row(RACE_COMMITTEE),
-    "POST /api/admin/events/{event_id}/races/{race_id}/start": Row(RACE_COMMITTEE, json={}),
-    "POST /api/admin/events/{event_id}/races/{race_id}/recall": Row(RACE_COMMITTEE),
-    "POST /api/admin/events/{event_id}/races/{race_id}/abandon": Row(RACE_COMMITTEE),
-    "POST /api/admin/events/{event_id}/races/{race_id}/signal": Row(
-        RACE_COMMITTEE, json={"signal": None}
-    ),
-    "PUT /api/admin/events/{event_id}/races/{race_id}/sequence": Row(RACE_COMMITTEE, json={}),
     "PUT /api/admin/events/{event_id}/races/{race_id}/result": Row(
         RACE_COMMITTEE, json={"results": []}
     ),
@@ -374,12 +367,6 @@ POLICY: dict[str, Row] = {
     # SAP: the organizer sends, the race committee fetches (VA-15, WL-5).
     "POST /api/events/{event_id}/sap/send": Row(EVENT_ORGS),
     "POST /api/events/{event_id}/sap/results": Row(EVENT_ORGS | RACE_COMMITTEE),
-    # The course and the trackers: race day (L-1, L-2).
-    # The practice event has no course laid: 404 course-not-laid for the committee.
-    "GET /api/admin/events/{event_id}/course": Row(RACE_COMMITTEE, refusals_only=True),
-    "PUT /api/admin/events/{event_id}/course": Row(RACE_COMMITTEE, json={"marks": []}),
-    "POST /api/admin/events/{event_id}/course/default": Row(RACE_COMMITTEE, json={}),
-    "GET /api/admin/events/{event_id}/trackers": Row(RACE_COMMITTEE),
     # ------------------------------------------------------------------------------------ a series
     # The series *my* tuples reach — a 403 for whom they reach none.
     "GET /api/admin/series": Row(SERIES_ORGS | {EDITOR, SERIES_EDITOR}),

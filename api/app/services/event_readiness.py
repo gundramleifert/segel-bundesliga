@@ -72,9 +72,8 @@ class FrozenConfiguration:
 
     races_started: int
     results_recorded: int
-    #: Starts the race committee has signalled, whatever the races' status is *now*
-    #: (Story WL-3): a general recall puts a race back to ``scheduled`` and clears its
-    #: entries, and without this the event would un-freeze with the fleet on the water.
+    #: Starts on record in the audit log, whatever the races' status is *now*: a race
+    #: put back to ``scheduled`` after its start keeps the event frozen.
     races_started_once: int = 0
 
     def as_dict(self) -> dict[str, int]:
@@ -167,8 +166,8 @@ async def configuration_frozen(session: AsyncSession, event_id: int) -> FrozenCo
 
     The trigger is precise and does not depend on ``Event.status``, which someone can set
     by hand: **any race that has left ``scheduled``** (running, finished, abandoned),
-    **any result already recorded**, or **any start ever signalled** (Story WL-3 — the
-    audit row a start writes outlives a general recall, which undoes the other two).
+    **any result already recorded**, or **any start on record** (its audit row
+    outlives a race put back to ``scheduled``, which undoes the other two).
     Any one means the pairing list is being sailed, and swapping boats or clubs underneath
     it would orphan results.
 

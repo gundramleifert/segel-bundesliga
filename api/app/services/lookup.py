@@ -4,7 +4,7 @@ Every router used to carry its own ``_event``/``_series``/``_club`` that did thi
 different status text each, some of them localized, none of them a code a client could
 map. One helper gives every "no such thing" the same shape: ``/errors/<thing>-not-found``,
 where ``<thing>`` is the model's name in kebab-case (``Event`` → ``event-not-found``) —
-the codes ``public.py`` and ``tracking.py`` already answered with.
+the codes ``public.py`` already answered with.
 
 ``session.get``, not a select: a route guard (``require_on_event``) has often loaded the
 row into this session already, and ``get`` answers from the identity map.

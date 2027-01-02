@@ -59,12 +59,10 @@ from app.routers import (
     series,
     share,
     tokens,
-    tracking,
     waivers,
 )
 from app.services import retention, sap_scoring
 from app.storage import S3Storage, storage
-from app.tracking.service import position_publisher
 
 
 @asynccontextmanager
@@ -99,7 +97,6 @@ async def lifespan(_: FastAPI):
     # Cancel running optimizations cleanly instead of cutting them off mid-run, and end
     # every open live stream — otherwise the server waits on them before it stops.
     await jobs.shutdown()
-    await position_publisher.shutdown()
     await relay.stop()
     await hub.shutdown()
 
@@ -206,8 +203,6 @@ app.include_router(jury.router)
 app.include_router(jury.me_router)
 app.include_router(expenses.router)
 app.include_router(payments.router)
-app.include_router(tracking.router)
-app.include_router(tracking.admin_router)
 app.include_router(posts.router)
 app.include_router(posts.admin_router)
 app.include_router(media.admin_router)

@@ -76,7 +76,7 @@ Retired steps: none
 
 What this journey leaves to its own story: the live updates themselves (B-5 ◐) — the
 results and the table refreshing without a reload while the race committee enters a
-race. The live map (L-1) and the act's notice board (VA-11) are tabs on the same page,
+race. The act's notice board (VA-11) is a tab on the same page,
 not steps a fan has to take to follow the standing.
 
 Open: a missed act's cell has no `data-testid` or attribute of its own — it is told by

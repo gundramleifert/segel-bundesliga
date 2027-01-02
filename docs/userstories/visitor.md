@@ -255,14 +255,14 @@ so that I **can follow along while racing**.
 
 Three views that must be current simultaneously:
 
-1. **Running race** — which race is running (WL-3 is what sets `started_at`), who is on
-   which boat, and once results arrive, the finish.
+1. **Running race** — which race is running, who is on which boat, and once results
+   arrive, the finish.
 2. **Live daily standings** — the standings of the running matchday, updated with each
    recorded race.
 3. **Live season standings** — the league table including the running matchday.
 
 Acceptance criteria:
-- After the race committee enters a result, starts or recalls a race (WL-3), or changes the
+- After the race committee enters a result, or changes the
   event's state (VA-8, VA-10 — **all six** transitions, publish and unpublish included,
   because they change who may see the event), every open page showing that event or its
   series is current within seconds, without anyone reloading.
@@ -278,17 +278,7 @@ Acceptance criteria:
 - A draft event has no live stream: the stream answers 404 by the same predicate the public
   router uses everywhere (`Event.published` **and** the series not a draft), never a
   restated copy of it.
-- **The start sequence is on the live page too** (WL-3): while the committee runs one, the
-  spectator sees which flags are up, what comes next and the countdown to it — and after a
-  general recall, that the First Substitute is up. The committee's screen stores the
-  sequence on the race (`Race.start_sequence`, `PUT …/races/{id}/sequence`) whenever it
-  changes; the live page derives flags and countdown from it with the very code the
-  committee's screen uses (`web/src/lib/startSequence.ts`). Times are the committee
-  phone's clock: a spectator's phone that is off by a second shows the countdown off by a
-  second. The start clears it.
-
-How it works (decisions 1–4 in `docs/PLAN_LIVE_IMPLEMENTATION.md` §3; the earlier text here
-said "WebSocket with SSE as fallback" and is corrected):
+How it works:
 
 - **Server-Sent Events, not WebSocket.** Traffic is one-directional, `EventSource`
   reconnects by itself, rides the plain HTTP path through every proxy, and needs no bearer
@@ -298,8 +288,7 @@ said "WebSocket with SSE as fallback" and is corrected):
   the browser invalidate the TanStack Query keys it was given and refetch through the
   generated client. Shipping standings down the stream would be a second serialization of
   the same table that can disagree with the first and bypasses every error, i18n and cache
-  path the pages already have. Positions (L-1) are the one exception: six boats at 1 Hz is
-  where a refetch per tick would be absurd, so they travel inline.
+  path the pages already have.
 - **Publish after commit, never inside the transaction.** A subscriber that refetches while
   the writer's transaction is still open reads the *old* standings and stays stale until the
   next race. This is the one trap in the feature.
@@ -322,7 +311,7 @@ What's done: the transport. `GET /api/live?topic=event:{id}` streams `change` fr
 publish after their commit; `web/src/api/useLive.ts` opens the stream, invalidates the
 page's queries on each frame, and falls back to polling; `LiveBadge` shows the state on the
 matchday and the series page; `/live` redirects via `GET /api/live/now`. Still open: the
-"running race" view itself (it needs WL-3's `started_at`), and the production check that
+"running race" view itself, and the production check that
 the static site's `/api/*` rewrite does not buffer the stream.
 
 Tests: `api/tests/unit/test_live_hub.py`,

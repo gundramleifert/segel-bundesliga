@@ -7,8 +7,8 @@ a pairing list.
 **The cost, stated openly:** Jobs live only as long as the server process. A restart
 mid-optimization loses it, and with several uvicorn workers — the Compose stack runs
 ``SBL_API_WORKERS`` of them (issue #100) — each sees only its own jobs, so asking another
-worker about a job finds nothing. That is fine as long as only the dev routes and the
-tracking emulator (on ice) start jobs, neither of them on Compose; a job a production page
+worker about a job finds nothing. That is fine as long as only the dev routes start jobs,
+and they are not on Compose; a job a production page
 needs puts its state in the database — then this file is where that happens.
 """
 

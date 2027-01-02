@@ -130,7 +130,7 @@ These points were deliberately decided this way; bypassing them costs a lot late
   to land on a `final` event. The status changes **only** through these transitions
   (`app/services/event_state.py`) — `PATCH` does not carry it.
 - **An event's tools are gated on what the model answers for that event**
-  (`GET /api/events/{id}/access`, Story WL-3), never on `hasRole`: a summary role says
+  (`GET /api/events/{id}/access`), never on `hasRole`: a summary role says
   someone is a race officer *somewhere*, not here.
 - **The printed pairing list is drawn in Python, and its settings belong to the Event**
   (decided 2026-11-11, Story B-3): `api/app/pairing/pdf.py` (reportlab) keeps the layout the
@@ -295,24 +295,15 @@ These points were deliberately decided this way; bypassing them costs a lot late
 - **Live updates are Server-Sent Events carrying a version token, published after the
   commit** (Story B-5, `api/app/live.py`). The browser invalidates the query keys it was
   given and refetches through the generated client — the stream never carries a second
-  copy of a table, except boat positions. Publishing inside the transaction makes the
+  copy of a table. Publishing inside the transaction makes the
   subscriber refetch the *old* data and stay stale; that is the one trap. Since issue #100
   the API runs several processes and the hub relays each change to the others over
   Postgres NOTIFY (below, *A matchday's load*).
-- **Races run one at a time, and one service owns their transitions**
-  (`app/services/race_state.py`, Story WL-3). Recall and abandon **clear the race's
-  entries** — that is what makes "unscored" true, because scoring reads `RaceEntry`, never
+- **Races run one at a time, and one service owns their states**
+  (`app/services/race_state.py`, Story WL-2): a *scheduled* race gets no result while
+  another is `running`, an abandoned race has none, and scoring reads `RaceEntry`, never
   `Race.status`. A race that has started once keeps the event frozen (the freeze counts
   `AuditLog` rows, not only the current status).
-- **The tracker belongs to the boat, not the team, and the committee boat is a tracker
-  too** (Stories L-1, L-4). Who sails which boat is what the pairing list says; the
-  committee boat's phone *is* the boat end of the start and finish lines.
-- **One course family: windward/leeward with a leeward gate** (Story L-2) — start line pin
-  to port of the committee boat, port rounding at the windward mark, either gate mark,
-  finish pin left or right. Nothing else is modelled until real data asks for it.
-- **Legs, passings, distance to go and rank are derived, never stored** — the same rule as
-  points. The algorithms sit behind Protocols (`api/app/tracking/`) and are chosen in one
-  place, `default_pipeline()`, so a change can be decided on recorded data (a `compare.py` for that is planned).
 - **A claim is on an event or on a club; the event's or the club's treasurer settles it**
   (Stories F-2, F-3, decision of 2026-10-07, `app/services/expenses.py`). On an event the
   host club pays and those holding a relation *directly* on it (or its series) file; on a
@@ -397,12 +388,10 @@ These points were deliberately decided this way; bypassing them costs a lot late
   answers a stored PNG or JPEG through `respond`) and `web/scripts/check-pictures.mjs` (no
   PNG, JPEG or GIF in `web/public` or `web/src` but the browser's icons, none over 250 KB).
   A crest hosted elsewhere (`Club.logo_url`, from SAP's import) is shown as it comes.
-- **SAP Sailing Analytics: an offline oracle for tracking, the live scoring for 2027,
-  hosted by SAP** (decided 2026-11-01). For **tracking and analytics** it stays an oracle,
-  never our runtime: self-hosting it for six boats is the wrong size (8 GB, MongoDB,
-  RabbitMQ, one maintainer); its recorded Mövenstein dataset and its detectors are used
-  once, locally, to check ours (`docs/PLAN_LIVE_IMPLEMENTATION.md` §2). For **scoring**,
-  SAP runs it for the league, and the 2027 season is scored there; our own scoring stays
+- **SAP Sailing Analytics runs what happens on the water — the races, the tracking and
+  the live scoring — hosted by SAP** (decided 2026-11-01; the site builds none of it).
+  Self-hosting it for six boats is the wrong size (8 GB, MongoDB, RabbitMQ, one
+  maintainer). SAP runs the scoring for the league, and the 2027 season is scored there; our own scoring stays
   for every event not scored on SAP. **Configuration flows to SAP, results flow back** —
   the two directions carry disjoint data, so neither can overwrite the other.
   **DSL→SAP** (Story VA-15): "Send to SAP Sailing", before the first race and again after
@@ -458,7 +447,7 @@ decided all three remedies:
     connection reconnects and tells every local stream to refetch once (it cannot know
     what it missed). Versions count per process; a browser that reconnects elsewhere
     refetches once, which `useLive` does on every reopen anyway. Payloads of 7900 bytes or
-    more stay local (Postgres' limit; only boat positions could, on ice).
+    more stay local (Postgres' limit).
   - **The periodic loops run once** (`app/background.py`): every process tries the
     advisory lock `pg_try_advisory_lock`; the holder runs `sap_scoring.poll` and
     `retention.run`, the others retry every 15 s and take over when the holder's
@@ -469,8 +458,8 @@ decided all three remedies:
   - **The storage's knowledge of S3 keys** (`SBL_S3_CACHE_SECONDS`, 300 s) is per process:
     a process that writes or deletes a key relays `forget`, so a crest uploaded in one
     shows in the others at once.
-  - **`app/jobs.py` stays per process** — only the dev routes and the tracking emulator
-    (on ice) start jobs, never on Compose.
+  - **`app/jobs.py` stays per process** — only the dev routes start jobs, never on
+    Compose.
 
 ### A row opens a page, not a card inside its card (2026-12-23)
 
@@ -605,14 +594,11 @@ screen offers, not a secret (`web/src/lib/helpAudiences.ts`, `web/tests/test_hel
 
 Decided 2026-12-22 (issue #37). The sidebar (`web/src/lib/workspace.ts`) and the routes
 were each right on their own and still disagreed: a manager saw an event's *People*, a
-series' *Race committee & jury*, an event's *Results* and *Trackers* and the door to the
-race control screen, and got a 403 behind each. Where they disagree, CLAUDE.md's
+series' *Race committee & jury* and an event's *Results*, and got a 403 behind each. Where they disagree, CLAUDE.md's
 permission table decides which side moves: *See, write and delete tuples on an object —
-its admin* and *Enter results, run races, trackers — race_officer* say the backend was
-right, so the sidebar narrowed — *People* and *Race committee & jury* for `admin`,
-*Results* and *Trackers* for `admin`/`race_officer` (`RACE_COMMITTEE`). *Race control*
-stays with every organizer, who start and close the day there; only its door to the
-full-screen screen is the race committee's. The check: `test_authorization.py::
+its admin* and *Enter results — race_officer* say the backend was right, so the sidebar
+narrowed — *People* and *Race committee & jury* for `admin`, *Results* for
+`admin`/`race_officer` (`RACE_COMMITTEE`). The check: `test_authorization.py::
 test_a_section_shown_is_a_section_served` asks every person of the authorization world for
 their relations as the sidebar does, reads the declaration, and holds each section's
 routes against their who-may rows; a section declared with `for` and no routes fails
@@ -623,20 +609,6 @@ its `for` — `workspace.ts` imports it, the Python test loads it — so every k
 and a list of club/series/event routes kept beside it. Its section keys are still checked
 against the API's `Section` at compile time; its relation and feature names by
 `web/tests/test_workspace.ts`.
-
-### On ice: the on-the-water part
-
-Decided 2026-12-01 by the owner: the site builds nothing more of the part that happens on
-the water — running races from a screen (Stories WL-1, WL-3: start, recall, finish, the
-count-in) and tracking boats (L-1…L-4: the map, course, passings, live rank, the phone as
-tracker, replay). SAP Sailing does that for the league, and the site connects to it
-(VA-15 sends the configuration, WL-5 takes the results back). The code stays where it is
-(`app/tracking/`, `race_state.py`, the race-control screen), so the work can be taken up
-again; its tests are skipped, not deleted — `api/tests/on_ice.py` (`pytestmark = ON_ICE`
-in each module) and `test.skip` in `e2e/race-control.spec.ts` — and come back by removing
-that line. Not on ice: result entry (WL-2) and penalties (WL-4), which serve events scored
-without SAP; live results for visitors (B-5), fed by SAP's results too; the imports (A-14).
-`docs/PLAN_LIVE_IMPLEMENTATION.md` is the plan to resume from.
 
 ### An AI assistant works with a person's rights: the MCP endpoint (2026-12-23)
 

@@ -64,14 +64,11 @@ from app.models.racing import (
     Boat,
     EventCrew,
     Flight,
-    PreparatoryFlag,
     Race,
     RaceEntry,
-    RaceSignal,
     RaceStatus,
     ResultCode,
 )
-from app.models.tracking import Course, Fix, Mark, Tracker
 from app.models.waiver import WaiverConfirmation, WaiverMethod, WaiverText
 
 __all__ = [
@@ -112,10 +109,6 @@ __all__ = [
     "ExpenseClaim",
     "ClaimStatus",
     "AuditLog",
-    "Course",
-    "Fix",
-    "Mark",
-    "Tracker",
     "AnnouncementIssuer",
     "Base",
     "Boat",
@@ -132,10 +125,8 @@ __all__ = [
     "ExternalId",
     "Flight",
     "ImportRun",
-    "PreparatoryFlag",
     "Race",
     "RaceEntry",
-    "RaceSignal",
     "RaceStatus",
     "ResultCode",
     "Grant",

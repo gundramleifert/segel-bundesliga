@@ -110,8 +110,7 @@ CLUBS: list[tuple[str, str, str, int]] = [
     ("Wir sind Wir e.V.", "WsW", "Sachsen", 2),
 ]
 
-# Name, city, water, and where on the water the boats sail — real coordinates, so the
-# default course (Story L-2) lands on the real lake or fjord on the map.
+# Name, city, water, and where on the water the boats sail — real coordinates.
 VENUES: list[tuple[str, str, str, float, float]] = [
     ("Tutzing", "Tutzing", "Starnberger See", 47.912, 11.298),
     ("Kiel", "Kiel", "Kieler Förde", 54.424, 10.190),
