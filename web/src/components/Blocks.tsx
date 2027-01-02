@@ -1,5 +1,5 @@
 import { Spinner } from "@heroui/react";
-import { useEffect, type HTMLAttributes, type ReactNode } from "react";
+import { useEffect, useRef, useState, type HTMLAttributes, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 import { EventStatus, type EventSummary } from "../api/types";
@@ -184,30 +184,69 @@ export function TwoLine({
   );
 }
 
-/** Results tables are wide. They scroll horizontally in their own box, never the whole
- *  page — the content panel scrolls instead (`.panel-scroll` in `index.css`), so a page
- *  with two wide tables has one horizontal scrollbar rather than two. Vertical scrolling
- *  stays the page's own,
- *  single scrollbar; there is deliberately no sticky table header (see that file for why
- *  one doesn't coexist cleanly with a horizontally-scrolling box here). */
+/** A table, in a box that scrolls sideways when the table is wider than it — never the
+ *  whole page (Story A-10). While it overflows, the edge with more behind it is shaded and
+ *  a line under the table says it scrolls; `sticky` keeps the first one or two columns (a
+ *  rank and a club, a race's number and flight) in place while the rest scrolls under them
+ *  (REVIEW_2027-01 L.12). Sticky columns take the table's surface and the header band's
+ *  tint (`.table-scroll` in `index.css`), so the table's header row must be tinted.
+ *
+ *  The surface stays on the table (`.data-table`), never on this box: a box is sized by
+ *  its container, and a wider table would run off the end of its white (docs/gotchas).
+ *  Vertical scrolling stays the page's own single scrollbar; there is deliberately no
+ *  sticky table header. */
 export function TableFrame({
   children,
-  testId,
+  testId = "table-frame",
+  sticky = 0,
 }: {
   children: ReactNode;
   testId?: string;
+  /** How many leading columns stay in place when the table scrolls sideways. */
+  sticky?: 0 | 1 | 2;
 }) {
+  const { t } = useTranslation();
+  const scroller = useRef<HTMLDivElement>(null);
+  const [edges, setEdges] = useState({ left: false, right: false });
+  useEffect(() => {
+    const el = scroller.current;
+    if (!el) return;
+    const measure = () => {
+      const end = el.scrollWidth - el.clientWidth;
+      const left = el.scrollLeft > 1;
+      const right = el.scrollLeft < end - 1;
+      setEdges((prev) => (prev.left === left && prev.right === right ? prev : { left, right }));
+      // The second sticky column starts where the first ends.
+      if (sticky === 2) {
+        const first = el.querySelector<HTMLElement>("tr > :first-child");
+        el.style.setProperty("--table-sticky-first", `${first?.offsetWidth ?? 0}px`);
+      }
+    };
+    measure();
+    el.addEventListener("scroll", measure, { passive: true });
+    const resized = new ResizeObserver(measure);
+    resized.observe(el);
+    if (el.firstElementChild) resized.observe(el.firstElementChild);
+    return () => {
+      el.removeEventListener("scroll", measure);
+      resized.disconnect();
+    };
+  }, [sticky]);
+  const overflowing = edges.left || edges.right;
   return (
-    <div
-      data-testid={testId ?? "table-frame"}
-      // Deliberately unstyled. The white surface and the rounded outline are on the
-      // **table** (`.data-table` in `index.css`), because this box is sized by the
-      // scrolling panel and a wider table would run off the end of it — which is exactly
-      // the grey band this used to draw. See that rule for why content-sizing this box
-      // instead does not work.
-      className=""
-    >
-      {children}
+    <div data-testid={testId} data-overflowing={overflowing || undefined}>
+      <div className="relative">
+        <div ref={scroller} className="table-scroll" data-sticky={sticky || undefined} data-testid={`${testId}-scroller`}>
+          {children}
+        </div>
+        {edges.left && <div aria-hidden className="table-shade table-shade-start" />}
+        {edges.right && <div aria-hidden className="table-shade table-shade-end" />}
+      </div>
+      {overflowing && (
+        <p className="mt-1 text-right text-xs text-muted" data-testid={`${testId}-scroll-hint`}>
+          {t("table.scrollHint")} <span aria-hidden>→</span>
+        </p>
+      )}
     </div>
   );
 }

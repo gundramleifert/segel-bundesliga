@@ -1,8 +1,7 @@
 # Deutsche Segel-Liga
 
 Website of the **Deutsche Segel-Liga e.V.**, together with the tools that support a matchday:
-pairing lists, race control and result entry by the race committee, a live view for
-spectators, and GPS tracking from participant phones.
+pairing lists, result entry by the race committee, and live results for spectators.
 
 The association runs several series — 1. Liga, 2. Liga, Junioren-Liga, DSL-Pokal — and each
 is configured on its own (teams, boats, flights, scoring). The site is also a **service to
@@ -14,15 +13,15 @@ alone.
 **Public site**
 - Series standings (per series and per matchday), with discards applied
 - Event calendar and event pages: pairing list, results, who sails for each team
-- Live view of a running event, with boats on the water from the phones' GPS
+- Live results of a running event
 - Club pages and sailor pages (a sailor can switch their own profile page off)
 
 **Running events**
 - Create series and events; an event defines its own configuration (teams, boats, flights)
 - Draft, publish, start, finish or call off an event; the first race freezes its setup
 - Pairing lists from a precomputed catalog, printable per event
-- Race control: start sequence, recalls, finishes and result entry from one screen; points
-  are always derived from the raw results, never entered by hand
+- Result entry by the race committee, finish order by taps; points are always derived from
+  the raw results, never entered by hand
 - Name the event's race officers, jury and helpers
 
 **Clubs and sailors**
@@ -173,7 +172,6 @@ One issue per branch and per PR; anything else found along the way becomes a new
 | `docs/components.md` | The frontend's building blocks — read before writing a page |
 | `docs/gotchas/` | Things that surprised someone — read the index before debugging anything odd |
 | `docs/findings.md` | Research findings — external API formats, league format, open questions |
-| `docs/PLAN_LIVE_IMPLEMENTATION.md` | Live data, tracking and race control — the agreed plan |
 | `docs/deploy-server.md` | Running the site on a server (Docker Compose) |
 | `CLAUDE.md` | The detailed engineering reference — domain decisions, permissions, testing and i18n conventions, the issue workflow. Doubles as the instructions file for AI coding assistants working in this repo. |
 

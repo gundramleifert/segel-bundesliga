@@ -25,8 +25,6 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
-  AbandonRaceParams,
-  AdminRaceOut,
   AdminRacesOut,
   AnnouncementIn,
   AnnouncementOut,
@@ -68,10 +66,7 @@ import type {
   ConfidentialityOut,
   ConfirmWaiver,
   CountEventRecipientsParams,
-  CourseIn,
-  CourseOut,
   CrewOut,
-  DefaultCourseIn,
   DevLogin,
   DownloadClubClaimsXlsxParams,
   DownloadPairingPdfParams,
@@ -80,8 +75,6 @@ import type {
   EmailRequest,
   EmailRequest202,
   EmailVerify,
-  EmulateIn,
-  EmulateOut,
   EventAccess,
   EventCreate,
   EventCreateOptions,
@@ -95,8 +88,6 @@ import type {
   FailBody,
   FeedbackIn,
   FeedbackOut,
-  FixBatchIn,
-  FixBatchOut,
   FromCatalogRequest,
   FromUrl,
   GetClubLogoParams,
@@ -150,7 +141,6 @@ import type {
   ListTokenTargetsParams,
   ListUsersParams,
   LiveNowOut,
-  LiveRaceOut,
   MediaBulkFields,
   MediaDeleted,
   MediaDetail,
@@ -219,8 +209,6 @@ import type {
   PublishResult,
   RaceResultsIn,
   RaceResultsOut,
-  RaceSignalIn,
-  RaceStartIn,
   ReadTuplesParams,
   RecipientsOut,
   RegisterAccount202,
@@ -242,14 +230,12 @@ import type {
   SmtpConfigOut,
   SquadOut,
   SquadSetRequest,
-  StartSequence,
   TeamPenaltyIn,
   TeamPenaltyOut,
   TestEmail,
   TestEmailOut,
   TestUserOut,
   TokenOut,
-  TrackerOut,
   TupleInvitation,
   TupleOut,
   TupleWrite,
@@ -2125,7 +2111,7 @@ export const getGetEventAccessUrl = (eventId: number,) => {
 }
 
 /**
- * Story WL-3: the race committee's tools appear on the events a person runs.
+ * Story WL-2: the race committee's tools appear on the events a person runs.
  *
  * A request of its own rather than a field on the event detail: the detail is the same
  * for everyone and cached as such, this answer depends on who asks. Same visibility as
@@ -5032,461 +5018,6 @@ export function useGetAdminRaces<TData = Awaited<ReturnType<typeof getAdminRaces
 
 
 
-export const getStartRaceUrl = (eventId: number,
-    raceId: number,) => {
-
-
-
-
-  return `/api/admin/events/${eventId}/races/${raceId}/start`
-}
-
-/**
- * ``scheduled`` → ``running`` — Story WL-3.
- *
- * Races run one at a time: a second race cannot start while one is on the water
- * (``race-already-running``). The body names the preparatory flag that was flying, which
- * decides what a boat over the line at the start is scored as; ``P`` if left out. A
- * second tap on a running race answers with the race, unchanged.
- * @summary The gun: start a race
- */
-export const startRace = async (eventId: number,
-    raceId: number,
-    raceStartInNull?: RaceStartIn | null, options?: RequestInit): Promise<AdminRaceOut> => {
-
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return http<AdminRaceOut>(getStartRaceUrl(eventId,raceId),
-  {
-    ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(raceStartInNull)
-  }
-);}
-
-
-
-
-
-export const getStartRaceMutationKey = () => ['startRace'] as const;
-
-export const getStartRaceMutationOptions = <TError = ErrorType<ProblemDetails>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof startRace>>, TError,StartRaceMutationVariables, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof startRace>>, TError,StartRaceMutationVariables, TContext> => {
-
-const mutationKey = getStartRaceMutationKey();
-const {mutation: mutationOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof startRace>>, StartRaceMutationVariables> = (props) => {
-          const {eventId,raceId,data} = props ?? {};
-
-          return  startRace(eventId,raceId,data,)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type StartRaceMutationResult = NonNullable<Awaited<ReturnType<typeof startRace>>>
-    export type StartRaceMutationBody = BodyType<RaceStartIn | null> | undefined
-    export type StartRaceMutationError = ErrorType<ProblemDetails>
-    export type StartRaceMutationVariables = {eventId: number;raceId: number;data?: BodyType<RaceStartIn | null>}
-
-    /**
- * @summary The gun: start a race
- */
-export const useStartRace = <TError = ErrorType<ProblemDetails>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof startRace>>, TError,StartRaceMutationVariables, TContext>, }
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof startRace>>,
-        TError,
-        StartRaceMutationVariables,
-        TContext
-      > => {
-      return useMutation(getStartRaceMutationOptions(options), queryClient);
-    }
-
-export const getRecallRaceUrl = (eventId: number,
-    raceId: number,) => {
-
-
-
-
-  return `/api/admin/events/${eventId}/races/${raceId}/recall`
-}
-
-/**
- * ``running`` → ``scheduled``, with every boat's result cleared — Story WL-3.
- *
- * The start stays on record (an audit row), so the event's configuration stays frozen
- * even if this was the day's first race.
- * @summary First Substitute: general recall
- */
-export const recallRace = async (eventId: number,
-    raceId: number, options?: RequestInit): Promise<AdminRaceOut> => {
-
-  return http<AdminRaceOut>(getRecallRaceUrl(eventId,raceId),
-  {
-    ...options,
-    method: 'POST'
-
-
-  }
-);}
-
-
-
-
-
-export const getRecallRaceMutationKey = () => ['recallRace'] as const;
-
-export const getRecallRaceMutationOptions = <TError = ErrorType<ProblemDetails>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof recallRace>>, TError,RecallRaceMutationVariables, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof recallRace>>, TError,RecallRaceMutationVariables, TContext> => {
-
-const mutationKey = getRecallRaceMutationKey();
-const {mutation: mutationOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof recallRace>>, RecallRaceMutationVariables> = (props) => {
-          const {eventId,raceId} = props ?? {};
-
-          return  recallRace(eventId,raceId,)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type RecallRaceMutationResult = NonNullable<Awaited<ReturnType<typeof recallRace>>>
-
-    export type RecallRaceMutationError = ErrorType<ProblemDetails>
-    export type RecallRaceMutationVariables = {eventId: number;raceId: number}
-
-    /**
- * @summary First Substitute: general recall
- */
-export const useRecallRace = <TError = ErrorType<ProblemDetails>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof recallRace>>, TError,RecallRaceMutationVariables, TContext>, }
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof recallRace>>,
-        TError,
-        RecallRaceMutationVariables,
-        TContext
-      > => {
-      return useMutation(getRecallRaceMutationOptions(options), queryClient);
-    }
-
-export const getAbandonRaceUrl = (eventId: number,
-    raceId: number,
-    params?: AbandonRaceParams,) => {
-  const normalizedParams = new URLSearchParams();
-
-  Object.entries(params || {}).forEach(([key, value]) => {
-
-    if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : String(value))
-    }
-  });
-
-  const stringifiedParams = normalizedParams.toString();
-
-  return stringifiedParams.length > 0 ? `/api/admin/events/${eventId}/races/${raceId}/abandon?${stringifiedParams}` : `/api/admin/events/${eventId}/races/${raceId}/abandon`
-}
-
-/**
- * ``running`` → ``scheduled`` (resail) or ``abandoned`` — Story WL-3.
- *
- * Either way every boat's result is cleared, which is what makes an abandoned race
- * score nothing: scoring reads the entries, never the status.
- * @summary N: abandon a race
- */
-export const abandonRace = async (eventId: number,
-    raceId: number,
-    params?: AbandonRaceParams, options?: RequestInit): Promise<AdminRaceOut> => {
-
-  return http<AdminRaceOut>(getAbandonRaceUrl(eventId,raceId,params),
-  {
-    ...options,
-    method: 'POST'
-
-
-  }
-);}
-
-
-
-
-
-export const getAbandonRaceMutationKey = () => ['abandonRace'] as const;
-
-export const getAbandonRaceMutationOptions = <TError = ErrorType<ProblemDetails>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof abandonRace>>, TError,AbandonRaceMutationVariables, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof abandonRace>>, TError,AbandonRaceMutationVariables, TContext> => {
-
-const mutationKey = getAbandonRaceMutationKey();
-const {mutation: mutationOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof abandonRace>>, AbandonRaceMutationVariables> = (props) => {
-          const {eventId,raceId,params} = props ?? {};
-
-          return  abandonRace(eventId,raceId,params,)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type AbandonRaceMutationResult = NonNullable<Awaited<ReturnType<typeof abandonRace>>>
-
-    export type AbandonRaceMutationError = ErrorType<ProblemDetails>
-    export type AbandonRaceMutationVariables = {eventId: number;raceId: number;params?: AbandonRaceParams}
-
-    /**
- * @summary N: abandon a race
- */
-export const useAbandonRace = <TError = ErrorType<ProblemDetails>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof abandonRace>>, TError,AbandonRaceMutationVariables, TContext>, }
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof abandonRace>>,
-        TError,
-        AbandonRaceMutationVariables,
-        TContext
-      > => {
-      return useMutation(getAbandonRaceMutationOptions(options), queryClient);
-    }
-
-export const getSetRaceSignalUrl = (eventId: number,
-    raceId: number,) => {
-
-
-
-
-  return `/api/admin/events/${eventId}/races/${raceId}/signal`
-}
-
-/**
- * The flag currently on the mast — Story WL-3.
- *
- * AP (postponed) only while the race is ``scheduled``; X (individual recall) and S
- * (shortened course) only while it is ``running``. One at a time; ``null`` hauls it down.
- * @summary Hoist or haul down a displayed signal (AP, X, S)
- */
-export const setRaceSignal = async (eventId: number,
-    raceId: number,
-    raceSignalIn: RaceSignalIn, options?: RequestInit): Promise<AdminRaceOut> => {
-
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return http<AdminRaceOut>(getSetRaceSignalUrl(eventId,raceId),
-  {
-    ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(raceSignalIn)
-  }
-);}
-
-
-
-
-
-export const getSetRaceSignalMutationKey = () => ['setRaceSignal'] as const;
-
-export const getSetRaceSignalMutationOptions = <TError = ErrorType<ProblemDetails>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setRaceSignal>>, TError,SetRaceSignalMutationVariables, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof setRaceSignal>>, TError,SetRaceSignalMutationVariables, TContext> => {
-
-const mutationKey = getSetRaceSignalMutationKey();
-const {mutation: mutationOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof setRaceSignal>>, SetRaceSignalMutationVariables> = (props) => {
-          const {eventId,raceId,data} = props ?? {};
-
-          return  setRaceSignal(eventId,raceId,data,)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type SetRaceSignalMutationResult = NonNullable<Awaited<ReturnType<typeof setRaceSignal>>>
-    export type SetRaceSignalMutationBody = BodyType<RaceSignalIn>
-    export type SetRaceSignalMutationError = ErrorType<ProblemDetails>
-    export type SetRaceSignalMutationVariables = {eventId: number;raceId: number;data: BodyType<RaceSignalIn>}
-
-    /**
- * @summary Hoist or haul down a displayed signal (AP, X, S)
- */
-export const useSetRaceSignal = <TError = ErrorType<ProblemDetails>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setRaceSignal>>, TError,SetRaceSignalMutationVariables, TContext>, }
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof setRaceSignal>>,
-        TError,
-        SetRaceSignalMutationVariables,
-        TContext
-      > => {
-      return useMutation(getSetRaceSignalMutationOptions(options), queryClient);
-    }
-
-export const getStoreStartSequenceUrl = (eventId: number,
-    raceId: number,) => {
-
-
-
-
-  return `/api/admin/events/${eventId}/races/${raceId}/sequence`
-}
-
-/**
- * Stories WL-3 and B-5: the committee's screen sends its start sequence whenever it
- * changes — ``null`` when nothing is armed — so spectators see the flags and the
- * countdown. The phone runs the sequence; the server only passes it on.
- * @summary Store the start sequence the race committee runs
- */
-export const storeStartSequence = async (eventId: number,
-    raceId: number,
-    startSequenceNull?: StartSequence | null, options?: RequestInit): Promise<AdminRaceOut> => {
-
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return http<AdminRaceOut>(getStoreStartSequenceUrl(eventId,raceId),
-  {
-    ...options,
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(startSequenceNull)
-  }
-);}
-
-
-
-
-
-export const getStoreStartSequenceMutationKey = () => ['storeStartSequence'] as const;
-
-export const getStoreStartSequenceMutationOptions = <TError = ErrorType<ProblemDetails>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof storeStartSequence>>, TError,StoreStartSequenceMutationVariables, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof storeStartSequence>>, TError,StoreStartSequenceMutationVariables, TContext> => {
-
-const mutationKey = getStoreStartSequenceMutationKey();
-const {mutation: mutationOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof storeStartSequence>>, StoreStartSequenceMutationVariables> = (props) => {
-          const {eventId,raceId,data} = props ?? {};
-
-          return  storeStartSequence(eventId,raceId,data,)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type StoreStartSequenceMutationResult = NonNullable<Awaited<ReturnType<typeof storeStartSequence>>>
-    export type StoreStartSequenceMutationBody = BodyType<StartSequence | null> | undefined
-    export type StoreStartSequenceMutationError = ErrorType<ProblemDetails>
-    export type StoreStartSequenceMutationVariables = {eventId: number;raceId: number;data?: BodyType<StartSequence | null>}
-
-    /**
- * @summary Store the start sequence the race committee runs
- */
-export const useStoreStartSequence = <TError = ErrorType<ProblemDetails>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof storeStartSequence>>, TError,StoreStartSequenceMutationVariables, TContext>, }
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof storeStartSequence>>,
-        TError,
-        StoreStartSequenceMutationVariables,
-        TContext
-      > => {
-      return useMutation(getStoreStartSequenceMutationOptions(options), queryClient);
-    }
-
 export const getPutRaceResultUrl = (eventId: number,
     raceId: number,) => {
 
@@ -5507,7 +5038,7 @@ export const getPutRaceResultUrl = (eventId: number,
  * A boat not mentioned in ``results`` keeps its current result — this also allows
  * fixing a single entry after a protest without resubmitting the whole race.
  *
- * Two refusals come from the race state machine (Story WL-3, ``services/race_state.py``):
+ * Two refusals come from the race's state (``services/race_state.py``):
  * an ``abandoned`` race takes no result, and a ``scheduled`` race takes none while another
  * race is running. A ``finished`` race is always correctable — the protest case.
  * @summary Enter or correct a race's result
@@ -10128,7 +9659,7 @@ export const getListClubPeopleUrl = (clubId: number,
 }
 
 /**
- * *Club › People* (#45, `docs/PLAN_PEOPLE.md` §4): one page of the club's people,
+ * *Club › People* (#45, `docs/concepts.md`): one page of the club's people,
  * searched, filtered and sorted on the server (Story A-13).
  *
  * The club's organizers — and the site's admin — see everyone with a row here, the
@@ -13430,7 +12961,7 @@ export const getLinkGuardianUrl = (personId: number,) => {
 }
 
 /**
- * Story V-13: writes `user:guardian:sailor` for an existing account, by email.
+ * Story V-13: writes `user:guardian:person` for an existing account, by email.
  * @summary Link a parent to a person
  */
 export const linkGuardian = async (personId: number,
@@ -19370,587 +18901,6 @@ export function useDownloadClubClaimsXlsx<TData = Awaited<ReturnType<typeof down
 
 
 
-export const getPostFixesUrl = () => {
-
-
-
-
-  return `/api/track/fixes`
-}
-
-/**
- * What a phone on a boat sends every few seconds (Story L-4), and what the emulator
- * sends. Idempotent: a retried batch stores nothing twice and is not an error.
- * @summary Post a batch of fixes
- */
-export const postFixes = async (fixBatchIn: FixBatchIn, options?: RequestInit): Promise<FixBatchOut> => {
-
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return http<FixBatchOut>(getPostFixesUrl(),
-  {
-    ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(fixBatchIn)
-  }
-);}
-
-
-
-
-
-export const getPostFixesMutationKey = () => ['postFixes'] as const;
-
-export const getPostFixesMutationOptions = <TError = ErrorType<ProblemDetails>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postFixes>>, TError,PostFixesMutationVariables, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof postFixes>>, TError,PostFixesMutationVariables, TContext> => {
-
-const mutationKey = getPostFixesMutationKey();
-const {mutation: mutationOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postFixes>>, PostFixesMutationVariables> = (props) => {
-          const {data} = props ?? {};
-
-          return  postFixes(data,)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type PostFixesMutationResult = NonNullable<Awaited<ReturnType<typeof postFixes>>>
-    export type PostFixesMutationBody = BodyType<FixBatchIn>
-    export type PostFixesMutationError = ErrorType<ProblemDetails>
-    export type PostFixesMutationVariables = {data: BodyType<FixBatchIn>}
-
-    /**
- * @summary Post a batch of fixes
- */
-export const usePostFixes = <TError = ErrorType<ProblemDetails>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postFixes>>, TError,PostFixesMutationVariables, TContext>, }
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof postFixes>>,
-        TError,
-        PostFixesMutationVariables,
-        TContext
-      > => {
-      return useMutation(getPostFixesMutationOptions(options), queryClient);
-    }
-
-export const getGetEventLiveUrl = (eventId: number,) => {
-
-
-
-
-  return `/api/events/${eventId}/live`
-}
-
-/**
- * The course, the running race, every boat's position, speed, leg and rank — Story L-1.
- *
- * Published events only, by the public router's own predicate; a draft answers 404 here
- * exactly as it does everywhere else.
- * @summary The boats now
- */
-export const getEventLive = async (eventId: number, options?: RequestInit): Promise<LiveRaceOut> => {
-
-  return http<LiveRaceOut>(getGetEventLiveUrl(eventId),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-);}
-
-
-
-
-
-export const getGetEventLiveQueryKey = (eventId: number,) => {
-    return [
-    `/api/events/${eventId}/live`
-    ] as const;
-    }
-
-
-export const getGetEventLiveQueryOptions = <TData = Awaited<ReturnType<typeof getEventLive>>, TError = ErrorType<ProblemDetails>>(eventId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getEventLive>>, TError, TData>>, }
-) => {
-
-const {query: queryOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getGetEventLiveQueryKey(eventId);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getEventLive>>> = ({ signal }) => getEventLive(eventId, { signal });
-
-
-
-
-
-   return  { queryKey, queryFn, enabled: eventId !== null && eventId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getEventLive>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type GetEventLiveQueryResult = NonNullable<Awaited<ReturnType<typeof getEventLive>>>
-export type GetEventLiveQueryError = ErrorType<ProblemDetails>
-
-
-export function useGetEventLive<TData = Awaited<ReturnType<typeof getEventLive>>, TError = ErrorType<ProblemDetails>>(
- eventId: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getEventLive>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof getEventLive>>,
-          TError,
-          Awaited<ReturnType<typeof getEventLive>>
-        > , 'initialData'
-      >, }
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetEventLive<TData = Awaited<ReturnType<typeof getEventLive>>, TError = ErrorType<ProblemDetails>>(
- eventId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getEventLive>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof getEventLive>>,
-          TError,
-          Awaited<ReturnType<typeof getEventLive>>
-        > , 'initialData'
-      >, }
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetEventLive<TData = Awaited<ReturnType<typeof getEventLive>>, TError = ErrorType<ProblemDetails>>(
- eventId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getEventLive>>, TError, TData>>, }
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary The boats now
- */
-
-export function useGetEventLive<TData = Awaited<ReturnType<typeof getEventLive>>, TError = ErrorType<ProblemDetails>>(
- eventId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getEventLive>>, TError, TData>>, }
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getGetEventLiveQueryOptions(eventId,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-
-export const getGetEventCourseUrl = (eventId: number,) => {
-
-
-
-
-  return `/api/admin/events/${eventId}/course`
-}
-
-/**
- * @summary The course as laid
- */
-export const getEventCourse = async (eventId: number, options?: RequestInit): Promise<CourseOut> => {
-
-  return http<CourseOut>(getGetEventCourseUrl(eventId),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-);}
-
-
-
-
-
-export const getGetEventCourseQueryKey = (eventId: number,) => {
-    return [
-    `/api/admin/events/${eventId}/course`
-    ] as const;
-    }
-
-
-export const getGetEventCourseQueryOptions = <TData = Awaited<ReturnType<typeof getEventCourse>>, TError = ErrorType<ProblemDetails>>(eventId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getEventCourse>>, TError, TData>>, }
-) => {
-
-const {query: queryOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getGetEventCourseQueryKey(eventId);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getEventCourse>>> = ({ signal }) => getEventCourse(eventId, { signal });
-
-
-
-
-
-   return  { queryKey, queryFn, enabled: eventId !== null && eventId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getEventCourse>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type GetEventCourseQueryResult = NonNullable<Awaited<ReturnType<typeof getEventCourse>>>
-export type GetEventCourseQueryError = ErrorType<ProblemDetails>
-
-
-export function useGetEventCourse<TData = Awaited<ReturnType<typeof getEventCourse>>, TError = ErrorType<ProblemDetails>>(
- eventId: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getEventCourse>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof getEventCourse>>,
-          TError,
-          Awaited<ReturnType<typeof getEventCourse>>
-        > , 'initialData'
-      >, }
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetEventCourse<TData = Awaited<ReturnType<typeof getEventCourse>>, TError = ErrorType<ProblemDetails>>(
- eventId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getEventCourse>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof getEventCourse>>,
-          TError,
-          Awaited<ReturnType<typeof getEventCourse>>
-        > , 'initialData'
-      >, }
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetEventCourse<TData = Awaited<ReturnType<typeof getEventCourse>>, TError = ErrorType<ProblemDetails>>(
- eventId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getEventCourse>>, TError, TData>>, }
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary The course as laid
- */
-
-export function useGetEventCourse<TData = Awaited<ReturnType<typeof getEventCourse>>, TError = ErrorType<ProblemDetails>>(
- eventId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getEventCourse>>, TError, TData>>, }
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getGetEventCourseQueryOptions(eventId,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-
-export const getLayEventCourseUrl = (eventId: number,) => {
-
-
-
-
-  return `/api/admin/events/${eventId}/course`
-}
-
-/**
- * Six marks as the committee set them. A re-lay is a new course; races already
- * started keep the one they were started on.
- * @summary Lay the course
- */
-export const layEventCourse = async (eventId: number,
-    courseIn: CourseIn, options?: RequestInit): Promise<CourseOut> => {
-
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return http<CourseOut>(getLayEventCourseUrl(eventId),
-  {
-    ...options,
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(courseIn)
-  }
-);}
-
-
-
-
-
-export const getLayEventCourseMutationKey = () => ['layEventCourse'] as const;
-
-export const getLayEventCourseMutationOptions = <TError = ErrorType<ProblemDetails>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof layEventCourse>>, TError,LayEventCourseMutationVariables, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof layEventCourse>>, TError,LayEventCourseMutationVariables, TContext> => {
-
-const mutationKey = getLayEventCourseMutationKey();
-const {mutation: mutationOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof layEventCourse>>, LayEventCourseMutationVariables> = (props) => {
-          const {eventId,data} = props ?? {};
-
-          return  layEventCourse(eventId,data,)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type LayEventCourseMutationResult = NonNullable<Awaited<ReturnType<typeof layEventCourse>>>
-    export type LayEventCourseMutationBody = BodyType<CourseIn>
-    export type LayEventCourseMutationError = ErrorType<ProblemDetails>
-    export type LayEventCourseMutationVariables = {eventId: number;data: BodyType<CourseIn>}
-
-    /**
- * @summary Lay the course
- */
-export const useLayEventCourse = <TError = ErrorType<ProblemDetails>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof layEventCourse>>, TError,LayEventCourseMutationVariables, TContext>, }
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof layEventCourse>>,
-        TError,
-        LayEventCourseMutationVariables,
-        TContext
-      > => {
-      return useMutation(getLayEventCourseMutationOptions(options), queryClient);
-    }
-
-export const getLayDefaultEventCourseUrl = (eventId: number,) => {
-
-
-
-
-  return `/api/admin/events/${eventId}/course/default`
-}
-
-/**
- * A windward/leeward course around the venue (or the given point), square to the
- * given wind — the emulator's course, and a committee's starting point to drag from.
- * @summary Lay the textbook course here
- */
-export const layDefaultEventCourse = async (eventId: number,
-    defaultCourseInNull?: DefaultCourseIn | null, options?: RequestInit): Promise<CourseOut> => {
-
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return http<CourseOut>(getLayDefaultEventCourseUrl(eventId),
-  {
-    ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(defaultCourseInNull)
-  }
-);}
-
-
-
-
-
-export const getLayDefaultEventCourseMutationKey = () => ['layDefaultEventCourse'] as const;
-
-export const getLayDefaultEventCourseMutationOptions = <TError = ErrorType<ProblemDetails>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof layDefaultEventCourse>>, TError,LayDefaultEventCourseMutationVariables, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof layDefaultEventCourse>>, TError,LayDefaultEventCourseMutationVariables, TContext> => {
-
-const mutationKey = getLayDefaultEventCourseMutationKey();
-const {mutation: mutationOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof layDefaultEventCourse>>, LayDefaultEventCourseMutationVariables> = (props) => {
-          const {eventId,data} = props ?? {};
-
-          return  layDefaultEventCourse(eventId,data,)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type LayDefaultEventCourseMutationResult = NonNullable<Awaited<ReturnType<typeof layDefaultEventCourse>>>
-    export type LayDefaultEventCourseMutationBody = BodyType<DefaultCourseIn | null> | undefined
-    export type LayDefaultEventCourseMutationError = ErrorType<ProblemDetails>
-    export type LayDefaultEventCourseMutationVariables = {eventId: number;data?: BodyType<DefaultCourseIn | null>}
-
-    /**
- * @summary Lay the textbook course here
- */
-export const useLayDefaultEventCourse = <TError = ErrorType<ProblemDetails>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof layDefaultEventCourse>>, TError,LayDefaultEventCourseMutationVariables, TContext>, }
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof layDefaultEventCourse>>,
-        TError,
-        LayDefaultEventCourseMutationVariables,
-        TContext
-      > => {
-      return useMutation(getLayDefaultEventCourseMutationOptions(options), queryClient);
-    }
-
-export const getListEventTrackersUrl = (eventId: number,) => {
-
-
-
-
-  return `/api/admin/events/${eventId}/trackers`
-}
-
-/**
- * One per boat plus the committee boat, issued on first call. The tokens are what a
- * phone sends with every batch; show them as QR codes, never type them.
- * @summary The event's trackers
- */
-export const listEventTrackers = async (eventId: number, options?: RequestInit): Promise<TrackerOut[]> => {
-
-  return http<TrackerOut[]>(getListEventTrackersUrl(eventId),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-);}
-
-
-
-
-
-export const getListEventTrackersQueryKey = (eventId: number,) => {
-    return [
-    `/api/admin/events/${eventId}/trackers`
-    ] as const;
-    }
-
-
-export const getListEventTrackersQueryOptions = <TData = Awaited<ReturnType<typeof listEventTrackers>>, TError = ErrorType<ProblemDetails>>(eventId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listEventTrackers>>, TError, TData>>, }
-) => {
-
-const {query: queryOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getListEventTrackersQueryKey(eventId);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof listEventTrackers>>> = ({ signal }) => listEventTrackers(eventId, { signal });
-
-
-
-
-
-   return  { queryKey, queryFn, enabled: eventId !== null && eventId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listEventTrackers>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type ListEventTrackersQueryResult = NonNullable<Awaited<ReturnType<typeof listEventTrackers>>>
-export type ListEventTrackersQueryError = ErrorType<ProblemDetails>
-
-
-export function useListEventTrackers<TData = Awaited<ReturnType<typeof listEventTrackers>>, TError = ErrorType<ProblemDetails>>(
- eventId: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listEventTrackers>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof listEventTrackers>>,
-          TError,
-          Awaited<ReturnType<typeof listEventTrackers>>
-        > , 'initialData'
-      >, }
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useListEventTrackers<TData = Awaited<ReturnType<typeof listEventTrackers>>, TError = ErrorType<ProblemDetails>>(
- eventId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listEventTrackers>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof listEventTrackers>>,
-          TError,
-          Awaited<ReturnType<typeof listEventTrackers>>
-        > , 'initialData'
-      >, }
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useListEventTrackers<TData = Awaited<ReturnType<typeof listEventTrackers>>, TError = ErrorType<ProblemDetails>>(
- eventId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listEventTrackers>>, TError, TData>>, }
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary The event's trackers
- */
-
-export function useListEventTrackers<TData = Awaited<ReturnType<typeof listEventTrackers>>, TError = ErrorType<ProblemDetails>>(
- eventId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listEventTrackers>>, TError, TData>>, }
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getListEventTrackersQueryOptions(eventId,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-
 export const getListPostsUrl = (params?: ListPostsParams,) => {
   const normalizedParams = new URLSearchParams();
 
@@ -22932,6 +21882,211 @@ export function useGetSitemap<TData = Awaited<ReturnType<typeof getSitemap>>, TE
 
 
 
+export const getGetSecurityTxtUrl = () => {
+
+
+
+
+  return `/.well-known/security.txt`
+}
+
+/**
+ * ``SBL_SECURITY_CONTACT``; without one there is no file (404) — never an address
+ * made up.
+ * @summary Whom to tell about a security problem (RFC 9116)
+ */
+export const getSecurityTxt = async ( options?: RequestInit): Promise<string> => {
+
+  return http<string>(getGetSecurityTxtUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetSecurityTxtQueryKey = () => {
+    return [
+    `/.well-known/security.txt`
+    ] as const;
+    }
+
+
+export const getGetSecurityTxtQueryOptions = <TData = Awaited<ReturnType<typeof getSecurityTxt>>, TError = ErrorType<ProblemDetails>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSecurityTxt>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetSecurityTxtQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getSecurityTxt>>> = ({ signal }) => getSecurityTxt({ signal });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getSecurityTxt>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetSecurityTxtQueryResult = NonNullable<Awaited<ReturnType<typeof getSecurityTxt>>>
+export type GetSecurityTxtQueryError = ErrorType<ProblemDetails>
+
+
+export function useGetSecurityTxt<TData = Awaited<ReturnType<typeof getSecurityTxt>>, TError = ErrorType<ProblemDetails>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSecurityTxt>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getSecurityTxt>>,
+          TError,
+          Awaited<ReturnType<typeof getSecurityTxt>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetSecurityTxt<TData = Awaited<ReturnType<typeof getSecurityTxt>>, TError = ErrorType<ProblemDetails>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSecurityTxt>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getSecurityTxt>>,
+          TError,
+          Awaited<ReturnType<typeof getSecurityTxt>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetSecurityTxt<TData = Awaited<ReturnType<typeof getSecurityTxt>>, TError = ErrorType<ProblemDetails>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSecurityTxt>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Whom to tell about a security problem (RFC 9116)
+ */
+
+export function useGetSecurityTxt<TData = Awaited<ReturnType<typeof getSecurityTxt>>, TError = ErrorType<ProblemDetails>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSecurityTxt>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetSecurityTxtQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetManifestUrl = () => {
+
+
+
+
+  return `/manifest.webmanifest`
+}
+
+/**
+ * The site's name from the configuration, the icons the SPA ships.
+ * @summary The site as a web app (name and icons)
+ */
+export const getManifest = async ( options?: RequestInit): Promise<unknown> => {
+
+  return http<unknown>(getGetManifestUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetManifestQueryKey = () => {
+    return [
+    `/manifest.webmanifest`
+    ] as const;
+    }
+
+
+export const getGetManifestQueryOptions = <TData = Awaited<ReturnType<typeof getManifest>>, TError = ErrorType<ProblemDetails>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getManifest>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetManifestQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getManifest>>> = ({ signal }) => getManifest({ signal });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getManifest>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetManifestQueryResult = NonNullable<Awaited<ReturnType<typeof getManifest>>>
+export type GetManifestQueryError = ErrorType<ProblemDetails>
+
+
+export function useGetManifest<TData = Awaited<ReturnType<typeof getManifest>>, TError = ErrorType<ProblemDetails>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getManifest>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getManifest>>,
+          TError,
+          Awaited<ReturnType<typeof getManifest>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetManifest<TData = Awaited<ReturnType<typeof getManifest>>, TError = ErrorType<ProblemDetails>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getManifest>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getManifest>>,
+          TError,
+          Awaited<ReturnType<typeof getManifest>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetManifest<TData = Awaited<ReturnType<typeof getManifest>>, TError = ErrorType<ProblemDetails>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getManifest>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary The site as a web app (name and icons)
+ */
+
+export function useGetManifest<TData = Awaited<ReturnType<typeof getManifest>>, TError = ErrorType<ProblemDetails>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getManifest>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetManifestQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
 export const getListTestUsersUrl = () => {
 
 
@@ -23429,99 +22584,6 @@ export function useNetworkProbe<TData = Awaited<ReturnType<typeof networkProbe>>
 
 
 
-
-export const getStartEmulationUrl = () => {
-
-
-
-
-  return `/api/dev/emulate`
-}
-
-/**
- * Lays the default course if none is laid, issues trackers, starts the current race,
- * streams emulated fixes through the real ingest path, and enters the finish order when
- * every boat is home — the whole race on the map, without a boat on the water.
- *
- * Development only, like everything under ``/api/dev``: it writes results.
- * @summary Simulate the current race
- */
-export const startEmulation = async (emulateIn: EmulateIn, options?: RequestInit): Promise<EmulateOut> => {
-
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return http<EmulateOut>(getStartEmulationUrl(),
-  {
-    ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(emulateIn)
-  }
-);}
-
-
-
-
-
-export const getStartEmulationMutationKey = () => ['startEmulation'] as const;
-
-export const getStartEmulationMutationOptions = <TError = ErrorType<ProblemDetails>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof startEmulation>>, TError,StartEmulationMutationVariables, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof startEmulation>>, TError,StartEmulationMutationVariables, TContext> => {
-
-const mutationKey = getStartEmulationMutationKey();
-const {mutation: mutationOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof startEmulation>>, StartEmulationMutationVariables> = (props) => {
-          const {data} = props ?? {};
-
-          return  startEmulation(data,)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type StartEmulationMutationResult = NonNullable<Awaited<ReturnType<typeof startEmulation>>>
-    export type StartEmulationMutationBody = BodyType<EmulateIn>
-    export type StartEmulationMutationError = ErrorType<ProblemDetails>
-    export type StartEmulationMutationVariables = {data: BodyType<EmulateIn>}
-
-    /**
- * @summary Simulate the current race
- */
-export const useStartEmulation = <TError = ErrorType<ProblemDetails>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof startEmulation>>, TError,StartEmulationMutationVariables, TContext>, }
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof startEmulation>>,
-        TError,
-        StartEmulationMutationVariables,
-        TContext
-      > => {
-      return useMutation(getStartEmulationMutationOptions(options), queryClient);
-    }
 
 export const getPracticeSeasonUrl = (params?: PracticeSeasonParams,) => {
   const normalizedParams = new URLSearchParams();

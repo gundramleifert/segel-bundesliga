@@ -17,8 +17,8 @@ x-logging: &capped-log
     max-size: 10m
     max-file: "3"
 
-# The API's settings: .env as it is (every SBL_* of api/app/config.py may go there, the
-# tracking constants included), plus what the stack decides itself and the secrets, which
+# The API's settings: .env as it is (every SBL_* of api/app/config.py may go
+# there), plus what the stack decides itself and the secrets, which
 # compose.sh hands over as environment from secrets.sops.env rather than as a file.
 x-api: &api
   build:
@@ -124,8 +124,10 @@ services:
       SBL_FEATURES: ${SBL_FEATURES:-}
     logging:
       driver: journald
+    # The host's loopback unless set: the TLS proxy on the host talks to it
+    # (docs/deploy-server.md § HTTPS in front); REVIEW_2027-01 B.13.
     ports:
-      - "${WEB_PORT:-8080}:80"
+      - "${WEB_PORT:-127.0.0.1:8080}:80"
     depends_on:
       api:
         condition: service_healthy
@@ -161,7 +163,7 @@ services:
     volumes:
       - storage-data:/data
     ports:
-      - "${S3_PORT:-8333}:8333"
+      - "${S3_PORT:-127.0.0.1:8333}:8333"
     healthcheck:
       test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8333/healthz"]
       interval: 10s

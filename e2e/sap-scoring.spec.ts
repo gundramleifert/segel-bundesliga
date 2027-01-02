@@ -75,6 +75,5 @@ describeStory("VA-14/VA-15/WL-5: an act is scored on SAP Sailing", () => {
     // Race day: our race control steps aside for SAP's Race Manager app.
     await page.goto(`/me/event/${act.id}/race-control`);
     await expect(page.getByTestId("me-event-race-control-on-sap")).toBeVisible();
-    await expect(page.getByTestId("me-event-race-control-screen")).toHaveCount(0);
   });
 });

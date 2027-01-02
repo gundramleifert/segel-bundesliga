@@ -117,6 +117,47 @@ describeStory("B-1/B-14: as a fan I see the series standings", () => {
     await expect(table.getByTestId("site-standings-legend")).toContainText("Requalification");
   });
 
+  test("a table wider than a phone says it scrolls, and keeps rank and club in place", async ({ page }) => {
+    // REVIEW_2027-01 L.12: the table scrolled without a hint and took the clubs with it.
+    await page.setViewportSize({ width: 390, height: 800 });
+    await page.goto(STANDINGS);
+    await expect(firstLiga(page)).toHaveCount(18);
+    const frame = page.getByTestId("site-standings-dsbl-1-2026").getByTestId("site-standings-table-frame");
+    await expect(frame).toHaveAttribute("data-overflowing", "true");
+    await expect(frame.getByTestId("site-standings-table-frame-scroll-hint")).toBeVisible();
+
+    const club = firstLiga(page).first().locator("td").nth(1);
+    const before = (await club.boundingBox())!;
+    await frame.getByTestId("site-standings-table-frame-scroller").evaluate((el) => (el.scrollLeft = el.scrollWidth));
+    await expect.poll(async () => Math.abs((await club.boundingBox())!.x - before.x)).toBeLessThan(3);
+    await expect(club).toBeInViewport();
+  });
+
+  test("another year of the archive keeps the table on screen, dimmed, until it arrives", async ({ page }) => {
+    // REVIEW_2027-01 F.15: the page went blank while the other year loaded. The seed has
+    // one year of the 1. Liga, so the answer names a second one, and that year's request is
+    // held until the table was seen to stay — then answered with this year's data.
+    let release!: () => void;
+    const held = new Promise<void>((resolve) => (release = resolve));
+    await page.route(/\/api\/leagues\/1-liga$/, async (route) => {
+      const response = await route.fetch();
+      const season = (await response.json()) as { years: number[] };
+      await route.fulfill({ response, json: { ...season, years: [...new Set([...season.years, 2025])] } });
+    });
+    await page.route(/\/api\/leagues\/1-liga\?year=2025$/, async (route) => {
+      await held;
+      await route.fulfill({ response: await route.fetch({ url: route.request().url().replace(/\?year=2025$/, "") }) });
+    });
+    await page.goto(STANDINGS);
+    await expect(firstLiga(page)).toHaveCount(18);
+    await page.getByTestId("site-standings-archive-2025").click();
+    await expect(page).toHaveURL(/\/1-liga\/2025\/standings$/);
+    await expect(page.getByTestId("site-depth-content")).toHaveAttribute("aria-busy", "true");
+    await expect(firstLiga(page)).toHaveCount(18);
+    release();
+    await expect(page.getByTestId("site-depth-content")).toHaveAttribute("aria-busy", "false");
+  });
+
   test("a series in no league keeps its own page", async ({ page }) => {
     // The Sailing Champions League of the seed is in no league, so there is no league
     // page to send it to (Story B-16).
@@ -343,6 +384,41 @@ describeStory("B-13: one row of navigation names the leagues", () => {
     await expect(page.getByTestId("site-season-act").first()).toBeVisible();
     await follow(page, "league-junioren-liga");
     await expect(page).toHaveURL(/\/junioren-liga$/);
+  });
+
+  test("a page asks for its own league's year, the footer for the others only when near", async ({ page }) => {
+    // REVIEW_2027-01 L.9: every page used to fetch all four `/api/leagues/{slug}` for the
+    // footer's next acts, whether anyone scrolled down to them or not.
+    const asked = new Set<string>();
+    page.on("request", (r) => {
+      const slug = new URL(r.url()).pathname.match(/^\/api\/leagues\/([^/]+)$/)?.[1];
+      if (slug) asked.add(slug);
+    });
+    await page.goto(STANDINGS);
+    await expect(page.getByTestId("site-standings-table").first()).toBeVisible();
+    await page.waitForLoadState("networkidle");
+    // The footer waits until it was near the screen for a moment (`useInView`'s dwell).
+    await page.waitForTimeout(1_500);
+    expect([...asked]).toEqual(["1-liga"]);
+    await page.getByTestId("site-footer").scrollIntoViewIfNeeded();
+    await expect.poll(() => asked.has("2-liga")).toBe(true);
+  });
+
+  test("on a narrow phone the menu's name is whole or not shown, never cut to a letter", async ({ page }) => {
+    // REVIEW_2027-01 L.11: beside a guest's language and sign-in, the pill kept one letter.
+    for (const width of [360, 412]) {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto("/1-liga");
+      const label = page.getByTestId("site-menu-label");
+      await expect(label).toHaveText("1. Liga");
+      const cut = await label.evaluate((el) => {
+        const style = getComputedStyle(el);
+        // `sr-only`: a screen reader hears the whole name, the eye sees the icon alone.
+        if (style.position === "absolute" && el.clientWidth <= 1) return false;
+        return el.scrollWidth > el.clientWidth;
+      });
+      expect(cut, `${width} px`).toBe(false);
+    }
   });
 
   test("a new page opens at its top", async ({ page }) => {

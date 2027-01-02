@@ -17,11 +17,12 @@ Everything shared lives in `web/src/components/`. A component never imports from
 | File | Holds |
 |---|---|
 | `Async.tsx` | `Async` — one request, rendered |
-| `Blocks.tsx` | `Loading`, `ErrorMessage`, `Empty`, `PageHeader`, `Badge`, `StatusBadge`, `LiveBadge`, `TableFrame`, `MatchdayCard`, `TwoLine` (a name with a muted line under it) |
+| `Blocks.tsx` | `Loading`, `ErrorMessage`, `Empty`, `PageHeader`, `Badge`, `StatusBadge`, `LiveBadge`, `TableFrame` (a table's own sideways scroller: edge shade, a "scrolls" line, `sticky` leading columns), `MatchdayCard`, `TwoLine` (a name with a muted line under it) |
 | `Layouts.tsx` | `Stack`, `CardGrid` |
 | `LinkCard.tsx` | `LinkCard` |
 | `Tip.tsx` | `Tip` — the tooltip, in place of `title` |
-| `Form.tsx` | `Section`, `Field`, `Message` |
+| `Form.tsx` | `Section`, `Field`, `Message`, `EditForm` — an editor's `<form>` that asks before leaving unsaved changes (`useLeaveGuard`) |
+| `Panel.tsx` | `Panel` — a bordered card on the internal screens, `box` (one thing, padded) or `list` (rows divided by lines); its class strings anywhere else fail `web/tests/test_panel.ts` |
 | `RowLink.tsx` | `RowLink` — a list's row that opens a page of its own inside the section (the whole card the link, `→`; the jury office — a club's squads and crews are tables, V-12); `BackLink` — that page's first line, back to the list |
 | `TransferList.tsx` | `TransferList` — the two-pane "move it across" picker |
 | `SearchSelect.tsx` | `SearchSelect` + `useSearchTerm` — a dropdown over a list that grows: a search box asking the server, the first page of matches, "N more" |
@@ -32,7 +33,7 @@ Everything shared lives in `web/src/components/`. A component never imports from
 | `AddButton.tsx` | `AddButton` — the "＋" top-right of every admin list, leading to its `/office/<area>/new` page |
 | `AddDialog.tsx` | `AddDialog` — the same "＋", opening a dialog, for an entry with no page of its own (a member, a person named to a role) |
 | `GrantForm.tsx` | `GrantForm` — name one person (by their account's email) to one or more relations on an object, and with `addMember` to a club; inside an `AddDialog` |
-| `FinishOrderPad.tsx` | `useFinishOrder`, `FinishChip`, `FinishOrderPad` — a race's result as taps (Stories WL-2, WL-3) |
+| `FinishChip.tsx` | `useFinishOrder`, `FinishChip` — a race's result as taps (Story WL-2) |
 | `SquadPanel.tsx` | registering a squad (Story V-1), used by `/admin` and the club's page in my space (`/me/club/:id`) |
 | `Select.tsx` | `Select` — **the** dropdown: a native `<select>` that sets its own colours, sized `field` / `inline` / `row` / `touch`; `oxlint` refuses a bare `<select>` |
 | `RoleSelect.tsx` | `RoleSelect` — helm / crew beside a name on the right pane of `SquadPanel` and `LineupPanel`; their shared draft is `useRosterDraft` (`lib/useRosterDraft.ts`) |
@@ -50,7 +51,6 @@ Everything shared lives in `web/src/components/`. A component never imports from
 | `EditPen.tsx` | `EditPen` — the pen in the corner of the card it edits, shown on hover or focus (always on a touch screen), rendered only for whoever may edit (Story V-11); `PenIcon`, the pen itself, which `CrestEditor` draws too. Never a separate *Edit* button beside the thing |
 | `ApplicationDecisions.tsx` | `ApplicationDecisions` — the clubs' applications to one series or one event still to decide, each *Accept* or *Reject* with an optional reason (Stories A-9, V-5, V-6); the series' *Clubs & registrations* and the event's *Clubs* |
 | `ClaimParts.tsx` | `ClaimStatusBadge`, `ClaimSummary`, `ClaimItems`, `ClaimReceipts` — one expense claim as both the claimant and the decider see it, in my space (`/me/…`) (Stories F-2 to F-6) |
-| `HelpLink.tsx` | `HelpLink` — the "?" beside a heading that opens the help on that one thing, by handbook anchor (Story B-18) |
 | `Layout.tsx`, `Breadcrumb.tsx` | the frame around every page (Story A-12) |
 
 ## The pieces
@@ -147,20 +147,6 @@ the top of the window on the breadcrumb before that.
 In an iterator, the `key` belongs on the `Tip`, not on the child — it is the outer element
 now.
 
-### `HelpLink` — the "?" that opens the help on this
-
-```tsx
-<h2>{t("roles.title")} <HelpLink anchor="roles-matrix" /></h2>
-```
-
-A small "?" with a tooltip, linking to `/help/<page>#<anchor>`. It takes a handbook
-**anchor**, never a path: which page owns an anchor is `web/src/handbook/index.ts`'s
-business, and anchors are what the help promises to keep (the structure lock in
-`scripts/check-docs.py`), while pages may be split or renamed around them. An anchor no
-page has renders nothing, so a link is never a "?" that lands on an empty page. The
-testid is `help-link-<anchor>`. For "help for the whole screen" use `helpFor(pathname)`
-from the same module, as the account menu does — never write a `/help/…` path by hand.
-
 ### `Badge` — a small label in a tone
 
 ```tsx
@@ -201,24 +187,17 @@ says whether it is current. Show it only while something is actually live; a fin
 with a "Live" badge is a lie, and a planned one has nothing to stream yet. The hook itself
 may stay mounted regardless, so the page hears the start.
 
-### `useFinishOrder`, `FinishChip`, `FinishOrderPad` — a race's result as taps
+### `useFinishOrder`, `FinishChip` — a race's result as taps
 
 ```tsx
 const order = useFinishOrder(race, standings, { onChange: (body) => save.mutate({ … data: body }) });
 <FinishChip boat={boat} teamName={team} row={order.rows[boat.number]} onTap={() => order.tap(boat.number)} />
 ```
 
-Two screens record results — the results tab (WL-2, the correction screen) and the
-race-control page (WL-3, the one used on the water) — and they must not drift apart on
-what a tap means, which position comes next, or what is sent. The state is one hook; the
-chip is one component, compact in a table cell or large on the pad. The pure rules (codes,
+The results tab (WL-2) records a race's result as taps. The state is one hook — what a tap
+means, which position comes next, what is sent — and it writes through on every change
+(`onChange`); the chip is one component, compact in a table cell. The pure rules (codes,
 "complete", the redress suggestion) are `lib/results.ts`.
-
-The screens differ in *when* they write, and that is the one option: the results tab passes
-`onChange` and writes through on every change; the race-control page passes a `mirrorKey`
-instead, keeps taps in `localStorage` until "Finish", and so a mis-tap on the last boat does
-not end the race by itself. With flag X up, `tap(boat, overEarlyCode)` marks the boat over
-the line with the code the preparatory flag prescribes instead of giving it a place.
 
 ### `TabbedView` — tabs, with the selection in the URL
 
@@ -561,7 +540,7 @@ anywhere else.
 
 - **`size` says where it stands:** `field` (a labelled form control, full width, in
   `Field`), `inline` (a toolbar, as wide as its options), `row` (beside a name in a list,
-  `RoleSelect`), `touch` (a thumb target on the water, `RaceControl`).
+  `RoleSelect`).
 - **`tone="bar"`** is an entry of the top row rather than a field: no box, the row's own
   text, its pill shape and hover, a chevron of its own — the guest's language (Story
   A-12). `dark` gives its open list the dark scheme when the row is on a picture.

@@ -27,8 +27,7 @@ Acceptance criteria:
   and the new value; a `PATCH` that changes nothing writes none.
 - **Only the site's `admin`** creates and maintains clubs and the other master data
   (decided 2026-10-24, `require_master_data`): the race committee, club accounts and
-  editorial cannot. Until 2026-10-24 the site's `editor` could too; editorial writes news
-  and keeps pictures (Stories R-1, R-2) and organizes nothing.
+  editorial cannot: editorial writes news and keeps pictures (Stories R-1, R-2) and organizes nothing.
 
 Endpoints: `POST /api/admin/clubs`, `PATCH /api/admin/clubs/{slug}`
 
@@ -180,9 +179,8 @@ Acceptance criteria:
 - A **series' manager** (Story Z-2, journey J-4) edits their series in the same *Series*
   tab — its clubs, squad limits, description, publication — and sees only their own
   series there; creating a series stays the league office's, so the tab has no *New
-  series* button for them. Until 2026-10-24 the tab showed them the editor's notice
-  ("created by the business office only") although the API let them edit.
-- **Since #32 a series is organized in its own context** (Story Z-10),
+  series* button for them.
+- **A series is organized in its own context** (Story Z-10),
   `/me/series/:id/<section>`: *Clubs & registrations* (the clubs, and the applications to
   decide, A-9), *Dates & publication* (first and last day, publish, the public
   description), *Squad size & scoring* (the squad limits; the scoring rules have no
@@ -201,16 +199,14 @@ Tests: `api/tests/stories/test_create_series.py`, `e2e/lifecycle.spec.ts`,
 `e2e/lifecycle.spec.ts::A-6: the club picker searches every club, not the first hundred`
 
 Open: The interface for this is missing — only via API so far. Only `admin` creates a
-series. Until 2026-10-24 editorial could also create clubs and this note left open whether
-that should remain; decided then: clubs and every other piece of master data are the
-site's `admin`'s alone ([A-1](#a-1--create-clubs)).
+series; clubs and every other piece of master data are the site's `admin`'s alone
+([A-1](#a-1--create-clubs)).
 
 ### A-3 ● Assign clubs to series
 As **administration** I want to **assign a club to one or more series**,
 so that **it appears in the right competitions**.
 
-Only the site's `admin` assigns (master data, [A-1](#a-1--create-clubs)); until 2026-10-24
-the site's `editor` could too.
+Only the site's `admin` assigns (master data, [A-1](#a-1--create-clubs)).
 
 There are multiple series side by side: 1st and 2nd German Sailing League, Juniors, Sailing
 Champions League — each for a specific year. A club can compete in multiple at once.
@@ -302,8 +298,8 @@ The model — almost every relation is scoped by a club, a series or an event:
   news and keeps their pictures, R-1, R-2 — organizes nothing; decided 2026-10-24).
 - `event`: `admin` (everything within the event: setup, results, and who holds what on
   it), `manager` (the organizer of the event-organizer stories: setup, clubs, boats,
-  schedules, publication — not the people), `race_officer` (results, race control,
-  trackers), `jury` (the protest committee; announcements, VA-11), `editor` (that
+  schedules, publication — not the people), `race_officer` (results, race control),
+  `jury` (the protest committee; announcements, VA-11), `editor` (that
   event's news and pictures, R-1, R-2 — organizes nothing), `treasurer` (checks
   and pays the event's expense claims, F-1), `helper` (works the day — no power on the
   event, but a claim on its costs and their documents seen by its organizers, VA-12).
@@ -320,9 +316,8 @@ the series, whoever hosts it (decided 2026-12-16) — and its manager, the team 
 none (review 4.1, 2026-11-12); the site's race committee is manager of every event — the
 league's committee keeps the setup rights it always had, while a race officer appointed
 for one event only runs its races; the site's editor is editor of every series and event,
-and a series' editor of its events'. Nothing else inherits. Until 2026-10-24 the site's
-editor was also manager of every event (`or editor from site` on `event.manager`); that
-line is gone — editorial writes about regattas, it does not run them.
+and a series' editor of its events'. Nothing else inherits: the site's editor is no
+manager of any event — editorial writes about regattas, it does not run them.
 
 Acceptance criteria:
 - A tuple is written and deleted **one at a time**; deleting one leaves every other
@@ -387,7 +382,7 @@ object — with a delete on each and a "＋" that asks object type, relation and
 that order, offering only what the model defines. Each object carries its own side,
 "People": who holds what on this event, series or club, with add-by-email and remove —
 on the event panel, the opened series row and the club screen's Members tab, for whoever
-is that object's admin. Since #32 the league office is the site's alone (A-11): a
+is that object's admin. The league office is the site's alone (A-11): a
 series', an event's or a club's organizer works in that object's own context, and the
 site's editor has the office's News and Media alone.
 
@@ -447,11 +442,9 @@ Acceptance criteria:
   open invitation or request becomes it. A person may be an active member of several
   clubs (V-15), so a second club's role takes nothing away. Ending the membership —
   leaving, or the club's admin removing them — takes the person's `admin` and `manager`
-  on that club with it; the club's last admin can do neither (`last-organizer`, below). A
-  migration (`0014_organizers_are_members`) made every organizer on record before this a
-  member, with an audit row each. **A person may organize multiple clubs** — a second
-  club no longer fails because they already organize a different one; it fails only if
-  they already hold *this* relation on *this* one.
+  on that club with it; the club's last admin can do neither (`last-organizer`, below).
+  **A person may organize multiple clubs** — naming them fails only if they already hold
+  *this* relation on *this* one.
 - Revoking for one club is allowed too — but **at least one organizer (admin or manager)
   must remain** for that specific club; the last one can't step down until someone else
   has taken over. Revoking one club never touches a person's organizer status at any other
@@ -640,8 +633,8 @@ Acceptance criteria:
   `race_officer` *Events*, those it runs. A section I do not have does not exist for me;
   its address opens the office's overview. Someone with no site relation who opens
   `/office` reads that it is not found.
-- **A series', an event's or a club's organizer has no office.** Until 2026-10-25 they
-  had `/admin`'s *Series* or *Events* tab; that work is now in their own context (Z-10).
+- **A series', an event's or a club's organizer has no office**: that work is in their
+  own context (Z-10).
 - **Creating is a page of its own per area**, reached from the "＋" of its section and
   leading back to it: `/office/clubs/new`, `/office/series/new`, `/office/events/new`,
   `/office/people/new`, `/office/news/new` and a post's `/office/news/:id`. Each is the
@@ -813,11 +806,8 @@ has no test of its own.
 As **someone who uses this site on a laptop and on a phone**, I want **the navigation where
 I expect it**, so that **the screen is spent on what I came to read**.
 
-**Superseded in part by Story B-13 (2026-10-11).** This story first put the navigation in a
-column on the left on a wide screen, and behind a burger on a phone. The site structure of
-issue #14 replaced both with **one row on top** — logo, the leagues, the account button —
-on every device, because the leagues *are* the navigation now and three names fit a phone's
-row. What is left of this story is the account menu and the page's name.
+The navigation itself is Story B-13's — **one row on top**, logo, the leagues, the account
+button, on every device. This story is the account menu and the page's name.
 
 Acceptance criteria:
 - **Neither the row nor the menu may widen the page** (Story A-10).
@@ -830,9 +820,8 @@ Acceptance criteria:
   an EN|DE pair, because a third language fits a dropdown and would not fit the pair.
 - **Signed in, the account button opens a menu**, on every device, holding everything
   that is about the *reader* rather than the page: my space (with its badge), Profile,
-  *League office* for those with a site relation (Z-10, A-11 — until 2026-10-25
-  *Administration*, offered to every organizer), Help, the language and, last, **Sign out**
-  (2026-12-01: the owner looked for it here — it was only on the profile page). Each of those is
+  *League office* for those with a site relation (Z-10, A-11), Help, the language and,
+  last, **Sign out**. Each of those is
   used rarely, and as separate items in the frame they competed with the navigation for
   room — Help was a main nav entry beside Series and Clubs, which is not what someone
   comes to the site for.

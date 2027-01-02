@@ -8,7 +8,7 @@ API client is generated (``scripts/gen-api-client.sh``).
 from __future__ import annotations
 
 from datetime import date, datetime
-from typing import Any, Literal
+from typing import Any
 
 from pydantic import (
     AliasChoices,
@@ -30,7 +30,7 @@ from app.models.competition import (
     ResultsSource,
 )
 from app.models.org import CrewRole, InvitationState, MembershipStatus, Person
-from app.models.racing import PreparatoryFlag, RaceStatus
+from app.models.racing import RaceStatus
 from app.services.contexts import NeedCode
 
 
@@ -387,7 +387,7 @@ class EventOut(BaseModel):
     host_club: ClubOut | None = None
     # Event's own logo, otherwise the host club's crest.
     logo_url: str | None = None
-    # An external live view; None means the internal map is the live view (Story L-1).
+    # Where the live view is hosted (SAP Sailing, a club's own page); None: nowhere else.
     live_url: str | None = None
     team_count: int
     boat_count: int
@@ -451,7 +451,7 @@ class EventDetail(BaseModel):
 
 
 class EventAccess(BaseModel):
-    """What the person asking may do on one event — Story WL-3.
+    """What the person asking may do on one event — Story WL-2.
 
     Answered per event with the permission model (``app/authz.py``), so a race officer of
     one event sees the committee's tools there and nowhere else, and one appointed through
@@ -459,7 +459,7 @@ class EventAccess(BaseModel):
     summary roles (``User.roles``) are for navigation and never answer this.
     """
 
-    #: The race committee's tools: results, race control, the course, trackers
+    #: The race committee's tools: results and penalties
     #: (``race_officer`` on the event — directly or through its series, host club, site).
     #: Never on an event scored on SAP: its committee works in SAP's app (VA-14).
     record_results: bool = False
@@ -527,32 +527,6 @@ class SeriesTable(BaseModel):
     series: SeriesOut
     rows: list[SeriesStandingRow]
     events: list[EventOut]
-
-
-class StartSequence(BaseModel):
-    """The start sequence as the race committee's screen holds it — Stories WL-3, B-5.
-
-    Times are milliseconds since the epoch on the committee phone's clock, because that is
-    what the screen computes with; the live page derives flags, next signal and countdown
-    from them with the same code (`web/src/lib/startSequence.ts`).
-    """
-
-    preparatory: PreparatoryFlag
-    first_signal_at: int | None = Field(
-        default=None,
-        description="When the club flag goes up (3 minutes to go), ms since the epoch; "
-        "null while no sequence is armed",
-    )
-    lowering: Literal["AP", "firstSubstitute"] | None = Field(
-        default=None,
-        description="The flag lowered one minute before the club flag goes up, if any",
-    )
-    ap_up_at: int | None = Field(
-        default=None, description="AP was tapped during the sequence and goes up then"
-    )
-    first_substitute: bool = Field(
-        default=False, description="A general recall left the First Substitute up"
-    )
 
 
 class BoatOut(BaseModel):

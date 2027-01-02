@@ -25,6 +25,7 @@ import { ErrorMessage, Loading } from "../../components/Blocks";
 import { ConfirmButton } from "../../components/ConfirmButton";
 import { INPUT_CLASS, errorText } from "../../lib/admin";
 import { sizedEdge } from "../../lib/pictures";
+import { EditForm } from "../../components/Form";
 
 /** Who is signed in, and the way out — the head of `/me/profile`. */
 export function AccountInfo({ account }: { account: AccountData }) {
@@ -413,7 +414,7 @@ export function SailorProfile() {
               </span>
             </label>
 
-            <form onSubmit={save} data-testid="account-profile-form" className="space-y-3">
+            <EditForm onSubmit={save} data-testid="account-profile-form" className="space-y-3">
               <CardGrid gap={3} as="div">
                 <div>
                   <label
@@ -471,7 +472,7 @@ export function SailorProfile() {
               <Button type="submit" isDisabled={saving} data-testid="account-profile-save-button">
                 {saving ? t("profile.saving") : t("profile.save")}
               </Button>
-            </form>
+            </EditForm>
           </div>
         ) : null}
       </Card.Content>

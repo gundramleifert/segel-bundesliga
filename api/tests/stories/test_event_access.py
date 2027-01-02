@@ -1,10 +1,9 @@
-"""User Story WL-3: the race committee's tools appear on the events I run, and only there.
+"""User Story WL-2: the race committee's tools appear on the events I run, and only there.
 
 ``GET /api/events/{id}/access`` answers, for the person asking, what they may do on *this*
 event — computed with the permission model (``app/authz.py``), never from the summary
-roles. The race-control page, the results tab and the live view's course controls gate on
-it. Before, they asked "is this account a race officer anywhere?": an officer of one event
-saw the controls on every event, and one appointed through the series never saw them.
+roles. The results tab and the day's start and close gate on it: an officer of one event
+sees the controls there and nowhere else, one appointed through the series sees them too.
 """
 
 from app.db import SessionLocal
@@ -40,7 +39,7 @@ async def access(client, event_id: int, headers: dict[str, str] | None = None) -
 
 
 class TestTheCommitteesToolsPerEvent:
-    """WL-3: the controls follow the tuple, not the summary role."""
+    """WL-2: the controls follow the tuple, not the summary role."""
 
     async def test_an_event_race_officer_on_their_own_event_and_another(self, client, caplog, ids):
         """Results and the day's transitions on the event they were appointed to; nothing

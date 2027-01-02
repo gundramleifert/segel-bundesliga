@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 
 import { getListAllClubsQueryKey, useCreateClub } from "../api/generated/sbl";
 import { useInvalidate } from "../api/useApi";
-import { Field, Message } from "../components/Form";
+import { Field, Message, EditForm } from "../components/Form";
 import { INPUT_CLASS, errorText } from "../lib/admin";
 import { AfterCreate, CancelButton, NewEntryPage } from "./AdminNewPage";
 
@@ -30,7 +30,7 @@ export function AdminClubNew() {
   return (
     <NewEntryPage title={t("clubs.newButton")} area="clubs" testId="admin-clubs-new">
       {!create.isSuccess && (
-        <form
+        <EditForm
           data-testid="admin-clubs-create-form"
           className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-[2fr_1fr_1fr] sm:items-end"
           onSubmit={(e: FormEvent) => {
@@ -83,7 +83,7 @@ export function AdminClubNew() {
             </Button>
             <CancelButton section="clubs" testId="admin-clubs-cancel-button" />
           </div>
-        </form>
+        </EditForm>
       )}
       <Message
         testId="admin-clubs-create-message"

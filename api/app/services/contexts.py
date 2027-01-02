@@ -16,7 +16,7 @@ because a squad or a crew is not a tuple.
   reported as the pseudo-relation ``sailor``.
 
 **Needs** are counts with a code, never sentences — the page words them (i18n). Each
-names the **section** that clears it and a **severity** (Story Z-10, the plan's §4), and
+names the **section** that clears it and a **severity** (Story Z-10), and
 appears only for whoever holds that section — asked of the model (`app/authz.py`), never
 of a summary role. Computed on every request, never stored: something no longer true is
 no longer listed.
@@ -170,7 +170,6 @@ class Section(StrEnum):
     CHECK_IN = "check-in"
     RACE_CONTROL = "race-control"
     RESULTS = "results"
-    TRACKERS = "trackers"
     NOTICE_BOARD = "notice-board"
     # League office
     SERIES = "series"
@@ -379,7 +378,7 @@ class TodoContext:
 
 @dataclass
 class Todo:
-    """One row of the plan's §4: a need, and the card it sits on."""
+    """One row of the to-do list (Story Z-10): a need, and the card it sits on."""
 
     context: TodoContext
     need: Need

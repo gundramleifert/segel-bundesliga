@@ -85,7 +85,7 @@ function MatchdayView({
   }, [tabParam]);
 
   const event = act.events.find((e) => String(e.id) === params.get("division")) ?? act.events[0];
-  // The entry tab is the race committee's of *this* division's event (Story WL-3) — the
+  // The entry tab is the race committee's of *this* division's event (Story WL-2) — the
   // server's answer, not a role held somewhere.
   const canEnterResults = useEventAccess(event.id).record_results;
   const tabs = TABS.filter((tb) => tb !== "entry" || canEnterResults);

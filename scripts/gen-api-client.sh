@@ -12,8 +12,8 @@
 # Deliberately **without** a running server. `openapi-typescript <url>` and `orval` both
 # take a URL, and that needs one on port 8000, which means remembering to start it,
 # remembering that it has to be the *current* code, and — inside the agent sandbox — that
-# a server started in one Bash call is unreachable from the next (docs/gotchas/the-bash-
-# sandbox-has-a-network-namespace-per-call.md). FastAPI builds the document in-process, so
+# a server started in one Bash call is unreachable from the next (docs/gotchas/the-machine-
+# not-the-project-sandbox-wsl2-and-tool-quirks.md). FastAPI builds the document in-process, so
 # asking the app object directly skips all three and can never describe a stale build.
 set -euo pipefail
 

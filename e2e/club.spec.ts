@@ -129,8 +129,8 @@ describeStory("V-2/V-12/S-7: as a team manager I name the crew for a matchday fr
       expect(added.status(), await added.text()).toBe(409);
       expect(await added.text()).toContain("membership-exists");
     }
-    // Undone at the end: a spec after this one counts this person's clubs (§5 of
-    // PLAN_NAVIGATION) and would find KYC among them.
+    // Undone at the end: a spec after this one counts this person's clubs (Story Z-10's
+    // real people) and would find KYC among them.
     try {
       await inBothClubs();
     } finally {

@@ -48,9 +48,8 @@
       "target": "event",
       "paths": [
         "/api/admin/events/{event_id}/races", "/api/admin/events/{event_id}/teams",
-        "/api/admin/events/{event_id}/course", "/api/admin/events/{event_id}/trackers",
         "/api/admin/events/{event_id}/announcements", "/api/events/{event_id}/announcements",
-        "/api/events/{event_id}/sap", "/api/events/{event_id}/live", "/api/track",
+        "/api/events/{event_id}/sap",
         "GET /api/admin/events", "GET /api/admin/events/{event_id}",
         "POST /api/admin/events/{event_id}/start", "GET /api/events/{event_id}",
         "GET /api/events/{event_id}/access", "GET /api/events/{event_id}/pairing",
@@ -638,17 +637,7 @@
               "GET /api/admin/events/{event_id}",
               "POST /api/admin/events/{event_id}/finish"
             ],
-            "parts": [
-              {
-                "for": [
-                  "RACE_COMMITTEE"
-                ],
-                "routes": [
-                  "GET /api/admin/events/{event_id}/races"
-                ]
-              }
-            ],
-            "note": "The day's start and close are every organizer's too; the door to the race control screen inside is the race committee's."
+            "note": "The day's start and close are every organizer's."
           },
           "results": {
             "for": [
@@ -656,14 +645,6 @@
             ],
             "routes": [
               "PUT /api/admin/events/{event_id}/races/{race_id}/result"
-            ]
-          },
-          "trackers": {
-            "for": [
-              "RACE_COMMITTEE"
-            ],
-            "routes": [
-              "GET /api/admin/events/{event_id}/trackers"
             ]
           },
           "notice-board": {

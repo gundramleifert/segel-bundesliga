@@ -324,27 +324,6 @@ POSTS: list[dict] = [
     },
     {
         "kind": "news",
-        "slug": "live-tracking",
-        "title": "Live tracking: every boat on the map, from every phone",
-        "published_on": "2026-07-28",
-        "leagues": [],
-        "association": True,
-        "teaser": "From this season the tracker is the sailor's own phone.",
-        "body": "No more boxes to charge and hand out on the pontoon: from this season a phone on "
-        "board is the tracker. The race committee's phone marks the start and finish lines.\n"
-        "\n"
-        "Spectators see every boat on the map, the ranking of the race and the wind, while "
-        "it happens. After the race the replay stays on the matchday's page.\n"
-        "\n"
-        "The tracking is the association's own and comes with every event organised on this "
-        "site, the clubs' own regattas included.",
-        "author": "League office",
-        "photo_url": None,
-        "photo_credit": None,
-        "example": True,
-    },
-    {
-        "kind": "news",
         "slug": "season-2027-calendar",
         "title": "Season 2027: six weekends, six venues",
         "published_on": "2026-10-02",
@@ -423,11 +402,10 @@ POSTS: list[dict] = [
         "published_on": "2026-04-10",
         "leagues": [],
         "association": True,
-        "teaser": "Pairing lists, results, tracking and waivers — the association's service for "
-        "every club.",
+        "teaser": "Pairing lists, results and waivers — the association's service for every club.",
         "body": "Everything the league uses on a matchday is available to every club that "
         "organises its own event: the pairing list, the race committee's result entry, "
-        "live tracking from phones, the liability waivers and the expense claims afterwards.\n"
+        "live results, the liability waivers and the expense claims afterwards.\n"
         "\n"
         "An event need not belong to a league. A club's leadership creates it, names its "
         "boats and invites its helpers — and the event has its own page on this site.",

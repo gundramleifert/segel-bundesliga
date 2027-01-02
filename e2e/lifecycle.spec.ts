@@ -205,6 +205,26 @@ describeStory("VA-6: creating an event in three steps", () => {
     await expect(page.getByTestId(`admin-readiness-ready-${eventId}`)).toBeVisible();
     await expect(page.getByTestId(`admin-manage-event-draw-${eventId}`)).toBeEnabled();
   });
+
+  test("leaving the first step with something typed asks first", async ({ page }) => {
+    // REVIEW_2027-01 F.16: every editor's form guards its unsaved work (`EditForm`).
+    await signIn(page, ADMIN);
+    await page.goto("/office/events/new");
+    await page.getByTestId("admin-events-title-input").fill("Harbour regatta");
+    const asked: string[] = [];
+    page.once("dialog", (dialog) => {
+      asked.push(dialog.type());
+      void dialog.dismiss();
+    });
+    await page.getByTestId("layout-breadcrumb-0").click();
+    expect(asked).toEqual(["confirm"]);
+    await expect(page).toHaveURL(/\/office\/events\/new$/);
+    await expect(page.getByTestId("admin-events-title-input")).toHaveValue("Harbour regatta");
+
+    page.once("dialog", (dialog) => void dialog.accept());
+    await page.getByTestId("layout-breadcrumb-0").click();
+    await expect(page).not.toHaveURL(/\/office\/events\/new$/);
+  });
 });
 
 describeStory("VA-8: from a draft to a running event", () => {

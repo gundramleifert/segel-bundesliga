@@ -185,6 +185,9 @@ class Settings(BaseSettings):
     # The address this site is reached at, without a trailing slash: the links in a mail
     # (privacy, legal notice) point here. The development frontend by default.
     site_url: str = "http://localhost:5173"
+    # Whom to tell about a security problem, for `/.well-known/security.txt` (RFC 9116,
+    # REVIEW_2027-01 L.4): an address or a `https://` page. Unset: no such file (404).
+    security_contact: str | None = None
 
     def feature_on(self, feature: str) -> bool:
         """Whether a part of the site is switched on (``features`` above)."""

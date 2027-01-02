@@ -8,7 +8,7 @@
 import type { AnnouncementIssuer } from './announcementIssuer';
 
 /**
- * What the person asking may do on one event — Story WL-3.
+ * What the person asking may do on one event — Story WL-2.
  *
  * Answered per event with the permission model (``app/authz.py``), so a race officer of
  * one event sees the committee's tools there and nowhere else, and one appointed through

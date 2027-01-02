@@ -38,9 +38,9 @@ seeds the database, including 35 press pictures downloaded from SmugMug.
 
 | URL | |
 |---|---|
-| http://localhost:8080 | the site (`WEB_PORT`) |
-| http://localhost:8080/api/series | the API, through Caddy |
-| http://localhost:8333 | the S3 endpoint (`S3_PORT`), signed with `S3_ACCESS_KEY` / `S3_SECRET_KEY` |
+| http://127.0.0.1:8080 | the site (`WEB_PORT`) |
+| http://127.0.0.1:8080/api/series | the API, through Caddy |
+| http://127.0.0.1:8333 | the S3 endpoint (`S3_PORT`), signed with `S3_ACCESS_KEY` / `S3_SECRET_KEY` |
 
 The API's own `/docs` and `/health` are not proxied:
 `deploy/compose/compose.sh exec api curl -s localhost:8000/health`.

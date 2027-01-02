@@ -1,13 +1,17 @@
 """Story B-28: what a shared link and a search engine see without running the page —
-an article's head tags, and ``/sitemap.xml`` (``app/services/share.py``)."""
+an article's head tags, and ``/sitemap.xml`` (``app/services/share.py``) — and the two
+service files a browser or a researcher asks the site for, ``/.well-known/security.txt``
+and ``/manifest.webmanifest``, from the configuration."""
 
 from __future__ import annotations
 
 from fastapi import APIRouter, Depends, Query
-from fastapi.responses import HTMLResponse, Response
+from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse, Response
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.config import settings
 from app.db import get_session
+from app.problems import Problem
 from app.services import share
 
 router = APIRouter(tags=["public"])
@@ -34,3 +38,23 @@ async def get_share_head(
 async def get_sitemap(session: AsyncSession = Depends(get_session)) -> Response:
     """Published data only."""
     return Response(await share.sitemap(session), media_type="application/xml", headers=_CACHE)
+
+
+@router.get(
+    "/.well-known/security.txt",
+    response_class=PlainTextResponse,
+    summary="Whom to tell about a security problem (RFC 9116)",
+)
+async def get_security_txt() -> PlainTextResponse:
+    """``SBL_SECURITY_CONTACT``; without one there is no file (404) — never an address
+    made up."""
+    contact = (settings.security_contact or "").strip()
+    if not contact:
+        raise Problem(404, "http-404", "Not found")
+    return PlainTextResponse(share.security_txt(contact), headers=_CACHE)
+
+
+@router.get("/manifest.webmanifest", summary="The site as a web app (name and icons)")
+async def get_manifest() -> JSONResponse:
+    """The site's name from the configuration, the icons the SPA ships."""
+    return JSONResponse(share.manifest(), media_type="application/manifest+json", headers=_CACHE)

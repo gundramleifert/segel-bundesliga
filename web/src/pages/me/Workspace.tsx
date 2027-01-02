@@ -36,7 +36,7 @@ import { fullName } from "../../lib/format";
  * **Laptop first**: from 1100 px the sidebar stands left (248 px), the switcher at its top
  * naming the context. Narrower — a tablet, a phone — one bar of two buttons above the
  * content, *context ▾* and *section ▾*, each opening its list: two taps to any section,
- * and the bar says where I am. (The plan's icon-only rail for 768–1100 px waits for an
+ * and the bar says where I am. (An icon-only rail for 768–1100 px waits for an
  * icon set; until then those widths get the bar.) Only one of the two is in the DOM
  * (`useMediaQuery`), so a test id is never on two elements.
  *
@@ -118,7 +118,7 @@ export function WorkspaceFrame({
   useEffect(() => {
     if (id !== null && (kind === "club" || kind === "series" || kind === "event")) rememberRecent({ kind, id }, undefined, recentName);
   }, [kind, id, recentName]);
-  // *Last visited* on the landing page: the sections, not the overviews (§4).
+  // *Last visited* on the landing page: the sections, not the overviews (Z-10).
   const visitLabel = section && key !== "overview" ? label(key) : null;
   const visitName = shortName || name;
   useEffect(() => {
@@ -175,7 +175,7 @@ export function WorkspaceFrame({
   );
 }
 
-/** The sections of one context, in groups; a group of one has no heading (§1, rule 5). */
+/** The sections of one context, in groups; a group of one has no heading (Z-10). */
 function SectionList({
   kind,
   groups,
@@ -268,7 +268,7 @@ const TRIGGER =
   "flex w-full min-w-0 items-center justify-between gap-2 rounded-lg bg-surface px-3 py-2 text-left text-sm font-medium text-foreground ring-1 ring-border hover:bg-surface-tertiary";
 const PANEL = "absolute z-50 mt-2 max-h-[70vh] w-[min(20rem,calc(100vw-2rem))] overflow-y-auto rounded-xl bg-overlay p-2 shadow-xl ring-1 ring-foreground/5";
 
-/** The context switcher (§2): *Me*, the league office with a site relation, then mine —
+/** The context switcher (Story Z-10): *Me*, the league office with a site relation, then mine —
  *  clubs, series, events (the next first, past folded) — and what this browser opened
  *  from inside another, under Recent. Each with my relations and its waiting count. */
 function Switcher({ current, name }: { current: ContextRef; name: string }) {
@@ -391,7 +391,7 @@ type Hit = { id: string; to: string; label: string; detail?: string };
 type HitGroup = { key: string; title: string; hits: Hit[] };
 
 /** How long the typing has to pause before the league office's search asks the server,
- *  and how many of each kind it shows — a jump, not a list (§2). */
+ *  and how many of each kind it shows — a jump, not a list. */
 const SEARCH_PAUSE_MS = 250;
 const SEARCH_LIMIT = 4;
 

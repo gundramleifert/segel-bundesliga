@@ -155,7 +155,6 @@ describeJourney("J-10: a matchday scored live on SAP Sailing", () => {
     await step("J-10.6", "the race officer tries to enter a result here — refused, results are entered at SAP", async () => {
       await raceOfficer.goto(`/me/event/${eventId}/race-control`);
       await expect(raceOfficer.getByTestId("me-event-race-control-on-sap")).toBeVisible();
-      await expect(raceOfficer.getByTestId("me-event-race-control-screen")).toHaveCount(0);
       const races = (await (await request.get(`/api/admin/events/${eventId}/races`, { headers: admin })).json()) as {
         races: { id: number; entries: { boat_number: number }[] }[];
       };

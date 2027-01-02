@@ -51,9 +51,9 @@ const kickerOf = ({ league, year }: LeagueYear) => (year ? `${league.short_name}
 export function StandingsPage() {
   const { t } = useTranslation("site");
   return (
-    <LeagueGate>
+    <LeagueGate keepPrevious>
       {(data) => {
-        const { league, season, acts, year } = data;
+        const { league, season, acts, year, stale } = data;
         // Before the first race only the season: no table of zeros (Story B-14).
         const before = season.series.length > 0 && !seasonStarted(season);
         return (
@@ -61,6 +61,7 @@ export function StandingsPage() {
             league={league}
             title={before && year ? t("chapters.seasonOf", { year }) : t("pages.standings")}
             kicker={kickerOf(data)}
+            busy={stale}
           >
             {before ? (
               <div data-testid="site-pre-season">

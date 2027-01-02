@@ -28,9 +28,9 @@ async def _scored_on(client, headers, event_id: int, source: str) -> None:
 
 
 class TestTheEventChoosesItsScoring:
-    async def test_on_sap_the_race_control_steps_aside(self, client, caplog, season_2):
-        """VA-14, WL-5: with SAP chosen, the site offers neither its result entry nor its
-        race control, and refuses a race signal; back on this site, both return."""
+    async def test_on_sap_the_result_entry_steps_aside(self, client, caplog, season_2):
+        """VA-14, WL-5: with SAP chosen, the site offers no result entry and refuses a
+        result; back on this site, it returns."""
         headers = await admin(client, caplog, f"scoring-{uuid4().hex[:8]}@example.com")
         event_id = season_2.planned  # planned, drawn, ASVW's
         races = (await client.get(f"/api/admin/events/{event_id}/races", headers=headers)).json()
@@ -40,21 +40,13 @@ class TestTheEventChoosesItsScoring:
         access = (await client.get(f"/api/events/{event_id}/access", headers=headers)).json()
         assert access["record_results"] is False
         assert access["manage"] is True
-        signal = await client.post(
-            f"/api/admin/events/{event_id}/races/{race_id}/signal",
-            json={"signal": "AP"},
+        result = await client.put(
+            f"/api/admin/events/{event_id}/races/{race_id}/result",
+            json={"results": []},
             headers=headers,
         )
-        assert signal.status_code == 409
-        assert signal.json()["type"].endswith("/event-scored-on-sap")
-        start = await client.post(
-            f"/api/admin/events/{event_id}/races/{race_id}/start", headers=headers
-        )
-        assert start.status_code == 409
-        sequence = await client.put(
-            f"/api/admin/events/{event_id}/races/{race_id}/sequence", headers=headers
-        )
-        assert sequence.status_code == 409
+        assert result.status_code == 409
+        assert result.json()["type"].endswith("/event-scored-on-sap")
 
         await _scored_on(client, headers, event_id, "site")
         access = (await client.get(f"/api/events/{event_id}/access", headers=headers)).json()

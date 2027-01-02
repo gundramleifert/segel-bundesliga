@@ -24,8 +24,7 @@ One spec, `e2e/handbook-shots.spec.ts`, kept out of the normal run (`test.skip` 
   that the `en` and `de` PNG of one shot differ — a wrong key yields English twice.
 - **Desktop and phone**: desktop at 1280×800, phone with Playwright's `Pixel 7` device (the
   suite's `mobile` project). A phone shot only where the plan asks for it — the things
-  done on the water or at the dock (race control, results entry, the waiver on a phone, the
-  live view).
+  done on the water or at the dock (results entry, the waiver on a phone, the live view).
 
 ```ts
 // e2e/handbook-shots.spec.ts — one entry per shot of the plan's shot list

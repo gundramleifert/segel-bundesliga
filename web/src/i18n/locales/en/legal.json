@@ -68,7 +68,7 @@
   },
   "privacy": {
     "title": "Privacy policy",
-    "lastUpdated": "Last updated: 23 December 2026",
+    "lastUpdated": "Last updated: 2 January 2027",
     "sections": [
       {
         "heading": "Scope of this policy",
@@ -138,7 +138,7 @@
           "Alongside the GDPR, German national rules apply, in particular the Federal Data Protection Act (BDSG), which contains its own provisions on access, erasure, objection, special categories of data and automated decision-making. State data protection laws may apply as well."
         ],
         "items": [
-          "Consent, Art. 6(1)(a) GDPR — where we ask for it specifically, in particular for the position tracking that is planned but not yet in use.",
+          "Consent, Art. 6(1)(a) GDPR — where we ask for it specifically.",
           "Contract and membership, Art. 6(1)(b) GDPR — reimbursing the expenses of those who work for a club or an event, and membership of a club.",
           "Legitimate interests, Art. 6(1)(f) GDPR — operating and securing the site, running the competition, and publishing sporting results and participation. This includes participants under 18; their photos are excluded and never shown publicly.",
           "Legal obligation, Art. 6(1)(c) GDPR — where commercial or tax law requires records to be kept."
@@ -345,14 +345,6 @@
         "feature": "mcp"
       },
       {
-        "heading": "Planned: position data from participants' phones",
-        "paragraphs": [
-          "Live tracking of the boats using participants' own phones is planned. It is not built: today no position data is collected, stored or transmitted.",
-          "When it is built, it will process a device identifier, a timestamp, latitude, longitude, speed and heading during a race, and pass them to the timing and analysis system used for the league. Position data is movement data and can reveal considerably more than a race track — it will therefore rest on your explicit consent, given per event and revocable, and will never be switched on silently."
-        ],
-        "open": "The deletion concept for position data, the exact wording of the consent in the tracker, and how long tracks may be kept for replays are all still open. They must be settled before the feature is switched on; nothing in this policy should be read as approval for it. Before it is switched on, a data protection impact assessment (Art. 35 GDPR) is due — and with it, under § 38 (1) BDSG, a data protection officer."
-      },
-      {
         "heading": "Imports, exports and editorial content",
         "paragraphs": [
           "Results, clubs and teams are imported from the league's scoring and from Manage2Sail. These imports carry clubs, team names, sail numbers and results — no names of sailors. A notice board links to the documents Manage2Sail publishes; we do not copy them.",
@@ -363,7 +355,7 @@
       {
         "heading": "Changes to this policy",
         "paragraphs": [
-          "We adapt this policy when the website changes. While new features are still being added — position tracking in particular — it will keep changing; the date at the top tells you which version you are reading."
+          "We adapt this policy when the website changes; the date at the top tells you which version you are reading."
         ]
       },
       {
@@ -372,7 +364,7 @@
           "Briefly, and without the legal detail:"
         ],
         "items": [
-          "Personal data — any information relating to an identifiable person: a name, an email address, or a position on the water alike.",
+          "Personal data — any information relating to an identifiable person, such as a name or an email address.",
           "Processing — anything done with such data: collecting, storing, showing, transmitting, deleting.",
           "Controller — whoever decides why and how data is processed; here Deutsche Segel-Liga e.V. or, for its members' data, your club (see above).",
           "Processor — whoever processes data on the controller's instructions: the association for a club's data, the hosting or mail provider for the association.",

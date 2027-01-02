@@ -85,7 +85,7 @@ async function aClubAdmin(request: import("@playwright/test").APIRequestContext)
   return { email: admin.email, clubId: clubs.find((c) => c.may_admin)!.club.id };
 }
 
-describeStory("Z-8/S-7: my space — one card per thing I am part of, and my page in it", () => {
+describeStory("Z-8/S-7: my space — everything I am part of, and my page in it", () => {
   test("a club's admin reaches the club from the navigation, with every section of theirs", async ({
     page,
     request,
@@ -126,7 +126,7 @@ describeStory("Z-8/S-7: my space — one card per thing I am part of, and my pag
     await expect(page).toHaveURL(new RegExp(`/me/club/${clubId}$`));
     await expect(page.getByTestId(`workspace-content-club-overview`)).toBeVisible();
 
-    // The switcher leads to Me, whose overview is my space's cards.
+    // The switcher leads to Me and its overview.
     await page.getByTestId("workspace-switcher").click();
     await page.getByTestId("workspace-switcher-me").click();
     await expect(page.getByTestId("me-overview")).toBeVisible();

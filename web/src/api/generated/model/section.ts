@@ -50,7 +50,6 @@ export const Section = {
   'check-in': 'check-in',
   'race-control': 'race-control',
   results: 'results',
-  trackers: 'trackers',
   'notice-board': 'notice-board',
   series: 'series',
   accounts: 'accounts',

@@ -38,7 +38,7 @@ import {
 } from "../src/lib/workspace";
 
 /** Story Z-10: the declaration of the workspace (issue #30), walked against the table of
- *  real people in `docs/PLAN_NAVIGATION.md` §5 — what each of them finds in the switcher
+ *  real people in Story Z-10 (`docs/userstories/sailor.md`) — what each of them finds in the switcher
  *  and in the sidebar of each of their contexts. */
 
 const TODAY = "2026-10-25";
@@ -47,7 +47,7 @@ function context(kind: MyContext["kind"], id: number, name: string, extra: Parti
   return { kind, id, name, relations: [], needs: [], teams: [], ...extra };
 }
 
-describe("Story Z-10: the sections each person of §5 has", () => {
+describe("Story Z-10: the sections each person of Z-10's table has", () => {
   test("an adult sailor of ASVW: the club read, their team, their crew", () => {
     expect(sectionsFor("club", [Relation.member])).toEqual(["overview", "people", "squads", "crews", "my-claims"]);
     expect(sectionsFor("series", [SAILOR])).toEqual(["overview", "team", "events", "standings"]);
@@ -93,18 +93,18 @@ describe("Story Z-10: the sections each person of §5 has", () => {
     // Deciding claims is the treasurer's, not the manager's (REVIEW_2026-11 1.2).
     expect(groups.find((g) => g.key === "money")?.sections).toEqual(["my-claims"]);
     expect(sectionsFor("event", [Relation.treasurer])).toContain("decide-claims");
-    // Issue #37: the event's tuples are its admin's, results and trackers its race
+    // Issue #37: the event's tuples are its admin's, results its race
     // committee's — a manager starts and closes the day, nothing the server refuses.
     expect(groups.find((g) => g.key === "setup")?.sections).toEqual([
       "general", "clubs", "boats", "pairing", "scoring", "publication",
     ]);
     expect(groups.find((g) => g.key === "raceday")?.sections).toEqual(["check-in", "race-control", "notice-board"]);
-    expect(sectionsFor("event", [Relation.admin])).toEqual(expect.arrayContaining(["people", "results", "trackers"]));
+    expect(sectionsFor("event", [Relation.admin])).toEqual(expect.arrayContaining(["people", "results"]));
   });
 
   test("race officer at act 2, jury at act 3", () => {
     expect(sectionsFor("event", [Relation.race_officer])).toEqual([
-      "overview", "check-in", "race-control", "results", "trackers", "notice-board", "my-claims",
+      "overview", "check-in", "race-control", "results", "notice-board", "my-claims",
     ]);
     const jury = sidebar("event", [Relation.jury]);
     expect(jury.flatMap((g) => g.sections)).toEqual(["overview", "notice-board", "my-claims"]);

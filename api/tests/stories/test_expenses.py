@@ -2,9 +2,9 @@
 
 A claim belongs to one event and stops at the decision; a **payment** is its own record
 with its own lifecycle, linked to the claims it pays, and "paid" is computed from the one
-live payment — never stored (``docs/PLAN_DATA_MODEL.md`` §2.5). The endpoints come
-later; what is tested here is what the model itself guarantees: the totals, the payment
-state, and the rules the database enforces so no route can break them.
+live payment — never stored (``app/models/finance.py``). What is tested here is what the
+model itself guarantees: the totals, the payment state, and the rules the database enforces
+so no route can break them.
 
 The computed parts are checked on objects built in memory — they read only loaded
 relations. The constraints are checked against the real (migrated) database.

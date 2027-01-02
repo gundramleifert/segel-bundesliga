@@ -4,7 +4,7 @@ import { featureOn, type Feature } from "./features";
 import declaration from "./workspace.json";
 
 /** Story Z-10: the signed-in workspace — its contexts, their groups and sections, and who
- *  has each (`docs/PLAN_NAVIGATION.md` §2–§3, issue #30).
+ *  has each (issue #30).
  *
  * **Declared once, as data, read four times** (`workspace.json`). The sidebar builds itself
  * from these declarations,
@@ -62,10 +62,9 @@ function expand(names: readonly string[]): Holding[] {
  *  they arrive here already as `manager`). */
 export const ORGANIZERS = HOLDERS.ORGANIZERS;
 
-/** An event's race committee: enters results, runs races, keeps the trackers — its
- *  `race_officer`, held on it, its series or the site, and its `admin` (CLAUDE.md, the
- *  permission table) — never an organizer as such (#37). Also the door to the full-screen
- *  race control inside *Race control*, whose day's start and close the organizers share. */
+/** An event's race committee: enters results and penalties — its `race_officer`, held on
+ *  it, its series or the site, and its `admin` (CLAUDE.md, the permission table) — never an
+ *  organizer as such (#37). */
 export const RACE_COMMITTEE = HOLDERS.RACE_COMMITTEE;
 
 /** Who works in the jury office (#91, decided 2026-12-22): the site's jury organizer, and
@@ -113,7 +112,7 @@ export function sectionVisible(rule: SectionRule, relations: readonly string[]):
 }
 
 /** One group as the sidebar draws it: its sections I have, and whether it carries a
- *  heading — a group with one section shows as that section alone (§1, rule 5). */
+ *  heading — a group with one section shows as that section alone (Story Z-10). */
 export type SidebarGroup = { key: string | null; sections: string[]; heading: boolean; folded: boolean };
 
 /** The sidebar of one context for someone holding `relations` there: absent, never
@@ -190,7 +189,7 @@ export type SwitcherEntry = {
   context?: MyContext;
 };
 
-/** The groups of the switcher, in its order (§2): Me, the league office, clubs, series,
+/** The groups of the switcher, in its order (Story Z-10): Me, the league office, clubs, series,
  *  events, then Recent. */
 export type Switcher = {
   head: SwitcherEntry[];
@@ -266,7 +265,7 @@ function compareTuples(a: number[], b: number[]): number {
   return 0;
 }
 
-/** Where a section of a context lives (§7): `/me` is *Me › Overview*, my own sections are
+/** Where a section of a context lives (Story Z-10): `/me` is *Me › Overview*, my own sections are
  *  under `/me/profile/`, a club's, series' or event's under `/me/<kind>/:id/`, its
  *  overview being the bare address; the league office's under `/office/`; the jury
  *  office's under `/me/jury/` (#91). */
@@ -276,7 +275,7 @@ export const RENAMED_SECTIONS: Partial<Record<WorkspaceKind, Record<string, stri
   club: { members: "people", sailors: "people" },
 };
 
-/** A to-do that clears in a list lands on that list already narrowed to it (§4): the
+/** A to-do that clears in a list lands on that list already narrowed to it (Z-10): the
  *  people without a date of birth, the requests waiting. */
 export const NEED_FILTER: Record<string, string> = {
   person_without_birth_date: "no_birth_date=true",
@@ -308,7 +307,7 @@ export function refKey(ref: ContextRef): string {
 // ---------------------------------------------------------------- the switcher's search
 
 /** From how many entries the switcher shows its search; with a site relation it is always
- *  there — the league office finds every object by it, not by a list (§2, #34). */
+ *  there — the league office finds every object by it, not by a list (#34). */
 export const SEARCH_FROM = 8;
 
 /** Whether the switcher shows its search box. */
@@ -383,7 +382,7 @@ export function pushRecent<T>(list: readonly T[], item: T, key: (t: T) => string
 
 const RECENT_KEY = "sbl.workspace.recent";
 
-/** The contexts this browser opened last (§2: per browser, decided) — a convenience, never
+/** The contexts this browser opened last (per browser) — a convenience, never
  *  needed to work: storage that is blocked or empty reads as nothing. */
 export function readRecent(storage: Pick<Storage, "getItem"> | undefined = safeStorage()): RecentRef[] {
   try {
@@ -424,17 +423,17 @@ function isRef(x: unknown): x is ContextRef {
   return (r.kind === "club" || r.kind === "series" || r.kind === "event") && typeof r.id === "number";
 }
 
-// ---------------------------------------------------------------- to do (§4)
+// ---------------------------------------------------------------- to do (Z-10)
 
 /** Whether an event of mine is live for the landing page: running (`live`), or a race day
- *  today while still planned — the day does not start with a search (§4, decided). */
+ *  today while still planned — the day does not start with a search (Z-10). */
 export function isLive(c: MyContext, today: string): boolean {
   if (c.kind !== "event" || c.status === "cancelled" || c.status === "final") return false;
   if (c.status === "live") return true;
   return c.starts_on != null && c.starts_on <= today && today <= (c.ends_on ?? c.starts_on);
 }
 
-/** What *Live now* offers per relation, in the order the day needs them (§4's table). */
+/** What *Live now* offers per relation, in the order the day needs them (Z-10). */
 const LIVE_OFFER: readonly [readonly Holding[], readonly string[]][] = [
   [[Relation.admin, Relation.manager, Relation.race_officer], ["race-control", "results", "check-in", "notice-board"]],
   [[Relation.jury], ["notice-board", "results"]],
@@ -463,7 +462,7 @@ export function liveNow(contexts: readonly MyContext[], today: string): LiveBloc
 }
 
 /** The to-dos grouped by the context they belong to, each group in the order its most
- *  urgent to-do came — the API sends them by severity, then date (§4). */
+ *  urgent to-do came — the API sends them by severity, then date (Z-10). */
 export type TodoGroup = { ref: ContextRef; todos: Todo[] };
 
 export function groupTodos(todos: readonly Todo[]): TodoGroup[] {

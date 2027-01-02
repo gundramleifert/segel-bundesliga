@@ -4,20 +4,20 @@ import { describeStory, expect, test } from "./fixtures";
 import { listedSections, openSwitcher } from "./layout";
 import { bearer, signIn } from "./session";
 
-/** Story Z-10, issue #35: the plan's §5 — what real people see — walked per seeded account.
+/** Story Z-10, issue #35: what real people see — walked per seeded account.
  *
- * `web/tests/test_workspace.ts` proves the declaration against the §5 table with made-up
+ * `web/tests/test_workspace.ts` proves the declaration against Z-10's table with made-up
  * relations. Here the browser proves it for the seed's people as they are: signed in, the
  * switcher lists exactly their contexts with their relations, and each context's sidebar
  * exactly the sections they have there — in the order of the work, and nothing they
- * cannot use (a section that is not listed is the "notable" absence §5 names). On the
+ * cannot use (a section that is not listed is the "notable" absence Z-10's table names). On the
  * phone the same lists sit behind the two-button bar; `listedSections` opens it.
  *
  * A sidebar shows the sections a screen has built (`only`), so a declared section without
  * a screen yet is absent here too: the league office's *Imports* (run from the command
- * line), an event's *Trackers*.
+ * line).
  *
- * Rows of §5 the seed has nobody for, and a read-only spec cannot make:
+ * Rows of Z-10's table the seed has nobody for, and a read-only spec cannot make:
  * - *Parent, no club* — no seeded account is anyone's `guardian` (the guardians spec links
  *   one and walks *My children*);
  * - *Club admin + treasurer* in one person — the seed splits them (`board@`, `treasurer@`);
@@ -35,7 +35,7 @@ import { bearer, signIn } from "./session";
 type Ref = `club:${string}` | `series:${string}` | `event:${string}`;
 
 type Person = {
-  /** The §5 row (or the seeded person it stands for). */
+  /** The Z-10 row (or the seeded person it stands for). */
   row: string;
   /** Their address, or how to find them among the seed's sailors. */
   who: string | ((request: APIRequestContext) => Promise<string>);
@@ -67,7 +67,7 @@ const WARNEMUENDE: Ref = "event:dsbl-1-2027-warnemuende";
 const SERIES_ORGANIZER = ["overview", "events", "standings", "registrations", "dates", "scoring"];
 
 /** An adult of ASVW who sails the 2. Liga's practice season and is in its acts' crews —
- *  §5's first row. Its squad's people are made by `app/practice.py`, adults all. */
+ *  Z-10's first row. Its squad's people are made by `app/practice.py`, adults all. */
 async function anAdultSailor(request: APIRequestContext): Promise<string> {
   const admin = await bearer(request, "admin@sbl.example.com");
   const listed = await request.get("/api/auth/users?q=asvw.practice.example.com&limit=20", { headers: admin });
@@ -251,9 +251,9 @@ async function switcherEntries(page: Page): Promise<string[]> {
   return ids.filter((id) => !id.startsWith("workspace-switcher-recent-")).map((id) => id.replace("workspace-switcher-", ""));
 }
 
-describeStory("Z-10: what real people see — the plan's §5, per seeded account", () => {
+describeStory("Z-10: what real people see, per seeded account", () => {
   for (const person of PEOPLE) {
-    test(`§5: ${person.row}`, async ({ page, request, season2 }) => {
+    test(`Z-10: ${person.row}`, async ({ page, request, season2 }) => {
       expect(season2.label, "the practice season's slug").toBe(PRACTICE);
       const ids = await seededIds(request);
       const email = typeof person.who === "string" ? person.who : await person.who(request);

@@ -30,17 +30,53 @@ class TestClubCreation:
                 "name": "Segelclub Musterhafen",
                 "short_name": "SCM",
                 "city": "Musterhafen",
-                "logo_url": "/marke/scm.png",
+                "logo_url": "https://scm.example.com/marke.png",
             },
         )
         assert response.status_code == 201, response.text
         club = response.json()
         assert club["slug"] == "scm"
-        assert club["logo_url"] == "/marke/scm.png"
+        assert club["logo_url"] == "https://scm.example.com/marke.png"
 
         # But not public yet: series assignment decides that (Story A-3).
         clubs = await all_items(client, "/api/clubs")
         assert not any(v["slug"] == "scm" for v in clubs)
+
+    async def test_website_and_crest_address_are_web_addresses(self, client, caplog):
+        """Story A-1 (review B.8): the master data's website and crest address go through
+        the same cleaning as the club page's website (V-11) — ``http(s)://`` only, on
+        creation and on change."""
+        headers = await as_role(client, caplog, "sd8@example.com", Role.ADMIN)
+        for field, code in (("website", "club-website-invalid"), ("logo_url", "media-url-invalid")):
+            refused = await client.post(
+                "/api/admin/clubs",
+                headers=headers,
+                json={"name": f"Bad {field}", "short_name": "BAD", field: "javascript:alert(1)"},
+            )
+            assert refused.status_code == 422, refused.text
+            assert refused.json()["type"] == f"/errors/{code}"
+
+        created = await client.post(
+            "/api/admin/clubs",
+            headers=headers,
+            json={
+                "name": "Clean Club",
+                "short_name": "CLC",
+                "website": " https://clc.example.com ",
+            },
+        )
+        assert created.status_code == 201, created.text
+        assert created.json()["website"] == "https://clc.example.com"
+        club_id = created.json()["id"]
+        for field in ("website", "logo_url"):
+            refused = await client.patch(
+                f"/api/admin/clubs/{club_id}", headers=headers, json={field: "/relative.png"}
+            )
+            assert refused.status_code == 422, refused.text
+        cleared = await client.patch(
+            f"/api/admin/clubs/{club_id}", headers=headers, json={"website": ""}
+        )
+        assert cleared.status_code == 200 and cleared.json()["website"] is None
 
     async def test_race_officers_cannot_create_clubs(self, client, caplog):
         headers = await as_role(client, caplog, "sd3@example.com", Role.RACE_OFFICER)
@@ -207,7 +243,7 @@ class TestCreatingAMatchday:
         await client.patch(
             f"/api/admin/clubs/{club['id']}",
             headers=headers,
-            json={"logo_url": "/marke/host_club.png"},
+            json={"logo_url": "https://host.example.com/crest.png"},
         )
 
         response = await client.post(
@@ -220,7 +256,7 @@ class TestCreatingAMatchday:
                 "host_club_id": club["id"],
             },
         )
-        assert response.json()["logo_url"] == "/marke/host_club.png"
+        assert response.json()["logo_url"] == "https://host.example.com/crest.png"
 
         # An event's own logo takes precedence.
         response = await client.post(

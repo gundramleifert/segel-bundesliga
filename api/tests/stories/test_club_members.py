@@ -1,6 +1,6 @@
 """User stories Z-5, V-8, V-9, V-10, Z-3 and A-8: who is in a club, and who organizes it.
 
-Membership is an active ``ClubMembership`` of a person (#40, `docs/PLAN_PEOPLE.md`) — not
+Membership is an active ``ClubMembership`` of a person (#40, `docs/concepts.md`) — not
 a tuple. The club's admin adds a person by address (`POST /api/clubs/{id}/members`), no
 acceptance needed while they are in no other club; the person leaves by ending their own
 (`DELETE …/members/{person_id}`). The roster (`GET /api/clubs/{id}/members`, Story V-10)
@@ -203,7 +203,7 @@ class TestMembers:
 
     async def test_a_plain_account_cannot_make_itself_a_member(self, client, caplog):
         """Story Z-5: nobody but the club's admin adds — not even oneself (asking to join
-        is step 4 of `docs/PLAN_PEOPLE.md`)."""
+        is Story V-15)."""
         club = await _fresh_club()
         await make_user("cm-self@example.org")
         me = await _headers(client, caplog, "cm-self@example.org")

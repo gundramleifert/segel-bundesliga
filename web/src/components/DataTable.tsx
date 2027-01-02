@@ -99,7 +99,7 @@ export function DataTable<TData extends RowData>({
           data-testid={`${testId}-search-input`}
         />
       )}
-      <TableFrame testId={`${testId}-frame`}>
+      <TableFrame testId={`${testId}-frame`} sticky={1}>
         <table
           data-testid={`${testId}-table`}
           className="data-table w-full border-collapse text-left text-sm"

@@ -363,22 +363,6 @@
    "en"
   ]
  },
- "race-control": {
-  "type": "guide",
-  "order": 150,
-  "audience": [
-   "race-committee"
-  ],
-  "anchors": [
-   "race-control-finish",
-   "race-control-recall",
-   "race-control-start"
-  ],
-  "locales": [
-   "de",
-   "en"
-  ]
- },
  "results-entry": {
   "type": "guide",
   "order": 160,

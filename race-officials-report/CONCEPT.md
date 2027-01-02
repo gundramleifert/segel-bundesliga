@@ -255,7 +255,7 @@ Skeleton as a **copy** of the SBL's technology (see [README.md](README.md) on th
 | Hosting with Docker Compose, Caddy, Postgres, secrets with sops | `deploy/compose/` | Same, own server, own domain |
 | Way of working story → test → code, `check.sh`, Playwright | `docs/userstories/`, `scripts/` | Same |
 
-Everything domain-specific to the SBL (series, matchdays, pairing, tracking, SAP, finance,
+Everything domain-specific to the SBL (series, matchdays, pairing, SAP, finance,
 waivers, editorial) is left out.
 
 **Database:** Postgres from the start. There is no reason for an SQLite stage: the data volume

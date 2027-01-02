@@ -3,7 +3,7 @@
 Race officers, jury, umpires and helpers travel to an event, and **the club hosting it pays
 their costs**; a club also pays back what its members spend for it. So a claim belongs to
 one event **or** one club, and that event's or club's treasurer (Stories F-1, F-3) decides
-and pays it. The plan is ``docs/PLAN_DATA_MODEL.md``.
+and pays it. The reasons: ``docs/decisions.md`` § Domain decisions, the claim.
 
 Three rules shape the model:
 

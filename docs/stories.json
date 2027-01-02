@@ -1536,38 +1536,6 @@
   "file": "docs/userstories/race-committee.md",
   "anchor": "ju-6--the-jury-organizer-writes-to-an-events-judges-in-one-step-by-their-state"
  },
- "L-1": {
-  "title": "See the boats move",
-  "status": "◐",
-  "role": "Live and Tracking",
-  "phase": "In the order of the plan's phases (A, B, D, C)",
-  "file": "docs/userstories/live.md",
-  "anchor": "l-1--see-the-boats-move"
- },
- "L-2": {
-  "title": "Course, mark passings and a live ranking on the water",
-  "status": "◐",
-  "role": "Live and Tracking",
-  "phase": "In the order of the plan's phases (A, B, D, C)",
-  "file": "docs/userstories/live.md",
-  "anchor": "l-2--course-mark-passings-and-a-live-ranking-on-the-water"
- },
- "L-3": {
-  "title": "Replay a race",
-  "status": "○",
-  "role": "Live and Tracking",
-  "phase": "In the order of the plan's phases (A, B, D, C)",
-  "file": "docs/userstories/live.md",
-  "anchor": "l-3--replay-a-race"
- },
- "L-4": {
-  "title": "The phone on the boat is the tracker",
-  "status": "◐",
-  "role": "Live and Tracking",
-  "phase": "In the order of the plan's phases (A, B, D, C)",
-  "file": "docs/userstories/live.md",
-  "anchor": "l-4--the-phone-on-the-boat-is-the-tracker"
- },
  "R-1": {
   "title": "Write news and press releases",
   "status": "●",
@@ -1920,14 +1888,6 @@
   "file": "docs/userstories/event-organizer.md",
   "anchor": "va-9--run-one-event-from-end-to-end"
  },
- "WL-1": {
-  "title": "Run races",
-  "status": "○",
-  "role": "Race Committee",
-  "phase": "On the water",
-  "file": "docs/userstories/race-committee.md",
-  "anchor": "wl-1--run-races"
- },
  "WL-2": {
   "title": "Enter and edit results easily",
   "status": "◐",
@@ -1935,14 +1895,6 @@
   "phase": "Results",
   "file": "docs/userstories/race-committee.md",
   "anchor": "wl-2--enter-and-edit-results-easily"
- },
- "WL-3": {
-  "title": "Start, recall and finish races from one screen",
-  "status": "◐",
-  "role": "Race Committee",
-  "phase": "On the water",
-  "file": "docs/userstories/race-committee.md",
-  "anchor": "wl-3--start-recall-and-finish-races-from-one-screen"
  },
  "WL-4": {
   "title": "Penalty points for a team on a matchday",
@@ -2025,12 +1977,12 @@
   "anchor": "z-7--end-my-own-account"
  },
  "Z-8": {
-  "title": "My space: everything I am part of, on one page",
+  "title": "My space: everything I am part of, in one answer",
   "status": "●",
   "role": "Sailor",
   "phase": "My profile",
   "file": "docs/userstories/sailor.md",
-  "anchor": "z-8--my-space-everything-i-am-part-of-on-one-page"
+  "anchor": "z-8--my-space-everything-i-am-part-of-in-one-answer"
  },
  "Z-9": {
   "title": "Sign in with a password",

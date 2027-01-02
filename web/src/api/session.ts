@@ -15,6 +15,9 @@ let token: string | null = (() => {
   }
 })();
 const listeners = new Set<() => void>();
+// Whether the last token was dropped because the server refused it — what the sign-in page
+// tells a reader whose session expired (F.13). A new token forgets it.
+let refused = false;
 
 export function getToken(): string | null {
   return token;
@@ -24,6 +27,7 @@ export function getToken(): string | null {
 export function setToken(next: string | null): void {
   if (next === token) return;
   token = next;
+  if (next) refused = false;
   try {
     if (next) localStorage.setItem(STORAGE_KEY, next);
     else localStorage.removeItem(STORAGE_KEY);
@@ -36,4 +40,15 @@ export function setToken(next: string | null): void {
 export function onTokenChange(fn: () => void): () => void {
   listeners.add(fn);
   return () => listeners.delete(fn);
+}
+
+/** Drops a token the server answered 401 to, remembering why. */
+export function dropRefusedToken(): void {
+  refused = true;
+  setToken(null);
+}
+
+/** The session ended because the server refused its token, and nobody signed in since. */
+export function tokenRefused(): boolean {
+  return refused && token === null;
 }
