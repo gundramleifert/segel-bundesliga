@@ -199,7 +199,6 @@
   "race-abandoned": "Diese Wettfahrt wurde abgebrochen und hat kein Ergebnis.",
   "race-not-scheduled": "Diese Wettfahrt ist schon gestartet; verschieben lässt sich nur eine, die noch nicht gestartet ist.",
   "course-not-laid": "Für diese Veranstaltung ist noch kein Kurs ausgelegt.",
-  "tracker-unknown": "Dieser Tracker ist unbekannt oder nicht mehr aktiv.",
   "claim-not-found": "Diese Abrechnung gibt es nicht.",
   "expense-document-not-found": "Diesen Beleg gibt es zu dieser Abrechnung nicht.",
   "document-not-found": "Dieses Dokument gibt es nicht.",

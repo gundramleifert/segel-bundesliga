@@ -199,7 +199,6 @@
   "race-abandoned": "This race was abandoned and has no result.",
   "race-not-scheduled": "This race has already started; only a race that has not can be postponed.",
   "course-not-laid": "No course has been laid for this event yet.",
-  "tracker-unknown": "This tracker is not known or no longer active.",
   "claim-not-found": "This claim does not exist.",
   "expense-document-not-found": "This receipt is not on this claim.",
   "document-not-found": "This document does not exist.",
