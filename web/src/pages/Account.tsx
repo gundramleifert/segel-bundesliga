@@ -9,7 +9,7 @@ import {
   registerAccount,
   useProviders,
 } from "../api/generated/sbl";
-import { getToken, setToken } from "../api/session";
+import { setToken, tokenRefused } from "../api/session";
 import { useAccount, useToken } from "../api/useApi";
 import { ErrorMessage, Loading, PageHeader } from "../components/Blocks";
 import { INPUT_CLASS, errorText } from "../lib/admin";
@@ -19,12 +19,10 @@ export function Account() {
   const { search } = useLocation();
   const { t } = useTranslation("account");
   const { account, loading, error: loadError } = useAccount();
-  // This page redirects anyone signed in, so a token held when it opened and gone since
-  // was refused by the server (the 401 drops it): the session expired. Anything else the
-  // request met is worded as what it was (F.13).
-  const token = useToken();
-  const [openedWithToken] = useState(() => Boolean(getToken()));
-  const error = openedWithToken && !token ? t("sessionExpired") : loadError ? errorText(loadError) : null;
+  // A session whose token the server refused (a 401 drops it) expired; anything else the
+  // request met is worded as what it was (F.13). `useToken` re-renders on the drop.
+  useToken();
+  const error = tokenRefused() ? t("sessionExpired") : loadError ? errorText(loadError) : null;
 
   if (loading) return <Loading testId="account-loading" />;
 

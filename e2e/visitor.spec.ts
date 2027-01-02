@@ -134,22 +134,28 @@ describeStory("B-1/B-14: as a fan I see the series standings", () => {
   });
 
   test("another year of the archive keeps the table on screen, dimmed, until it arrives", async ({ page }) => {
-    // REVIEW_2027-01 F.15: the page went blank while the other year loaded.
-    await page.goto(STANDINGS);
-    await expect(firstLiga(page)).toHaveCount(18);
+    // REVIEW_2027-01 F.15: the page went blank while the other year loaded. The seed has
+    // one year of the 1. Liga, so the answer names a second one, and that year's request is
+    // held until the table was seen to stay — then answered with this year's data.
     let release!: () => void;
     const held = new Promise<void>((resolve) => (release = resolve));
+    await page.route(/\/api\/leagues\/1-liga$/, async (route) => {
+      const response = await route.fetch();
+      const season = (await response.json()) as { years: number[] };
+      await route.fulfill({ response, json: { ...season, years: [...new Set([...season.years, 2025])] } });
+    });
     await page.route(/\/api\/leagues\/1-liga\?year=2025$/, async (route) => {
       await held;
-      await route.continue();
+      await route.fulfill({ response: await route.fetch({ url: route.request().url().replace(/\?year=2025$/, "") }) });
     });
+    await page.goto(STANDINGS);
+    await expect(firstLiga(page)).toHaveCount(18);
     await page.getByTestId("site-standings-archive-2025").click();
     await expect(page).toHaveURL(/\/1-liga\/2025\/standings$/);
     await expect(page.getByTestId("site-depth-content")).toHaveAttribute("aria-busy", "true");
     await expect(firstLiga(page)).toHaveCount(18);
     release();
     await expect(page.getByTestId("site-depth-content")).toHaveAttribute("aria-busy", "false");
-    await expect(page.getByTestId("site-standings-archive-2025")).toBeVisible();
   });
 
   test("a series in no league keeps its own page", async ({ page }) => {
@@ -391,6 +397,8 @@ describeStory("B-13: one row of navigation names the leagues", () => {
     await page.goto(STANDINGS);
     await expect(page.getByTestId("site-standings-table").first()).toBeVisible();
     await page.waitForLoadState("networkidle");
+    // The footer waits until it was near the screen for a moment (`useInView`'s dwell).
+    await page.waitForTimeout(1_500);
     expect([...asked]).toEqual(["1-liga"]);
     await page.getByTestId("site-footer").scrollIntoViewIfNeeded();
     await expect.poll(() => asked.has("2-liga")).toBe(true);

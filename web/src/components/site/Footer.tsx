@@ -25,7 +25,7 @@ export function GlassFooter() {
   // Each league's next act needs that league's year; asked for only when the footer comes
   // near the screen, not by every page that has a footer (REVIEW_2027-01 L.9).
   const ref = useRef<HTMLElement>(null);
-  const near = useInView(ref, { once: true, rootMargin: "600px" });
+  const near = useInView(ref, { once: true, rootMargin: "200px", dwell: 800 });
   const acts = useCurrentActs(near ? leagues : []);
   const link = "text-muted hover:text-foreground hover:underline";
   return (
