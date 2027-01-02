@@ -66,7 +66,7 @@ x-api: &api
 
 services:
   db:
-    image: postgres:17.6-alpine
+    image: postgres:17.12-alpine
     restart: unless-stopped
     logging: *capped-log
     environment:
@@ -139,7 +139,7 @@ services:
 
   # Object storage with an S3 gateway: where the uploads go unless an outside provider does.
   storage:
-    image: chrislusf/seaweedfs:3.97
+    image: chrislusf/seaweedfs:4.59
     logging: *capped-log
     # In the profile `seaweedfs`, which .env.example turns on (COMPOSE_PROFILES): leave it
     # out there to use an outside S3 provider instead.
@@ -179,7 +179,7 @@ services:
   # host's loopback only: reached through an SSH tunnel (scripts/staging-journeys.sh), never
   # from the internet.
   mailpit:
-    image: axllent/mailpit:v1.28.4
+    image: axllent/mailpit:v1.35.1
     logging: *capped-log
     profiles: [mailpit]
     restart: unless-stopped

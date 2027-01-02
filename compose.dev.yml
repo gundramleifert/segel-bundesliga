@@ -25,7 +25,7 @@ name: segelliga-dev
 
 services:
   db:
-    image: postgres:17.6-alpine
+    image: postgres:17.12-alpine
     # Back after a reboot without anyone starting it: the tests and dev-stack.sh need it.
     restart: unless-stopped
     environment:
@@ -45,7 +45,7 @@ services:
   # The API creates its bucket itself before the first call (app/storage.py — and see the
   # gotcha on SeaweedFS remembering a bucket asked about before it existed).
   storage:
-    image: chrislusf/seaweedfs:3.97
+    image: chrislusf/seaweedfs:4.59
     command:
       - server
       - -dir=/data
@@ -73,7 +73,7 @@ services:
 
   # Catches every mail the API sends, instead of delivering it; the web UI shows them.
   mail:
-    image: axllent/mailpit:v1.28.4
+    image: axllent/mailpit:v1.35.1
     # Always there, like the database (the owner, 2026-12-01): every e2e stack mails to it.
     restart: unless-stopped
     ports:
