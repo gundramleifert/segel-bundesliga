@@ -81,6 +81,9 @@
     "needs": "{count, plural, one {# Sache wartet auf Sie} other {# Sachen warten auf Sie}}",
     "jury": "Jurybüro"
   },
+  "form": {
+    "leaveUnsaved": "Es gibt ungespeicherte Änderungen. Trotzdem verlassen?"
+  },
   "pager": {
     "range": "{first}–{last} von {total}",
     "previous": "Zurück",
@@ -92,7 +95,8 @@
     "sortedAscending": "Aufsteigend sortiert",
     "sortedDescending": "Absteigend sortiert",
     "filter": "Filtern",
-    "filterAll": "Alle"
+    "filterAll": "Alle",
+    "scrollHint": "Seitlich scrollen für mehr"
   },
   "dropzone": {
     "prompt": "Datei hier ablegen oder tippen, um eine auszuwählen",

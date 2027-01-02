@@ -511,23 +511,13 @@ export function EventLifecycle({
           </Button>
         )}
         {parts.links && (
-          <>
-            <Link
-              to={`/events/${event.id}`}
-              data-testid={`admin-manage-event-results-link-${event.id}`}
-              className="text-sm underline underline-offset-2"
-            >
-              {t("manage.openResultsLink")}
-            </Link>
-            {/* Story WL-3: the committee's screen on the water, a page of its own. */}
-            <Link
-              to={`/events/${event.id}/race-control`}
-              data-testid={`admin-manage-event-race-control-link-${event.id}`}
-              className="text-sm underline underline-offset-2"
-            >
-              {t("manage.openRaceControlLink")}
-            </Link>
-          </>
+          <Link
+            to={`/events/${event.id}`}
+            data-testid={`admin-manage-event-results-link-${event.id}`}
+            className="text-sm underline underline-offset-2"
+          >
+            {t("manage.openResultsLink")}
+          </Link>
         )}
       </div>
       {parts.start && event.status !== EventStatus.live && (!ready || !hasPairing) && (

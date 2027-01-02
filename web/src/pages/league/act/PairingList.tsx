@@ -66,7 +66,7 @@ export function PairingList({ eventId }: { eventId: number }) {
           {t("pairingPdf")}
         </a>
       </div>
-      <TableFrame testId="matchday-pairing-table-frame">
+      <TableFrame testId="matchday-pairing-table-frame" sticky={2}>
         {/* Centred throughout, heading over cell. Every column holds one short token — a
             race number, a flight number, a club abbreviation — so left alignment left each
             one pinned to the edge of a column much wider than its content, and which

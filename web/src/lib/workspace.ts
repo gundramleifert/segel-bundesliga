@@ -62,10 +62,9 @@ function expand(names: readonly string[]): Holding[] {
  *  they arrive here already as `manager`). */
 export const ORGANIZERS = HOLDERS.ORGANIZERS;
 
-/** An event's race committee: enters results, runs races, keeps the trackers — its
- *  `race_officer`, held on it, its series or the site, and its `admin` (CLAUDE.md, the
- *  permission table) — never an organizer as such (#37). Also the door to the full-screen
- *  race control inside *Race control*, whose day's start and close the organizers share. */
+/** An event's race committee: enters results and penalties — its `race_officer`, held on
+ *  it, its series or the site, and its `admin` (CLAUDE.md, the permission table) — never an
+ *  organizer as such (#37). */
 export const RACE_COMMITTEE = HOLDERS.RACE_COMMITTEE;
 
 /** Who works in the jury office (#91, decided 2026-12-22): the site's jury organizer, and

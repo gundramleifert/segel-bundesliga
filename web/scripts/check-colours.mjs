@@ -7,7 +7,7 @@ import { join, relative } from "node:path";
 
 const root = new URL("../src/", import.meta.url).pathname;
 
-/** What lies on a picture and is part of it — a play button, the map's marks — or is a
+/** What lies on a picture and is part of it — a play button — or is a
  *  picture itself, keeps its colours in either theme. */
 const FIXED = {
   "components/site/Cards.tsx": "the play button on a video's still",
@@ -15,8 +15,7 @@ const FIXED = {
   "components/site/DevSwitch.tsx": "a development tool over the picture",
   "components/Lightbox.tsx": "a photo viewer: black, whatever the page",
   "components/CrestEditor.tsx": "the shade over a crest being replaced",
-  "components/FinishOrderPad.tsx": "the boats' own colours",
-  "pages/Live.tsx": "what is drawn on the map",
+  "components/FinishChip.tsx": "the boats' own colours",
   "components/Tip.tsx": "a tooltip, dark in either theme",
 };
 

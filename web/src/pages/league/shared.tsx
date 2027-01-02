@@ -13,16 +13,41 @@ import { actsOf, type Act, type ActState } from "../../lib/site";
 import { eventDates } from "../../lib/format";
 import { yearOf } from "../../lib/routes";
 
-export type LeagueYear = { league: League; season: LeagueSeason; acts: Act[]; year: number | null };
+export type LeagueYear = {
+  league: League;
+  season: LeagueSeason;
+  acts: Act[];
+  year: number | null;
+  /** The year on screen is still the previous one; the one asked for is on its way. */
+  stale: boolean;
+};
 
 /** The league the URL names, and the year it names or else its current one (Story B-14).
  *  Renders the page only once the data is there; an unknown league, or a year segment that
- *  is no year, is *not found* (Story B-27). */
-export function LeagueGate({ children }: { children: (data: LeagueYear) => ReactNode }) {
+ *  is no year, is *not found* (Story B-27).
+ *
+ *  With `keepPrevious`, switching to another year of the same league keeps the year on
+ *  screen until the next arrives (`stale`), instead of blanking the page (F.15). Only
+ *  where the page reads nothing from the URL the old year could contradict — not on an
+ *  act's page, which looks its act up in the year, or a redirect. */
+export function LeagueGate({
+  children,
+  keepPrevious = false,
+}: {
+  children: (data: LeagueYear) => ReactNode;
+  keepPrevious?: boolean;
+}) {
   const { league = "", year } = useParams();
   const wanted = yearOf(year);
   const badYear = year !== undefined && wanted === null;
-  const query = useGetLeagueSeason(league, wanted ? { year: wanted } : undefined, { query: { enabled: !badYear } });
+  const query = useGetLeagueSeason(league, wanted ? { year: wanted } : undefined, {
+    query: {
+      enabled: !badYear,
+      // Another year of the same league only: another league's year is no placeholder.
+      placeholderData: (previous, previousQuery) =>
+        keepPrevious && previousQuery?.queryKey[0] === `/api/leagues/${league}` ? previous : undefined,
+    },
+  });
   const season = useAsync(query);
   if (badYear) return <NotFound />;
   if (season.loading) return <PageLoading><Loading testId="league-loading" /></PageLoading>;
@@ -32,7 +57,7 @@ export function LeagueGate({ children }: { children: (data: LeagueYear) => React
   if (season.error) return <PageLoading><ErrorMessage text={season.error} testId="league-error" /></PageLoading>;
   if (!season.data) return null;
   const data = season.data;
-  return <>{children({ league: data.league, season: data, acts: actsOf(data), year: data.year ?? null })}</>;
+  return <>{children({ league: data.league, season: data, acts: actsOf(data), year: data.year ?? null, stale: query.isPlaceholderData })}</>;
 }
 
 

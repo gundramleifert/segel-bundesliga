@@ -52,7 +52,7 @@ export function StandingsTable({
   const used = new Set(data.rows.map((row) => markOf(row.rank, count, marks)).filter((m): m is Mark => m !== null));
   return (
     <>
-      <TableFrame testId={`${testId}-table-frame`}>
+      <TableFrame testId={`${testId}-table-frame`} sticky={2}>
         <table
           data-testid={`${testId}-table`}
           // Sized by its content, not stretched to the panel. Every column here is a rank,
@@ -103,7 +103,7 @@ export function StandingsTable({
                   <td className={`border-l-4 font-semibold tabular-nums text-foreground ${mark ? MARK_STYLE[mark] : "border-l-transparent"}`}>
                     {row.rank}
                   </td>
-                  <td>
+                  <td className="whitespace-nowrap">
                     <ClubLink club={row.team.club} team={row.team} testId={`${testId}-club-link-${row.team.id}`} />
                   </td>
                   <td className="text-right font-semibold tabular-nums">{formatPoints(row.points)}</td>

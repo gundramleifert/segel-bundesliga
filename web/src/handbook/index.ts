@@ -9,7 +9,7 @@
  *
  * The store holds every page **without its markdown**: the `?meta` import is answered at
  * build time by `vite.handbook.ts` (frontmatter and headings, parsed by `parse.ts`), so
- * the user menu's "help for this page" and `HelpLink` cost a few kilobytes on every page.
+ * the user menu's "help for this page" costs a few kilobytes on every page.
  * The markdown — some 270 kB — is `bodies.ts`, imported only by the help's page, which is
  * loaded with its route (REVIEW_2027-01 F.6). Both globs are literal and eager: a lazy glob
  * fetches each page over HTTP in development, and works in one mode only.
@@ -109,7 +109,7 @@ export function relatedPages(page: HelpPage, language?: string): HelpPage[] {
  * explain itself — so a public screen never gets a handbook page, even when a page's
  * `route` would match it. `/events/:id` is the case in point: the race committee corrects
  * results there, but it is first the public matchday page every fan reads. */
-const INTERNAL_SCREENS = ["/me/*", "/office/*", "/account", "/help/*", "/events/:id/race-control"];
+const INTERNAL_SCREENS = ["/me/*", "/office/*", "/account", "/help/*"];
 
 /** The help page that explains the screen at `pathname`, or `undefined`.
  *

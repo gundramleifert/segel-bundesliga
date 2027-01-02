@@ -264,21 +264,6 @@ const SHOTS: Shot[] = [
     phone: false,
   },
   {
-    // The live act: the seed's race officer `regatta@` holds none of the practice acts, so
-    // the league office's race officer runs this one.
-    id: "help-race-control",
-    as: () => SITE_RACE_OFFICER,
-    path: (d) => `/events/${d.liveEventId}/race-control`,
-    waitFor: () => tid("race-control-pad"),
-    clip: () => ({ from: tid("race-control-heading"), to: tid("race-control-ap") }),
-    marks: () => [
-      { target: 'fieldset:has([data-testid^="race-control-flag-"])' },
-      { target: tid("race-control-start-sequence") },
-    ],
-    phoneViewport: true,
-    phone: true,
-  },
-  {
     // The correction screen of the live act: the race before, the current one, the next.
     id: "help-results-entry",
     as: () => SITE_RACE_OFFICER,

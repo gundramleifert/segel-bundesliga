@@ -1070,7 +1070,7 @@ Acceptance criteria:
 Not a secret: the pages ship in the site's JavaScript like every other text, so the
 sign-in is about whom the help is written for, not about hiding it.
 
-Frontend: `web/src/pages/Help.tsx`, `web/src/handbook/` (places: `places.ts`), `web/src/lib/workspace.ts`, `web/src/components/HelpLink.tsx`
+Frontend: `web/src/pages/Help.tsx`, `web/src/handbook/` (places: `places.ts`), `web/src/lib/workspace.ts`
 
 Tests: `e2e/help.spec.ts::B-18: as a guest I am asked to sign in for the help`, `e2e/help.spec.ts::B-18: as anyone signed in I find the help for what I do`, `e2e/help.spec.ts::B-18: a click path in the help opens that place, for the reader who can use it`
 

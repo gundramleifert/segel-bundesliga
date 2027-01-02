@@ -166,6 +166,52 @@ html {
   position: relative;
 }
 
+/* A table's own sideways scroller (`TableFrame`, REVIEW_2027-01 L.12). The pixel of
+   padding keeps the table's hairline outline (a box-shadow) inside the box that clips. */
+.table-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  position: relative; /* the caption's `sr-only` is clipped here, not by the page */
+  padding: 1px;
+}
+/* Sticky leading columns take the surface they cover, the header band its tint. */
+.table-scroll[data-sticky] :where(tr > :first-child),
+.table-scroll[data-sticky="2"] :where(tr > :nth-child(2)) {
+  position: sticky;
+  z-index: 1;
+  background-color: var(--surface);
+}
+.table-scroll[data-sticky] :where(tr > :first-child) {
+  inset-inline-start: 0;
+}
+.table-scroll[data-sticky="2"] :where(tr > :nth-child(2)) {
+  inset-inline-start: var(--table-sticky-first, 0);
+  box-shadow: inset -1px 0 0 var(--separator);
+}
+.table-scroll[data-sticky="1"] :where(tr > :first-child) {
+  box-shadow: inset -1px 0 0 var(--separator);
+}
+.table-scroll[data-sticky] :where(thead tr > :first-child),
+.table-scroll[data-sticky="2"] :where(thead tr > :nth-child(2)) {
+  background-color: var(--surface-secondary);
+}
+/* The edge with more of the table behind it. */
+.table-shade {
+  position: absolute;
+  inset-block: 0;
+  width: 1.25rem;
+  pointer-events: none;
+  z-index: 2;
+}
+.table-shade-start {
+  inset-inline-start: 0;
+  background: linear-gradient(to right, color-mix(in oklab, var(--foreground) 14%, transparent), transparent);
+}
+.table-shade-end {
+  inset-inline-end: 0;
+  background: linear-gradient(to left, color-mix(in oklab, var(--foreground) 14%, transparent), transparent);
+}
+
 /* Table density, in one place — a screen of results is read by scanning down it, and
    generous cell padding means fewer rows in view and more scrolling to compare two of
    them. `:where()` keeps the specificity at the class alone, so a cell that genuinely

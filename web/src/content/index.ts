@@ -65,8 +65,8 @@ const ASSOCIATION = {
     de: "Rekordmeister: Norddeutscher Regatta Verein, acht Titel (2013, 2014, 2017, 2018, 2020, 2022, 2023, 2025).",
   },
   service: {
-    en: "Pairing lists, results, live tracking, waivers and expense claims — the association's service for every club that runs its own regatta.",
-    de: "Pairing-Listen, Ergebnisse, Live-Tracking, Haftungsausschlüsse und Auslagen — der Service des Vereins für jeden Club, der seine eigene Regatta ausrichtet.",
+    en: "Pairing lists, results, waivers and expense claims — the association's service for every club that runs its own regatta.",
+    de: "Pairing-Listen, Ergebnisse, Haftungsausschlüsse und Auslagen — der Service des Vereins für jeden Club, der seine eigene Regatta ausrichtet.",
   },
 };
 

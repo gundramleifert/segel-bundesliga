@@ -34,6 +34,10 @@ Acceptance criteria:
 - The scoring rule is not explained on the page. A "did not sail" cell says so in its own
   tooltip, which is where the question is actually asked; a permanent paragraph restating
   it was read once and skipped thereafter.
+- **A table wider than the screen says so and keeps its first columns**: it scrolls in its
+  own box, the edge with more behind it shaded, a line under it saying it scrolls; rank and
+  club (a race's number and flight in the pairing list and results) stay in place while the
+  rest scrolls under them (`TableFrame`, REVIEW_2027-01 L.12).
 
 Tests: `api/tests/stories/test_visitor.py::TestSeriesTable`,
 `e2e/visitor.spec.ts::B-1/B-14: as a fan I see the series standings`
@@ -439,7 +443,9 @@ Acceptance criteria:
   (Story B-15).
 - **On a phone the entries are a menu**: one button names where you are (*☰ 1. Liga*) and
   opens the association and the leagues as a list; following a link closes it. Five
-  entries beside the logo and the account button do not fit a phone's width.
+  entries beside the logo and the account button do not fit a phone's width. Where even the
+  name does not fit (below 400 px), the button is the icon alone and the name is for screen
+  readers — never cut to its first letter (L.11).
 - **A new page opens at its top.** The router keeps the window's scroll position, so a
   footer link opened the next page at its footer, past its picture and title. Back and
   forward keep their place; a matchday's tabs scroll on purpose (Story B-15).
@@ -491,7 +497,8 @@ Acceptance criteria:
   the account menu's in the top row, on every page, so a second copy at the foot only
   repeated it. On a chapter page the
   dots step aside while the footer is on screen. The internal screens keep the light
-  footer.
+  footer. Each league's act in it needs that league's year, so the footer asks for them only
+  once it comes near the screen — a page loads the league it shows, not all four (L.9).
 - **The league's name in the sub-menu is its overview** — there is no entry *Overview*
   beside it (it said the same twice).
 - **A chapter is as tall as its content** and the page scrolls freely: chapters that
@@ -573,7 +580,8 @@ Acceptance criteria:
   relegation and requalification marked on the row's edge and named in a legend, where
   the league's rules say so — the 1. Liga's 15–18 and the 2. Liga's 13–18 *requalify* in
   the DSL-Pokal, nobody goes straight down (corrected 2026-12-22 by the league office: the
-  1. Liga's last four were marked *relegation*, the DSL-Pokal's name in the league's first years); the archive by year at `/:league/:year/standings`), `/:league/season`
+  1. Liga's last four were marked *relegation*, the DSL-Pokal's name in the league's first years); the archive by year at `/:league/:year/standings`, where another year keeps the one on
+  screen, dimmed, until it arrives — the page never goes blank, F.15), `/:league/season`
   (every act, expanding to its venue, host and links into its tabs), `/:league/clubs`,
   `/:league/notice-board`, `/:league/news`, `/:league/media`, `/:league/press`,
   `/:league/about`, and `/about` for the association.
@@ -937,8 +945,11 @@ Acceptance criteria:
 - **Signing out forgets** (F.4): signing out, signing in as someone else or a session that
   expired leaves nothing the site fetched for the one before — on a shared computer the
   next person never sees the previous one's clubs, claims or people.
+- **An expired session is said so**: the sign-in page names it, rather than only asking to
+  sign in; any other failure reading the account is worded as what it was (F.13).
 
 Tests: `api/tests/stories/test_login_and_roles.py::TestSigningIn`,
+`e2e/account.spec.ts::Z-1: as a user I sign in with a provider or a one-time code`,
 `api/tests/stories/test_sign_in_limits.py::TestFailuresAtOnce`,
 `api/tests/stories/test_sign_in_limits.py::TestLimits`,
 `api/tests/stories/test_sign_in_limits.py::TestNoMailServer`,

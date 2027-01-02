@@ -14,7 +14,7 @@ title: "Hilfe für die Wettfahrtleitung"
 
 Sie halten die Ergebnisse einer Veranstaltung richtig: am Tag eingetragen, später
 korrigiert. Die Wettfahrten auf dem Wasser laufen über SAP Sailing ([was das hier
-heißt](#race-control-start)). Jede Ihrer Veranstaltungen ist ein Kontext in Mein Bereich,
+heißt](#sap-scoring-results)). Jede Ihrer Veranstaltungen ist ein Kontext in Mein Bereich,
 unter *Kontext wechseln*; läuft eine, führt *Jetzt live* auf [*Ich* ›
 *Übersicht*](place:space) direkt zu ihren Ergebnissen.
 

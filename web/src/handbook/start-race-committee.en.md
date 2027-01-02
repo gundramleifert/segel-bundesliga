@@ -13,7 +13,7 @@ title: "Help for the race committee"
 ## Help for the race committee
 
 You keep one event's results right: entered on the day, corrected later. The races on
-the water are run in SAP Sailing ([what that means here](#race-control-start)). Each of
+the water are run in SAP Sailing ([what that means here](#sap-scoring-results)). Each of
 your events is a context in My space, under *Switch context*; while one is live, *Live
 now* on [*Me* › *Overview*](place:space) leads straight to its results.
 

@@ -18,6 +18,7 @@ import { Async } from "../../components/Async";
 import { Badge, ErrorMessage } from "../../components/Blocks";
 import { ConfirmButton } from "../../components/ConfirmButton";
 import { INPUT_CLASS, errorText } from "../../lib/admin";
+import { Panel } from "../../components/Panel";
 
 /** Story V-15: *Me › My clubs* — the clubs I am in, the invitations to answer and my
  *  open requests, each with what I can do about it; below, a search to ask a club to
@@ -35,7 +36,7 @@ export function MyClubs() {
     <div className="grid grid-cols-[minmax(0,1fr)] gap-6" data-testid="me-clubs">
       <Async state={mine} testId="me-clubs" empty={t("join.none")}>
         {(rows) => (
-          <ul className="divide-y divide-separator rounded-lg border border-separator bg-surface px-3 text-sm" data-testid="me-clubs-list">
+          <Panel as="ul" shape="list" testId="me-clubs-list">
             {rows.map((row) => (
               <Row
                 key={row.club_id}
@@ -45,7 +46,7 @@ export function MyClubs() {
                 onEnd={() => end.mutate({ clubId: row.club_id })}
               />
             ))}
-          </ul>
+          </Panel>
         )}
       </Async>
       {failed && <ErrorMessage text={errorText(failed)} testId="me-clubs-error" />}

@@ -46,6 +46,7 @@ import { INPUT_CLASS, errorText } from "../../lib/admin";
 import { openFile } from "../../lib/files";
 import { centsText, formatDate, parseCents, todayIso } from "../../lib/format";
 import { Select } from "../../components/Select";
+import { Panel } from "../../components/Panel";
 
 /** The papers of my space (Stories S-5, S-6, F-2, F-5): documents and licences, the bank
  * account costs go back to, and claims. Sections of `/me/profile` — and the claims, with
@@ -70,14 +71,11 @@ export function DocumentsTab() {
         <p className="text-sm text-muted">{t("documents.hint")}</p>
         <Async state={documents} testId="my-space-documents" empty={t("documents.empty")}>
           {(rows) => (
-            <ul
-              data-testid="my-space-documents-list"
-              className="divide-y divide-separator rounded-lg border border-separator bg-surface px-3 text-sm"
-            >
+            <Panel as="ul" shape="list" testId="my-space-documents-list">
               {rows.map((doc) => (
                 <DocumentRow key={doc.id} doc={doc} />
               ))}
-            </ul>
+            </Panel>
           )}
         </Async>
       </Section>
@@ -518,10 +516,7 @@ function NewClaim({ onCreated, target: fixed }: { onCreated: (id: number) => voi
 function ClaimCard({ claim, open, onToggle }: { claim: Claim; open: boolean; onToggle: () => void }) {
   const { t } = useTranslation("space");
   return (
-    <li
-      data-testid={`my-space-claim-${claim.id}`}
-      className="rounded-lg border border-separator bg-surface p-4"
-    >
+    <Panel as="li" testId={`my-space-claim-${claim.id}`}>
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0 flex-1">
           <p className="truncate font-medium">{claim.title}</p>
@@ -540,7 +535,7 @@ function ClaimCard({ claim, open, onToggle }: { claim: Claim; open: boolean; onT
         </p>
       )}
       {open && <ClaimDetail claim={claim} />}
-    </li>
+    </Panel>
   );
 }
 

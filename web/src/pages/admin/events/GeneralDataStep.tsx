@@ -6,7 +6,7 @@ import { useCreateEvent, useEventCreateOptions, useListPairingCatalog } from "..
 import type { EventSummary } from "../../../api/types";
 import { useAsync, useInvalidate } from "../../../api/useApi";
 import { Async } from "../../../components/Async";
-import { Field, Message } from "../../../components/Form";
+import { Field, Message, EditForm } from "../../../components/Form";
 import { INPUT_CLASS, errorText } from "../../../lib/admin";
 import { racesPerFlight } from "../../../lib/results";
 import {
@@ -99,7 +99,7 @@ export function GeneralDataStep({
 
   return (
     <>
-      <form
+      <EditForm
         data-testid="admin-events-create-form"
         className="grid grid-cols-[minmax(0,1fr)] gap-3"
         onSubmit={(e: FormEvent) => {
@@ -287,7 +287,7 @@ export function GeneralDataStep({
             {t("page.cancelButton")}
           </Button>
         </StepActions>
-      </form>
+      </EditForm>
 
       <Message
         testId="admin-events-create-message"

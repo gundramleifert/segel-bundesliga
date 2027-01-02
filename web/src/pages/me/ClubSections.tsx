@@ -32,6 +32,7 @@ import { BackLink } from "../../components/RowLink";
 import { eventDates } from "../../lib/format";
 import { clubEventPath, clubTeamPath, eventRowOf } from "../../lib/club";
 import { sectionPath } from "../../lib/workspace";
+import { Panel } from "../../components/Panel";
 
 /** Story V-12's two lists, now sections of a club's page in my space (Story S-7):
  * the club's matchdays with their crews, and its series registrations with their squads.
@@ -493,10 +494,10 @@ export function ClubWaivers({ clubId }: { clubId: number }) {
       {(data) => (
         <ul className="grid grid-cols-[minmax(0,1fr)] gap-3" data-testid="my-club-waivers-list">
           {data.competitions.map((block) => (
-            <li
+            <Panel
+              as="li"
               key={`${block.scope}-${block.scope_id}`}
-              data-testid={`my-club-waivers-${block.scope}-${block.scope_id}`}
-              className="rounded-lg border border-separator bg-surface p-4"
+              testId={`my-club-waivers-${block.scope}-${block.scope_id}`}
             >
               <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
                 <Link data-testid={`my-club-waivers-${block.scope}-${block.scope_id}-link`}
@@ -535,7 +536,7 @@ export function ClubWaivers({ clubId }: { clubId: number }) {
               ) : (
                 <p className="mt-2 text-sm text-muted">{t("clubWaivers.nobody")}</p>
               )}
-            </li>
+            </Panel>
           ))}
         </ul>
       )}

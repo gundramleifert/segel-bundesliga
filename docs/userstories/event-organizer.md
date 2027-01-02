@@ -82,6 +82,9 @@ Acceptance criteria:
   events list — the section is the list, and creating anything (a club, a series, a
   sailor, an event) is the same shape: the plus in the same corner, a page per entry, and
   "Back to the list" when it is done.
+- **Leaving with unsaved changes asks first**, here and in every editor with a form — the
+  event's set-up, a new club, series or sailor, the profile, the club page (`EditForm`,
+  REVIEW_2027-01 F.16).
 
 Endpoints: `POST /api/admin/events`, `GET /api/admin/events/create-options`, `GET /api/admin/events/{id}/candidate-clubs`
 

@@ -13,13 +13,12 @@ import type { SelectHTMLAttributes } from "react";
  *  **Size says where it stands**, not how big it looks:
  *  - `field` — a labelled form control, the column's full width (`Field`);
  *  - `inline` — beside a button or a heading in a toolbar, as wide as its longest option;
- *  - `row` — inside a list row, next to a name (`RoleSelect`);
- *  - `touch` — on the water: a thumb-sized target (`RaceControl`).
+ *  - `row` — inside a list row, next to a name (`RoleSelect`).
  *
  *  `className` is for **layout only** — `flex-1`, a fixed width. A colour or a padding
  *  there loses or wins by its place in Tailwind's stylesheet, not in this list
  *  (docs/gotchas, "Appending a Tailwind class…"), so those are props here. */
-export type SelectSize = "field" | "inline" | "row" | "touch";
+export type SelectSize = "field" | "inline" | "row";
 
 /** `paper` — a field: a box with a border.
  *  `bar` — an entry of the top row: no box, the row's own text, its pill shape and hover,
@@ -34,7 +33,6 @@ const SIZES: Record<SelectSize, string> = {
   field: "w-full px-3 py-2 text-sm",
   inline: "w-auto max-w-full px-2 py-1 text-sm",
   row: "shrink-0 px-1.5 py-0.5 text-xs",
-  touch: "min-h-11 px-2",
 };
 
 export function Select({

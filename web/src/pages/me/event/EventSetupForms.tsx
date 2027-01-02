@@ -11,7 +11,7 @@ import {
 } from "../../../api/generated/sbl";
 import type { EventSummary } from "../../../api/types";
 import { useAsync } from "../../../api/useApi";
-import { Field, Message } from "../../../components/Form";
+import { Field, Message, EditForm } from "../../../components/Form";
 import { Select } from "../../../components/Select";
 import { INPUT_CLASS, errorText } from "../../../lib/admin";
 import { boatColor } from "../../../lib/format";
@@ -88,7 +88,7 @@ export function EventGeneralForm({ event }: { event: EventSummary }) {
   const dirty = Object.keys(changes).length > 0;
 
   return (
-    <form
+    <EditForm
       className="grid grid-cols-[minmax(0,1fr)] gap-3"
       data-testid="me-event-general-form"
       onSubmit={(e: FormEvent) => {
@@ -205,7 +205,7 @@ export function EventGeneralForm({ event }: { event: EventSummary }) {
         error={save.isError ? errorText(save.error) : null}
         success={save.isSuccess && !dirty ? t("eventSections.saved") : null}
       />
-    </form>
+    </EditForm>
   );
 }
 
@@ -266,7 +266,7 @@ function BoatsEditor({
   });
   const dirty = JSON.stringify(rows) !== JSON.stringify(stored);
   return (
-    <form
+    <EditForm
       className="grid grid-cols-[minmax(0,1fr)] gap-3"
       data-testid="me-event-boats-form"
       onSubmit={(e: FormEvent) => {
@@ -294,6 +294,6 @@ function BoatsEditor({
         </Button>
       </div>
       <Message testId="me-event-boats-message" error={save.isError ? errorText(save.error) : null} success={save.isSuccess && !dirty ? labels.saved : null} />
-    </form>
+    </EditForm>
   );
 }

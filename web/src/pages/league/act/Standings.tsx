@@ -172,7 +172,7 @@ function EventStandingsTable({
         </div>
       </div>
       )}
-      <TableFrame testId="matchday-standings-table-frame">
+      <TableFrame testId="matchday-standings-table-frame" sticky={2}>
       <table
         data-testid="matchday-standings-table"
         // Content-sized, like the series table: with `w-full` the leftover width went to
@@ -229,7 +229,7 @@ function EventStandingsTable({
                 >
                   {row.rank}
                 </td>
-                <td>
+                <td className="whitespace-nowrap">
                   {/* The abbreviation, with the full name in the tooltip. Eighteen club
                       names set the width of this column on their own, and the people
                       reading a standings table know their abbreviations — that is what

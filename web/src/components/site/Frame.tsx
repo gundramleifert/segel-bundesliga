@@ -78,7 +78,12 @@ export function TopBar({
             className="flex w-max max-w-full cursor-pointer list-none items-center gap-1.5 rounded-full bg-foreground px-3 py-1.5 text-[13px] font-semibold text-background [&::-webkit-details-marker]:hidden"
           >
             <span aria-hidden>☰</span>
-            <span className="truncate">{entries.find((e) => e.on)?.label ?? t("nav.menu")}</span>
+            {/* Where the row leaves it too little room — a narrow phone, a guest's sign-in
+                beside it — the icon stands alone and the name is for screen readers only,
+                rather than cut to its first letter (REVIEW_2027-01 L.11). */}
+            <span className="truncate max-[399px]:sr-only" data-testid="site-menu-label">
+              {entries.find((e) => e.on)?.label ?? t("nav.menu")}
+            </span>
           </summary>
           <ul className="absolute left-0 z-50 mt-2 w-56 rounded-xl border border-separator bg-overlay p-1.5 text-muted shadow-xl" aria-label={t("nav.leagues")}>
             {entries.map((e) => (
@@ -302,13 +307,16 @@ type DepthProps = {
   /** The sub-menu, instead of the league's pages — a matchday's tabs; `false` for none,
    *  as the association's article has (Story R-1). */
   subnav?: ReactNode;
+  /** The content is an earlier answer while the next is on its way (another year): it
+   *  stays, dimmed, rather than the page going blank (REVIEW_2027-01 F.15). */
+  busy?: boolean;
 };
 
 /** The frame of a page behind a chapter: the page's own picture fixed behind the whole
  *  page — as behind the chapters, so a page deeper is no break in style — the rows, the
  *  kicker, the title and the content on it, in the chapters' cards (`Cards.tsx`); what
  *  needs close reading sits on a `Panel`. The title is the page's one `h1`. */
-export function DepthPage({ league, title, kicker, photo, children, subnav }: DepthProps) {
+export function DepthPage({ league, title, kicker, photo, children, subnav, busy = false }: DepthProps) {
   // The page's name for the browser's tab (`lib/title.ts`), as a `PageHeader` publishes it.
   usePublishTitle(title);
   return (
@@ -324,7 +332,13 @@ export function DepthPage({ league, title, kicker, photo, children, subnav }: De
         {kicker && <p className="text-xs font-semibold uppercase tracking-widest text-muted" data-testid="site-kicker">{kicker}</p>}
         <h1 className={`mt-2 ${PAGE_TITLE}`}>{title}</h1>
       </header>
-      <main id="content" data-column className="relative mx-auto max-w-6xl px-4 pb-16">
+      <main
+        id="content"
+        data-column
+        aria-busy={busy}
+        data-testid="site-depth-content"
+        className={`relative mx-auto max-w-6xl px-4 pb-16 transition-opacity ${busy ? "opacity-60" : ""}`}
+      >
         {children}
       </main>
       <GlassFooter />
