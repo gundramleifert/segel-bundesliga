@@ -402,8 +402,7 @@ POSTS: list[dict] = [
         "published_on": "2026-04-10",
         "leagues": [],
         "association": True,
-        "teaser": "Pairing lists, results and waivers — the association's service for "
-        "every club.",
+        "teaser": "Pairing lists, results and waivers — the association's service for every club.",
         "body": "Everything the league uses on a matchday is available to every club that "
         "organises its own event: the pairing list, the race committee's result entry, "
         "live results, the liability waivers and the expense claims afterwards.\n"
