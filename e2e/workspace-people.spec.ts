@@ -15,7 +15,7 @@ import { bearer, signIn } from "./session";
  *
  * A sidebar shows the sections a screen has built (`only`), so a declared section without
  * a screen yet is absent here too: the league office's *Imports* (run from the command
- * line), an event's *Trackers*.
+ * line).
  *
  * Rows of Z-10's table the seed has nobody for, and a read-only spec cannot make:
  * - *Parent, no club* — no seeded account is anyone's `guardian` (the guardians spec links
