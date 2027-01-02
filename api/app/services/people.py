@@ -1,4 +1,4 @@
-"""A person and the account they sign in with (#40, #52, `docs/PLAN_PEOPLE.md` §2).
+"""A person and the account they sign in with (#40, #52, `docs/concepts.md`).
 
 **Every person has an account, and every account has exactly one person** (#52, decided
 2026-10-28). The two are made together: a club or the league office creating someone

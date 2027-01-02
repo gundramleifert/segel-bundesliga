@@ -161,21 +161,18 @@ up. The endpoint must check when the squad is registered; a test maintains the i
 
 ## Person, Account and Club Membership
 
-Decided 2026-10-25 (#40, `docs/PLAN_PEOPLE.md`), built in #42 and #43. Before, a `Sailor`
-with `SailorClub` rows for sailing and a `member` tuple (`user:member:club`, Story Z-5) on
-an account for membership were two records for one human, joined by email. The consent
-flow (`invited`, `requested`, Story V-15) came with #44.
+A member and a sailor are one record (#40): a human exists once, has an account, and may
+be in several clubs.
 
-**`Person`** — a human, once in the instance: name, date of birth, contact email,
-federation id, the profile switch (S-4). What squads, crews, waivers, results and
-guardians point at. `Sailor` until #42, renamed; there is no separate "member" record.
+**`Person`** — a human, once in the instance: name, date of birth, federation id, the
+profile switch (S-4). What squads, crews, waivers, results and guardians point at; there
+is no separate "member" record. Public page `/people/:id`.
 
-**The account link** — `Person.user_id`, **required** and unique (#52, 2026-10-28,
-confirmed by the owner 2026-11-12): every person has an account and every account exactly
-one person, made together (`people.new_person`); an account made by a club is unverified
-until a code or the club's invitation proves its address. **The address is the
-account's, one column** (`User.email`; `Person.email` reads it, in Python and SQL —
-review 5.1): no second copy to drift.
+**The account link** — `Person.user_id`, **required** and unique (#52): every person has
+an account and every account exactly one person, made together (`people.new_person`); an
+account made by a club is unverified until a code or the club's invitation proves its
+address. **The address is the account's, one column** (`User.email`; `Person.email` reads
+it, in Python and SQL — review 5.1): no second copy to drift.
 
 **`ClubMembership`** — person · club · status, the one answer to "who is in this club"
 and "who sails for it":
@@ -186,15 +183,29 @@ and "who sails for it":
 | `invited` | the club asked; the person has not answered | they accept (→ `active`) or decline (deleted) |
 | `requested` | the person asked; the club has not answered | the club's admin accepts or declines |
 
-Only `active` counts — for the roster, the squad, `check(user, member, club)` (answered
-from the account's person, no tuple) and the person's `manager`. A person in no club joins
-at once (the club knows who is in it, 2026-09-24); **a person already in another club
-joins only with consent**, either way round (Story V-15), because a second club's
-organizers then see and change their birth date, guardians and documents.
+Only `active` counts — for the roster, the squad, `check(user, member, club)` and the
+person's `manager`. The `member` tuple is written **only by the membership**
+(`participation.activate` / `end`): an active row and its tuple come and go together.
+
+**Joining:**
+
+| Who joins | How |
+|---|---|
+| a new person | the club's admin creates them — a member at once (V-4) |
+| a person in no club | the club's admin adds them by address — a member at once (Z-5): the club knows who is in it |
+| a person already in another club | **consent, either way round** (V-15): the club's admin invites (`invited`, accepted in *Me › My clubs*), or the person asks (`requested`, accepted by the club's admin) — a second club's organizers then see and change their birth date, guardians and documents |
+| a person in another club whose account cannot sign in | the league office only — nobody could accept |
+
+Declining an invitation or a request deletes the row; both are to-dos
+(`membership_invited` on *Me*, `membership_requested` on the club's *People*).
 
 **Roles stay tuples on accounts** (`admin`, `manager`, `treasurer` on a club, and every
-series, event and site relation): a role is exercised by signing in. A role does not make
-anyone a member, and a member needs no role.
+series, event and site relation): a role is exercised by signing in. A member needs no
+role; a club's `admin` and `manager` are always its active members (`docs/decisions.md`).
+
+**Club › People** is one list of everyone with a membership, narrowed on the server
+(`ClubPersonFilter`: search, role, account, minor, no date of birth, in a squad, status, invitation); a
+plain member sees a read-only roster of the active members (V-10).
 
 Not to be confused with `Team`: membership says who is **in** the club; `Team` says where
 the **club competes**. A person can be in multiple clubs — the limit "once" applies only

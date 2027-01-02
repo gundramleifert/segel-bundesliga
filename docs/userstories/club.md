@@ -12,10 +12,9 @@ Two people stand behind "the club" here (Story Z-2): the club's **admin** decide
 *sails* — squads, lineups, registrations; the site calls them the **team manager**. Where a story below says `team_manager`, read
 the manager for sport and the admin for membership; an admin is a manager too.
 Members and sailors are one **person** (#40, decided 2026-10-25,
-[`docs/PLAN_PEOPLE.md`](../PLAN_PEOPLE.md)), and being in a club is one `ClubMembership` row
+[`docs/concepts.md`](../concepts.md)), and being in a club is one `ClubMembership` row
 (person · club · status `active`, `invited` or `requested`), written by the admin (Z-5).
-Every person has an account (`Person.user_id`); roles are tuples on accounts. Where a
-story's first criteria and its **#40** block differ, the #40 block holds.
+Every person has an account (`Person.user_id`); roles are tuples on accounts.
 
 The path into a competition goes both ways. Administration assigns clubs to series
 ([A-3](administration.md#a-3--assign-clubs-to-series), [A-6](administration.md#a-6--create-series-and-select-clubs)); V-5
@@ -77,7 +76,7 @@ As a **club admin** I want to **make an account a member of my club**,
 so that **registrations, posts, and check-in go to the right club**.
 
 This *is* adding a person to the club (Story Z-5): an account has **no club
-of its own** — no "assigned" or "acting" club, no `User.club_id` (removed 2026-09-25).
+of its own** — no "assigned" or "acting" club, no `User.club_id`.
 What ties a person to a club is their membership and what their account holds on it —
 `manager`, `admin` (Story Z-2) — each per club, any number of clubs. Which of several clubs a screen shows
 is the URL's business (`/me/club/:id`, Story S-7), not the account's.
@@ -98,8 +97,8 @@ As a **club admin** I want to **decide who is in our club**, so that **not every
 join** — and so that nobody has to wait for a decision.
 
 Acceptance criteria:
-- The club's people are **one list**, the *People* section (`/me/club/:id/people`, #45),
-  where *Members* and *Sailors* were two — everyone with a `ClubMembership` on the club,
+- The club's people are **one list**, the *People* section (`/me/club/:id/people`, #45) —
+  everyone with a `ClubMembership` on the club,
   and for the organizers also whoever's account holds a role there without being a
   member (a treasurer the league office named; an admin or manager always is one, A-8),
   with their roles, whether they have an account,
@@ -122,8 +121,7 @@ Acceptance criteria:
   taken ([V-15](#v-15--join-a-second-club-with-consent-either-way-round)).
 - A manager (team manager) sees the whole list and completes dates of birth, but adds
   nobody and changes nobody's membership: the team manager decides who *sails*, the admin
-  who is *in* (decided 2026-10-28; until then a manager created new people, each a member
-  at once). A plain member reads the roster (V-10).
+  who is *in* (decided 2026-10-28). A plain member reads the roster (V-10).
 - Every change is logged.
 
 Endpoints: `GET /api/clubs/{id}/people`, `POST`/`DELETE /api/clubs/{id}/members`,
@@ -140,23 +138,19 @@ As a **club admin** I want to **add a person by their email address**, so that I
 register our sailors myself**.
 
 Acceptance criteria:
-- Contact is via **email address** — the identifier a person knows about themselves. An
-  account must exist for it; those without one register first ([Z-4](sailor.md#z-4--register-yourself)),
-  and the panel says so (404).
-- The person is a member at once — no acceptance step (Z-5). They can leave again.
-- A person may be in **multiple clubs**; the constraint "only once" applies first per series
-  and event, not for membership.
+- Contact is via **email address** — the identifier a person knows about themselves. It
+  finds the **person** whose account has it; nobody with it is
+  `membership-address-unknown` (404) — the admin creates them instead (V-4).
+- A person in **no club** is an `active` member at once — no acceptance step (Z-5); one
+  who had asked to join is accepted. A person **already in another club** is invited
+  (`invited`) and accepts in *Me › My clubs* ([V-15](#v-15--join-a-second-club-with-consent-either-way-round)); one whose account cannot sign in
+  could not accept, so only the league office adds them
+  (`membership-needs-league-office`, 409). Already in the club or invited:
+  `membership-exists` (409).
+- A person may be in **multiple clubs**; the constraint "only once" applies per series and
+  event, not for membership. They can leave again.
 
-Endpoints: `POST /api/auth/tuples`
-
-**#40:**
-- The email finds a **person**, not only an account: the person with that address, or
-  the one linked to the account with it. No account is needed any more — a person
-  without one is normal (a child, a crew member who never signs in).
-- A person in **no club** becomes an `active` member at once, as today. A person
-  **already in another club** gets an invitation instead (`invited`), which they accept
-  in *Me › My clubs* ([V-15](#v-15--join-a-second-club-with-consent-either-way-round));
-  whose account cannot sign in nobody could accept, so that case stays the league office's.
+Endpoints: `POST /api/clubs/{id}/members`
 
 Tests: `api/tests/stories/test_club_members.py::TestMembers`
 
@@ -166,8 +160,7 @@ so that **our team manager can register them in the squad**.
 
 **Who is in the club is the club admin's; who sails, the team manager's** (decided
 2026-10-28). A person created for a club is a member at once, so creating one is the
-admin's — until then this story was the team manager's, which let the team manager add
-members through the back door. The team manager still finds everyone, corrects the
+admin's — otherwise the team manager could add members through the back door. The team manager still finds everyone, corrects the
 club's people (a spelling) and puts **members** in squads — **never the date of birth**,
 which is the person's own (below).
 
@@ -189,8 +182,8 @@ Acceptance criteria:
   403); the person changes it on their own profile (S-2). The roster shows it to the
   club's organizers, read-only.
 - **A person sails for clubs, and that is in the permission model** (decided 2026-10-25):
-  `ClubMembership` rows (`SailorClub` until #42) are the `club` edge of a person, and a sailor's `manager` is
-  `manager from club` (`app/models/auth.py`). Whoever is that `manager` puts the person in
+  active `ClubMembership` rows are the `club` edge of a person — the same row that makes
+  them a member — and a person's `manager` is `manager from club` (`app/models/auth.py`). Whoever is that `manager` puts the person in
   a squad, changes them, signs their waiver forms (S-1, S-3) and links their parents
   (V-13). A squad makes nobody a club's — otherwise any club could put anyone in its
   squad, then sign for another club's sailor and link itself as a child's guardian.
@@ -215,7 +208,8 @@ Acceptance criteria:
   second. Two records for the same person would be a mistake that is hard to fix later.
 - **A person may sail for multiple clubs.** They can be registered for one in the first
   series and for another in the juniors — that is not an exception, it happens. The
-  league office connects them to the second club (above).
+  second club joins with consent ([V-15](#v-15--join-a-second-club-with-consent-either-way-round)); one whose account cannot sign in only the league
+  office adds.
 - **Within a series or event, they appear only once.** Otherwise, they would start against
   themselves. This is the rule that must be enforced — not the number of clubs.
 - Addresses are stored **lowercase**: "Jan@…" and "jan@…" would otherwise be two people and
@@ -224,13 +218,9 @@ Acceptance criteria:
   unusable.
 - A name can be corrected; a typo should not force a second person.
 
-**Done: an account has no club of its own** — only tuples on clubs. That is in
-the memberships and can be multiple ([V-9](#v-9--add-someone-by-email)). This resolves the
-contradiction: a person sails for two clubs but always handles only one.
-
-Still open: The **account** is not created automatically with the person. Those who should be
-able to sign in register ([Z-4](sailor.md#z-4--register-yourself)) or are created. Both are connected
-via the address.
+**An account has no club of its own** — only memberships, any number
+([V-9](#v-9--add-someone-by-email)): a person sails for two clubs but always handles only
+one. The account is created with the person (above), and linked by `Person.user_id`.
 
 **The address, once set, is the league office's to change** (`sailor-email-locked`,
 2026-10-24): it is what links the record to an account. A club's organizer gives an
@@ -247,23 +237,6 @@ office, absent for a team manager.
 Endpoints: `GET /api/admin/people`, `POST /api/admin/people`,
 `PATCH /api/admin/people/{id}`, `DELETE /api/admin/people/{id}/clubs/{club_id}`
 
-**#40:**
-- A sailor is a **person** (`Sailor` → `Person`, `/api/people`, public `/sailors/:id`
-  redirects to `/people/:id`), and "sails for a club" is an `active` `ClubMembership` —
-  the same row that makes them a member. The permission edges stay: a person's `manager`
-  is `manager from club`, over their active memberships only.
-- Creating a person for the club makes them an `active` member at once (a new person is
-  in no club). The account link is `Person.user_id`, not the email: an account is linked
-  to the person with its **verified** address, or gets a new person when it is created
-  (registration, enrollment, first sign-in) — so the "still open" above is closed.
-- **A second club is consent**: the club's admin
-  invites, or the person asks, and the other side accepts
-  ([V-15](#v-15--join-a-second-club-with-consent-either-way-round)). A person in another
-  club whose account cannot sign in still goes through the league office — nobody could accept.
-- The squad rule stays: a squad takes only people with an active membership in its club.
-- The *Sailors* section went; its work is in *People* (V-8), filtered by *No date of
-  birth* for the `person_without_birth_date` to-do.
-
 Tests: `api/tests/stories/test_sailors_and_squads.py::TestCreatingSailors`,
 `api/tests/stories/test_sailors_and_squads.py::TestASailorSailsForTheirClub`,
 `e2e/lifecycle.spec.ts::V-12/V-4/VA-6: a team manager manages their own squad`
@@ -273,11 +246,9 @@ As a **person already in one club** I want **a second club to take me in only wh
 agree** — and as a **club admin** I want **to take in someone from another club only when
 they agree**, so that **no club can simply take anyone**.
 
-Issue #44 (step 4 of #40, [`docs/PLAN_PEOPLE.md`](../PLAN_PEOPLE.md) §3). Joining a
-second club hands that club's organizers a person's birth date, guardians and documents,
-so either the person or the club must say yes. This revises the decision of 2026-09-24
-(Z-5: no request, no invitation) for the one case it did not foresee — someone who
-already belongs to another club. A person in no club still joins at once (V-4, V-9).
+Issue #44 ([`docs/concepts.md`](../concepts.md)). Joining a second club hands that club's
+organizers a person's birth date, guardians and documents, so either the person or the
+club must say yes. A person in no club still joins at once (V-4, V-9).
 
 Acceptance criteria:
 - **The club invites**: the club's admin adds, by email, a person who is active in
@@ -618,85 +589,46 @@ Open: coupling to confirmed liability waiver (S-1, VA-5).
 As a **team manager** I want **my club's squad to be somewhere I can get to**,
 so that **I can register who may sail without asking an administrator to do it for me**.
 
-Story V-1 has said since it was written that "registration may be done by the leadership of
-their **own** club", and the endpoint has enforced exactly that from the start. The screen
-never did: the only squad panel lives under `/admin`, which refuses anyone who is not
-`admin` or `editor`, and it finds a team by first listing every series through
-`GET /api/admin/series` — an admin-only route. So a team manager had the permission, the
-data and no door. This story is the door.
+Registration is done by the leadership of the club's **own** club (V-1); the club's page
+in my space is its door, reached without any admin-only list.
 
 Acceptance criteria:
 - **The club's page in my space is the club's own screen, for everyone who belongs to
-  it** — `/me/club/:id` (Story S-7; it was `/club` until Issue #10, and that address
-  redirects). Every club a person is a member of or organizes is a card in *My space*
-  (Story Z-8), not only for `team_manager`, since a member has things to see there too.
-  The club screen's part of it is **three tabs**: **Members**, **Matchdays** and
-  **Series & squads** (`?tab=members|events|series`; Members opens first), beside the
-  person's claims and, for its organizer or treasurer, the club's money (S-7).
-  - *Members*: the roster (Story V-10). For the club's admin additionally the People
-    panel — every tuple on the club, add by email as member, manager, admin or race
-    officer, remove (V-8, V-9, A-8). A plain member sees the roster and can leave the
-    club (Z-5). Until here every one
-    of those endpoints existed without a page — the help text said so.
-  - *Matchdays*: the club's event entries with the lineup under each (Story V-2).
-  - *Series*: the series registrations, each with its squad (Story V-1).
-- **Several clubs are several cards, not a choice in the navigation.** Each club is its
-  own card in my space, saying what the person is to it before it is opened, and the URL
-  names the club shown; the account remembers nothing — it has no club of its own (Z-3).
-  Until Issue #10 the navigation carried a "My club" entry with a dropdown of clubs and
-  the browser remembered the last one; a card per club replaced both, because a dropdown
-  could not say which club was the person's to organize and which merely theirs to sail
-  for.
-- **Joining is the club's doing, never a stranger's click.** The public club page
-  (`/clubs/{id}`) offers no way in: the club's admin adds the person (Z-5).
-  A signed-in member sees the roster there; their own way in is *My space*.
-- **Nothing on the way in is admin-only.** The route reaches the squad through
-  `/api/clubs/mine` and `/api/admin/teams/{team_id}/members`, both of which a
-  `team_manager` may call for their own club. Needing an admin-only list to find your own
-  team was the actual defect, and it would come straight back if this screen borrowed the
-  admin page's queries.
-- **The squad panel is the same component in both places.** `SquadPanel` is used by the club's
-  page in my space and by the admin screen; two copies would drift, and the rules it displays — the ten, the
-  one helm, the typed refusals — are the ones that took the longest to get right.
-- **The screen never offers what the account may not do.** A member who is not an organizer
-  of that club sees the squad and cannot change it; the buttons are absent, not disabled
-  and refused on click.
-- **A signed-in account with no club does not get an empty screen.** My space says so in a
-  sentence and links to the clubs page, which is where joining one starts (Stories V-7,
-  Z-8).
-- Administration keeps its own way in unchanged: `/admin?tab=sailors` still reaches every
-  club's squad through the series, which is the right shape for someone whose job is all
-  eighteen of them.
-- A person can be a member of several clubs and organize several — the relations
-  (`member`, `manager`, `admin`) are per club and independent. The URL (`/me/club/:id`)
-  names the club being shown, so a link to one club keeps working.
-- **The Matchdays tab** (Story V-2's door).
-  `GET /api/clubs/mine` lists each club's **event entries** alongside its series
-  registrations: every matchday of a series the club is registered in, and every
-  stand-alone event it is entered in — with the event's dates and status, the entry's
-  `team_id`, and the `squad_team_id` the lineup draws from (the series registration, or
-  the entry itself for a stand-alone event). An organizer opens a matchday and names the
-  crew from the squad, with roles; a member sees who is named. The endpoint is the one
-  Story V-2 always had, `PUT /api/admin/events/{event_id}/crew`, which lets a
-  `team_manager` line up their own club — the screen was the missing part, exactly as it
-  was for the squad.
-- A stand-alone event's squad hangs off the entry itself (`squad_team`), so the same
-  `SquadPanel` is shown for it under the matchday — otherwise a club running its own cup
-  here could enter it and never register anyone.
+  it** — `/me/club/:id/<section>` (Stories S-7, Z-10; `/club?club=N` redirects). Every
+  club a person is a member of or organizes is in the context switcher (Z-8), not only
+  for the team manager, since a member has things to see there too.
+- **The club's sections** (Z-10): *People* (V-8, the roster for a member, V-10), *Minors &
+  guardians*, *Waivers*; *Squads* (every series registration **and** every stand-alone
+  event's squad, one row each, V-1) and *Events & crews* (every event entry with its crew,
+  V-2); *Hosting*; the money's sections; the *Club page*. A squad and an entry each open a
+  page of their own inside the section.
+- **Several clubs are several contexts, not a choice in the navigation**; the URL names
+  the club shown, the account remembers nothing — it has no club of its own (Z-3).
+- **Joining**: the club's admin adds a person in no club (Z-5); a person **already in
+  another club**, signed in, may *Ask to join* from the public club page or *Me › My
+  clubs*, and the club's admin accepts ([V-15](#v-15--join-a-second-club-with-consent-either-way-round)).
+- **Nothing on the way in is admin-only.** The page reaches squads and entries through
+  `GET /api/clubs/mine` and `/api/admin/teams/{team_id}/members`, both of which a team
+  manager may call for their own club. A club the league office opens without being in
+  it has every other section; *Squads* and *Events & crews* are left out rather than drawn
+  empty.
+- **The squad panel is one component** (`SquadPanel`), in the club's page and in the
+  league office: the rules it displays — the ten, the one helm, the typed refusals — stay
+  in one place.
+- **The screen never offers what the account may not do.** A member who is not an
+  organizer of that club sees the squad and cannot change it; the buttons are absent, not
+  disabled.
+- **A signed-in account with no club** finds a sentence linking to the clubs page, where
+  joining one starts (V-7).
+- **Event entries**: `GET /api/clubs/mine` lists every matchday of a series the club is
+  registered in and every stand-alone event it is entered in — with the event's dates and
+  status, the entry's `team_id`, and the `squad_team_id` the lineup draws from (the series
+  registration, or the entry itself for a stand-alone event). An organizer names the crew
+  from the squad, with roles (`PUT /api/admin/events/{event_id}/crew`, V-2); a member
+  sees who is named. A stand-alone event's squad hangs off the entry itself
+  (`squad_team`), so a club's own cup has a squad too.
 
-**The club's sections** (Story Z-10): *People*, *Minors & guardians*, *Waivers*, *Squads*
-(every series registration **and** every stand-alone event's squad, one row each),
-*Events & crews*, *Hosting*, the money's three sections and the *Club page*. Squads and crews come from `GET /api/clubs/mine`, which answers "mine": a club the
-league office opens without being in it has every other section, and those two are left
-out rather than drawn empty.
-
-*People* is one section (V-8, #45), the *People* group being People, Minors & guardians and Waivers. Joining stays the
-club's doing for a person in no club; a person **already in another club**, signed in,
-may *Ask to join* from the public club page or *Me › My clubs*, and the club's admin
-accepts ([V-15](#v-15--join-a-second-club-with-consent-either-way-round)) — the one way
-in that starts from the person.
-
-**Since 2026-12-31 both lists are tables, upcoming first.** *Squads* and *Events & crews*
+**Both lists are tables, upcoming first.** *Squads* and *Events & crews*
 each show a table (name, dates, status or squad size, a row opening its page as before),
 and the **server** orders both (`GET /api/clubs/mine`, `listing.upcoming_first`): what is
 still to come first, the soonest at the top; then what is over, the most recent at the
@@ -705,7 +637,7 @@ passed; a squad by the events it sails — a series registration by the club's e
 that series, a stand-alone event's squad by that event. A registration whose series has
 no event of the club yet has **no dates, only its year** (shown as the year): still to
 come only when the year lies ahead, else among what is over as of the year's end
-(decided 2026-12-31 — an invented 1 January–31 December put such a season on top). *Squads* comes as one list (`squads`: every series registration and every
+(decided 2026-12-31 — an invented 1 January–31 December would put such a season on top). *Squads* comes as one list (`squads`: every series registration and every
 stand-alone event's squad, each with its size), so the browser sorts nothing.
 **A row that needs doing says so** — the section's badge counts what waits, and the row it
 waits on carries the same need (`needs`: `squad_below_min` on a squad, `crew_missing` on
@@ -726,37 +658,31 @@ As a **team manager** I want to **link a parent's account to a young sailor of o
 so that **the parent can accept the liability waiver for their child online** — without
 a printed form, a pen and a scan (Story S-8).
 
-A minor's waiver needs their guardian (S-1). Until now the only way was paper: print the
-form, have it signed, upload the scan. The club knows its young sailors' parents, so the
+A minor's waiver needs their guardian (S-1), on paper or online. The club knows its young sailors' parents, so the
 club says who is whose guardian — decided 2026-10-17: **only the club's manager or admin
 connects an adult's account to a child**, never the parent themselves (anyone could claim
 any child) and never the child.
 
 Acceptance criteria:
-- Guardianship is a relation tuple, `user:guardian:sailor` (Story Z-2) — a new object
-  type `sailor` with the one relation `guardian`. A child can have several guardians, a
+- Guardianship is a relation tuple, `user:guardian:person` (Story Z-2), named by the
+  parent's **account** — accepting a waiver online is signing in. A child can have several guardians, a
   parent several children.
-- **Who may link and unlink**: the manager or admin of a club the child sails for — the
-  model's `manager` on the sailor (V-4) — and the site's admin. Anyone else gets
+- **Who may link and unlink**: the manager or admin of a club the child is an active
+  member of — the model's `manager` on the person (V-4) — and the site's admin. Anyone else gets
   `guardian-link-forbidden` (403). A squad or an entry holding the child is not enough —
   any club could put any child in its squad.
 - **The guardian need not belong to the club** — only the child does. A parent is often
-  no member, sailor or organizer anywhere; the link asks nothing of them but an account.
-- The parent is named by the **email of an existing account**, as on the People panel
+  no member, sailor or organizer anywhere; the link asks nothing of them but an account,
+  whose person need not be in any club.
+- The parent is named by the **email of an existing account**, as in *＋ Person*
   (V-9): no account → `guardian-account-missing` (404), register first (Z-4). Linking
   the same account twice is `tuple-exists` (409); a child cannot be their own guardian
   (`guardian-is-the-sailor`, 422).
 - Every link and unlink is in the audit log, as every tuple.
 - The screen is the club's **Minors & guardians** section (`/me/club/:id/minors`, under
-  *People*, Story Z-10 — it was part of the Members tab until #32), for the club's
+  *People*, Story Z-10; also *People* filtered by *Minor*), for the club's
   organizer: the club's sailors, minors first, with their guardians, add by email, remove.
   A minor with no guardian linked is a to-do there (`minor_without_guardian`).
-
-**#40:** the object type is `person` (`user:guardian:person`), and
-"a club the child sails for" is an `active` `ClubMembership`. The guardian is still named
-by an **account** — accepting a waiver online is signing in — and that account's person
-need not be in any club. *Minors & guardians* stays a section and is also *People*
-filtered by *Minor*.
 
 Endpoints: `GET /api/clubs/{club_id}/guardians`, `POST /api/people/{person_id}/guardians`,
 `DELETE /api/people/{person_id}/guardians/{tuple_id}`

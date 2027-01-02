@@ -55,26 +55,26 @@ both sides would be machinery for a fact the club already knows.
 
 Acceptance criteria:
 - The club's `admin` (or the site's) adds a person by the address on their record or
-  their account's — `POST /api/clubs/{id}/members` with `{email}` — from *＋ Member* on
-  the club's Members section; they are a member at once. Nobody else can, and `member` is
+  their account's — `POST /api/clubs/{id}/members` with `{email}` — from *＋ Person* on
+  the club's *People* section; they are a member at once. Nobody else can, and `member` is
   not a tuple anyone writes (`tuple-relation-invalid`). A person already in another club
   is invited and becomes a member when they accept
   ([V-15](club.md#v-15--join-a-second-club-with-consent-either-way-round)).
 - A member **leaves** by ending their own membership
   (`DELETE /api/clubs/{id}/members/{person_id}`, the one change a person may make on
-  themselves); the club's admin removes a member the same way. Everything else the
-  person holds on the club — their roles, tuples — stays.
-- Being a member implies no other relation: a member is not a manager, an admin is not
-  a member. My space lists both kinds (Z-8).
+  themselves); the club's admin removes a member the same way. Their `admin` and
+  `manager` on the club go with the membership; the club's last admin cannot leave (A-8).
+- Being a member implies no role; a club's `admin` and `manager` are always its active
+  members (A-8). My space lists both kinds (Z-8).
 - Every join and leave is in the audit log.
 
-Screen: the club's Members tab on `/me/club/:id` (Stories V-12, S-7) — the People panel for the admin,
-a "Leave" button for the member. The public club page offers no way in.
+Screen: the club's *People* section, `/me/club/:id/people` (Stories V-8, Z-10) — the
+admin's list with *＋ Person*; *Leave* for the member in *Me › My clubs*.
 
-**Built in #43** (decided 2026-10-25, [`docs/PLAN_PEOPLE.md`](../PLAN_PEOPLE.md)): every
-account is linked to exactly one **person** (`Person.user_id`), who is also the sailor of
-V-4 — one record, whether they sail, sign in, or both. Being a member is an `active` row;
-`check(user, member, club)` still answers it, from the account's person.
+Every account is linked to exactly one **person** (`Person.user_id`, #43,
+[`docs/concepts.md`](../concepts.md)), who is also the sailor of V-4 — one record, whether
+they sail, sign in, or both. Being a member is an `active` row, and its `member` tuple
+answers `check(user, member, club)`.
 
 A person **already in another club** joins only with consent, either way round
 — the club invites or the person asks, the other side accepts
@@ -386,8 +386,8 @@ Acceptance criteria:
   maintain all of it).
 - **Off means the profile page is not public**: `GET /api/people/{id}` answers 404 for a
   guest, so the page does not confirm that the person exists to whoever guesses an id.
-  Signed in it still opens for the people already connected to that record — the sailor
-  themselves, `admin`, and a manager of a club they are registered with — the
+  Signed in it still opens for the people already connected to that record — the person
+  themselves, `admin`, and the organizers of a club they are an **active** member of — the
   same circle Story S-2 already uses for a minor's photo.
 - **The name stays visible wherever they compete, and only the name.** In a squad, a
   lineup, a pairing list, a result row or a standings row, a hidden profile appears as
@@ -406,8 +406,8 @@ Acceptance criteria:
 - Turning the switch back on is symmetric and immediate — no review step, no
   administration involved.
 
-Open: whether a guardian can set this for a minor. Today only the sailor's own linked
-account can, exactly as with the photo (S-2) — noted there as out of scope for the same
+Open: whether a guardian can set this for a minor. Only the person's own account
+(`Person.user_id`) can, exactly as with the photo (S-2) — noted there as out of scope for the same
 reason.
 
 **How it is stored:** `Person.profile_public_choice` is the sailor's own answer and stays
@@ -419,10 +419,7 @@ the name as a link or as plain text from it. The photo follows the page: a hidde
 profile's `GET /api/people/{id}/photo` answers the same 404 as a sailor without one, for
 everyone outside the circle above (a minor's photo keeps S-2's 403 first).
 
-**#40:** the switch is on the **person** (`Person.profile_public`),
-the page moves to `/people/:id` (`/sailors/:id` redirects), and "the sailor's own linked
-account" is the account whose person it is (`Person.user_id`). The circle that still sees a hidden page is the person, `admin`, and the
-organizers of a club they are an **active** member of.
+The page is `/people/:id` (`/sailors/:id` redirects).
 
 Tests: `api/tests/stories/test_profile_visibility.py::TestProfileVisibility`
 
@@ -457,111 +454,92 @@ Endpoints: `DELETE /api/auth/me`
 
 Tests: `api/tests/stories/test_login_and_roles.py::TestDeleteMyAccount`
 
-### Z-8 ● My space: everything I am part of, on one page
-Issue #10. Shown through the workspace of [Z-10](#z-10--the-workspace-where-i-am-what-i-can-do-here-what-waits-for-me): the cards are its context switcher,
-the notices its to-dos.
+### Z-8 ● My space: everything I am part of, in one answer
+Issue #10. The switcher and the to-dos of [Z-10](#z-10--the-workspace-where-i-am-what-i-can-do-here-what-waits-for-me) show it.
 
-As a **signed-in person** I want **one page listing every club, series and event I am part
-of, what I am to each, and what waits for me there**, so that **I see at a glance where I
+As a **signed-in person** I want **every club, series and event I am part of, what I am to
+each, and what waits for me there, in one place**, so that **I see at a glance where I
 belong and where I am needed — and reach each one in a tap**.
 
-"Part of" is two things, and the page needs both. A **relation** I hold — any tuple of
-Story Z-2 on a club, series or event (member, admin, manager, race officer, jury, helper,
-treasurer). And **sailing** — a squad puts me in a series, a crew in an event (Stories V-1,
-V-2) — which is no tuple at all, and so was invisible on the account page this replaces.
-Site-wide relations are not "mine" in this sense: the league office's work stays on
-`/admin`.
+"Part of" is two things. A **relation** I hold — any tuple of Story Z-2 on a club, series
+or event (member, admin, manager, editor, race officer, jury, helper, treasurer). And
+**sailing** — a squad puts me in a series, a crew in an event (Stories V-1, V-2) — which is
+no tuple, reported as *sailor*. Site-wide relations are not "mine": that is the league
+office (`/office`, A-11).
 
 Acceptance criteria:
-- `/me`, signed in. Groups in this order: **Me** (always one card: my own profile and
-  papers), **Clubs**, **Series**, **Events** — events split into *upcoming* and *past*, the
-  past folded away behind its count. A group with nothing in it is left out; with nothing
-  at all, the page says how one joins a club (Story V-7).
-- One card per club, series or event: its name, dates where it has them, and my relations
-  as chips — *sailor* among them when I sail there. A person who is both member and
-  manager sees both.
-- A card says what **needs me** there, in words, only when something does:
+- One request, `GET /api/me/contexts`, is the one answer to "which clubs, series and events
+  are mine": each context with its name, dates where it has them, my relations (a closed
+  set, *sailor* among them when I sail there) and what **needs me** there as codes with
+  counts. A guest gets 401.
+- The context switcher lists them (Z-10): *Me* first, then clubs, series and events —
+  events upcoming first, past folded away; a context with my relations as chips. A person
+  who is both member and manager sees both. With nothing at all, *Me* alone.
+- What **needs me**, only when something does:
   - a liability waiver of mine that is not cleared — on the series, and on each event of
     it I sail in, since that is where I meet it (S-1); on an event in no series, there;
   - claims waiting for my decision or payment (on the event when I hold the event, else
     on the club that pays);
   - as a club's organizer: a series squad below its minimum — only until the series'
     first act starts racing: after that the squad is what was sailed, and a reminder
-    would stay for the rest of the season with nothing left to fix —, an
-    upcoming entry with no crew
-    named (the matchday's crew, `EventCrew`), an upcoming matchday whose crew has a waiver not cleared (VA-5);
-  - on *Me*: a document of mine that has expired.
-- Tapping a card opens my page for it (Story S-7).
+    would stay for the rest of the season with nothing left to fix —, an upcoming entry
+    with no crew named (the matchday's crew, `EventCrew`), an upcoming matchday whose crew
+    has a waiver not cleared (VA-5);
+  - on *Me*: a document of mine that has expired; an invitation to a club
+    (`membership_invited`, section `clubs`) until I accept or decline it
+    ([V-15](club.md#v-15--join-a-second-club-with-consent-either-way-round)).
 - **The account button carries a badge** with the number of things that need me —
-  every card's, *Me* included, each thing once (a series' waiver asked again on its events
-  is one signature; `total` on `GET /api/me/contexts`) — so I see from any page that
-  something is to do, and *My space* in its menu repeats the number. No badge when
-  nothing does.
-- Sailing in an event is being **named in its crew** (`EventCrew`, Story V-2) or, for an
-  event in no series, being in its entry's squad.
-- One request: `GET /api/me/contexts`. It is the one answer to "which clubs, series and
-  events are mine" — the account page, the club screen and the reimbursements page each
-  had their own, and the three disagreed (a treasurer had no club, a helper no event).
-- One way in: **My space** in the navigation and in the account menu. It replaces "My
-  club(s)", "Reimbursements" and "Profile"; their old addresses lead to the new pages.
+  every context's, *Me* included, each thing once (a series' waiver asked again on its
+  events is one signature; `total`) — and *My space* in its menu repeats the number. No
+  badge when nothing does.
+- A club is mine through my person's **active** `ClubMembership` (relation *member*);
+  sailing in an event is being **named in its crew** (`EventCrew`, V-2) or, for an event in
+  no series, being in its entry's squad. A past event stays mine.
+- One way in: **My space** in the account menu, `/me` (*Me › Overview*, Z-10).
 
-Screen: `/me`.
-
-A club is mine through my person's **active** `ClubMembership` (relation *member*, #43);
-*sailor* stays what it is — a squad or a crew, no row of its own. An `invited`
-membership is a to-do on *Me*
-(`membership_invited`, section `clubs`), not a club card, until I accept it
-([V-15](club.md#v-15--join-a-second-club-with-consent-either-way-round)).
+Screen: `/me`, the context switcher.
 
 Tests: `api/tests/stories/test_my_space.py::TestMySpace`,
-`e2e/my-space.spec.ts` ("Z-8/S-7: my space — one card per thing I am part of, and my page in it"),
+`e2e/my-space.spec.ts` ("Z-8/S-7: my space — everything I am part of, and my page in it"),
 `e2e/my-space.spec.ts` ("S-1/Z-8/V-14: an unsigned waiver is a notice with its button, a badge, and a line in the club's list")
 
 ### S-7 ● My page in a club, a series or an event
-Issue #10. Shown through the workspace of [Z-10](#z-10--the-workspace-where-i-am-what-i-can-do-here-what-waits-for-me): the tabs are its section sidebar.
+Issue #10. Drawn by the workspace of [Z-10](#z-10--the-workspace-where-i-am-what-i-can-do-here-what-waits-for-me).
 
 As a **signed-in person** I want **a page of my own for each club, series and event I am
 part of, holding exactly what is mine to see and do there**, so that **I never hunt
 through screens built for other roles**.
 
-The page is assembled, not written per role: each section says which relations show it,
-and the page shows the sections my relations allow — so a club treasurer who sails sees
-both the money and their squad, and a helper sees only their claims. The sections are the
-panels the separate screens had; this story moves them, it does not change what they do.
+The page is assembled, not written per role: each section says which relations show it
+(`web/src/lib/workspace.json`), and the page shows the sections my relations allow — so a
+club treasurer who sails sees both the money and their squad, and a helper sees only their
+claims.
 
 Acceptance criteria:
-- `/me/profile` — **Me**: account and sign-in methods (Z-9), sailor profile (S-2),
-  documents and licences (S-5), bank account (S-6), my waivers (S-1), deleting the account
-  (Z-7).
-- `/me/club/:id` — **members** (every member; adding, removing and access for the club's
-  admin, Z-5, V-8, A-8), **matchdays** with their crews and **series** with their squads
-  (V-1, V-2; editable for the club's organizer, read-only for a member), **my claims** to
-  the club (member, F-2), **money** — claims to decide and pay, the club's bank account,
-  payment runs and the books (manager, treasurer; F-3, F-4, F-7).
-- `/me/series/:id` — **my squad** (sailor), the series' **events**, and for its organizer
-  the way to the organizer screen.
-- `/me/event/:id` — **my crew** (sailor), **my claims** for the event
-  (anyone holding a relation on it, F-2), **claims to decide** (its manager, treasurer),
-  **race control** (race officer), and for its organizer the way to the organizer screen.
-- Tabs keep their selection in the URL (`?tab=`), like every tabbed screen. A tab that
-  needs me says so on its label.
-- An unsigned waiver of mine is no tab but a **notice above the tabs**, with the accept
-  button in it (S-1).
-- The tabs are the page's **sub-menu**, drawn like a matchday page's: in the header row
-  beside the page's name (`My space › Me | Account · Documents · …`), staying under the
-  top bar while the page scrolls. The breadcrumb is the way back to my space — there is
-  no separate back link, which took a line of its own on every page.
+- `/me/profile/<section>` — **Me**: account and sign-in methods (Z-9), my clubs (V-15), my
+  waivers (S-1), documents and licences (S-5), my claims and bank account (F-2, S-6),
+  access tokens (S-11); a guardian's *My children* (S-8), an editor's news and pictures.
+- `/me/club/:id/<section>` — *People*, *Minors & guardians*, *Waivers*, *Squads*,
+  *Events & crews*, *Hosting*, the money's sections and the *Club page* (Z-10, each for
+  whom the declaration names it: a member reads the roster, squads and crews; the club's
+  organizers write them; the money is the treasurer's and the admin's).
+- `/me/series/:id/<section>` — *My team* (sailor), the series' *Events* and *Standings*,
+  and for its organizers *Clubs & registrations*, *Dates & publication*, *Squad size &
+  scoring*.
+- `/me/event/:id/<section>` — *My crew* (sailor), *My claims* (those holding a relation
+  directly on it, F-2), *Decide claims* (its admin, treasurer), and for its organizers and
+  race committee *Set up* and *Race day* (Z-10).
+- Every context opens on its *Overview*; a section that needs me carries its count.
+- An unsigned waiver of mine is no section but a **notice above every section**, with the
+  accept button in it (S-1).
 - A page I am not part of answers *not found*, not an empty shell.
-- The old addresses keep working: `/account` (signed in) → `/me/profile`, `/club?club=N`
-  → `/me/club/N`, `/reimbursements` → `/me`; `/account` signed out stays the sign-in page.
+- The old addresses lead to the new pages: `/account` (signed in) → `/me/profile`,
+  `/club?club=N` → `/me/club/N/<section>`, `/reimbursements` → `/me`, `?tab=` → the
+  section; `/account` signed out stays the sign-in page.
 
 Screen: `/me/profile`, `/me/club/:id`, `/me/series/:id`, `/me/event/:id`.
 
-**#40:** *Me* gains **My clubs** — my memberships, the invitations
-to accept or decline, my open requests and *Ask to join* ([V-15](club.md#v-15--join-a-second-club-with-consent-either-way-round)); the club's
-*members* become its **People** (Z-10).
-
-Tests: `e2e/my-space.spec.ts` ("Z-8/S-7: my space — one card per thing I am part of, and my page in it"),
+Tests: `e2e/my-space.spec.ts` ("Z-8/S-7: my space — everything I am part of, and my page in it"),
 `e2e/club.spec.ts`
 
 ### Z-10 ◐ The workspace: where I am, what I can do here, what waits for me
@@ -776,7 +754,7 @@ manager opens the event from the series and gets *Set up* as its own manager wou
   **Payment runs** (SEPA file, open runs, books — F-7), **Bank account**; *Club*: **Club
   page** (the crest, for the club's `admin` alone, with name, short name, city and
   website shown — the league office changes those).
-- The section key is `people` ([`docs/PLAN_PEOPLE.md`](../PLAN_PEOPLE.md) §4); the
+- The section key is `people`; the
   addresses `…/members` and `…/sailors` redirect to it; `person_without_birth_date`
   lands on *People* filtered by *No date of birth* and `membership_requested` (V-15) on
   *People* filtered by status (`NEED_FILTER` in `lib/workspace.ts`). *Me* has the section

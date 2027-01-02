@@ -197,7 +197,7 @@ These points were deliberately decided this way; bypassing them costs a lot late
   Four foreign keys and one small interpreter are the whole model: no authorization
   service.
 - **A member and a sailor are one `Person`, and the model knows their clubs** (decided
-  2026-10-25, #40, `docs/PLAN_PEOPLE.md`; Stories V-4, Z-5, V-15). A person exists once
+  2026-10-25, #40, `docs/concepts.md`; Stories V-4, Z-5, V-15). A person exists once
   and **has an account, always, with an address of its own** (#52, decided 2026-10-28,
   confirmed 2026-11-12; children included: `Person.user_id` is required,
   `people.new_person` makes both). **The address is one column, the account's**
@@ -775,7 +775,7 @@ cannot request club membership. Such an account has neither role nor club. Contr
 account creation when logging in with an unknown address.
 
 **Club membership is a `ClubMembership` row — person · club · status** (decided 2026-10-25,
-##40, `docs/PLAN_PEOPLE.md`; Stories Z-5, V-15). The club's admin adds a person in no club at
+#40, `docs/concepts.md`; Stories Z-5, V-15). The club's admin adds a person in no club at
 once — the club knows who is in it (2026-09-24); a person **already in another club** joins
 only with consent, invited by the club or asking themselves, the other side accepting. A
 member leaves by ending their own membership. The club's half is

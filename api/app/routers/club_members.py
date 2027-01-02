@@ -1,6 +1,6 @@
 """Who is in a club — Stories Z-5, V-10, V-15, and #40.
 
-Membership is a ``ClubMembership`` of a person (`docs/PLAN_PEOPLE.md`): a person, with or
+Membership is a ``ClubMembership`` of a person (`docs/concepts.md`): a person, with or
 without an account, in a club — ``active``, or waiting for the other side. The club's
 admin adds a person in no club at once; a person **already in another club** joins only
 with consent, either way round (V-15): the club invites (``invited``) and the person
@@ -127,7 +127,7 @@ async def list_club_people(
     session: AsyncSession = Depends(get_session),
     acting: User = Depends(current_user),
 ) -> Page[ClubPersonOut]:
-    """*Club › People* (#45, `docs/PLAN_PEOPLE.md` §4): one page of the club's people,
+    """*Club › People* (#45, `docs/concepts.md`): one page of the club's people,
     searched, filtered and sorted on the server (Story A-13).
 
     The club's organizers — and the site's admin — see everyone with a row here, the
