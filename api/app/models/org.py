@@ -30,7 +30,7 @@ if TYPE_CHECKING:
 
 
 class MembershipStatus(StrEnum):
-    """Where a person's membership of a club stands (#40, `docs/PLAN_PEOPLE.md` §3).
+    """Where a person's membership of a club stands (#40, `docs/concepts.md`).
 
     Only ``active`` counts — as a member and as "sails for", in every permission question.
     The other two wait for the other side: a club invited someone already in another club,
@@ -293,8 +293,8 @@ class ClubMembership(Base, TimestampMixin):
 
     It is what makes a person a club's to put in a squad, to change, to sign a waiver for
     and to link a parent to: a club's organizer connects the people they create and those
-    in no club yet; a second club takes consent (``invited``/``requested``, step 4 of
-    `docs/PLAN_PEOPLE.md`) or the league office.
+    in no club yet; a second club takes consent (``invited``/``requested``, Story V-15,
+    `docs/concepts.md`) or the league office.
     """
 
     __tablename__ = "club_membership"

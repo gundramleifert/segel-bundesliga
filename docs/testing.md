@@ -144,9 +144,8 @@ e2e stacks stay `scripts/dev-stack.sh`'s job.
 reference data (`app.seed`), accounts (`app.seed_users`). Repeatable; `--reset` drops all
 tables and migration state first. Individual steps still work.
 
-**Migrations chain.** Until 2026-11-19 there was one initial migration, regenerated on
-every model change; since deutsche-segelliga.de runs on it, `7133017ca682_initial_schema.py`
-is the **baseline, frozen** — every model change is a new migration on top, written as
+**Migrations chain.** deutsche-segelliga.de runs on the database it was installed with, so
+`7133017ca682_initial_schema.py` is the **baseline, frozen** — every model change is a new migration on top, written as
 `docs/deploy-server.md` § Migrations says. `tests/unit/test_migrations.py` fails when the
 models and the migrations differ (a forgotten migration) and when the baseline's bytes
 change (a regenerated one).
@@ -205,3 +204,40 @@ relation tuples (`Grant`: user · relation · object, see Domain decisions), ver
 every request so a deleted tuple takes effect immediately. Accounts are created by explicit enrollment or
 import, not by signing up (`allow_self_signup`).
 
+
+
+### Development and tests, one line each
+
+- **Postgres only**, everywhere (decided 2026-11-11). Tests make their own databases
+  (`api/tests/conftest.py`, set at module level).
+- **Migrations chain** (since 2026-11-19, deutsche-segelliga.de runs): every model change is
+  a new Alembic migration on top; the baseline `7133017ca682` is frozen
+  (`tests/unit/test_migrations.py` fails on drift and on a changed baseline).
+- **Deploying**: `scripts/deploy.py staging X.Y.Z` (tags `vX.Y.Z-rc.N`, builds on the
+  server, runs it on a copy of production), then `scripts/deploy.py prod` (tags `vX.Y.Z` on
+  the same commit, staging's images, nothing rebuilt); the server's `deploy.sh` refuses
+  anything staging has not passed, and a release whose journeys did not walk green on
+  staging (`deploy.py staging` walks them after deploying, `scripts/staging-journeys.sh`). `docs/deploy-server.md` § Our server. **Staging when
+  the user asks for it** (or `/issue handover`); **production only on the user's explicit
+  word**, each time — never as a follow-up of staging. Skipping `check.sh` (`--no-check`)
+  is said in the report.
+- **The frontend's API client is generated**: after any route or schema change run
+  `scripts/gen-api-client.sh`, then `pnpm typecheck` in `web/` (`tsc --noEmit` checks
+  nothing here). Nothing under `web/src/api/generated/` is edited; handler names become
+  hook names; invalidate with generated keys or a path prefix; a closed set is an enum.
+- **Test accounts**: `SBL_DEV_LOGIN=true` enables `/api/dev` and the role switcher —
+  never in production or on Compose staging. The seeded cast (ASVW's `board@`, `teams@`,
+  `treasurer@`; `serie@`, `orga@`, `regatta@`, …) and the practice season tests build
+  (`season` fixtures, `app/practice.py`) are in `docs/decisions.md` § Testing different
+  roles. The seed's content is real, nothing invented — but a fresh installation still gets the
+  test accounts too (`api-init.sh`, until S-0 of `docs/PLAN_SEEDING.md`). Test addresses use `example.com`.
+- More: `docs/testing.md` (both suites, e2e stacks, journeys, Allure).
+
+- `api/tests/unit/` — logic; `api/tests/stories/` — **one story per test, its ID in the
+  docstring**; `api/tests/architecture/` — the rules as checks (below); `web/tests/` —
+  Vitest; `e2e/` — Playwright against `scripts/dev-stack.sh --workers 4`, one stack per
+  worker, `data-testid` over text, every group a `describeStory("ID: …")`.
+- Journeys (`docs/journeys/`) walk several stories in order; step IDs `J-n.k` are never
+  renumbered. `scripts/check-docs.py` holds stories, tests, journeys and gotchas together.
+- External APIs only through recorded fixtures — except SAP, against the local SAP.
+- Details: `docs/testing.md`.

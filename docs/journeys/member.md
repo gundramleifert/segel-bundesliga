@@ -145,8 +145,7 @@ person's own to change, nobody else's: Story V-4)
 
 The person becomes a *club member* the moment the club admin adds them (J-3.5): an active
 `ClubMembership` of their person, which every account has from its first verified sign-in
-(#40, `docs/PLAN_PEOPLE.md`) — until 2026-10-26 membership was a tuple on the account and
-the sailor record a separate row the team manager created, tied to it by the email address.
+(#40, `docs/concepts.md`).
 ◐ and not ●, because S-2 is ◐. The invitation's branches cannot be walked by the main
 path's test — they replace J-3.2 to J-3.5 — so `test_invitation.py` covers each of their
 steps by name.

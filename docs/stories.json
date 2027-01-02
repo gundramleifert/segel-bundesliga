@@ -2025,12 +2025,12 @@
   "anchor": "z-7--end-my-own-account"
  },
  "Z-8": {
-  "title": "My space: everything I am part of, on one page",
+  "title": "My space: everything I am part of, in one answer",
   "status": "●",
   "role": "Sailor",
   "phase": "My profile",
   "file": "docs/userstories/sailor.md",
-  "anchor": "z-8--my-space-everything-i-am-part-of-on-one-page"
+  "anchor": "z-8--my-space-everything-i-am-part-of-in-one-answer"
  },
  "Z-9": {
   "title": "Sign in with a password",

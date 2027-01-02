@@ -1,5 +1,5 @@
 """Accounts for tests, with the person every account has — and every person has an
-account (#40, #52, `docs/PLAN_PEOPLE.md`).
+account (#40, #52, `docs/concepts.md`).
 
 A club's ``member`` is a tuple written only by the membership (`participation.activate`).
 A test that wants "a member of club 3" still says ``Grant(relation=Relation.MEMBER,

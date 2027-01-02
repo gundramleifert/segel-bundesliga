@@ -10128,7 +10128,7 @@ export const getListClubPeopleUrl = (clubId: number,
 }
 
 /**
- * *Club › People* (#45, `docs/PLAN_PEOPLE.md` §4): one page of the club's people,
+ * *Club › People* (#45, `docs/concepts.md`): one page of the club's people,
  * searched, filtered and sorted on the server (Story A-13).
  *
  * The club's organizers — and the site's admin — see everyone with a row here, the

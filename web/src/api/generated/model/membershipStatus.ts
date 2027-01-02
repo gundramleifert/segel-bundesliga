@@ -7,7 +7,7 @@
  */
 
 /**
- * Where a person's membership of a club stands (#40, `docs/PLAN_PEOPLE.md` §3).
+ * Where a person's membership of a club stands (#40, `docs/concepts.md`).
  *
  * Only ``active`` counts — as a member and as "sails for", in every permission question.
  * The other two wait for the other side: a club invited someone already in another club,

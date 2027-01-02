@@ -2,8 +2,8 @@
 
 One service owns every transition of a claim, the way ``race_state.py`` owns a race's:
 who may file it, what submitting copies onto it, who may decide it, and the short way to
-pay it. Each transition writes one ``AuditLog`` row. The plan is
-``docs/PLAN_DATA_MODEL.md``; the two decisions of 2026-10-07 on top of it:
+pay it. Each transition writes one ``AuditLog`` row. Two decisions shape it
+(``docs/decisions.md``):
 
 * **A claim is on an event or on a club.** On an event the host club pays, and those who
   worked the event file; on a club the club pays, and its members file.

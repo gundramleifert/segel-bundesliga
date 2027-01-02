@@ -7,10 +7,9 @@ Race officers, jury, umpires and helpers travel to an event, and **the club host
 their costs** (decision of 2026-10-04). A club also pays back what its own members spend
 for it — a trip to a meeting, a new set of sail numbers. So a claim is filed against an
 **event** or a **club**, and the one who settles it is that event's or club's
-**treasurer** (decision of 2026-10-07; until 2026-10-26 a club's manager settled too, and
-until 2027-01-01 an event's own manager — REVIEW_2026-11 1.2). A club's manager is its team manager, who runs squads and
+**treasurer** (decision of 2026-10-07; REVIEW_2026-11 1.2). A club's manager is its team manager, who runs squads and
 crews, not the club's purse; a small club without a treasurer names one — its admin, who
-holds every relation on the club, still settles meanwhile. The plan these stories follow is `docs/PLAN_DATA_MODEL.md`.
+holds every relation on the club, still settles meanwhile. The model and its reasons: `app/models/finance.py`, `docs/decisions.md`.
 
 ## Who holds the money
 
@@ -90,8 +89,7 @@ Acceptance criteria:
   its receipts. Changing a submitted or a rejected claim makes it a **draft** again, to
   be submitted again: the manager or treasurer never decides a claim that is changing
   under them. **Only an approved claim is frozen** (and a withdrawn one). The claimant can
-  withdraw until it is approved. Until 2026-10-24 a submitted claim was frozen, and only a
-  *returned* one editable.
+  withdraw until it is approved.
 - **Who is to act is told** (decided 2026-10-24): a submitted claim waits on the manager's
   or treasurer's card in "My space" (`claims`, Story F-6); a rejected one on the
   claimant's, with the decider's message (`claim_rejected`), until they change it or
@@ -117,17 +115,13 @@ Acceptance criteria:
   treasurer (Story F-1, the host club's included, and its admins); on a club, its
   treasurer (and its admin, who is one by the model). **No manager decides**: an event's
   own `manager` sets it up and is named its `treasurer` too where it holds the money
-  (until 2027-01-01 a direct `manager` tuple decided as well, a second rule beside the
-  model, REVIEW_2026-11 1.2). A club's `manager` — the team manager — decides
-  neither the club's claims nor those of the events it hosts (decided 2026-10-26; the
-  team manager of ASVW saw *Decide claims*, *Payment runs* and *Bank account*). A series' manager and
-  the site's race committee are managers of events by the model's rewrite (until
-  2026-10-24 the site's editor was too), but **not** of their money.
+  (REVIEW_2026-11 1.2). A club's `manager` — the team manager — decides neither the
+  club's claims nor those of the events it hosts (decided 2026-10-26). A series' manager
+  and the site's race committee are managers of events by the model's rewrite, but
+  **not** of their money.
 - **Approve, or reject with a message** (decided 2026-10-24). The decider changes no
   amount: a wrong price is rejected, saying why, and the claimant corrects it and
-  submits again. Until 2026-10-24 the decider could lower single items and *return* a
-  claim beside rejecting it; a rejected claim is now what a returned one was — the
-  claimant's to change. Only a `submitted` claim is decided.
+  submits again; a rejected claim is the claimant's to change. Only a `submitted` claim is decided.
 - Approving re-checks the receipts the paying club requires (`expense-document-missing`)
   — the claim may have changed since it was first submitted.
 - **Nobody decides their own claim**, whatever relations they hold
@@ -144,9 +138,9 @@ so that **the club's bookkeeping gets one list with payee, IBAN, amount and refe
 Acceptance criteria:
 - A payment is its own record (`issued` → `settled`, or `failed`), not a status of the
   claim: a transfer that bounces after approval must not reopen the approval
-  (`docs/PLAN_DATA_MODEL.md` §2.5).
+  (`app/models/finance.py`).
 - One payment settles any number of claims of one payee for one paying club. **A claim is
-  paid whole, never in parts** (decided 2026-11-11: partial payments were never used).
+  paid whole, never in parts** (decided 2026-11-11).
 - **A claim has at most one live payment, and the database says so** (review 1.1): a
   partial unique index on `payment_claim(claim_id) WHERE active` refuses a second one
   whichever screen, run or double click asks (`claim-already-paid`).

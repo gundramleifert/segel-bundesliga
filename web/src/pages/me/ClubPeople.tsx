@@ -50,7 +50,7 @@ import { offeredRelations } from "../../lib/features";
 
 /** Story Z-10: the club's *People* and its *Club page*. */
 
-/** *Club › People* (#45, Stories V-8, V-10, V-15; `docs/PLAN_PEOPLE.md` §4) — one list of
+/** *Club › People* (#45, Stories V-8, V-10, V-15; `docs/concepts.md`) — one list of
  * the club's people where *Members* and *Sailors* were two: a page at a time, searched,
  * filtered and sorted on the server (`GET /api/clubs/{id}/people`, A-13), with the
  * filters in the address so a to-do can land on its rows.

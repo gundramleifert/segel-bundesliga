@@ -1,6 +1,6 @@
 # Domain decisions — the full text
 
-Moved out of `CLAUDE.md` on 2026-11-12 (review 8.1), word for word: `CLAUDE.md` keeps one line per decision and points here for the reasons. Where a decision has a check, the check is the rule; this is why it is so.
+`CLAUDE.md` keeps one line per decision and points here for the reasons. Where a decision has a check, the check is the rule; this is why it is so.
 
 ### Domain decisions
 
@@ -11,7 +11,7 @@ These points were deliberately decided this way; bypassing them costs a lot late
   `app/services/standings.py::compute_event`/`compute_series` score it on every read. A
   protest decision changes one row, and the next read says so — no recompute to forget.
   `tests/architecture/test_rules.py` refuses a stored copy. A tie nothing breaks is shared
-  (1, 1, 3); the series breaks ties as RRS A8 does: the better places first (A8.1), then the acts from the latest back (A8.2) — the latest act alone, before 2026-12-22, put the 2. Liga 2026's foot in the wrong order (feedback of the league office).
+  (1, 1, 3); the series breaks ties as RRS A8 does: the better places first (A8.1), then the acts from the latest back (A8.2).
 - **Series instead of League + Season.** A `Series` is a set of events scored together —
   "1st Segel-Bundesliga 2026". `Series.year` is what finds the current year and a
   league's years; the name carries the year only for display.
@@ -48,8 +48,7 @@ These points were deliberately decided this way; bypassing them costs a lot late
   race** (decided 2026-10-27, `app/scoring/low_point.py::_tiebreak_key`). Only a finish
   is a place — a redress, a penalty or a did-not-finish counts towards the points, never
   as a place. That is how the league's scoring (TracTrac) ranks; comparing scores (RRS
-  A8.1 read literally) would count a redress 3.0 as a third place and ranked one tie of
-  2026 the other way.
+  A8.1 read literally) would count a redress 3.0 as a third place.
 - **Who misses an Event gets that Event's participant count + 1 points.** Not showing up must
   never be better than showing up and finishing last
   (`app/services/standings.py::compute_series`).
@@ -95,8 +94,8 @@ These points were deliberately decided this way; bypassing them costs a lot late
   (decided 2026-11-11: this project runs no Java). Its `pairing_list.yml` goes into the
   catalog with `app.pairing.catalog` (below). A generator written here would have to beat
   its boat changes between flights — 0 where a simple one makes ~27 (`docs/findings.md` § 2).
-- **The site never computes a pairing list; it takes the catalog's** (decided 2026-11-07,
-  Story VA-3 dropped with its compute job): an optimization run takes minutes and is done
+- **The site never computes a pairing list; it takes the catalog's** (decided 2026-11-07):
+  an optimization run takes minutes and is done
   once, offline, per configuration.
 - **The catalog** (`api/app/pairing/schedules/`): per configuration
   (teams/boats/flights) **one** stored `out.yml`, computed once. A seed value shuffles starting
@@ -165,9 +164,7 @@ These points were deliberately decided this way; bypassing them costs a lot late
   an editor of the site or a series is one of each event below it. A host club's
   `manager` (its team manager) is **not** its events' manager (review 4.1). **A series'
   event is organized by the series, whoever hosts it** (decided 2026-12-16, asked for by the
-  league office): until then the host club's admin was admin of the matchday too and could
-  change its setup, draw its pairing list and post on its notice board. Hosting makes the
-  club pay, so its treasurer still decides the matchday's claims; someone of the host
+  league office). Hosting makes the club pay, so its treasurer still decides the matchday's claims; someone of the host
   club who should help organize is named `manager` on the event. **Every permission question goes through `app/authz.py`**, named after
   OpenFGA's API so the interpreter behind it could become an OpenFGA server: `check`
   (`User.can` is its one-line sugar), `read` for the rare place where the tuple itself is
@@ -177,8 +174,8 @@ These points were deliberately decided this way; bypassing them costs a lot late
   model answers. `require_site` guards the league office's screens, `require_on_event` a
   route about one event. An object's admin sees and writes its tuples
   (a club's admin names its treasurer among its members — `grants.grant`). Write and delete one tuple at a time — never
-  rebuild a person's rows from a list of names, that is how every per-club grant was once
-  silently dropped. A club's `member` is a written tuple like the others (#52, decided
+  rebuild a person's rows from a list of names, which silently drops every grant the list
+  does not name. A club's `member` is a written tuple like the others (#52, decided
   2026-10-28), but **only the membership writes it**: `participation.activate` writes
   it when a `ClubMembership` row turns active, `participation.end` deletes it with the
   row — never the tuple API (`MEMBERSHIP` in `app/models/auth.py`). Whether someone is
@@ -187,22 +184,20 @@ These points were deliberately decided this way; bypassing them costs a lot late
   2026-12-31, "Weg 1"): named by the league office, `grants.grant` makes them one through
   `participation.activate`; named by the club's admin, the role goes to an active member
   only, and for anyone else it is an invitation (`ClubMembership.invited_role`) granted
-  when they accept (decided 2027-01-01, REVIEW_2027-01 B.1 — until then "the role is the
-  consent", which was the granter's consent, not the person's). `participation.end` takes
-  both roles with the membership, refused for the club's last admin. Until then an organizer need not be a
-  member, and an admin or team manager who sails was missing from the club's squad
-  picker until searched for by name. Kept in the data, not the model: the model would
+  when they accept (decided 2027-01-01, REVIEW_2027-01 B.1 — the role needs the person's
+  consent, not only the granter's). `participation.end` takes both roles with the
+  membership, refused for the club's last admin. So an admin or team manager who sails is
+  in the club's squad picker like every member. Kept in the data, not the model: the model would
   have to make `admin` imply `member`, and every "member" question (squads, waivers,
   documents) would have changed with it. A person may be an active member of several
   clubs (V-15), so naming them in a second club loses nothing; a squad still takes them
-  for one club per series. Migration `0014_organizers_are_members` brought the existing
-  organizers in, each with an audit row by `system`.
+  for one club per series.
   A club always keeps one `admin` (Story A-8): removing the last one is refused even
   while managers remain, or nobody could add a member any more.
   Four foreign keys and one small interpreter are the whole model: no authorization
   service.
 - **A member and a sailor are one `Person`, and the model knows their clubs** (decided
-  2026-10-25, #40, `docs/PLAN_PEOPLE.md`; Stories V-4, Z-5, V-15). A person exists once
+  2026-10-25, #40, `docs/concepts.md`; Stories V-4, Z-5, V-15). A person exists once
   and **has an account, always, with an address of its own** (#52, decided 2026-10-28,
   confirmed 2026-11-12; children included: `Person.user_id` is required,
   `people.new_person` makes both). **The address is one column, the account's**
@@ -226,7 +221,7 @@ These points were deliberately decided this way; bypassing them costs a lot late
   grants nothing — only `active` rows are the edge and the `member`.
 - **A person can be in several clubs, and an account has no club of its own.** Membership
   and organizing (`manager` or `admin` on it) are both per
-  club and independent; there is no `User.club_id` (removed 2026-09-25, Story Z-3). Which
+  club and independent; there is no `User.club_id` (Story Z-3). Which
   club a screen shows is the URL's business (`/me/club/:id`), the account remembers
   nothing; several clubs are several cards in my space, not a choice in the navigation.
   The club's page there is where its people are managed (V-8, Z-5, A-8; one *People*
@@ -266,8 +261,7 @@ These points were deliberately decided this way; bypassing them costs a lot late
   Site relations are not "mine" — that is the league office, `/office`. What needs the person there comes back
   as **codes with counts**, worded by the page. Each context page is built from sections
   that declare which relations show them, so a new role or panel is a line in that list,
-  never a new screen per role — the screens per role (`/club`, `/reimbursements`) are what
-  this replaced, and each knew only one role. A mutation that changes what needs someone
+  never a new screen per role, which would know only that role. A mutation that changes what needs someone
   invalidates `/api/me/contexts` along with its own data.
 - **The squad's size belongs to the series, or to the event when it stands alone**
   (`squad_min`/`squad_max`, Story V-1) — never a constant in code or in the screen. The
@@ -296,36 +290,33 @@ These points were deliberately decided this way; bypassing them costs a lot late
   commit** (Story B-5, `api/app/live.py`). The browser invalidates the query keys it was
   given and refetches through the generated client — the stream never carries a second
   copy of a table, except boat positions. Publishing inside the transaction makes the
-  subscriber refetch the *old* data and stay stale; that is the one trap. Since issue #100
-  the API runs several processes and the hub relays each change to the others over
-  Postgres NOTIFY (below, *A matchday's load*).
+  subscriber refetch the *old* data and stay stale; that is the one trap. The API runs
+  several processes, and the hub relays each change to the others over Postgres NOTIFY
+  (below, *A matchday's load*).
 - **Races run one at a time, and one service owns their transitions**
   (`app/services/race_state.py`, Story WL-3). Recall and abandon **clear the race's
   entries** — that is what makes "unscored" true, because scoring reads `RaceEntry`, never
   `Race.status`. A race that has started once keeps the event frozen (the freeze counts
   `AuditLog` rows, not only the current status).
-- **The tracker belongs to the boat, not the team, and the committee boat is a tracker
-  too** (Stories L-1, L-4). Who sails which boat is what the pairing list says; the
-  committee boat's phone *is* the boat end of the start and finish lines.
-- **One course family: windward/leeward with a leeward gate** (Story L-2) — start line pin
-  to port of the committee boat, port rounding at the windward mark, either gate mark,
-  finish pin left or right. Nothing else is modelled until real data asks for it.
-- **Legs, passings, distance to go and rank are derived, never stored** — the same rule as
-  points. The algorithms sit behind Protocols (`api/app/tracking/`) and are chosen in one
-  place, `default_pipeline()`, so a change can be decided on recorded data (a `compare.py` for that is planned).
 - **A claim is on an event or on a club; the event's or the club's treasurer settles it**
   (Stories F-2, F-3, decision of 2026-10-07, `app/services/expenses.py`). On an event the
   host club pays and those holding a relation *directly* on it (or its series) file; on a
   club the club pays and its members file. Who decides is **one rule, the model's**:
-  `authz.check(treasurer)` on the event (the host club's treasurer included) or the club.
-  Until 2027-01-01 an event's own `manager` tuple decided too, read beside the model
-  (REVIEW_2026-11 1.2) — two rules for one question; a manager who holds the money is
+  `authz.check(treasurer)` on the event (the host club's treasurer included) or the club
+  (REVIEW_2026-11 1.2: one rule for one question); a manager who holds the money is
   named the event's `treasurer`. Never `can(manager)`, which would hand every event's
   purse to the site's editors. A club's
   `manager` is its team manager and holds none of the club's money (decided 2026-10-26):
   its claims, account and payment runs are the treasurer's and the admin's. Nobody
   decides their own claim. Holder and IBAN are **copied onto the claim at submission**
   from the person's saved bank account (Story S-6), which only its owner ever reads.
+  **Approval and payment are two records, as in every established system** (Odoo, ERPNext,
+  SAP Concur): a claim stops at the decision (`ClaimStatus`), a `Payment` has its own
+  lifecycle (`issued` → `settled`, or `failed`), linked to the claims it pays — because a
+  transfer can bounce days after the approval, and that must never reopen it. "Paid" is
+  derived from the live payment. Every transition writes an `AuditLog` row; whoever
+  decides and whoever issues are recorded, and neither is ever the claimant — the four
+  eyes club finance rules ask for (`app/models/finance.py`).
 - **A person's documents are seen by their organizers, and every look is logged**
   (Story S-5, `app/services/personal.py`): the managers of events they work at directly
   and of clubs they are members of. Private uploads — waiver scans, receipts, personal
@@ -353,7 +344,7 @@ These points were deliberately decided this way; bypassing them costs a lot late
   TipTap editor, **cleaned to an allowlist on every write** (`app/services/rich_text.py`,
   `nh3`) — the public page shows the stored HTML as it is, so nothing may reach the table
   around that cleaner. An editor library must be MIT or Apache licensed (decided
-  2026-10-19), which ruled out CKEditor 5 and TinyMCE.
+  2026-10-19).
 - **Every stored file goes through `app/storage.py`, and where it lives is a setting**
   (`SBL_STORAGE=local` under `SBL_UPLOADS_DIR`, or `s3` with the `SBL_S3_*` settings,
   decided 2026-10-27). Callers speak in keys (`clubs/3.png`), never in paths: no `Path`,
@@ -397,13 +388,10 @@ These points were deliberately decided this way; bypassing them costs a lot late
   answers a stored PNG or JPEG through `respond`) and `web/scripts/check-pictures.mjs` (no
   PNG, JPEG or GIF in `web/public` or `web/src` but the browser's icons, none over 250 KB).
   A crest hosted elsewhere (`Club.logo_url`, from SAP's import) is shown as it comes.
-- **SAP Sailing Analytics: an offline oracle for tracking, the live scoring for 2027,
-  hosted by SAP** (decided 2026-11-01). For **tracking and analytics** it stays an oracle,
-  never our runtime: self-hosting it for six boats is the wrong size (8 GB, MongoDB,
-  RabbitMQ, one maintainer); its recorded Mövenstein dataset and its detectors are used
-  once, locally, to check ours (`docs/PLAN_LIVE_IMPLEMENTATION.md` §2). For **scoring**,
-  SAP runs it for the league, and the 2027 season is scored there; our own scoring stays
-  for every event not scored on SAP. **Configuration flows to SAP, results flow back** —
+- **SAP Sailing Analytics: the live scoring and tracking for 2027, hosted by SAP**
+  (decided 2026-11-01). Self-hosting it is the wrong size (8 GB, MongoDB, RabbitMQ, one
+  maintainer). SAP runs it for the league, and the 2027 season is scored there; our own
+  scoring stays for every event not scored on SAP. **Configuration flows to SAP, results flow back** —
   the two directions carry disjoint data, so neither can overwrite the other.
   **DSL→SAP** (Story VA-15): "Send to SAP Sailing", before the first race and again after
   a new draw or a withdrawal, sends the event, its teams (club code as short name), boats
@@ -418,7 +406,7 @@ These points were deliberately decided this way; bypassing them costs a lot late
   answered and its last error, shown as "may be behind" (6.3). The SAP **leaderboard
   name is chosen once, at the first send**, and kept as the event's `ExternalId` — never
   computed again from a venue or series renamed since (6.1). The season table stays ours;
-  `app/imports/sap.py` is the historical importer only. Embedding SAP's race viewer (B-20) needs SAP
+  `app/imports/sap.py` only imports past seasons. Embedding SAP's race viewer (B-20) needs SAP
   to list our domains in its frame-ancestors setting. **SAP is credited wherever its results
   show** (Story B-21, SAP's condition for using a server it hosts, 2026-11-03): under every
   act and table with a result from SAP, and in the footer — one component,
@@ -458,29 +446,25 @@ decided all three remedies:
     connection reconnects and tells every local stream to refetch once (it cannot know
     what it missed). Versions count per process; a browser that reconnects elsewhere
     refetches once, which `useLive` does on every reopen anyway. Payloads of 7900 bytes or
-    more stay local (Postgres' limit; only boat positions could, on ice).
+    more stay local (Postgres' limit).
   - **The periodic loops run once** (`app/background.py`): every process tries the
     advisory lock `pg_try_advisory_lock`; the holder runs `sap_scoring.poll` and
     `retention.run`, the others retry every 15 s and take over when the holder's
-    connection closes. Chosen over a dedicated runner container: no second service, no
+    connection closes. No runner container of its own: no second service, no
     second image to deploy, and a failover for free. Until a holder notices its
     connection lost, another may run them too — seconds; both loops read afresh and write
     idempotently.
   - **The storage's knowledge of S3 keys** (`SBL_S3_CACHE_SECONDS`, 300 s) is per process:
     a process that writes or deletes a key relays `forget`, so a crest uploaded in one
     shows in the others at once.
-  - **`app/jobs.py` stays per process** — only the dev routes and the tracking emulator
-    (on ice) start jobs, never on Compose.
+  - **`app/jobs.py` stays per process** — only the dev routes start jobs, never on Compose.
 
 ### A row opens a page, not a card inside its card (2026-12-23)
 
-The jury office's events and a club's squads and event entries opened in place: the row's
-card grew the panel, itself a card, below its heading (`?event=`, `?team=`). The owner,
-looking at it on staging: rather a new page, and not card in card — and the jury picked
-the way a club's squad is. So each row is a link to a page inside its section
+The owner: a new page, never a card inside a card. So each row of the jury office's events
+and of a club's squads and event entries is a link to a page inside its section
 (`/me/jury/events/<id>`, `/me/club/<id>/squads/<team>`, `/me/club/<id>/crews/<event>`),
-named in the breadcrumb, with a back link; the old query addresses were dropped, not
-redirected (the owner: old URLs need not keep working). The jury's picker is
+named in the breadcrumb, with a back link. The jury's picker is
 `TransferList`: moving a judge right *asks* them; moving back takes an approved judge
 off, and withdraws anyone else's request — the row deleted, **no mail** (the owner: a
 request must be withdrawable; automatic mails as few as possible).
@@ -492,34 +476,29 @@ paging thought along with them, on the FastAPI standard where there is one.
 
 **The libraries.** Two packages are the FastAPI ecosystem's answer, and both are used:
 
-- **`fastapi-filter`** (already since 2026-10-25) — typed filter fields as query
+- **`fastapi-filter`** — typed filter fields as query
   parameters, Django-style operators, `order_by`, the dependency. Kept, with
   `app/listing.py`'s three rules on top (only a declared column sorts, refused with
   `unknown-sort-column`; a blank search is no search; filters with a meaning of their own).
-- **`fastapi-pagination`** (adopted now, replacing the hand-written `Page`/`paginate`) —
-  maintained (0.17, 2026), Pydantic 2, SQLAlchemy 2.0 async (`apaginate` over an
-  `AsyncSession` and a `Select`), and its limit-offset page is exactly the envelope we had
-  built: `{items, total, limit, offset}`. `app/pagination.py` subclasses it as `Page`
-  (so the OpenAPI schemas and the generated client keep their `PageClubAdminOut` names —
-  nothing in `web/` changed shape) with our numbers (25 by default, 100 at most), and
+- **`fastapi-pagination`** — maintained (0.17, 2026), Pydantic 2, SQLAlchemy 2.0 async
+  (`apaginate` over an `AsyncSession` and a `Select`); its limit-offset page is the
+  envelope `{items, total, limit, offset}`. `app/pagination.py` subclasses it as `Page`
+  (so the OpenAPI schemas and the generated client are named `PageClubAdminOut` and the
+  like) with our numbers (25 by default, 100 at most), and
   wraps `apaginate` once: `unique=False` (our statements load collections by `selectin`)
   and a transformer that may answer a coroutine (the library tells a sync transformer
   from an async one by the function, so `lambda rows: _compose(session, rows)` would reach
-  the page unawaited). The count runs over the same statement, ordering stripped, as ours
-  did. Errors stay ours: a wrong `limit` is FastAPI's 422, a wrong sort our `Problem`.
+  the page unawaited). The count runs over the same statement, ordering stripped. Errors stay ours: a wrong `limit` is FastAPI's 422, a wrong sort our `Problem`.
   `optional_user` is untouched — paging knows nothing of who asks. Cursor paging the
   library also offers is not used: no list here is long or live enough to need it, and
   "page 3 of 7" is what the screens show.
 
-**The order.** Until now only `ListFilter` sorted by the ICU root collation, written
-into its `ORDER BY` (`lower(col) COLLATE "und-x-icu"`, #47); about twenty other queries
-and a dozen Python `sorted(..., key=name)` still ordered by the server's collation or by
-bytes (`Über` after `zander`). Now the collation is the column's: every text column a list
-sorts by is `reading(n)` (`app/models/base.py`, migration `0010_reading_collation`), so a
-plain `ORDER BY` is a reader's order on every server, and `text_order` is gone. Deterministic
+**The order.** The collation is the column's: every text column a list sorts by is
+`reading(n)` (`app/models/base.py`), the ICU root collation, so a plain `ORDER BY` is a
+reader's order on every server (`Über` before `zander`, not after it as bytes). Deterministic
 ICU, not a nondeterministic (case-insensitive) collation: Postgres 17 cannot `LIKE` under
 a nondeterministic one, and case only breaks ties at ICU's third level anyway. A crew is
-ordered in SQL too (`listing.announce_order`: helm, then crew, then name — two roles since 2026-12-31, no reserve).
+ordered in SQL too (`listing.announce_order`: helm, then crew, then name — two roles, no reserve).
 
 **The checks.** `test_rules.py::test_a_text_column_sorts_as_a_reader_reads` — every
 string column in an `order_by` anywhere in `app/`, and in every `ListFilter`'s sort, is
@@ -529,19 +508,16 @@ collated for reading (code columns — a status, a role — listed by name);
 comparison does not see collations, so a model given `reading(…)` without its migration
 fails there. In the browser, `web/scripts/check-lists.mjs` (`pnpm check:lists`) refuses
 `WHOLE_LIST` and any `limit` above a page, except the lists bounded by their subject it
-names with their reason. The screens that broke it — the office's clubs and series, the
-account form's pickers, the picture library's regatta select, the squad's series, a
-series' and a club's events — are paged (`Pager`) or searched on the server
-(`SearchSelect`); a single object is read by its `id` filter, not found in a whole list.
+names with their reason. The office's clubs and series, the account form's pickers, the
+picture library's regatta select, the squad's series, a series' and a club's events are
+paged (`Pager`) or searched on the server (`SearchSelect`); a single object is read by its `id` filter, not found in a whole list.
 
 ### Migrations chain from the live site on
 
-Until 2026-11-19 the schema was one initial migration, regenerated on every model change,
-and an update of an installation was a reset. Since deutsche-segelliga.de runs
-(`docs/deploy-server.md` § Our server), its database is kept: the migration it was
-installed with (`7133017ca682`) is the frozen baseline and every model change is a new
-Alembic migration on top, which `db-setup` applies on every `up`. The first one,
-`0002_post_drops_quote`, dropped a post's separate quote. Checked by
+deutsche-segelliga.de's database is kept (since 2026-11-19, `docs/deploy-server.md` § Our
+server): the migration it was installed with (`7133017ca682`) is the frozen baseline and
+every model change is a new Alembic migration on top, which `db-setup` applies on every
+`up`. Checked by
 `tests/unit/test_migrations.py`: models and migrations agree, and the baseline's hash is
 unchanged.
 
@@ -556,8 +532,7 @@ real people's addresses.
 
 ### Each league names its events
 
-Decided 2026-11-19, evening (Story B-22), replacing the morning's "an event of a series is
-an *Act*, in German too": the league's sailors call their weekends differently, and the
+Decided 2026-11-19 (Story B-22): the league's sailors call their weekends differently, and the
 site speaks their language. **The league holds the word** (`League.event_term`): the 1. and
 2. Liga *Spieltag* (*Matchday*), the Junioren-Liga *Act* (in both languages), the DSL-Pokal
 neither — there an event is its name, as for a series without a league or an event
@@ -572,8 +547,7 @@ so the Bundesliga's word never lands on a junior's page. `scripts/check-docs.py`
 messages and the help's glossary row. Code and URLs keep `matchday`/`act`
 (`/1-liga/2026/act-3`): an address is made once, and identifiers are English. Recorded
 texts — press releases, Manage2Sail pages, SAP exports — keep their own words; the
-Bundesliga's news say *Spieltag* again (migration `0004_league_event_term`), the
-Junioren's *Act*.
+Bundesliga's news say *Spieltag*, the Junioren's *Act*.
 
 ### Feedback goes to a role, not to the admins
 
@@ -591,8 +565,7 @@ with its sender's account (Z-7).
 
 ### The help shows what I may do, and only that
 
-Decided 2026-11-24 (Story B-18), replacing "nothing is hidden from a signed-in person, the
-audience only orders": the owner wants a person with a role to see what that role can do,
+Decided 2026-11-24 (Story B-18): the owner wants a person with a role to see what that role can do,
 and nothing they cannot. The audiences come from my space's answer (`GET /api/me/contexts`
 — relations on my objects, the league office's site relations), never the summary roles;
 every account has the sailor's (every account is a person), a club's admin also the
@@ -604,39 +577,22 @@ screen offers, not a secret (`web/src/lib/helpAudiences.ts`, `web/tests/test_hel
 ### A section shown is a section served
 
 Decided 2026-12-22 (issue #37). The sidebar (`web/src/lib/workspace.ts`) and the routes
-were each right on their own and still disagreed: a manager saw an event's *People*, a
-series' *Race committee & jury*, an event's *Results* and *Trackers* and the door to the
-race control screen, and got a 403 behind each. Where they disagree, CLAUDE.md's
-permission table decides which side moves: *See, write and delete tuples on an object —
-its admin* and *Enter results, run races, trackers — race_officer* say the backend was
-right, so the sidebar narrowed — *People* and *Race committee & jury* for `admin`,
-*Results* and *Trackers* for `admin`/`race_officer` (`RACE_COMMITTEE`). *Race control*
+must agree — a section shown to someone its routes refuse is a 403 behind a link. Where
+they would disagree, CLAUDE.md's permission table decides: *See, write and delete tuples
+on an object — its admin* and *Enter results — race_officer*, so *People* and *Race
+committee & jury* are for `admin`, *Results* for `admin`/`race_officer`
+(`RACE_COMMITTEE`). *Race control*
 stays with every organizer, who start and close the day there; only its door to the
 full-screen screen is the race committee's. The check: `test_authorization.py::
 test_a_section_shown_is_a_section_served` asks every person of the authorization world for
 their relations as the sidebar does, reads the declaration, and holds each section's
 routes against their who-may rows; a section declared with `for` and no routes fails
-`test_every_section_with_a_for_names_its_routes`. Since 2026-12-23 (PR #95) the
-declaration is **data**, `web/src/lib/workspace.json`, with each section's routes next to
-its `for` — `workspace.ts` imports it, the Python test loads it — so every kind is covered,
-*Me*, the league office and the jury office included, instead of a regex over TypeScript
-and a list of club/series/event routes kept beside it. Its section keys are still checked
+`test_every_section_with_a_for_names_its_routes`. The declaration is **data**,
+`web/src/lib/workspace.json`, with each section's routes next to its `for` —
+`workspace.ts` imports it, the Python test loads it — so every kind is covered, *Me*, the
+league office and the jury office included. Its section keys are checked
 against the API's `Section` at compile time; its relation and feature names by
 `web/tests/test_workspace.ts`.
-
-### On ice: the on-the-water part
-
-Decided 2026-12-01 by the owner: the site builds nothing more of the part that happens on
-the water — running races from a screen (Stories WL-1, WL-3: start, recall, finish, the
-count-in) and tracking boats (L-1…L-4: the map, course, passings, live rank, the phone as
-tracker, replay). SAP Sailing does that for the league, and the site connects to it
-(VA-15 sends the configuration, WL-5 takes the results back). The code stays where it is
-(`app/tracking/`, `race_state.py`, the race-control screen), so the work can be taken up
-again; its tests are skipped, not deleted — `api/tests/on_ice.py` (`pytestmark = ON_ICE`
-in each module) and `test.skip` in `e2e/race-control.spec.ts` — and come back by removing
-that line. Not on ice: result entry (WL-2) and penalties (WL-4), which serve events scored
-without SAP; live results for visitors (B-5), fed by SAP's results too; the imports (A-14).
-`docs/PLAN_LIVE_IMPLEMENTATION.md` is the plan to resume from.
 
 ### An AI assistant works with a person's rights: the MCP endpoint (2026-12-23)
 
@@ -660,8 +616,8 @@ writing from the start (Story S-11); without a token it reads what the public pa
   revoked since, it is refused; `read` scope and a writing method, `token-read-only`; and
   it marks the account so `audit()` writes "<address> via MCP". The forwarded session never
   leaves the process.
-- **A token is accepted on the MCP endpoint only**, never as a session on the REST API
-  (the default the issue proposed): the browser's session stays the only REST credential,
+- **A token is accepted on the MCP endpoint only**, never as a session on the REST API:
+  the browser's session stays the only REST credential,
   and what a token may do is decided in one place. Tokens are `sbl_pat_…`, stored as
   SHA-256 (high entropy: no slow hash needed), with a name, a scope (`read`,
   `read_write`) and an expiry of at most a year; revoking deletes the row. The token routes
@@ -689,7 +645,7 @@ writing from the start (Story S-11); without a token it reads what the public pa
   forgotten at a restart. A call through `call_operation` counts its inner messages too.
 - **Stateless streamable HTTP, answered as JSON**, at `/api/mcp` as a route (a mount would
   redirect `/api/mcp` to `/api/mcp/`); its session manager runs in the app's lifespan.
-- **Switched on per installation**: `mcp` in `SBL_FEATURES`, which the API container now
+- **Switched on per installation**: `mcp` in `SBL_FEATURES`, which the API container
   reads too (`settings.feature_on`): off, the endpoint is not routed and *Me › Access
   tokens* is not offered.
 - Uploads (a picture, a document) take the file as a string argument through FastMCP's
@@ -748,10 +704,9 @@ writing from the start (Story S-11); without a token it reads what the public pa
   takes a required name beside it, compared **tolerantly** (case, accents and umlaut
   spellings, spaces, punctuation, "e. V." do not count; the slug, a short name or a part
   of at least four characters with a letter match: `object_names.matches`) before the
-  route runs, refused as 409 `mcp-object-mismatch` otherwise. Considered and dropped: a
-  confirmation step per write (twice the calls, and an assistant confirms its own mistake)
-  and strict equality (an assistant shortens and respells names; it would learn to copy
-  whatever the error says, which the refusal therefore asks it not to do). The check is
+  route runs, refused as 409 `mcp-object-mismatch` otherwise. Tolerant, because an
+  assistant shortens and respells names; the refusal asks it not to copy whatever the
+  error says. The check is
   the MCP layer's alone, as a FastMCP middleware — so a call through `call_operation`
   passes it too — and the argument is added to each schema in `_component`, derived from
   the path, so a new route is covered without a line. The real name is told only where one
@@ -765,8 +720,7 @@ Decided 2026-12-01 by the owner: expense claims, deciding and paying them, payme
 bank account and the treasurer's role are hidden until the association wants them. A
 switch, not a removal: `SBL_FEATURES` of the web container (comma-separated, read at start
 through `/environment.js`, like `SBL_ENVIRONMENT`) lists what is on; empty in production,
-so `payments` is off there — staging has `SBL_FEATURES=payments` since 2026-12-02, so the
-money journey (J-7) is walked there too; unwritten in development and the e2e stacks, where
+so `payments` is off there — staging has `SBL_FEATURES=payments`, so the money journey (J-7) is walked there too; unwritten in development and the e2e stacks, where
 everything is on and tested (`web/src/lib/features.ts`, `web/tests/test_features.ts`). Only
 the screens go — the money sections of my space, the treasurer among the roles to grant,
 the treasurer's help; the API is unchanged. Switching it on: `SBL_FEATURES=payments` in the
@@ -778,10 +732,9 @@ jury (JU-1…JU-6) — the jury office (#91) and my space's *Jury*, and `jury_or
 
 ### A fake SAP Sailing for staging and the browser walks
 
-Decided 2026-12-02 by the owner ("bau den SAP-Fake in staging"). Scoring an act on SAP
-(VA-14, VA-15, WL-5, journey J-10) could only be tried against the local SAP of
-`deploy/sap-local/` — 8 GB of memory, 3.5 GB of images, on a developer's machine — so
-staging could not show it and no browser walk could reach it. `api/sap_fake/` answers the
+Decided 2026-12-02 by the owner. The local SAP of `deploy/sap-local/` needs 8 GB of
+memory and 3.5 GB of images on a developer's machine, so staging and the browser walks
+score an act on SAP (VA-14, VA-15, WL-5, journey J-10) against a fake: `api/sap_fake/` answers the
 few endpoints the site uses (the send of `sap_send.py`, the leaderboard `SapClient` reads),
 in memory, plus what SAP's race committee app does at the regatta: `POST /fake/races` and a
 page at `/fake/` that "sails" an act's drawn races. Staging runs it as the compose service
@@ -802,8 +755,7 @@ anderer darf es ändern." Registration asks for it (Z-4); a club may give it whe
 a person (V-4); afterwards only the person changes it, on their profile (S-2) —
 `PATCH /api/admin/people/{id}` refuses another date to the team manager, the club's admin
 and the league office alike (`person-birth-date-own`), filling in a missing one included.
-The roster shows it read-only. Journey step J-3.8 (the team manager corrected it) is
-retired (`tests/stories/test_birth_date_own.py`).
+The roster shows it read-only (`tests/stories/test_birth_date_own.py`).
 
 ### Logged in or guest
 
@@ -823,7 +775,7 @@ cannot request club membership. Such an account has neither role nor club. Contr
 account creation when logging in with an unknown address.
 
 **Club membership is a `ClubMembership` row — person · club · status** (decided 2026-10-25,
-##40, `docs/PLAN_PEOPLE.md`; Stories Z-5, V-15). The club's admin adds a person in no club at
+#40, `docs/concepts.md`; Stories Z-5, V-15). The club's admin adds a person in no club at
 once — the club knows who is in it (2026-09-24); a person **already in another club** joins
 only with consent, invited by the club or asking themselves, the other side accepting. A
 member leaves by ending their own membership. The club's half is
@@ -861,22 +813,21 @@ asks for `season` / `season_2` (`tests/conftest.py`, built once per run); Playwr
 `POST /api/dev/season` — dev login only, so never on a real site or staging. A test that
 changes the shared season puts it back. The people who sign in are concentrated:
 
-- **club** ASVW, a 2. Liga club: `board@asvw.example.com` (its `admin`,
-  Gundram Leifert), `teams@` (its `manager`, the team manager, Gunnar Voigt),
+- **club** ASVW, a 2. Liga club: `board@asvw.example.com` (its `admin`), `teams@` (its `manager`, the team manager),
   `treasurer@`, and every ASVW sailor — all members of it. A sailor needs an
   account to sign a waiver; a sailor of any other club has none, and the specs pick their
   adults and juniors from ASVW's squad;
 - **series** the 2. Liga 2026 (`dsbl-2-2026`), ASVW's: `serie@` (its `manager`, and
-  of the 1. and 2. Liga's 2027 drafts); `presse@` (its `editor`, Paula Presse — writes about its
+  of the 1. and 2. Liga's 2027 drafts); `presse@` (its `editor` — writes about its
   matchdays, organizes nothing);
-  `junioren@` (Jocki Hellmich, `manager` of the Junioren-Segelliga 2026 and its 2027
+  `junioren@` (`manager` of the Junioren-Segelliga 2026 and its 2027
   draft);
 - **event** Warnemünde 2027 (`dsbl-1-2027-warnemuende`), **hosted by ASVW** — so its claims
   are ASVW's to pay and ASVW's officials are the event's too: `orga@` (manager), `regatta@`
   (race officer), `jury@`, `helfer@` (helper). A test that needs them on a practice act
   grants it there itself;
-- the **league office** `admin@`, `redaktion@` (editor — the journalist, Sven Jürgensen,
-  who writes and keeps pictures and organizes nothing), `wl@` (race officer, Christoph Zanter), and
+- the **league office** `admin@`, `redaktion@` (editor — the journalist,
+  who writes and keeps pictures and organizes nothing), `wl@` (race officer), and
   `gast@sbl.example.com` with no relation.
 
 **Next year, to practise on** (`app.seed`, decided 2026-10-22): the 1. and 2.
@@ -901,3 +852,112 @@ sailors · guest, the `group` of `/api/dev/users`), the sailors folded until sea
 Test addresses use `example.com`: `.test` and `.example` are reserved domains that email validation
 rejects — including in real login flows.
 
+
+
+### The decisions, one line each
+
+`CLAUDE.md` keeps a shorter line per decision; this is the longer wording.
+
+**Competition**
+- The site is several Series (1./2. Liga, Junioren, Pokal), and a service to other clubs:
+  never brand it "Segel-Bundesliga"; an Event need not belong to a Series.
+- Series instead of League + Season; a League links a series' years (`/1-liga/2026/act-3`).
+- A league names its events (`League.event_term`): 1./2. Liga *Spieltag*, Junioren *Act*,
+  Pokal the event's name; a text that knows no league says *Veranstaltung*
+  (`scripts/check-docs.py`, Story B-22). URLs and code keep `act`/`matchday`.
+- `Team` is the enrollment — `event_id` empty: the Series; set: the Event. A club enters
+  up to `teams_per_club` teams per event, registered once per series.
+- The Event defines the configuration (`team_count`, `boat_count`, `flight_count`); no
+  magic constants. Scoring rules belong to the Series (`Series.scoring`).
+- **Points are computed, never stored** (`compute_event`/`compute_series`;
+  `test_rules.py::test_no_point_or_standing_is_stored`). Ties: places sailed, then the
+  last race; a tie nothing breaks is shared; series ties by the better places, then the latest act (RRS A8).
+  Missing an event costs participants + 1.
+- Four states of an event, not one machine (`event_readiness.py`): saving never requires
+  validity, publication is orthogonal to status, validity is computed, **the first race
+  freezes the configuration** — never results. "Has racing started?" has one answer,
+  `event_readiness.racing_started`; status changes only through `event_state.py`
+  (`test_rules.py`); changing who sails before the start clears the draw
+  (`tests/stories/test_the_field.py`).
+- Closing is a declaration (`finish`; `cancel` from `planned`/`live`, never a `final` event;
+  `reopen`); nothing freezes (`tests/stories/test_event_closing.py`).
+- Races one at a time, transitions in `race_state.py`; recall/abandon clear entries.
+- Pairing lists come from the Java tool's catalog (`app/pairing/schedules/`), never
+  computed here; boats and their colours belong to the Event; the PDF is drawn in Python
+  with `Event.print_settings`.
+- Live updates are SSE version tokens, **published after the commit** (`app/live.py`),
+  relayed to every API process over Postgres NOTIFY; the periodic loops run in the one
+  holding an advisory lock (`app/background.py`). A public answer many ask for at once is
+  cached seconds, keyed by the data's version (`app/cache.py`).
+
+**Outside systems**
+- External systems are matched via `ExternalId`, never by name; the first bridge is the
+  club code (at M2S code + name).
+- SAP Sailing: configuration flows to SAP (VA-15, refused once frozen), results flow back
+  only through `app/imports/sap_results.py::apply_results`, which creates nothing; the
+  leaderboard name is fixed at the first send; SAP is credited wherever its results show
+  (`SapAttribution`); its tests run against the local SAP (`deploy/sap-local/`). Staging and the browser walks use a fake
+  (`api/sap_fake/`), believed only as far as `tests/stories/test_sap_fake.py` finds it
+  agreeing with the local SAP. The race
+  committee wins over imports; an event scored on SAP refuses result entry.
+
+**People and permissions**
+- **Permissions are relation tuples; `MODEL` in `app/models/auth.py` is the truth**, asked
+  only through `app/authz.py` and written only through `app/services/grants.py` (ruff
+  TID251). Never gate on a summary role (`User.roles`). An event's tools follow
+  `GET /api/events/{id}/access`.
+- **Who may call what is tested**: every open route has its reason
+  (`tests/architecture/test_access.py`); **every signed-in route has a who-may row**, and
+  everyone outside it is refused (`tests/architecture/test_authorization.py`) — a new
+  route writes down who it serves. **A sidebar section is shown only to whom its routes
+  serve** (each section's routes beside its `for` in `web/src/lib/workspace.json`,
+  `test_a_section_shown_is_a_section_served`, #37).
+- **A series' event is organized by the series, whoever hosts it**; a host club's admin
+  organizes only its own events, outside a series, its `manager` (the team manager) none
+  (review 4.1; `own_club` in `MODEL`). A club's treasurer is one of its members (review
+  4.3); its admin and manager always are — the role makes the membership, ending it ends
+  the role (A-8).
+- A member and a sailor are one `Person`, with an account always, and **one address — the
+  account's** (`tests/stories/test_one_address.py`). An active `ClubMembership` is
+  "member" and "sails for"; only the membership writes the `member` tuple. Who is in a
+  club is its admin's, who sails its manager's. A club keeps one admin.
+- A club works with its people only after accepting the DPA, asked of the acting club
+  (`dpa.ensure_for_person`).
+- The site's `admin` takes effect only once its holder accepted the confidentiality
+  undertaking (`authz.in_effect`, `CONFIDENTIAL`; `tests/stories/test_confidentiality.py`,
+  the unbound admin in `test_authorization.py`).
+- Participation is public, membership is not; a profile page can be switched off, a name
+  in a result never.
+- The waiver is one statement per competition; age picks the path; status is computed.
+- "Mine" has one answer (`GET /api/me/contexts`); my space is sections declared per
+  relation (`web/src/lib/workspace.ts`).
+- **A list is narrowed, sorted and paged in the database**, never in the browser —
+  `fastapi-filter` (`app/filters.py`) + `fastapi-pagination` (`app/pagination.py`); a
+  sorted text column is `reading(n)`, the ICU collation (`test_rules.py`,
+  `web/scripts/check-lists.mjs`).
+
+**Money and files**
+- A claim is on an event or a club; its decider is the model's `treasurer` (`authz.check`), never a manager, never the claimant.
+- **Decided money is frozen and a claim is paid once** (partial unique index; approved
+  total, payment amount and SEPA file stored). Money goes to the bank as a SEPA file.
+  Formats come from libraries (`sepaxml`, `schwifty`, `openpyxl`, `segno`).
+- Every stored file goes through `app/storage.py`; served only through the endpoint that
+  checks who asks. An upload's type is its content (`uploads.sniffed`). Pictures are
+  library entries (`app/services/media.py`); originals never served.
+- Every picture shown is WebP in the size it is shown: crests and photos sized on read
+  (`app/services/sized.py`), nothing stored rewritten (`test_a_picture_is_served_in_its_size`,
+  `web/scripts/check-pictures.mjs`).
+- Rich text is cleaned to an allowlist on every write (`app/services/rich_text.py`).
+- Secrets are sops-encrypted for SSH keys (`scripts/check-sops.py`).
+
+**AI assistants (MCP)**: `/api/mcp` (`app/mcp.py`) — every tool is a real route called
+in-process as the token's person; tools = operations minus `EXCLUDED`, a named list shown
+plus `find_operations`/`describe_operation`/`call_operation`; a token is never a REST
+session; one endpoint per area, the areas only in `workspace.json` `areas`, every endpoint
+from one `mcp.build`; a writing tool on an id of `CHECKED_PARAMS` takes the object's name
+too, checked tolerantly before the route runs (`mcp-object-mismatch`); OAuth 2.1 sign-in from AI apps (`app/services/oauth.py`, the MCP SDK's
+routes) yields the same token row; feature `mcp` (`tests/stories/test_mcp.py`,
+`test_mcp_oauth.py`, `docs/decisions.md` § MCP).
+
+**Guests**: public endpoints use `optional_user`; an invalid token is a guest, not an error.
+Public endpoints show published data only and answer 404 for a draft.

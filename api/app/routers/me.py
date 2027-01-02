@@ -105,7 +105,7 @@ class TodoContextOut(BaseModel):
 
 
 class TodoOut(NeedOut):
-    """One row of the to-do list (the plan's §4): a need and where it is."""
+    """One row of the to-do list (Story Z-10): a need and where it is."""
 
     context: TodoContextOut
 

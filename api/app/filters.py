@@ -242,7 +242,7 @@ def _adult_since(today: date) -> date:
 
 
 class ClubPersonFilter(ListFilter):
-    """*Club › People* (#45, `docs/PLAN_PEOPLE.md` §4): the club's people, each filter a
+    """*Club › People* (#45, `docs/concepts.md`): the club's people, each filter a
     question an organizer asks of them. The route names the club (:meth:`for_club`) and
     joins its memberships, so ``status`` is the row's."""
 
