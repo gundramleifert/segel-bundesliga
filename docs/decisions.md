@@ -129,7 +129,7 @@ These points were deliberately decided this way; bypassing them costs a lot late
   to land on a `final` event. The status changes **only** through these transitions
   (`app/services/event_state.py`) — `PATCH` does not carry it.
 - **An event's tools are gated on what the model answers for that event**
-  (`GET /api/events/{id}/access`, Story WL-3), never on `hasRole`: a summary role says
+  (`GET /api/events/{id}/access`), never on `hasRole`: a summary role says
   someone is a race officer *somewhere*, not here.
 - **The printed pairing list is drawn in Python, and its settings belong to the Event**
   (decided 2026-11-11, Story B-3): `api/app/pairing/pdf.py` (reportlab) keeps the layout the
@@ -289,13 +289,13 @@ These points were deliberately decided this way; bypassing them costs a lot late
 - **Live updates are Server-Sent Events carrying a version token, published after the
   commit** (Story B-5, `api/app/live.py`). The browser invalidates the query keys it was
   given and refetches through the generated client — the stream never carries a second
-  copy of a table, except boat positions. Publishing inside the transaction makes the
+  copy of a table. Publishing inside the transaction makes the
   subscriber refetch the *old* data and stay stale; that is the one trap. The API runs
   several processes, and the hub relays each change to the others over Postgres NOTIFY
   (below, *A matchday's load*).
-- **Races run one at a time, and one service owns their transitions**
-  (`app/services/race_state.py`, Story WL-3). Recall and abandon **clear the race's
-  entries** — that is what makes "unscored" true, because scoring reads `RaceEntry`, never
+- **Races run one at a time, and one service owns their states**
+  (`app/services/race_state.py`, Story WL-2): a *scheduled* race gets no result while
+  another is `running`, an abandoned race has none, and scoring reads `RaceEntry`, never
   `Race.status`. A race that has started once keeps the event frozen (the freeze counts
   `AuditLog` rows, not only the current status).
 - **A claim is on an event or on a club; the event's or the club's treasurer settles it**
@@ -388,10 +388,11 @@ These points were deliberately decided this way; bypassing them costs a lot late
   answers a stored PNG or JPEG through `respond`) and `web/scripts/check-pictures.mjs` (no
   PNG, JPEG or GIF in `web/public` or `web/src` but the browser's icons, none over 250 KB).
   A crest hosted elsewhere (`Club.logo_url`, from SAP's import) is shown as it comes.
-- **SAP Sailing Analytics: the live scoring and tracking for 2027, hosted by SAP**
-  (decided 2026-11-01). Self-hosting it is the wrong size (8 GB, MongoDB, RabbitMQ, one
-  maintainer). SAP runs it for the league, and the 2027 season is scored there; our own
-  scoring stays for every event not scored on SAP. **Configuration flows to SAP, results flow back** —
+- **SAP Sailing Analytics runs what happens on the water — the races, the tracking and
+  the live scoring — hosted by SAP** (decided 2026-11-01; the site builds none of it).
+  Self-hosting it for six boats is the wrong size (8 GB, MongoDB, RabbitMQ, one
+  maintainer). SAP runs the scoring for the league, and the 2027 season is scored there; our own scoring stays
+  for every event not scored on SAP. **Configuration flows to SAP, results flow back** —
   the two directions carry disjoint data, so neither can overwrite the other.
   **DSL→SAP** (Story VA-15): "Send to SAP Sailing", before the first race and again after
   a new draw or a withdrawal, sends the event, its teams (club code as short name), boats
@@ -581,9 +582,8 @@ must agree — a section shown to someone its routes refuse is a 403 behind a li
 they would disagree, CLAUDE.md's permission table decides: *See, write and delete tuples
 on an object — its admin* and *Enter results — race_officer*, so *People* and *Race
 committee & jury* are for `admin`, *Results* for `admin`/`race_officer`
-(`RACE_COMMITTEE`). *Race control*
-stays with every organizer, who start and close the day there; only its door to the
-full-screen screen is the race committee's. The check: `test_authorization.py::
+(`RACE_COMMITTEE`). *Race control* stays with every organizer, who start and close the
+day there. The check: `test_authorization.py::
 test_a_section_shown_is_a_section_served` asks every person of the authorization world for
 their relations as the sidebar does, reads the declaration, and holds each section's
 routes against their who-may rows; a section declared with `for` and no routes fails

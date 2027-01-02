@@ -53,6 +53,14 @@ One machine runs **production and staging** side by side, each a Compose stack o
   one resolved address; uvicorn believes it only from Docker's networks
   (`SBL_FORWARDED_ALLOW_IPS`, `api.Dockerfile`). Check after a release:
   `curl -sI https://deutsche-segelliga.de/ | grep -i -e strict -e content-security`.
+  **Confirm the address on staging** (B.4): from your own machine
+  `curl -s -o /dev/null 'https://staging.deutsche-segelliga.de/api/series?b4=check'`, then
+  on the server `docker logs --since 2m segelliga-staging-api-1 2>&1 | grep b4=check` — the
+  address in front of the request must be your machine's public address, not a `172.…` or
+  `10.…` one. The limits that must hold across the API's processes (sign-in codes,
+  registrations, OAuth client registrations, failed sign-ins) are counted in Postgres; only
+  the MCP message rate (`SBL_MCP_RATE_PER_SECOND`, `SBL_MCP_BURST`) is per process, so a
+  client may reach `SBL_API_WORKERS` times it.
 - **No mail server, no start.** Outside development (`SBL_DEBUG=false`, the stack's
   default) the API refuses to start without `SBL_SMTP_HOST`, and never writes a code to
   its log (Story Z-1, `app/mail.py::require_mail_server`).
@@ -281,7 +289,7 @@ In `deploy/compose/.env`, at least:
 | `SBL_ADMIN_EMAILS` | `["you@…"]` — the first admin, made on their first sign-in (below, "The first admin") |
 | `SBL_SMTP_HOST`, `_PORT`, `_USER`, `SBL_MAIL_FROM` | your mail server — required: without `SBL_SMTP_HOST` the API does not start |
 | `SBL_ALLOW_REGISTRATION` | `false` until people may register themselves |
-| `WEB_PORT` | the port the TLS proxy (below) talks to, e.g. `8080` |
+| `WEB_PORT` | the port the TLS proxy (below) talks to; default `127.0.0.1:8080`, the host's loopback |
 
 **4. Start it:**
 
@@ -308,10 +316,10 @@ liga.example.org {
 The live results are Server-Sent Events: a proxy that buffers responses (nginx by
 default) needs `proxy_buffering off` for `/api/live`. Caddy passes them through.
 
-**6. Close the ports.** `compose.yaml` publishes `WEB_PORT` and `S3_PORT` on every
-interface. Let only 22, 80 and 443 in through the firewall — the S3 endpoint is signed,
-but nobody outside needs it, and the plain-HTTP port must only be reached through the
-proxy.
+**6. Close the ports.** `compose.yaml` publishes `WEB_PORT` and `S3_PORT` on the host's
+loopback unless `.env` says otherwise (`127.0.0.1:8080`, `127.0.0.1:8333`), so only the
+proxy on the same host reaches them. A proxy on another machine needs `WEB_PORT=8080` — then
+let only 22, 80 and 443 in through the firewall and the plain-HTTP port only from the proxy.
 
 **7. Check it:** the site opens on the domain; sign in with the address in
 `SBL_ADMIN_EMAILS` (the code arrives by mail); `compose.sh logs db-setup` holds a ready

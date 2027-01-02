@@ -158,8 +158,8 @@ async def record_results(
 ) -> RecordedResults:
     """Write the submitted boats' raw results into ``race`` and recompute the standings.
 
-    A boat not submitted keeps its current result. Two refusals come from the race state
-    machine (Story WL-3, ``race_state``): an ``abandoned`` race takes no result, and a
+    A boat not submitted keeps its current result. Two refusals come from the race's state
+    (``race_state``): an ``abandoned`` race takes no result, and a
     ``scheduled`` race takes none while another race is running. A ``finished`` race is
     always correctable — the protest case.
 
@@ -213,8 +213,7 @@ async def record_results(
 
     race.version += 1
     if all(entry.code is not None for entry in entry_by_boat.values()):
-        # Every boat has a result: the race is over. The fifth transition of Story WL-3,
-        # reached through the result rather than a button of its own.
+        # Every boat has a result: the race is over.
         race_state.finish_race(session, race, actor=actor)
 
     return RecordedResults(overwrote_existing=overwrote_existing)

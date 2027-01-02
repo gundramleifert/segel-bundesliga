@@ -68,7 +68,7 @@
   },
   "privacy": {
     "title": "Datenschutzerklärung",
-    "lastUpdated": "Stand: 23. Dezember 2026",
+    "lastUpdated": "Stand: 2. Januar 2027",
     "sections": [
       {
         "heading": "Geltungsbereich",
@@ -138,7 +138,7 @@
           "Neben der DSGVO gelten nationale Regelungen, insbesondere das Bundesdatenschutzgesetz (BDSG) mit eigenen Vorgaben zu Auskunft, Löschung, Widerspruch, besonderen Datenkategorien und automatisierter Entscheidungsfindung. Zusätzlich können Landesdatenschutzgesetze zur Anwendung kommen."
         ],
         "items": [
-          "Einwilligung, Art. 6 Abs. 1 lit. a DSGVO — wo wir ausdrücklich danach fragen, insbesondere für das geplante, noch nicht genutzte Positions-Tracking.",
+          "Einwilligung, Art. 6 Abs. 1 lit. a DSGVO — wo wir ausdrücklich danach fragen.",
           "Vertrag und Mitgliedschaft, Art. 6 Abs. 1 lit. b DSGVO — Erstattung der Auslagen derer, die für einen Verein oder eine Veranstaltung tätig sind, und die Mitgliedschaft in einem Verein.",
           "Berechtigte Interessen, Art. 6 Abs. 1 lit. f DSGVO — Betrieb und Absicherung der Seite, Durchführung des Wettbewerbs sowie Veröffentlichung der sportlichen Ergebnisse und der Teilnahme. Das gilt auch für Teilnehmende unter 18; ihre Fotos sind ausgenommen und werden nie öffentlich gezeigt.",
           "Rechtliche Verpflichtung, Art. 6 Abs. 1 lit. c DSGVO — soweit handels- oder steuerrechtliche Aufbewahrungspflichten bestehen."
@@ -345,14 +345,6 @@
         "feature": "mcp"
       },
       {
-        "heading": "Geplant: Positionsdaten von Teilnehmer-Telefonen",
-        "paragraphs": [
-          "Geplant ist eine Live-Verfolgung der Boote über die Telefone der Teilnehmenden. Sie ist nicht gebaut: Heute werden keine Positionsdaten erhoben, gespeichert oder übermittelt.",
-          "Wird sie gebaut, verarbeitet sie während einer Wettfahrt eine Gerätekennung, einen Zeitstempel, Breite und Länge, Geschwindigkeit und Kurs und übergibt diese an das für die Liga genutzte Zeitnahme- und Analysesystem. Positionsdaten sind Bewegungsdaten und können erheblich mehr zeigen als eine Regattaspur — sie werden deshalb auf Ihrer ausdrücklichen, je Veranstaltung erteilten und widerruflichen Einwilligung beruhen und niemals stillschweigend eingeschaltet."
-        ],
-        "open": "Das Löschkonzept für Positionsdaten, der genaue Wortlaut der Einwilligung im Tracker und die Frage, wie lange Spuren für Wiederholungen aufbewahrt werden dürfen, sind offen. Das muss geklärt sein, bevor die Funktion eingeschaltet wird; diese Erklärung ist keine Freigabe dafür. Vor dem Einschalten ist eine Datenschutz-Folgenabschätzung (Art. 35 DSGVO) fällig — und mit ihr nach § 38 Abs. 1 BDSG ein Datenschutzbeauftragter."
-      },
-      {
         "heading": "Importe, Exporte und redaktionelle Inhalte",
         "paragraphs": [
           "Ergebnisse, Vereine und Teams werden aus der Wertung der Liga und aus Manage2Sail übernommen. Diese Importe enthalten Vereine, Teamnamen, Segelnummern und Ergebnisse — keine Namen von Seglerinnen und Seglern. Das Schwarze Brett verlinkt die Dokumente, die Manage2Sail veröffentlicht; wir kopieren sie nicht.",
@@ -363,7 +355,7 @@
       {
         "heading": "Änderung und Aktualisierung",
         "paragraphs": [
-          "Wir passen diese Erklärung an, wenn sich die Website ändert. Solange neue Funktionen hinzukommen — insbesondere die Positionsverfolgung —, wird sie sich weiter ändern; das Datum oben zeigt, welche Fassung Sie lesen."
+          "Wir passen diese Erklärung an, wenn sich die Website ändert; das Datum oben zeigt, welche Fassung Sie lesen."
         ]
       },
       {
@@ -372,7 +364,7 @@
           "Kurz und ohne juristische Feinheiten:"
         ],
         "items": [
-          "Personenbezogene Daten — alle Angaben zu einer identifizierbaren Person: ein Name, eine E-Mail-Adresse oder eine Position auf dem Wasser gleichermaßen.",
+          "Personenbezogene Daten — alle Angaben zu einer identifizierbaren Person, etwa ein Name oder eine E-Mail-Adresse.",
           "Verarbeitung — alles, was mit solchen Daten geschieht: erheben, speichern, anzeigen, übermitteln, löschen.",
           "Verantwortlicher — wer entscheidet, warum und wie Daten verarbeitet werden; hier die Deutsche Segel-Liga e.V. oder, für die Daten seiner Mitglieder, Ihr Verein (siehe oben).",
           "Auftragsverarbeiter — wer Daten nach Weisung des Verantwortlichen verarbeitet: der Verband für die Daten eines Vereins, der Hosting- oder Mailanbieter für den Verband.",

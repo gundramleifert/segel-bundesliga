@@ -173,7 +173,6 @@ One issue per branch and per PR; anything else found along the way becomes a new
 | `docs/components.md` | The frontend's building blocks — read before writing a page |
 | `docs/gotchas/` | Things that surprised someone — read the index before debugging anything odd |
 | `docs/findings.md` | Research findings — external API formats, league format, open questions |
-| `docs/PLAN_LIVE_IMPLEMENTATION.md` | Live data, tracking and race control — the agreed plan |
 | `docs/deploy-server.md` | Running the site on a server (Docker Compose) |
 | `CLAUDE.md` | The detailed engineering reference — domain decisions, permissions, testing and i18n conventions, the issue workflow. Doubles as the instructions file for AI coding assistants working in this repo. |
 

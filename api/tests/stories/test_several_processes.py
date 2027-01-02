@@ -80,15 +80,6 @@ class TestAChangeReachesEveryProcess:
         assert a.version("event:8") == 1
         assert b.version("event:8") == 1
 
-    async def test_a_payload_frame_reaches_the_other_process(self, processes):
-        """B-5: an inline frame (boat positions, L-1) travels the same way."""
-        a, b = processes
-        listening = asyncio.create_task(next_frames(b, "event:9", 1))
-        await subscribed(b, "event:9")
-        a.send("event:9", "positions", {"boats": [1, 2]})
-        [frame] = await listening
-        assert frame == b'event: positions\ndata: {"boats":[1,2]}\n\n'
-
     async def test_a_process_cut_off_refetches_what_it_may_have_missed(self, processes):
         """B-5: when a process's relay loses its connection, it cannot know what it
         missed — on reconnecting, every stream it holds is told to refetch once."""

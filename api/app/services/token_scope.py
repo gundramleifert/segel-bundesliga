@@ -180,6 +180,7 @@ async def _user(session: AsyncSession, user_id: int) -> Lies | None:
 #: their path names beside them.
 LIES_IN: dict[str, Placed] = {
     "club_id": Placed(("club",), _club),
+    "host_club_id": Placed(("club",), _club),
     "event_id": Placed(("event", "series"), _event),
     "series_id": Placed(("series",), _series),
     "team_id": Placed(("club", "event", "series"), _team),
@@ -189,6 +190,53 @@ LIES_IN: dict[str, Placed] = {
     "media_id": Placed(("event", "series"), _tagged(MediaItem)),
     "person_id": Placed(("club",), _person, weak=True),
     "user_id": Placed(("club",), _user, weak=True),
+}
+
+#: Per writing operation, the ids it takes that place nothing, each with its reason
+#: (review B.14). Every id of a writing operation is in :data:`LIES_IN` or here
+#: (``tests/architecture/test_mcp_scope.py``), so a new argument of another name is a
+#: decision, never a silent gap in the narrowing.
+NOT_PLACING: dict[tuple[str, str], str] = {
+    ("create_event", "venue_id"): "a venue is shared by every club and series",
+    ("update_event", "venue_id"): "a venue is shared by every club and series",
+    ("create_series", "league_id"): "a league links the years of series; no kind of its own",
+    ("update_series", "league_id"): "a league links the years of series; no kind of its own",
+    ("create_post", "league_ids"): "a league tag; the post is placed by its event or series",
+    ("update_post", "league_ids"): "a league tag; the post is placed by its event or series",
+    ("preview_post", "league_ids"): "a league tag; the post is placed by its event or series",
+    (
+        "retract_announcement",
+        "announcement_id",
+    ): "a part of the object its path names beside it, which places it (event_id)",
+    (
+        "update_claim_item",
+        "item_id",
+    ): "a part of the object its path names beside it, which places it (claim_id)",
+    (
+        "delete_claim_item",
+        "item_id",
+    ): "a part of the object its path names beside it, which places it (claim_id)",
+    (
+        "upload_claim_document",
+        "item_id",
+    ): "a part of the object its path names beside it, which places it (claim_id)",
+    (
+        "delete_claim_document",
+        "document_id",
+    ): "a part of the object its path names beside it, which places it (claim_id)",
+    (
+        "unlink_guardian",
+        "tuple_id",
+    ): "a part of the object its path names beside it, which places it (person_id)",
+    ("delete_tuple", "tuple_id"): "places nothing: refused to a narrowed token",
+    ("delete_my_document", "document_id"): "the caller's own; refused to a narrowed token",
+    ("fail_payment", "payment_id"): "places nothing: refused to a narrowed token",
+    ("revoke_import_key", "key_id"): "the site's editorial; refused to a narrowed token",
+    ("mark_feedback", "feedback_id"): "the site's feedback; refused to a narrowed token",
+    ("import_media", "external_id"): "an outside system's id, not an object here",
+    ("invite_judges", "event_ids"): "several events; refused to a narrowed token",
+    ("invite_judges", "user_ids"): "accounts invited; refused to a narrowed token",
+    ("message_judges", "user_ids"): "accounts written to; refused to a narrowed token",
 }
 
 #: A list's filter naming the kind — set to the token's object (module doc).

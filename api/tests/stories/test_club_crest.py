@@ -212,8 +212,10 @@ class TestRemoveCrest:
 
     async def test_removing_the_crest_falls_back_to_the_pasted_url(self, client, caplog):
         admin = await _headers(client, caplog, "crest-loeschen@example.com", Role.ADMIN)
-        club = await _new_club(client, admin, short_name="WPL", logo_url="/brand/wpl.png")
-        assert club["logo_url"] == "/brand/wpl.png"
+        club = await _new_club(
+            client, admin, short_name="WPL", logo_url="https://wpl.example.com/brand.png"
+        )
+        assert club["logo_url"] == "https://wpl.example.com/brand.png"
 
         uploaded = await client.post(
             f"/api/admin/clubs/{club['id']}/logo",
@@ -236,7 +238,7 @@ class TestRemoveCrest:
 
         # The externally hosted emblem was never overwritten by the upload.
         page = await client.get(f"/api/clubs/{club['id']}")
-        assert page.json()["logo_url"] == "/brand/wpl.png"
+        assert page.json()["logo_url"] == "https://wpl.example.com/brand.png"
 
 
 class TestCrestAsEventLogo:

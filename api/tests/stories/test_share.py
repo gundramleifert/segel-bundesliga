@@ -129,3 +129,38 @@ class TestSitemap:
         ):
             assert wanted in text, wanted
         assert draft["slug"] not in text
+
+
+class TestServiceFiles:
+    async def test_security_txt_names_the_configured_contact_or_is_not_there(
+        self, client, monkeypatch
+    ):
+        """B-28 (REVIEW_2027-01 L.4): RFC 9116 from the configuration; without a contact,
+        404 — never the page's HTML, never an address made up."""
+        monkeypatch.setattr(settings, "security_contact", None)
+        missing = await client.get("/.well-known/security.txt")
+        assert missing.status_code == 404
+
+        monkeypatch.setattr(settings, "security_contact", "security@example.com")
+        answer = await client.get("/.well-known/security.txt")
+        assert answer.status_code == 200, answer.text
+        assert answer.headers["content-type"].startswith("text/plain")
+        lines = answer.text.splitlines()
+        assert "Contact: mailto:security@example.com" in lines
+        assert any(line.startswith("Expires: ") for line in lines)
+        site = settings.site_url.rstrip("/")
+        assert f"Canonical: {site}/.well-known/security.txt" in lines
+
+        monkeypatch.setattr(settings, "security_contact", "https://example.com/report")
+        answer = await client.get("/.well-known/security.txt")
+        assert "Contact: https://example.com/report" in answer.text.splitlines()
+
+    async def test_the_manifest_names_the_site(self, client):
+        """B-28 (REVIEW_2027-01 L.4): a web app manifest, not the page's HTML."""
+        answer = await client.get("/manifest.webmanifest")
+        assert answer.status_code == 200, answer.text
+        assert answer.headers["content-type"].startswith("application/manifest+json")
+        manifest = answer.json()
+        assert manifest["name"] == settings.mail_from_name
+        assert manifest["start_url"] == "/"
+        assert {icon["src"] for icon in manifest["icons"]} >= {"/icon-192.png"}

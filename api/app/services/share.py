@@ -18,6 +18,8 @@ from __future__ import annotations
 
 import html
 import re
+from datetime import UTC, datetime, timedelta
+from typing import Any
 from xml.sax.saxutils import escape as xml_escape
 
 import nh3
@@ -203,3 +205,36 @@ async def sitemap(session: AsyncSession) -> str:
         lines.append(f"  <url><loc>{xml_escape(site + path)}</loc>{lastmod}</url>")
     lines.append("</urlset>")
     return "\n".join(lines) + "\n"
+
+
+# ------------------------------------------------------------- the service files
+
+
+def security_txt(contact: str) -> str:
+    """RFC 9116: the contact (``mailto:`` added to an address), an expiry within the year
+    it allows — moved along on every answer — and where the file canonically lives."""
+    site = settings.site_url.rstrip("/")
+    if not contact.lower().startswith(("https://", "mailto:")):
+        contact = f"mailto:{contact}"
+    expires = (datetime.now(UTC) + timedelta(days=180)).replace(microsecond=0)
+    return (
+        f"Contact: {contact}\n"
+        f"Expires: {expires.isoformat().replace('+00:00', 'Z')}\n"
+        "Preferred-Languages: de, en\n"
+        f"Canonical: {site}/.well-known/security.txt\n"
+    )
+
+
+def manifest() -> dict[str, Any]:
+    """The web app manifest: the site's name (one code, several sites — from the
+    configuration) and the icons in ``web/public/``."""
+    return {
+        "name": settings.mail_from_name,
+        "short_name": settings.mail_from_name,
+        "start_url": "/",
+        "display": "browser",
+        "icons": [
+            {"src": "/icon-192.png", "sizes": "192x192", "type": "image/png"},
+            {"src": "/apple-touch-icon.png", "sizes": "180x180", "type": "image/png"},
+        ],
+    }

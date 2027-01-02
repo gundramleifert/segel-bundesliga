@@ -4,7 +4,7 @@ enter and correct race results (Story WL-2).
 
 from __future__ import annotations
 
-from fastapi import APIRouter, Body, Depends, Query
+from fastapi import APIRouter, Depends
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -33,12 +33,10 @@ from app.schemas.admin import (
     RaceEntryOut,
     RaceResultsIn,
     RaceResultsOut,
-    RaceSignalIn,
-    RaceStartIn,
     TeamPenaltyIn,
     TeamPenaltyOut,
 )
-from app.schemas.public import BoatOut, ClubOut, StartSequence, TeamOut
+from app.schemas.public import BoatOut, ClubOut, TeamOut
 from app.scoring import TeamScore
 from app.services import (
     CATALOG_REASON,
@@ -57,7 +55,6 @@ from app.services.pairing_service import (
 from app.services.results import SubmittedResult, record_results
 from app.services.sap_scoring import refuse_if_scored_on_sap
 from app.services.standings import compute_event
-from app.tracking.service import active_course
 
 router = APIRouter(prefix="/api/admin", tags=["admin"])
 
@@ -273,9 +270,6 @@ def _race_out(race: Race, flight: Flight) -> AdminRaceOut:
         version=race.version,
         started_at=race.started_at,
         finished_at=race.finished_at,
-        signal=race.signal,
-        preparatory=race.preparatory,
-        start_sequence=race.start_sequence,
         entries=[],
     )
 
@@ -353,138 +347,6 @@ async def _event_race(session: AsyncSession, event_id: int, race_id: int) -> tup
     return event, race
 
 
-async def _transition_done(session: AsyncSession, event: Event, race: Race) -> AdminRaceOut:
-    """Commit, then tell the live pages — in that order (``app/live.py``)."""
-    await session.commit()
-    hub.publish(event_topic(event.id))
-    return await _admin_race(session, event, race.id)
-
-
-# ------------------------------------------------------------ race control (Story WL-3)
-
-
-@router.post(
-    "/events/{event_id}/races/{race_id}/start",
-    response_model=AdminRaceOut,
-    summary="The gun: start a race",
-)
-async def start_race(
-    event_id: int,
-    race_id: int,
-    request: RaceStartIn | None = None,
-    session: AsyncSession = Depends(get_session),
-    acting: User = Depends(require_event_officer),
-) -> AdminRaceOut:
-    """``scheduled`` → ``running`` — Story WL-3.
-
-    Races run one at a time: a second race cannot start while one is on the water
-    (``race-already-running``). The body names the preparatory flag that was flying, which
-    decides what a boat over the line at the start is scored as; ``P`` if left out. A
-    second tap on a running race answers with the race, unchanged.
-    """
-    event, race = await _event_race(session, event_id, race_id)
-    refuse_if_scored_on_sap(event)
-    preparatory = (request or RaceStartIn()).preparatory
-    await race_state.start_race(session, event, race, actor=acting.email, preparatory=preparatory)
-    # The course this race is sailed on (Story L-2): a re-lay between races must not move
-    # the marks under a race that is over.
-    course = await active_course(session, event.id)
-    race.course_id = course.id if course is not None else None
-    return await _transition_done(session, event, race)
-
-
-@router.post(
-    "/events/{event_id}/races/{race_id}/recall",
-    response_model=AdminRaceOut,
-    summary="First Substitute: general recall",
-)
-async def recall_race(
-    event_id: int,
-    race_id: int,
-    session: AsyncSession = Depends(get_session),
-    acting: User = Depends(require_event_officer),
-) -> AdminRaceOut:
-    """``running`` → ``scheduled``, with every boat's result cleared — Story WL-3.
-
-    The start stays on record (an audit row), so the event's configuration stays frozen
-    even if this was the day's first race.
-    """
-    event, race = await _event_race(session, event_id, race_id)
-    refuse_if_scored_on_sap(event)
-    await race_state.recall_race(session, event, race, actor=acting.email)
-    return await _transition_done(session, event, race)
-
-
-@router.post(
-    "/events/{event_id}/races/{race_id}/abandon",
-    response_model=AdminRaceOut,
-    summary="N: abandon a race",
-)
-async def abandon_race(
-    event_id: int,
-    race_id: int,
-    resail: bool = Query(default=False, description="Sail it again later (N over …)"),
-    session: AsyncSession = Depends(get_session),
-    acting: User = Depends(require_event_officer),
-) -> AdminRaceOut:
-    """``running`` → ``scheduled`` (resail) or ``abandoned`` — Story WL-3.
-
-    Either way every boat's result is cleared, which is what makes an abandoned race
-    score nothing: scoring reads the entries, never the status.
-    """
-    event, race = await _event_race(session, event_id, race_id)
-    refuse_if_scored_on_sap(event)
-    await race_state.abandon_race(session, event, race, actor=acting.email, resail=resail)
-    return await _transition_done(session, event, race)
-
-
-@router.post(
-    "/events/{event_id}/races/{race_id}/signal",
-    response_model=AdminRaceOut,
-    summary="Hoist or haul down a displayed signal (AP, X, S)",
-)
-async def set_race_signal(
-    event_id: int,
-    race_id: int,
-    request: RaceSignalIn,
-    session: AsyncSession = Depends(get_session),
-    acting: User = Depends(require_event_officer),
-) -> AdminRaceOut:
-    """The flag currently on the mast — Story WL-3.
-
-    AP (postponed) only while the race is ``scheduled``; X (individual recall) and S
-    (shortened course) only while it is ``running``. One at a time; ``null`` hauls it down.
-    """
-    event, race = await _event_race(session, event_id, race_id)
-    refuse_if_scored_on_sap(event)
-    signal = request.signal
-    await race_state.set_signal(session, event, race, actor=acting.email, signal=signal)
-    return await _transition_done(session, event, race)
-
-
-@router.put(
-    "/events/{event_id}/races/{race_id}/sequence",
-    response_model=AdminRaceOut,
-    summary="Store the start sequence the race committee runs",
-)
-async def store_start_sequence(
-    event_id: int,
-    race_id: int,
-    request: StartSequence | None = Body(default=None),
-    session: AsyncSession = Depends(get_session),
-    _: User = Depends(require_event_officer),
-) -> AdminRaceOut:
-    """Stories WL-3 and B-5: the committee's screen sends its start sequence whenever it
-    changes — ``null`` when nothing is armed — so spectators see the flags and the
-    countdown. The phone runs the sequence; the server only passes it on."""
-    event, race = await _event_race(session, event_id, race_id)
-    refuse_if_scored_on_sap(event)
-    race_state.store_start_sequence(
-        event, race, None if request is None else request.model_dump(mode="json")
-    )
-    return await _transition_done(session, event, race)
-
-
 @router.put(
     "/events/{event_id}/races/{race_id}/result",
     response_model=RaceResultsOut,
@@ -507,7 +369,7 @@ async def put_race_result(
     A boat not mentioned in ``results`` keeps its current result — this also allows
     fixing a single entry after a protest without resubmitting the whole race.
 
-    Two refusals come from the race state machine (Story WL-3, ``services/race_state.py``):
+    Two refusals come from the race's state (``services/race_state.py``):
     an ``abandoned`` race takes no result, and a ``scheduled`` race takes none while another
     race is running. A ``finished`` race is always correctable — the protest case.
     """

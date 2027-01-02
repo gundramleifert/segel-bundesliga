@@ -150,6 +150,8 @@ EXCLUDED: dict[str, str] = {
     "get_llms_txt": "a service route (the site described for crawlers)",
     "get_share_head": "a service route (a post's link preview, for Caddy)",
     "get_sitemap": "a service route (the public pages for search engines)",
+    "get_security_txt": "a service route (the security contact, RFC 9116)",
+    "get_manifest": "a service route (the web app manifest)",
 }
 
 #: What a guest's assistant sees (Story B-26): exactly what the public pages show, each
@@ -627,7 +629,19 @@ class _NameCheck(Middleware):
         )
 
     async def _may_read(self, param: str, object_id: int) -> bool:
-        """Whether one of the person's own reading routes answers the object."""
+        """Whether one of the person's own reading routes answers the object — and, for a
+        token narrowed to one object, whether the object lies in it (review B.12): such a
+        token is told nothing outside its object, whatever the person may read."""
+        target = _AppliesTo.target()
+        if target is not None:
+            kind, target_id = target
+            placed = token_scope.LIES_IN.get(param)
+            if placed is None:
+                return False
+            async with SessionLocal() as session:
+                lies = await placed.load(session, object_id)
+            if lies is None or target_id not in lies.get(kind, set()):
+                return False
         for template in self.readers[param]:
             answer = await self.client.get(template.replace("{" + param + "}", str(object_id)))
             if answer.status_code == 200:
@@ -645,14 +659,14 @@ class _AppliesTo(Middleware):
         self.plans = plans
 
     @staticmethod
-    def _target() -> tuple[str, int] | None:
+    def target() -> tuple[str, int] | None:
         token = get_access_token()
         target = token.claims.get("target") if token is not None and token.claims else None
         return (target[0], int(target[1])) if target else None
 
     async def on_list_tools(self, context: MiddlewareContext, call_next):
         listed = await call_next(context)
-        target = self._target()
+        target = self.target()
         if target is None:
             return listed
         kind = target[0]
@@ -663,7 +677,7 @@ class _AppliesTo(Middleware):
         ]
 
     async def on_call_tool(self, context: MiddlewareContext, call_next):
-        target = self._target()
+        target = self.target()
         if target is None:
             return await call_next(context)
         kind, target_id = target

@@ -94,38 +94,65 @@ def pushed_main() -> str:
     return head
 
 
+def required_checks() -> set[str]:
+    """The checks a release waits for: ``check`` and every e2e shard by name, as the CI
+    workflow names them (``e2e (1/4)`` … ``e2e (4/4)``) — read from the workflow, so a
+    fifth shard is waited for too (REVIEW_2027-01 T.5)."""
+    workflow = (ROOT / ".github" / "workflows" / "check.yml").read_text("utf-8")
+    shards = re.search(r"^\s*shard:\s*\[([\d,\s]+)\]", workflow, re.M)
+    if shards is None:
+        raise SystemExit("no e2e shard matrix in .github/workflows/check.yml")
+    numbers = [int(n) for n in shards.group(1).replace(" ", "").split(",") if n]
+    return {"check", *(f"e2e ({n}/{len(numbers)})" for n in numbers)}
+
+
+def verdict_of(runs: list[dict], required: set[str]) -> str | None:
+    """What GitHub's check runs on a commit say: ``green`` when the latest run of every
+    required check passed, ``red`` when one failed, ``none`` when one is missing and
+    nothing runs that could still start it, ``None`` while one still runs. A check re-run
+    counts by its latest attempt."""
+    latest: dict[str, dict] = {}
+    for run in runs:
+        name = run["name"]
+        if name in required and (name not in latest or run["id"] > latest[name]["id"]):
+            latest[name] = run
+    if any(run["status"] != "completed" for run in latest.values()):
+        return None
+    if set(latest) != required:
+        return "none"
+    if all(run["conclusion"] == "success" for run in latest.values()):
+        return "green"
+    return "red"
+
+
 def ci_verdict(commit: str, *, wait_minutes: int = 20) -> str:
-    """``green`` when GitHub's checks on ``commit`` — ``check`` and every ``e2e`` shard —
-    all passed; while any still runs, waited for (up to ``wait_minutes``: CI is faster than
-    running the suite again here); else what was found (``red``, ``none``, ``no gh`` …)."""
+    """``green`` when GitHub's checks on ``commit`` — ``check`` and every ``e2e`` shard,
+    each by name (:func:`required_checks`) — all passed; while any still runs, waited for
+    (up to ``wait_minutes``: CI is faster than running the suite again here); else what
+    was found (``red``, ``none``, ``no gh`` …)."""
     import json
     import time
 
+    required = required_checks()
     deadline = time.monotonic() + wait_minutes * 60
     while True:
         try:
             answer = subprocess.run(
                 ["gh", "api", f"repos/{{owner}}/{{repo}}/commits/{commit}/check-runs?per_page=100"],
-                cwd=ROOT, capture_output=True, text=True, check=True,
+                cwd=ROOT,
+                capture_output=True,
+                text=True,
+                check=True,
             ).stdout
         except (OSError, subprocess.CalledProcessError):
             return "no answer from GitHub"
-        runs = [
-            r for r in json.loads(answer)["check_runs"]
-            if r["name"] == "check" or r["name"].startswith("e2e")
-        ]
-        names = {r["name"] for r in runs}
-        if "check" not in names or not any(n.startswith("e2e") for n in names):
-            return "none"
-        if any(r["status"] != "completed" for r in runs):
-            if time.monotonic() > deadline:
-                return "still running"
-            step("CI still running on this commit — waiting for it")
-            time.sleep(30)
-            continue
-        if all(r["conclusion"] == "success" for r in runs):
-            return "green"
-        return "red"
+        verdict = verdict_of(json.loads(answer)["check_runs"], required)
+        if verdict is not None:
+            return verdict
+        if time.monotonic() > deadline:
+            return "still running"
+        step("CI still running on this commit — waiting for it")
+        time.sleep(30)
 
 
 @app.command()

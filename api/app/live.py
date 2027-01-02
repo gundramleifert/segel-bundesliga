@@ -9,19 +9,16 @@ currently listening.
 has an event that is, and a result changes the series table *because* it changes that
 event. A page showing a series table therefore listens on the series' running event (or
 the next planned one, so it hears the start) and refetches its own table — there is no
-``series:`` topic to keep in step with the event's. Boat positions (Story L-1) will ride
-the same topic.
+``series:`` topic to keep in step with the event's.
 
-Four rules, decided in ``docs/PLAN_LIVE_IMPLEMENTATION.md`` §3 and worth restating where
-they are enforced:
+Four rules, worth restating where they are enforced:
 
 * **SSE, not WebSocket.** Traffic is one-directional, ``EventSource`` reconnects by itself
   with ``Last-Event-ID``, it rides the plain HTTP path through every proxy, and it needs no
   bearer token — which it *cannot* send, and live spectator data is public anyway.
 * **A ``change`` frame carries a version token, not the payload.** The browser invalidates
   the query keys it holds and refetches through the generated client, so the stream never
-  ships a second serialization of a table that could disagree with the first. Boat
-  positions (Story L-1) are the one inline payload, sent with :meth:`Hub.send`.
+  ships a second serialization of a table that could disagree with the first.
 * **Publish after the commit, never inside the transaction.** A subscriber that refetches
   while the writer's transaction is still open reads the *old* rows and stays stale until
   the next change. Routers therefore call :meth:`Hub.publish` on the line *after*
@@ -47,11 +44,9 @@ import asyncio
 import contextlib
 import json
 import logging
-import math
-import time
 import uuid
 from collections import defaultdict
-from collections.abc import AsyncIterator, Awaitable, Callable, Iterable
+from collections.abc import AsyncIterator, Callable, Iterable
 from dataclasses import dataclass
 from typing import Any
 
@@ -122,19 +117,10 @@ class Hub:
             self.generation += 1
             self._deliver(topic, change_frame(topic, self._versions[topic]))
 
-    def send(self, topic: str, event: str, data: dict[str, object]) -> None:
-        """A payload frame — boat positions. Leaves the version alone: nothing to refetch."""
-        self._deliver(topic, Frame(event, data))
-        if self.relay is not None:
-            self.relay.send({"send": [topic, event, data]})
-
     def receive(self, message: dict[str, Any]) -> None:
-        """What another process published or sent, from the relay: delivered here only."""
+        """What another process published, from the relay: delivered here only."""
         if "publish" in message:
             self._publish_here(message["publish"])
-        elif "send" in message:
-            topic, event, data = message["send"]
-            self._deliver(topic, Frame(event, data))
 
     def resync(self) -> None:
         """The relay was cut off and may have missed changes: every topic with a listener
@@ -195,72 +181,6 @@ class Hub:
             self._deliver(topic, None)
 
 
-class Coalescer:
-    """Runs ``work(key)`` at most once per ``interval`` seconds per key, however often asked.
-
-    Seven phones posting a batch every few seconds each must not cost seven full live
-    snapshots per interval (Story L-1): :meth:`request` only marks the key dirty, and one
-    in-process task per key does the work — at once when the key has been quiet for an
-    interval (the leading edge, so the first batch reaches spectators promptly), then once
-    more after the interval for everything that arrived meanwhile (the trailing edge, so
-    the last batch is never left unpublished). The task ends when nothing is dirty.
-
-    Per process: the positions a process ingests are published from it, and the relay
-    carries the frame to the others. ``clock`` and ``sleep`` are injectable so a test
-    drives time instead of waiting for it.
-    """
-
-    def __init__(
-        self,
-        work: Callable[[int], Awaitable[None]],
-        interval: Callable[[], float],
-        *,
-        clock: Callable[[], float] = time.monotonic,
-        sleep: Callable[[float], Awaitable[None]] = asyncio.sleep,
-    ) -> None:
-        self._work = work
-        self._interval = interval
-        self._clock = clock
-        self._sleep = sleep
-        self._dirty: set[int] = set()
-        self._last: dict[int, float] = {}
-        self._tasks: dict[int, asyncio.Task[None]] = {}
-
-    def request(self, key: int) -> None:
-        """Something changed for ``key``; its work will run, soon and once."""
-        self._dirty.add(key)
-        if key not in self._tasks:
-            self._tasks[key] = asyncio.create_task(self._run(key), name=f"coalesce:{key}")
-
-    async def _run(self, key: int) -> None:
-        try:
-            while key in self._dirty:
-                wait = self._last.get(key, -math.inf) + self._interval() - self._clock()
-                if wait > 0:
-                    await self._sleep(wait)
-                self._dirty.discard(key)
-                self._last[key] = self._clock()
-                try:
-                    await self._work(key)
-                except Exception:
-                    logger.exception("coalesced work for %s failed", key)
-        finally:
-            self._tasks.pop(key, None)
-
-    async def drain(self) -> None:
-        """Waits until every pending run has happened — for tests, and an orderly stop."""
-        while self._tasks:
-            await asyncio.gather(*list(self._tasks.values()), return_exceptions=True)
-
-    async def shutdown(self) -> None:
-        """Cancels pending runs; the next :meth:`request` starts afresh."""
-        tasks = list(self._tasks.values())
-        for task in tasks:
-            task.cancel()
-        await asyncio.gather(*tasks, return_exceptions=True)
-        self._dirty.clear()
-
-
 #: The Postgres channel the API processes tell each other about changes on.
 CHANNEL = "sbl_live"
 #: Postgres refuses a NOTIFY payload of 8000 bytes or more.
@@ -279,7 +199,7 @@ class Relay:
     — it already delivered locally. ``send`` may be called from any thread (a storage
     write runs in one), so it only queues.
 
-    Handlers by kind: ``hub`` gets ``publish``/``send``; anything else registered with
+    Handlers by kind: ``hub`` gets ``publish``; anything else registered with
     :meth:`on` — the storage's ``forget`` — gets its value. When the connection drops, the
     relay reconnects, and calls :meth:`Hub.resync`: what it missed meanwhile is unknown,
     so every listened topic refetches once.
@@ -339,7 +259,7 @@ class Relay:
         if message.pop("origin", None) == self.origin:
             return
         for kind, value in message.items():
-            if kind in ("publish", "send"):
+            if kind == "publish":
                 self.hub.receive({kind: value})
             elif (handler := self._handlers.get(kind)) is not None:
                 handler(value)

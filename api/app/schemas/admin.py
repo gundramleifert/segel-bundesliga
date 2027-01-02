@@ -7,8 +7,8 @@ from typing import Any
 
 from pydantic import BaseModel, Field, PositiveInt, field_serializer, field_validator
 
-from app.models.racing import PreparatoryFlag, RaceSignal, RaceStatus, ResultCode
-from app.schemas.public import BoatOut, StartSequence, TeamOut
+from app.models.racing import RaceStatus, ResultCode
+from app.schemas.public import BoatOut, TeamOut
 from app.scoring import ScoringConfig
 
 
@@ -51,8 +51,7 @@ class RaceResultsIn(BaseModel):
     #
     # No idempotency key: this endpoint is a PUT that fully re-applies the submitted
     # boats' results, so resubmitting the same payload is already safe on its own —
-    # true double-submission protection only matters once offline queuing exists
-    # (Story WL-1), and belongs here together with that, not as an unused field now.
+    # true double-submission protection would only matter with offline queuing.
     version: int | None = None
 
 
@@ -93,7 +92,7 @@ class RaceEntryOut(BaseModel):
 
 
 class AdminRaceOut(BaseModel):
-    """A single race with pairing and current result state — Stories WL-2, WL-3."""
+    """A single race with pairing and current result state — Story WL-2."""
 
     id: int
     sequence: int
@@ -101,16 +100,9 @@ class AdminRaceOut(BaseModel):
     race_in_flight: int
     status: RaceStatus
     version: int
-    # Set by the race committee's transitions (Story WL-3). A race finished from the
-    # correction tab without ever being started has `finished_at` and no `started_at`.
+    # `started_at` as an import found it; `finished_at` when the last result landed.
     started_at: datetime | None = None
     finished_at: datetime | None = None
-    # The signal currently displayed: AP, X or S — None when nothing is up.
-    signal: RaceSignal | None = None
-    # The preparatory flag of the start; decides what an over-early boat is scored as.
-    preparatory: PreparatoryFlag = PreparatoryFlag.P
-    # The start sequence the committee's screen stored, for the live page (B-5).
-    start_sequence: StartSequence | None = None
     entries: list[RaceEntryOut]
 
     @field_serializer("started_at", "finished_at")
@@ -121,24 +113,12 @@ class AdminRaceOut(BaseModel):
         return value.astimezone(UTC).isoformat().replace("+00:00", "Z")
 
 
-class RaceStartIn(BaseModel):
-    """What the gun needs to know: which preparatory flag was flying (RRS 26, 30)."""
-
-    preparatory: PreparatoryFlag = PreparatoryFlag.P
-
-
-class RaceSignalIn(BaseModel):
-    """Hoist a displayed signal, or haul it down with ``null``."""
-
-    signal: RaceSignal | None = None
-
-
 class AdminRacesOut(BaseModel):
     event_id: int
     boats: list[BoatOut]
     races: list[AdminRaceOut]
     # The race the committee is on — running, else the first still open; ``None`` when all
-    # are done (Story WL-3, ``services/race_state.py::current_sequence``).
+    # are done (Story WL-2, ``services/race_state.py::current_sequence``).
     current_sequence: int | None = None
 
 

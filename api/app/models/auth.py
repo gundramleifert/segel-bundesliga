@@ -63,7 +63,7 @@ class Relation(StrEnum):
     """Club, series or event: the organizer. Runs the thing, names its people."""
 
     RACE_OFFICER = "race_officer"
-    """Site, series or event: the race committee — results, race control, trackers. A
+    """Site, series or event: the race committee — results and penalties. A
     club has none of its own: the events it hosts get theirs from the event, the series
     or the site."""
 

@@ -154,34 +154,14 @@ Source: sparse clone at `reference/sailing-analytics`, path
 `java/com.sap.sailing.server.gateway/webservices/api/`. The user operates their own
 **instance** (Docker Compose, port 8888).
 
-### Make or buy — decided 2026-09-14
+### What SAP does and what the site does
 
-Full reasoning in `docs/PLAN_LIVE_IMPLEMENTATION.md` §2; the facts, so nobody re-verifies
-them:
+SAP Sailing Analytics, hosted by SAP for the league, runs what happens on the water: the
+races, the tracking, the live scoring. The site sends it the configuration (Story VA-15)
+and takes the results back (WL-5); it stores no positions and evaluates no tracks. Self-
+hosting SAP for six boats is the wrong size: Java, MongoDB and RabbitMQ, 8 GB RAM and 4–8
+CPUs for a league event, maintained by essentially one person.
 
-- **Repository:** Apache 2.0, upstream of Eclipse Azimuth. Last push 2026-09-14 — it *is*
-  maintained, by essentially **one** person (bus factor 1). Java + MongoDB + RabbitMQ; the
-  documented sizing for a league event is 8 GB RAM and 4–8 CPUs, and it needs a Google Maps
-  key. The ATTRIBUTION/BRANDING clause below governs *use of the API*, not a port of
-  Apache-licensed code.
-- **Size of what a port would touch:** about 50k lines of Java overall, about 12k relevant
-  to mark passings, legs and ranking, which becomes an estimated 3–4k lines of Python —
-  most of it not needed for one course family. The `CandidateFinder`/`CandidateChooser`
-  pair (Dijkstra over a candidate graph, for arbitrary courses) is about a thousand lines
-  of Python and is the **fallback**, not the start: on a windward/leeward course the course
-  order disambiguates passings by itself.
-- **The `simulator` module is not a GPS emitter.** It is a routing and strategy simulator
-  (49er polars, a wind grid). Our emulator is our own and posts through our ingest endpoint.
-- **Reusable data in the repo:** `MoevensteinCompetitorPositions.json.gz` and
-  `MoevensteinMarkPositions.json.gz` (real tracks and mark positions — stage two of our
-  test data) and `PolarDiagram49*.csv`, `PolarDiagram505STG.csv`. Their CSV shape (`wind
-  speed` header, `beat angles`/`beat sog`, TWA rows, `jibe angles`/`jibe sog`) is the shape
-  of our own `api/app/tracking/polars/j70.csv`, so one loader reads both.
-- **Result:** results and positions are built here (SSE plus an ingest endpoint); the
-  analytics are a small port of the one-design ideas behind Protocols so the algorithms can
-  be swapped and decided on recorded data; SAP is run **once, locally, as an offline
-  oracle** against the Mövenstein dataset, never as a runtime dependency. Optionally, later,
-  as a *sink* for positions (`gps_fixes`, our backend as the gatekeeper).
 - **manage2sail:** `com.sap.sailing.manage2sail` holds a results parser — the reference for
   Story VA-1.
 
@@ -209,31 +189,6 @@ demand one, so send the secret when you have it and treat its absence as "try an
 **Read:** `regattas`, `regattas/{name}/races`, `.../entries`, `.../competitors`,
 `.../races/{racename}/competitors/positions`, `.../competitors/live`, `.../wind`,
 `.../markpassings`, `trackedRaces/*`.
-
-### Handset Tracking: Confirmed Possible — Phase 5 Becomes Small
-
-Confirmed via source code (`GPSFixesResource.java`, `LeaderboardsResource.postCheckin`). Two steps:
-
-1. **Assign Device:** `POST /api/v1/leaderboards/{name}/device_mappings/start` with
-   `{competitorId, deviceUuid, fromMillis, secret}`. The Competitor must be registered in 
-   the regatta. End via `.../device_mappings/end` with `toMillis`.
-2. **Send Positions:** `POST /api/v1/gps_fixes` with
-   `{deviceUuid, fixes: [{timestamp, latitude, longitude, speed, course}]}`.
-   `timestamp` in **Unix milliseconds**, `speed` in **m/s**, `course` as COG in degrees true.
-   `speed` and `course` are **mandatory** in the deserializer. Recommended: gzip, batches of ~1000 Fixes.
-
-The server maps Fixes to the correct Race based on device mappings valid at that time.
-~~This eliminates the need for our own position store and track evaluation.~~ **Reversed on
-2026-09-14** (see *Make or buy* above): self-hosting SAP for six boats is the wrong size,
-so positions are stored here and evaluated here (Stories L-1, L-2). Forwarding to a SAP
-instance stays possible as an optional sink.
-
-> **Security-relevant:** `gps_fixes` performs **no authentication** checking in the code. 
-> Handsets must never send directly to SAP Sailing. Our backend is the gatekeeper:
-> it authenticates the tracking session, verifies Team assignment, then forwards.
-
-Before build: clarify with the operator whether the instance has these endpoints enabled,
-rate limits, and what happens to Fixes without valid mapping.
 
 ### Writing Results: Document Import Only
 

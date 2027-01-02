@@ -48,7 +48,7 @@ def audit(
 ) -> AuditLog:
     """Adds one row to the session — written with the caller's commit, never on its own.
 
-    ``actor`` is the account that acted, an already-named actor (the emulator), or
+    ``actor`` is the account that acted, an already-named actor (an import), or
     ``None`` for the system. ``payload`` is stored as given.
     """
     if isinstance(actor, User):

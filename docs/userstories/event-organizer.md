@@ -218,7 +218,7 @@ Sailing Analytics**, so that **the race committee works in the scoring system th
 agreed on, and the site still shows every result without anyone typing it twice**.
 
 SAP hosts SAP Sailing Analytics for the league and it is the live scoring for the 2027
-season (agreed 2026-11-01). Our own result entry (WL-2, WL-3) stays for every event that
+season (agreed 2026-11-01). Our own result entry (WL-2) stays for every event that
 is not scored there — a club's own regatta, a cup.
 
 Acceptance criteria:
@@ -243,11 +243,10 @@ Acceptance criteria:
   Sailing, offered only when this installation can reach SAP (`EventAccess.sap`, its
   credentials set); with SAP chosen, the same section sends the event (VA-15), fetches its
   results (WL-5) and links SAP's leaderboard.
-- **On an event scored on SAP, the site's own race control steps aside** (decided
-  2026-11-03): the race committee works in SAP's Race Manager app, so the site offers
-  neither its race-control screen nor its result entry there (`EventAccess.record_results`
-  is false), and refuses its race start, signals and start sequence (`event-scored-on-sap`) — a
-  recall here would clear results SAP holds. Starting and closing the day stay here
+- **On an event scored on SAP, the site's own result entry steps aside** (decided
+  2026-11-03): the race committee works in SAP's Race Manager app, so the site offers no
+  result entry there (`EventAccess.record_results` is false) and refuses a result
+  (`event-scored-on-sap`). Starting and closing the day stay here
   (VA-8, VA-10): they say when the site asks SAP.
 
 What is built: `results_source` (`site` | `sap`) on the event, set with the event's other
