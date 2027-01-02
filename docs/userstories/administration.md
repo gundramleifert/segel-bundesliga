@@ -298,8 +298,8 @@ The model — almost every relation is scoped by a club, a series or an event:
   news and keeps their pictures, R-1, R-2 — organizes nothing; decided 2026-10-24).
 - `event`: `admin` (everything within the event: setup, results, and who holds what on
   it), `manager` (the organizer of the event-organizer stories: setup, clubs, boats,
-  schedules, publication — not the people), `race_officer` (results, race control,
-  trackers), `jury` (the protest committee; announcements, VA-11), `editor` (that
+  schedules, publication — not the people), `race_officer` (results, race control),
+  `jury` (the protest committee; announcements, VA-11), `editor` (that
   event's news and pictures, R-1, R-2 — organizes nothing), `treasurer` (checks
   and pays the event's expense claims, F-1), `helper` (works the day — no power on the
   event, but a claim on its costs and their documents seen by its organizers, VA-12).

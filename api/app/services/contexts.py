@@ -170,7 +170,6 @@ class Section(StrEnum):
     CHECK_IN = "check-in"
     RACE_CONTROL = "race-control"
     RESULTS = "results"
-    TRACKERS = "trackers"
     NOTICE_BOARD = "notice-board"
     # League office
     SERIES = "series"

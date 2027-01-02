@@ -47,8 +47,7 @@ describeStory("Z-10: the event's set-up and race day are sections of its context
     expect(sections.slice(0, 1 + SET_UP.length + RACE_DAY.length)).toEqual(["overview", ...SET_UP, ...RACE_DAY]);
     // Deciding claims is the treasurer's alone, not the manager's (REVIEW_2026-11 1.2).
     expect(sections).not.toContain("decide-claims");
-    // Built only what has a screen: no trackers yet; editorial is not theirs.
-    expect(sections).not.toContain("trackers");
+    // Editorial is not theirs.
     expect(sections).not.toContain("news");
     await page.keyboard.press("Escape");
 
@@ -68,8 +67,7 @@ describeStory("Z-10: the event's set-up and race day are sections of its context
   });
 
   test("the event's race officer closes the day in Race control", async ({ page, request }) => {
-    // The races themselves are run in SAP Sailing; the screen for them here is gone (on ice
-    // since 2026-12-01). What stays is the day's close.
+    // The races themselves are run in SAP Sailing; what the site keeps is the day's close.
     const eventId = await act3(request);
     await signIn(page, RACE_OFFICER);
     await page.goto(`/me/event/${eventId}/race-control`);

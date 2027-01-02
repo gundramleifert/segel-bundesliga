@@ -637,17 +637,7 @@
               "GET /api/admin/events/{event_id}",
               "POST /api/admin/events/{event_id}/finish"
             ],
-            "parts": [
-              {
-                "for": [
-                  "RACE_COMMITTEE"
-                ],
-                "routes": [
-                  "GET /api/admin/events/{event_id}/races"
-                ]
-              }
-            ],
-            "note": "The day's start and close are every organizer's too; the door to the race control screen inside is the race committee's."
+            "note": "The day's start and close are every organizer's."
           },
           "results": {
             "for": [

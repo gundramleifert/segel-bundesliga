@@ -361,8 +361,8 @@ export function EventPrint({ event }: { event: EventSummary }) {
   );
 }
 
-/** Step 5b: where the live view is — the internal map unless the event names an external
- *  one (Story L-1). */
+/** Step 5b: where the live view is — an address the event names, else SAP's viewer while
+ *  SAP scores it, else none. */
 export function EventLiveUrl({ event }: { event: EventSummary }) {
   const { t } = useTranslation("admin");
   const refresh = useEventRefresh(event.id);
@@ -465,7 +465,7 @@ export function EventSquadLimits({ event }: { event: EventSummary }) {
 
 /** Which parts of the publication-and-start block a screen shows. The administration's
  *  panel shows all; the workspace splits them — publishing is *Set up › Publication*, the
- *  start and the race committee's screen *Race day › Race control* (Story Z-10). */
+ *  start *Race day › Race control* (Story Z-10). */
 export type LifecycleParts = { publish?: boolean; start?: boolean; links?: boolean };
 
 /** Step 6: publication and start. Publishing and withdrawing are two endpoints, so the

@@ -1,6 +1,6 @@
 """A parent linked to a young sailor — Story V-13; what the parent then does is Story S-8.
 
-Guardianship is a relation tuple, ``user:guardian:sailor`` (Story Z-2), written through
+Guardianship is a relation tuple, ``user:guardian:person`` (Story Z-2), written through
 `app/services/grants.py` like every other — so it is checked against the model, never
 written twice, and logged. What is particular is **who** may write it: the manager or
 admin of a club the child belongs to, decided 2026-10-17. Never the parent (anyone could
@@ -106,7 +106,7 @@ async def link_guardian(
     session: AsyncSession = Depends(get_session),
     acting: User = Depends(current_user),
 ) -> GuardianOut:
-    """Story V-13: writes `user:guardian:sailor` for an existing account, by email."""
+    """Story V-13: writes `user:guardian:person` for an existing account, by email."""
     person = await _person(session, person_id)
     await _may_link(session, acting, person)
     await dpa.ensure_for_person(session, acting, person)

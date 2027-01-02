@@ -21,7 +21,7 @@ per phase.
 
 **Identifiers are permanent, files are not.** The letter records where a story was
 first told (`B` Visitor/Fan · `WL` Race Committee · `VA` Event Organizer · `V` Club
-· `S` Sailor · `Z` Access · `A` Administration · `L` Live and tracking · `R` Editorial · `F` Finance · `JU` Jury · `J` Journey) and
+· `S` Sailor · `Z` Access · `A` Administration · `R` Editorial · `F` Finance · `JU` Jury · `J` Journey) and
 never changes, because tests carry it. A story sits in the file of the person who tells
 it, so `A-5` is read in `visitor.md` and `Z-2` in `administration.md`. `scripts/check-docs.py`
 reads the whole folder: every `Tests:` reference must resolve, every story a test names

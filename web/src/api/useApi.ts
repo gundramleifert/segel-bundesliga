@@ -196,7 +196,7 @@ export function useAccount(): AccountState {
 
 const NO_ACCESS: EventAccess = { record_results: false, control: false, manage: false };
 
-/** What the signed-in person may do on this event (Story WL-3) — the server's answer,
+/** What the signed-in person may do on this event (Story WL-2) — the server's answer,
  *  computed with the permission model, so a race officer of one event sees the
  *  committee's tools there and nowhere else, and one appointed through the series or the
  *  host club sees them too. Never gate an event's tools on `hasRole`: the summary roles

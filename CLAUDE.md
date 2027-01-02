@@ -114,7 +114,7 @@ check, the check is the rule** — change the code, not the list.
 | Accounts | `admin` |
 | Draw the pairing list | every organizer of the event (as *Create and maintain Events*) |
 | See, write and delete tuples on an object | its `admin` — site admin everywhere, a series' admin on its events, the host club's on its events outside a series; a club's admin on the club, its treasurer only among its members |
-| Enter results, run races | `race_officer` of the event — held on it, its series or the site |
+| Enter results | `race_officer` of the event — held on it, its series or the site |
 | Add a person to a club, invite, accept a request, crest, the club page (V-11) | `admin`; the club's `admin` (own club only); a person already in another club is invited and accepts, or asks and the club's admin accepts (V-15); one whose account cannot sign in yet only the site's `admin` adds |
 | Register participants for Series/Event, squads, lineups | the club's `manager` or `admin` (own club), site `admin` |
 | Create people (sailors) — a member of the club at once | `admin`; the club's `admin` for their own club — never its `manager` |

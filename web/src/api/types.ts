@@ -35,7 +35,7 @@ export type { SeriesTable } from "./generated/model/seriesTable";
 export type { SeriesStandingRow as SeriesRow } from "./generated/model/seriesStandingRow";
 export type { EventOut as EventSummary } from "./generated/model/eventOut";
 export type { EventDetail } from "./generated/model/eventDetail";
-/** Story WL-3: what the person asking may do on one event — gates the committee's tools. */
+/** Story WL-2: what the person asking may do on one event — gates the committee's tools. */
 export type { EventAccess } from "./generated/model/eventAccess";
 /** Story VA-11: a notice on an event's notice board, and the documents beside it. */
 export type { AnnouncementOut as Announcement } from "./generated/model/announcementOut";
@@ -46,10 +46,6 @@ export type { TeamCrewOut as TeamCrew } from "./generated/model/teamCrewOut";
 export type { PairingList } from "./generated/model/pairingList";
 export type { BoatOut } from "./generated/model/boatOut";
 export type { PersonDetail } from "./generated/model/personDetail";
-/** Stories L-1, L-2: the live picture of an event — course, running race, every boat. */
-export type { LiveRaceOut as LiveRace } from "./generated/model/liveRaceOut";
-export type { LiveBoatOut as LiveBoat } from "./generated/model/liveBoatOut";
-export type { CourseOut as Course } from "./generated/model/courseOut";
 
 /** Story Z-8: everything I am part of, and what needs me there. */
 export type { MySpaceOut as MySpace } from "./generated/model/mySpaceOut";
@@ -135,12 +131,9 @@ export { AnnouncementIssuer } from "./generated/model/announcementIssuer";
 export { PostKind } from "./generated/model/postKind";
 export { MediaSource } from "./generated/model/mediaSource";
 export { RaceStatus } from "./generated/model/raceStatus";
-export { RaceSignal } from "./generated/model/raceSignal";
-export { PreparatoryFlag } from "./generated/model/preparatoryFlag";
 export { ResultCode } from "./generated/model/resultCode";
 /** The codes scored as starters + 1 — a subset of `ResultCode` (review 2.9). */
 export { DidNotFinishCode } from "./generated/model/didNotFinishCode";
-export { MarkRole } from "./generated/model/markRole";
 export { CrewRole } from "./generated/model/crewRole";
 export { WaiverStatus } from "./generated/model/waiverStatus";
 export { Role } from "./generated/model/role";

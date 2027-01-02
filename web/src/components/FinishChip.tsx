@@ -4,8 +4,7 @@
  * taps: the state lives in `useFinishOrder` — what a tap means, which position comes next,
  * what is sent — and writes through on every change (`onChange`): it corrects one boat at a
  * time, and a save button was a tap wasted. `FinishChip` is the boat, compact inside a
- * table cell. (The race-control screen on the water, Story WL-3, which shared both, is on
- * ice since 2026-12-01 and removed.)
+ * table cell.
  */
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

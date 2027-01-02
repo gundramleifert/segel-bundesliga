@@ -11,7 +11,7 @@ import { fullName } from "../lib/format";
 
 /** Story V-13: the club's young sailors and their guardians, for the club's organizer.
  *
- * A guardian is a parent's account linked to a sailor (`user:guardian:sailor`); from then
+ * A guardian is a parent's account linked to a sailor (`user:guardian:person`); from then
  * on the parent accepts the child's liability waiver online (Story S-8). Only the club
  * links — never the parent, who could claim any child. The minors come first: theirs is
  * the waiver a guardian signs; an adult's guardian is listed but has nothing to sign.

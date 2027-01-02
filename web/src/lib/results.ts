@@ -37,7 +37,7 @@ export interface ResultRow {
 
 /** Every code except FINISHED — that one is picked as a finish position number directly in
  *  the results tab's merged dropdown, not as its own entry in this list. UFD and BFD are the
- *  U-flag and black-flag start penalties (Story WL-3). */
+ *  U-flag and black-flag start penalties (Story WL-2). */
 export const SPECIAL_CODES: readonly ResultCode[] = [
   ResultCode.DNS,
   ResultCode.DNF,

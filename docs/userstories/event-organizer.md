@@ -603,7 +603,7 @@ Finish and Call off, a closed one offers a single Reopen and nothing else. That 
 deliberate — a permanently visible, permanently disabled "Reopen" on every planned event
 would be four-fifths noise on a screen that has to work at 412 px (Story A-10).
 In My space the same block sits under the event's *Race day › Race control* section, beside
-the start and the door to the full-screen race control (Z-10, #32).
+the start (Z-10, #32).
 
 Neither closing asks for confirmation. Both are one tap to undo and neither deletes
 anything, so a confirmation dialog would buy nothing and cost a tap on a boat.

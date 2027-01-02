@@ -58,7 +58,7 @@ export function ResultsEntry({
   // below — narrowing on `data` itself doesn't survive into a nested function body.
   const races = data.races;
 
-  // The current race is the server's (`current_sequence`, Story WL-3): races run one at a
+  // The current race is the server's (`current_sequence`, Story WL-2): races run one at a
   // time, so there's never more than one "current" race, one "previous" (just finished) and
   // one "next" (drawn but not run) worth focusing on at a time. Default to that
   // neighborhood instead of all 48 rows; "show all" stays available for correcting an older

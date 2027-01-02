@@ -7,8 +7,7 @@ import { LegalLastUpdated, LegalSections } from "../components/LegalText";
 /** Privacy policy ("Datenschutzerklärung") — the Art. 13 DSGVO information, written
  *  against what this system actually stores: accounts without passwords (Google and
  *  Microsoft OIDC, or a one-time code by email), sailor profiles including birth dates
- *  and photos with their extra protection for minors, waivers, club memberships, and
- *  the GPS tracking that is planned but not built yet.
+ *  and photos with their extra protection for minors, waivers and club memberships.
  *
  *  The controller's own details are real — same legal entity as the Impressum. The
  *  document as a whole is still a **draft**: every point that depends on a decision

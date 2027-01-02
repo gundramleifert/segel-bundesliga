@@ -12961,7 +12961,7 @@ export const getLinkGuardianUrl = (personId: number,) => {
 }
 
 /**
- * Story V-13: writes `user:guardian:sailor` for an existing account, by email.
+ * Story V-13: writes `user:guardian:person` for an existing account, by email.
  * @summary Link a parent to a person
  */
 export const linkGuardian = async (personId: number,

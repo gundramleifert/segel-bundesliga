@@ -37,9 +37,7 @@ import type { WorkspaceSection } from "../Workspace";
  * with their test ids, so the two screens cannot drift apart while both exist. Who sees a
  * section is the declaration's business (`lib/workspace.ts`); the server asks the model
  * again on every request.
- *
- * Built only what has a screen today: *Trackers* (no screen for the trackers yet) waits,
- * and the declaration leaves it out until it comes. */
+ */
 
 type T = (key: string, values?: Record<string, unknown>) => string;
 
@@ -177,8 +175,7 @@ export function raceDaySections(t: T, c: MyContext): WorkspaceSection[] {
             {(event) => (
               <>
                 {/* On SAP, its Race Manager app runs the races (VA-14); the day's start and
-                    close stay here — they say when the site asks SAP. The races on the water
-                    have no screen of their own here (on ice since 2026-12-01). */}
+                    close stay here — they say when the site asks SAP. */}
                 {event.results_source === ResultsSource.sap && <OnSap testId="me-event-race-control-on-sap" />}
                 <EventLifecycle event={event} parts={{ start: true }} />
                 <EventClosing event={event} />

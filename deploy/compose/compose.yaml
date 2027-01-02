@@ -17,8 +17,8 @@ x-logging: &capped-log
     max-size: 10m
     max-file: "3"
 
-# The API's settings: .env as it is (every SBL_* of api/app/config.py may go there, the
-# tracking constants included), plus what the stack decides itself and the secrets, which
+# The API's settings: .env as it is (every SBL_* of api/app/config.py may go
+# there), plus what the stack decides itself and the secrets, which
 # compose.sh hands over as environment from secrets.sops.env rather than as a file.
 x-api: &api
   build:

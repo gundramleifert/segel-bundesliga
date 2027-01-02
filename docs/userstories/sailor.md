@@ -617,7 +617,7 @@ Acceptance criteria:
     decide-claims payment-runs bank-account club-page`;
     series `overview team events standings registrations dates scoring officials news`;
     event `overview crew general clubs boats pairing publication people check-in
-    race-control results trackers notice-board my-claims decide-claims news`;
+    race-control results notice-board my-claims decide-claims news`;
     league office `overview clubs series events sailors accounts news media imports`;
     jury office `overview events pool season` (#91).
   - **Code → section**: `waiver` → series `team` / event `crew`; `ward_waiver` → Me
@@ -671,7 +671,7 @@ Acceptance criteria:
   | Parent, no club | Me | Me: *My children* only — no empty contexts |
   | Team manager, ASVW (`teams@`) | Me · ASVW · (series/events they sail in) | ASVW: everything but *Club page*; *Hosting* lists the hosted act → its context |
   | Club admin + treasurer | Me · ASVW | one *Money* group with all four pages |
-  | Event manager (`orga@`) | Me · the event | Set up but *People*, Race day but *Results* (no door to the race control screen), Money (both), no Editorial (#37) |
+  | Event manager (`orga@`) | Me · the event | Set up but *People*, Race day but *Results*, Money (both), no Editorial (#37) |
   | Race officer at one act, jury at another | Me · both acts | the first: Race day + My claims; the second: Notice board + My claims |
   | Series manager (Junioren) | Me · Junioren 2026 · Junioren 2027 (draft) | events via *Events*, then under Recent |
   | Series editor (`presse@`) | Me · 2. Liga 2026 | Series: Overview, Events, Standings, **News & pictures** — nothing to organize |
@@ -726,14 +726,12 @@ manager opens the event from the series and gets *Set up* as its own manager wou
   (the readiness reasons, publish or withdraw, the live view's address), **People** (the
   event's officials and helpers, its tuples).
 - *Race day* — **Check-in** (the waiver list, VA-5), **Race control** (the start, finish,
-  call off, reopen of VA-8/VA-10, and the door to the full-screen `/events/:id/race-control`
-  of WL-3), **Results** (the door to the event page's *Enter results* tab, where the race
+  call off, reopen of VA-8/VA-10), **Results** (the door to the event page's *Enter results* tab, where the race
   committee enters them; a draft says it has no page yet), **Notice board** (the event's
   announcements, with the publishing form for whoever may speak for the event, VA-11).
 - The event's **Overview** shows its organizers what still keeps a planned event from the
   draw and the start (VA-8), each reason a line, with the way to *General* — where the
   `event_not_ready` to-do leads.
-- Not built yet, so not listed: **Trackers** (no screen for them yet).
 - The context reads the event, drafts included, from `GET /api/admin/events/{id}` — its
   organizers and race committee — and the race committee reads its readiness too, because
   it may declare the start. The league office's Events section keeps its panel; each

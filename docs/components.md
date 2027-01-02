@@ -197,8 +197,7 @@ const order = useFinishOrder(race, standings, { onChange: (body) => save.mutate(
 The results tab (WL-2) records a race's result as taps. The state is one hook — what a tap
 means, which position comes next, what is sent — and it writes through on every change
 (`onChange`); the chip is one component, compact in a table cell. The pure rules (codes,
-"complete", the redress suggestion) are `lib/results.ts`. The race-control screen on the
-water (WL-3), which shared both, is on ice and removed (2027-01).
+"complete", the redress suggestion) are `lib/results.ts`.
 
 ### `TabbedView` — tabs, with the selection in the URL
 
@@ -541,7 +540,7 @@ anywhere else.
 
 - **`size` says where it stands:** `field` (a labelled form control, full width, in
   `Field`), `inline` (a toolbar, as wide as its options), `row` (beside a name in a list,
-  `RoleSelect`), `touch` (a thumb target on the water, `RaceControl`).
+  `RoleSelect`).
 - **`tone="bar"`** is an entry of the top row rather than a field: no box, the row's own
   text, its pill shape and hover, a chevron of its own — the guest's language (Story
   A-12). `dark` gives its open list the dark scheme when the row is on a picture.

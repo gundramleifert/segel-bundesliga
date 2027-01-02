@@ -280,7 +280,7 @@ These points were deliberately decided this way; bypassing them costs a lot late
   `uploads/waivers/`, one serving endpoint that checks who asks, every look in
   `AuditLog`. A minor's **guardian** may instead accept online from their own account
   (`guardian_online`), once the child's club — its manager or admin, nobody else — linked
-  that account to the child (`user:guardian:sailor`, decided 2026-10-17). A sailor who is
+  that account to the child (`user:guardian:person`, decided 2026-10-17). A sailor who is
   not cleared **can still be lined up**: the waiver is said to the sailor, the guardian,
   the club's organizer (`crew_waiver_missing`) and the check-in list, never locked
   (Story VA-5). Without a date of birth nothing can be confirmed — the status says so
@@ -582,8 +582,8 @@ must agree — a section shown to someone its routes refuse is a 403 behind a li
 they would disagree, CLAUDE.md's permission table decides: *See, write and delete tuples
 on an object — its admin* and *Enter results — race_officer*, so *People* and *Race
 committee & jury* are for `admin`, *Results* for `admin`/`race_officer`
-(`RACE_COMMITTEE`). *Race control* stays with every organizer, who start and close the
-day there. The check: `test_authorization.py::
+(`RACE_COMMITTEE`). *Race control* is every organizer's, who start and close the day
+there. The check: `test_authorization.py::
 test_a_section_shown_is_a_section_served` asks every person of the authorization world for
 their relations as the sidebar does, reads the declaration, and holds each section's
 routes against their who-may rows; a section declared with `for` and no routes fails

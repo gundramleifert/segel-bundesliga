@@ -4,7 +4,7 @@ import { Loading } from "./Blocks";
 
 /** A page loaded with its route, not with the site (REVIEW_2027-01 F.5).
  *
- * The office, my space, the handbook, race control and the pages that create things are
+ * The office, my space, the handbook and the pages that create things are
  * for signed-in people only; a guest reading a league's table should not download them.
  * `App.tsx` names each such page once — `const OfficePage = lazyPage(() =>
  * import("./pages/office/Office"), "OfficePage")` — and uses it like any component. A page
